@@ -1,0 +1,17 @@
+{
+  "mode": "phase2_axis_stability",
+  "datasets": [
+    "iphone_walk_slow_60_sec",
+    "iphone_walk_normal_60_sec",
+    "iphone_walk_fast_60_sec"
+  ],
+  "signal.representations": ["magnitude", "axis:x", "axis:y", "axis:z"],
+  "event_proxy.polarity": "both",
+  "event_proxy.min_separation_sec": 0.15,
+  "segment_length_sec": 10.0,
+  "histogram.min_sec": 0.0,
+  "histogram.max_sec": 3.0,
+  "histogram.num_bins": 50,
+  "plots": ["delta_t_hist_overlay", "m1_vs_speed"],
+  "output_dir": "results/phase2A_axis_stability"
+}

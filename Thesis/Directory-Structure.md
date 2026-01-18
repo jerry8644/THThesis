@@ -11,6 +11,7 @@ Thesis/
 │   ├── state.md                         # 記錄目前研究做到哪、下一步是什麼
 │   ├── decisions.md                     # 已經做過且不打算輕易推翻的重要決策
 │   ├── backlog.md                       # 想做但還沒做、暫時不處理的事情清單
+│   ├── workflow.md                      # MCP-first research workflow
 │   └── constraints.md                   # 研究受到的現實限制與假設前提
 ├── 10_Writing/                          # 論文實際撰寫用的草稿與章節內容
 ├── 20_Research_Phase/                   # 各研究階段的實作與紀錄

@@ -1,180 +1,89 @@
-## 目標
+# Phase 1: Abstraction Map + Negative Results Atlas + Failure Mode Taxonomy
 
-Phase 1 的目標是在不依賴任何人工標註的前提下，檢驗 IMU 訊號本身是否蘊含足夠的結構性，使得可被視為合理的 gait event 候選得以被提出。
+This file is the single authoritative Phase 1 synthesis. All future Phase 1 sweep results should be referenced here by artifact paths under THThesis/results/.
 
-## 成功條件
+## Phase 1 Sweep Ledger (Execution Record)
 
-- 在無人工標註的情況下
-- 從 IMU 訊號中提出的事件候選
-- 在時序或結構層級上呈現非隨機特性
-- 並且在不同 walking 條件下保持某種一致性
-## 失敗條件
+This section records *what was executed* in Phase 1.
+It replaces any external sweep index files.
+No interpretation is made here.
 
-- 候選事件呈現高度隨機或不可解釋
-- 不同條件下結構完全崩解
+### Sweep root
+- THThesis/results/phase1/
 
----
+### Datasets covered
+- iphone_walk_slow_60_sec
+- iphone_walk_normal_60_sec
+- iphone_walk_fast_60_sec
+- iphone_walk_static_10_sec
 
-## 一、我一開始在處理什麼資料？
+### Representations executed
+- R1: phase1_exploration (windowed recurrence distances)
+- R2: phase1_event_proxy (local extrema, ordered + shuffle_intervals)
+- R3: phase1_frequency (power spectrum, baseline + 0.5–3 Hz band-pass)
 
-我用的是 iPhone 錄的 trunk IMU 資料，  
-分成四種狀態：
+### Parameter coverage (factual)
+- Window length: 0.1–2.0 s
+- Window step: multiple values within 0.05–0.5 s
+- Event proxy min separation: 0.05–0.80 s
+- Frequency view: 0–5 Hz (with optional 0.5–3 Hz band-pass)
 
-- static（站著不動）
-- slow walking
-- normal walking
-- fast walking
+### Artifact expectations (per run)
+- R1: distance_distribution.png, recurrence_plot.png, distance_matrix.npy
+- R2: interval_distribution.png, interval_time_series.png, event_times.npy
+- R3: power_spectrum.png
 
-我只用兩個欄位：
+Missing artifacts indicate incomplete runs,
+not negative evidence.
 
-- Time (s)
-- Absolute acceleration (m/s²)
+## Abstraction Map
+(Place aggregated tables/figures here; reference artifact paths.)
 
-### 為什麼用 acceleration magnitude？
-因為我現在不想處理手機方向、座標軸對齊這些問題，  
-magnitude 至少可以保證「只看動得多不多」。
+## Negative Results Atlas
+(Categorize and link representative artifacts here.)
 
----
+## Failure Mode Taxonomy
+(Define each failure mode, cite 2–5 artifact paths, add recognition rule and stop condition.)
 
-## 二、為什麼一開始要抓「所有 peak」？
+## Representative Artifact Paths (Phase 1)
 
-我先用 `find_peaks` 抓 **所有 local maxima**，  
-完全不設 threshold。
+The following paths provide concrete references to representative Phase 1 outputs.
+They are examples; all referenced artifacts reside under the same semantic structure.
 
-### 為什麼？
-因為我想先把問題拆開來看：
+### R1: Local shape recurrence (windowed distances)
+- Slow walking:
+  - Distance distribution:
+    THThesis/results/phase1/recurrence/slow/w*/distance_distribution.png
+  - Recurrence heatmap:
+    THThesis/results/phase1/recurrence/slow/w*/recurrence_plot.png
+- Normal walking:
+  - THThesis/results/phase1/recurrence/normal/w*/distance_distribution.png
+- Fast walking:
+  - THThesis/results/phase1/recurrence/fast/w*/distance_distribution.png
+- Static reference:
+  - THThesis/results/phase1/recurrence/static/w*/distance_distribution.png
 
-- 這一步只回答一件事：  
-  👉「有哪些時間點 *可能* 是事件？」
-- 我刻意不在這裡判斷「是不是 gait event」
+### R2: Event-proxy temporal structure (local extrema, Δt)
+- Ordered condition:
+  - Interval distribution:
+    THThesis/results/phase1/event_proxy/slow/sep*_ordered/interval_distribution.png
+  - Interval-over-time:
+    THThesis/results/phase1/event_proxy/slow/sep*_ordered/interval_time_series.png
+- Null model (shuffle_intervals):
+  - Interval-over-time:
+    THThesis/results/phase1/event_proxy/slow/sep*_shuffle/interval_time_series.png
 
-這樣後面每一條規則在做什麼，才會很清楚。
+Corresponding examples exist for normal, fast, and static datasets under the same structure.
 
----
+### R3: Frequency-domain structure (power spectrum)
+- Baseline (0–5 Hz):
+  - THThesis/results/phase1/frequency/slow/power_spectrum.png
+  - THThesis/results/phase1/frequency/normal/power_spectrum.png
+  - THThesis/results/phase1/frequency/fast/power_spectrum.png
+- Band-pass sensitivity (0.5–3 Hz):
+  - THThesis/results/phase1/frequency_bandpass/slow/power_spectrum.png
+  - THThesis/results/phase1/frequency_bandpass/normal/power_spectrum.png
+  - THThesis/results/phase1/frequency_bandpass/fast/power_spectrum.png
 
-## 三、Rule 1：為什麼要先看 static？
-
-我發現一個關鍵問題：
-
-👉 **就算人站著不動，訊號也不會是 0。**
-
-所以如果我不先知道「噪音長什麼樣」，  
-後面所有 threshold 都只是亂猜。
-
-### 我實際做了什麼？
-- 用 static 資料的 peak
-- 畫 histogram
-- 看 peak 的分布
-- 算 p95 / p99 / max
-
-### 我得到什麼結論？
-- static 的 peak 大多集中在很小的範圍
-- 偶爾會有極端值（可能是不小心動到）
-- 所以「噪音不是一個數字，而是一個分布」
-
-👉 **Rule 1 的意義不是挑出步態，而是先排除「一定不可能是步態的東西」。**
-
----
-
-## 四、為什麼在 walking 時 Rule 1 幾乎沒刪東西？
-
-一開始我有點困惑，  
-因為在 slow / normal / fast 裡：
-
-- raw peaks ≈ rule1 pass peaks
-
-但後來想通了：
-
-- static noise 的量級是 0.x
-- walking 的 peak 是 10～30
-
-這代表一件事：
-
-👉 **Rule 1 的問題非常保守：  
-「這是不是不可能只是噪音？」**
-
-在 walking 情境下，答案幾乎永遠是「不是噪音」。
-
-所以 Rule 1 的角色比較像是：
-- pipeline 的地板清潔
-- 保證後面處理的東西至少不是垃圾
-
----
-
-## 五、Rule 2：我為什麼開始看時間間距 Δt？
-
-振幅在 walking 裡分不太出差別，  
-但我肉眼很清楚看到一件事：
-
-👉 走路有節奏。
-
-所以我開始看：
-
-- Rule 1 通過的事件
-- 相鄰事件之間的時間差 Δt
-- 用 histogram 看分布長什麼樣
-
-### 為什麼不先定秒數？
-因為我不想拍腦袋說：
->「小於 0.x 秒就不合理」
-
-我希望先看到：
-- slow / normal / fast 的 Δt 分布
-- 再回頭對照文獻怎麼描述步態時間結構
-
----
-
-## 六、Rule 3：為什麼我不把所有事件都當一樣？
-
-我發現一件事：
-
-- 有些 peak 是一整串，很像一直在走路
-- 有些 peak 是零星出現的，可能是：
-  - 起步
-  - 停下
-  - 轉彎
-  - 動作切換
-
-所以我不想做二元判斷（是 / 不是），  
-而是做「可信度」。
-
-### 我實際怎麼做？
-- 把事件依時間分群
-- 如果形成連續 cluster → high confidence
-- 如果只是零星 → 不拿來當 pseudo label
-
-👉 這樣比較符合「走路是連續動作」的直覺。
-
----
-
-## 七、這個 Phase 最後產出了什麼？
-
-對每個資料集，我產生了：
-
-- Δt histogram（看節奏）
-- 一份 `*_final_events.csv`
-  - 裡面只放 high-confidence events
-
-這些事件 **不是 ground truth**，  
-但我認為它們：
-
-- 結構合理
-- 可解釋
-- 不太可能是噪音
-
----
-
-## 八、我怎麼看待 Phase 1 的成果？
-
-Phase 1 解決的不是「準不準」，  
-而是這個問題：
-
-👉 **在沒有人工標註的情況下，  
-我能不能用很保守、很結構化的方式，  
-先產生一批「不太會錯得離譜」的事件？**
-
-我現在的答案是：**可以。**
-
-接下來才有資格談：
-- pseudo label filtering
-- learning-based refinement
+These paths are intended for traceability and reviewer inspection.
+All structural claims in Phase 1 must reference artifacts conforming to this layout.

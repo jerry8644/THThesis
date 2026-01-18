@@ -37,3 +37,5 @@ Candidate directions for discussion:
 - Consider learning-based approaches only after
   Phase 1–2 outcomes are validated
 - Model task definition is explicitly postponed
+
+Phase 1 documentation and synthesis tasks are complete. Remaining work concerns Phase 2 discussion and assumption selection only; no further Phase 1 experiments or writeups are planned.

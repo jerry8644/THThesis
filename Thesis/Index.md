@@ -6,7 +6,7 @@ sticker: ""
 
  [[DailyNotes]]   
   → 整體研究脈絡與長期思考的集中筆記
-  [[workflow]]
+  [[00_State/workflow]]
   → 如何使用AI工具開發流程說明
   [[Thesis Kanban]]
   -> 各個AI工具進行中任務

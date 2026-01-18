@@ -34,11 +34,11 @@
 ## Update policy (no silent changes)
 
 - The MCP system is allowed to modify state.md / decisions.md / backlog.md **only via psu (propose_state_update)**.
-- **Only the human user may issue psu commands**. The assistant may generate psu-ready instructions or proposals, but must never execute psu autonomously.
+- **Only the human user may execute psu commands**. The assistant may draft psu-ready instructions or proposals, but must never execute psu autonomously.
 
 ## Workflow authority
 
-- An authoritative workflow specification is defined in `workflow.md`.
+- An authoritative workflow specification is defined in `Thesis/00_State/workflow.md`.
 - All updates to ground truth files (`state.md`, `decisions.md`, `backlog.md`) must follow the MCP-first workflow described in `workflow.md`.
 - Manual edits to ground truth files outside MCP-governed commits are disallowed.
 
