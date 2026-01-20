@@ -64,3 +64,18 @@ TODO:
 		- [[最終目標]]
 		- [[前人解決方法]]
 		- [[相關論文]]驗證我的這個[[前人解決方法]]有效
+## 2026-01-20 00:12
+2026-01-20
+Phase 2-A kickoff (chosen): test whether preserving directional info (single-axis) improves label-free structural stability vs acceleration magnitude.
+Scope: no ground truth, no physiological event definition, no turning removal unless explicitly added later.
+Plan:
+1) Representations: (a) |a| magnitude, (b) ax, ay, az (device axes), optionally (c) gyro axes if available.
+2) Minimal event proxy: fixed peak picking on each representation with minimal params (e.g., prominence or z-score threshold); keep identical across reps as much as possible.
+3) Metrics (label-free):
+   - Temporal regularity: inter-peak interval CV, IQR/median.
+   - Within-record consistency: segment into equal windows; compare Δt distributions (e.g., Wasserstein distance / KS) across segments.
+   - Cross-speed consistency: compare metric stability across slow/normal/fast; look for systematic improvement of any axis over magnitude.
+Success: systematic, parameter-insensitive improvement for some axis across all criteria and speeds.
+Kill: improvement only via tuning, only at one speed, or no axis differs meaningfully from magnitude.
+Next actions: implement analysis script + produce summary plots/tables per recording and aggregate.
+

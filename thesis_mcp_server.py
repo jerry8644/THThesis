@@ -14,55 +14,353 @@ D) academic_search, academic_fetch
 E) code_read, code_edit_propose, code_edit_commit, run_task, summarize_results
 F) append_thesis_kanban_conversation
 """
+# The system must never block user interaction on pending computation. All long-running tasks are executed speculatively and delivered incrementally.
 
-import sys, os, json, traceback, datetime, pathlib, subprocess, re, difflib, warnings
+import sys, os, json, datetime, pathlib, subprocess, re, difflib, warnings
 from typing import Any, Dict, Optional, List, Tuple
 from urllib.parse import urlparse
 import urllib.request
+
 # Suppress warnings that can corrupt JSON-RPC streams if stderr is merged.
 warnings.filterwarnings("ignore", message=".*NotOpenSSLWarning.*")
 warnings.filterwarnings("ignore", message=".*urllib3 v2 only supports OpenSSL.*")
 os.environ.setdefault("PYTHONWARNINGS", "ignore")
 import requests
 
-PROTOCOL_VERSION = "0.1"
+import anyio
+import mcp.types as types
+from mcp.server import NotificationOptions, Server
+from mcp.server.stdio import stdio_server
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
 SERVER_NAME = "thesis-mcp"
 SERVER_VERSION = "1.3.0"
 
 
-# ----------------- JSON-RPC helpers -----------------
+def now_date_str():
+    return datetime.datetime.now().strftime("%Y-%m-%d")
+
+
 def _eprint(*args):
     print(*args, file=sys.stderr)
 
 
-def read_json_line() -> Optional[Dict[str, Any]]:
-    line = sys.stdin.readline()
-    if not line:
-        return None
-    line = line.strip()
-    if not line:
-        return None
-    return json.loads(line)
+# ----------------- Job Orchestrator -----------------
+JOB_STATUSES = [
+    "job_created",
+    "cli_running",
+    "cloud_analysis_partial",
+    "cloud_planning_partial",
+    "artifacts_ready",
+    "decision_payload_complete",
+]
+
+JOB_TYPES = {"experiment", "code_change", "mixed"}
+
+JOBS: Dict[str, Dict[str, Any]] = {}
+JOBS_LOCK = threading.Lock()
+EXECUTOR = ThreadPoolExecutor(max_workers=6)
+CLOUD_CALLBACK_PORT = int(os.environ.get("MCP_CALLBACK_PORT", "3334"))
 
 
-def write_json(obj: Dict[str, Any]):
-    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
-    sys.stdout.flush()
+def _now_iso() -> str:
+    return datetime.datetime.now().isoformat(timespec="seconds")
 
 
-def rpc_result(id_, result):
-    return {"jsonrpc": "2.0", "id": id_, "result": result}
+def _job_dir(job_id: str) -> pathlib.Path:
+    _, ththesis = get_roots()
+    return ththesis / "results" / job_id
 
 
-def rpc_error(id_, code, message, data=None):
-    err = {"code": code, "message": message}
-    if data is not None:
-        err["data"] = data
-    return {"jsonrpc": "2.0", "id": id_, "error": err}
+def _infer_job_type(intent: str) -> str:
+    text = (intent or "").lower()
+    if any(k in text for k in ["refactor", "edit code", "code change", "fix bug", "patch"]):
+        return "code_change"
+    if any(k in text for k in ["experiment", "run", "evaluate", "benchmark", "train", "plot"]):
+        return "experiment"
+    return "mixed"
 
 
-def now_date_str():
-    return datetime.datetime.now().strftime("%Y-%m-%d")
+def _write_job_meta(job: Dict[str, Any]) -> None:
+    job_path = pathlib.Path(job["job_path"])
+    payload = {
+        "job_id": job["job_id"],
+        "intent": job["intent"],
+        "job_type": job["job_type"],
+        "status": job["status"],
+        "created_at": job["created_at"],
+        "finished_at": job["finished_at"],
+        "timestamps": job["timestamps"],
+        "workspace": job["workspace"],
+        "manifest_path": job["manifest_path"],
+    }
+    write_text(job_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+
+
+def _write_manifest(job: Dict[str, Any]) -> None:
+    manifest_path = pathlib.Path(job["manifest_path"])
+    payload = {
+        "job_id": job["job_id"],
+        "intent": job["intent"],
+        "job_type": job["job_type"],
+        "created_at": job["created_at"],
+        "finished_at": job["finished_at"],
+        "status": job["status"],
+        "execution": {"tasks": job["execution_tasks"]},
+        "artifacts": job["artifacts"],
+    }
+    write_text(manifest_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+    _write_job_meta(job)
+
+
+def _update_job(job_id: str, updates: Dict[str, Any]) -> None:
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return
+        job.update(updates)
+        _write_manifest(job)
+
+
+def _set_status(job_id: str, status: str) -> None:
+    now = _now_iso()
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return
+        job["status"] = status
+        job["timestamps"][status] = now
+        _write_manifest(job)
+
+
+def _append_execution_task(job_id: str, task: Dict[str, Any]) -> None:
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return
+        job["execution_tasks"].append(task)
+        _write_manifest(job)
+
+
+def _update_execution_task(job_id: str, name: str, updates: Dict[str, Any]) -> None:
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return
+        for task in job["execution_tasks"]:
+            if task.get("name") == name:
+                task.update(updates)
+                break
+        _write_manifest(job)
+
+
+def _append_artifact(job_id: str, kind: str, path: pathlib.Path) -> None:
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return
+        job["artifacts"][kind].append(str(path))
+        _write_manifest(job)
+
+
+def _update_decision_payload(job_id: str, **kwargs: str) -> None:
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return
+        job["decision_payload"].update(kwargs)
+        _write_manifest(job)
+
+
+def _finalize_job_if_ready(job_id: str) -> None:
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return
+        required = {"cli_done", "analysis_done", "planning_done"}
+        if required.issubset(job["task_flags"]):
+            job["status"] = "decision_payload_complete"
+            job["finished_at"] = _now_iso()
+            job["timestamps"]["decision_payload_complete"] = job["finished_at"]
+            job["decision_payload"]["actions_taken"] = "cli + cloud completed"
+            job["decision_payload"]["engineering_status"] = "Decision payload complete"
+            job["decision_payload"]["chatgpt_judgement"] = "Ready for review"
+            _write_manifest(job)
+
+
+def _run_cli_task(job_id: str, cli_task: str | None, cli_args: List[str]) -> None:
+    _set_status(job_id, "cli_running")
+    job_dir = _job_dir(job_id)
+    job_dir.mkdir(parents=True, exist_ok=True)
+    stdout_path = job_dir / "cli_stdout.log"
+    stderr_path = job_dir / "cli_stderr.log"
+
+    if cli_task:
+        task_entry = {
+            "type": "cli",
+            "name": cli_task,
+            "command": "run_task",
+            "args": cli_args,
+            "returncode": None,
+        }
+        _append_execution_task(job_id, task_entry)
+        result = tool_run_task({"task": cli_task, "args": cli_args})
+        write_text(stdout_path, result.get("stdout", ""))
+        write_text(stderr_path, result.get("stderr", ""))
+        _append_artifact(job_id, "logs", stdout_path)
+        _append_artifact(job_id, "logs", stderr_path)
+        task_entry["returncode"] = result.get("returncode")
+        _update_decision_payload(
+            job_id,
+            actions_taken={"cli": "completed"},
+            engineering_status="CLI completed",
+        )
+        _update_execution_task(
+            job_id, cli_task, {"returncode": result.get("returncode")}
+        )
+    else:
+        task_entry = {
+            "type": "cli",
+            "name": "noop",
+            "command": "noop",
+            "args": [],
+            "returncode": 0,
+        }
+        _append_execution_task(job_id, task_entry)
+        write_text(stdout_path, "No CLI task provided; noop executed.\n")
+        _append_artifact(job_id, "logs", stdout_path)
+        _update_decision_payload(
+            job_id,
+            actions_taken={"cli": "noop"},
+            engineering_status="CLI noop",
+        )
+
+    _set_status(job_id, "artifacts_ready")
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if job:
+            job["task_flags"].add("cli_done")
+    _finalize_job_if_ready(job_id)
+
+
+def _run_cloud_analysis(job_id: str, intent: str) -> None:
+    task_entry = {
+        "type": "codex_cloud",
+        "name": "risk_deception_analysis",
+        "command": "codex_cloud",
+        "args": [intent],
+        "returncode": None,
+    }
+    _append_execution_task(job_id, task_entry)
+    time.sleep(0.5)
+    analysis = (
+        "Speculative risk analysis (Codex Cloud placeholder): "
+        f"consider confounds, false positives, and metric leakage for intent: {intent}"
+    )
+    _set_status(job_id, "cloud_analysis_partial")
+    _update_decision_payload(
+        job_id,
+        observations=analysis,
+        engineering_status="Cloud risk analysis partial",
+        chatgpt_judgement="Pending full decision; risk analysis partial available.",
+    )
+    _update_execution_task(job_id, "risk_deception_analysis", {"returncode": 0})
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if job:
+            job["task_flags"].add("analysis_done")
+    _finalize_job_if_ready(job_id)
+
+
+def _run_cloud_planning(job_id: str, intent: str) -> None:
+    task_entry = {
+        "type": "codex_cloud",
+        "name": "next_step_planning",
+        "command": "codex_cloud",
+        "args": [intent],
+        "returncode": None,
+    }
+    _append_execution_task(job_id, task_entry)
+    time.sleep(0.5)
+    planning = (
+        "Speculative planning (Codex Cloud placeholder): "
+        f"draft next steps conditioned on outcomes for intent: {intent}"
+    )
+    _set_status(job_id, "cloud_planning_partial")
+    _update_decision_payload(
+        job_id,
+        recommended_next_step=planning,
+        engineering_status="Cloud planning partial",
+    )
+    _update_execution_task(job_id, "next_step_planning", {"returncode": 0})
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if job:
+            job["task_flags"].add("planning_done")
+    _finalize_job_if_ready(job_id)
+
+
+def create_job(
+    intent: str, job_type: str, cli_task: str | None, cli_args: List[str]
+) -> Dict[str, Any]:
+    job_id = uuid.uuid4().hex
+    created_at = _now_iso()
+    job_dir = _job_dir(job_id)
+    job_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = job_dir / "manifest.json"
+    job_path = job_dir / "job.json"
+    cloud_dir = job_dir / "cloud"
+    cloud_dir.mkdir(parents=True, exist_ok=True)
+
+    job = {
+        "job_id": job_id,
+        "intent": intent,
+        "job_type": job_type,
+        "status": "job_created",
+        "created_at": created_at,
+        "finished_at": "",
+        "timestamps": {"job_created": created_at},
+        "execution_tasks": [],
+        "artifacts": {"metrics": [], "plots": [], "logs": [], "code_diffs": []},
+        "manifest_path": str(manifest_path),
+        "job_path": str(job_path),
+        "workspace": str(job_dir),
+        "decision_payload": {
+            "job_id": job_id,
+            "actions_taken": {"job": "created"},
+            "artifacts": {},
+            "observations": "",
+            "engineering_status": "job_created",
+            "chatgpt_judgement": "Pending",
+            "recommended_next_step": "",
+            "next_action": "Call submit_job to start execution, then poll get_job.",
+        },
+        "task_flags": set(),
+    }
+
+    with JOBS_LOCK:
+        JOBS[job_id] = job
+    _write_manifest(job)
+
+    return job
+
+
+def job_payload(job: Dict[str, Any]) -> Dict[str, Any]:
+    payload = dict(job["decision_payload"])
+    payload["status"] = job["status"]
+    payload["artifacts"] = job["artifacts"]
+    payload["manifest_path"] = job["manifest_path"]
+    payload["workspace"] = job["workspace"]
+    payload["policy"] = (
+        "Use run_intent/create_job/submit_job/get_job only. Do not give manual "
+        "instructions or paste code to the user; return job outputs and decisions."
+    )
+    return payload
 
 
 # ----------------- Paths & IO -----------------
@@ -186,13 +484,19 @@ def tool_append_thesis_kanban_conversation(args: Dict[str, Any]) -> Dict[str, An
         entry += "<br><br>" + "<br>".join(body_lines)
 
     candidate = pathlib.Path(rel_path)
-    path = candidate.expanduser().resolve() if candidate.is_absolute() else safe_join(thesis, rel_path)
+    path = (
+        candidate.expanduser().resolve()
+        if candidate.is_absolute()
+        else safe_join(thesis, rel_path)
+    )
     md = read_text(path) if path.exists() else ""
     lines = md.splitlines()
 
     lane_heading = f"## {lane}"
 
-    def _find_heading_index(heading: str, start: int = 0, end: Optional[int] = None) -> Optional[int]:
+    def _find_heading_index(
+        heading: str, start: int = 0, end: Optional[int] = None
+    ) -> Optional[int]:
         end = len(lines) if end is None else end
         for i in range(start, end):
             if lines[i].strip() == heading:
@@ -284,7 +588,11 @@ def tool_propose_state_update(args: Dict[str, Any]) -> Dict[str, Any]:
                 break
         if start is None:
             block = [heading, "", replace_content.rstrip()]
-            return (md.rstrip() + "\n\n" + "\n".join(block) + "\n") if md.strip() else ("\n".join(block) + "\n")
+            return (
+                (md.rstrip() + "\n\n" + "\n".join(block) + "\n")
+                if md.strip()
+                else ("\n".join(block) + "\n")
+            )
 
         end = len(lines)
         for j in range(start + 1, len(lines)):
@@ -340,6 +648,363 @@ def tool_propose_state_update(args: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def tool_apply_state_update(args: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Apply state/decisions/backlog updates only when approval == "定案".
+    """
+    approval = args.get("approval")
+    if approval != "定案":
+        raise ValueError("Missing or invalid approval. Set approval='定案' to apply.")
+    proposals = args.get("proposals")
+    if not isinstance(proposals, list):
+        raise ValueError("proposals must be a list")
+
+    thesis, _ = get_roots()
+    state_dir = thesis / "00_State"
+    applied = []
+
+    def _replace_section(md: str, section_title: str, replace_content: str) -> str:
+        lines = md.splitlines()
+        heading = f"## {section_title}".strip()
+        start = None
+        for i, line in enumerate(lines):
+            if line.strip() == heading:
+                start = i
+                break
+        if start is None:
+            block = [heading, "", replace_content.rstrip()]
+            return (
+                (md.rstrip() + "\n\n" + "\n".join(block) + "\n")
+                if md.strip()
+                else ("\n".join(block) + "\n")
+            )
+
+        end = len(lines)
+        for j in range(start + 1, len(lines)):
+            if lines[j].startswith("## "):
+                end = j
+                break
+        new_block = [heading, "", replace_content.rstrip()]
+        new_lines = lines[:start] + new_block + lines[end:]
+        return "\n".join(new_lines).rstrip() + "\n"
+
+    for item in proposals:
+        target = item.get("file")
+        append = (item.get("append") or "").rstrip()
+        section_title = (item.get("section_title") or "").strip()
+        replace_content = (item.get("replace_content") or "").rstrip()
+        if target not in ("state.md", "decisions.md", "backlog.md"):
+            raise ValueError("file must be one of: state.md, decisions.md, backlog.md")
+        path = state_dir / target
+        old = read_text(path) if path.exists() else ""
+        if section_title and replace_content:
+            new = _replace_section(old, section_title, replace_content)
+        elif append:
+            new = old.rstrip() + "\n\n" + append + "\n"
+        else:
+            new = old
+        write_text(path, new)
+        applied.append(str(path))
+
+    return {"applied": applied}
+
+
+# ----------------- Codex Cloud Callback Server -----------------
+def _selftest_create_job_and_callback() -> None:
+    try:
+        token = (os.environ.get("MCP_TOKEN") or "").strip()
+        job = create_job("mcp_callback_selftest", "experiment", None, [])
+        job_id = job["job_id"]
+
+        try:
+            handle_tools_call(
+                "submit_job",
+                {
+                    "job_id": job_id,
+                    "cli_task": None,
+                    "cli_args": [],
+                    "start_cloud": False,
+                },
+            )
+        except Exception as exc:
+            _eprint(f"[SELFTEST] submit_job failed: {exc}")
+            return
+
+        url = f"http://127.0.0.1:{CLOUD_CALLBACK_PORT}/codex/callback"
+        payload = {
+            "job_id": job_id,
+            "subtask": "risk_analysis",
+            "status": "success",
+            "content": {
+                "summary": "selftest",
+                "details": "selftest callback",
+                "artifacts": [],
+            },
+        }
+        headers = {"Content-Type": "application/json"}
+        if token:
+            headers["X-MCP-TOKEN"] = token
+
+        resp = None
+        for _ in range(10):
+            try:
+                resp = requests.post(url, headers=headers, json=payload, timeout=3)
+            except Exception:
+                resp = None
+            if resp is not None and resp.status_code == 200:
+                break
+            time.sleep(0.5)
+
+        if resp is None or resp.status_code != 200:
+            status = resp.status_code if resp is not None else "no_response"
+            body = resp.text if resp is not None else ""
+            _eprint(f"[SELFTEST] callback POST failed status={status} body={body}")
+            return
+
+        status = None
+        flags = []
+        observations = ""
+        for _ in range(20):
+            with JOBS_LOCK:
+                j = JOBS.get(job_id)
+                status = j.get("status") if j else None
+                flags = sorted(list(j.get("task_flags", []))) if j else []
+                observations = (
+                    (j or {})
+                    .get("decision_payload", {})
+                    .get("observations", "")
+                )
+            if status and "selftest callback" in str(observations):
+                break
+            time.sleep(0.25)
+
+        allowed = {
+            "cloud_analysis_partial",
+            "cloud_planning_partial",
+            "artifacts_ready",
+            "decision_payload_complete",
+        }
+        if (
+            not status
+            or status not in allowed
+            or "selftest callback" not in str(observations)
+        ):
+            _eprint(
+                f"[SELFTEST] callback processed but job not updated job_id={job_id} status={status}"
+            )
+            return
+
+        _eprint(f"[SELFTEST] OK job_id={job_id} status={status} flags={flags}")
+    except Exception as exc:
+        _eprint(f"[SELFTEST] ERROR {exc}")
+
+
+class CodexCallbackHandler(BaseHTTPRequestHandler):
+    def log_message(self, format: str, *args) -> None:
+        # Avoid noisy stderr output in stdio server mode.
+        return
+
+    def _send(self, status: int, payload: Dict[str, Any]) -> None:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self) -> None:
+        if self.path.rstrip("/") != "/codex/callback":
+            self._send(HTTPStatus.NOT_FOUND, {"error": "not_found"})
+            return
+
+        length = int(self.headers.get("Content-Length", "0"))
+        raw = self.rfile.read(length) if length else b""
+        try:
+            payload = json.loads(raw.decode("utf-8") or "{}")
+        except json.JSONDecodeError:
+            self._send(HTTPStatus.BAD_REQUEST, {"error": "invalid_json"})
+            return
+
+        token_header = self.headers.get("X-MCP-TOKEN")
+        token_body = payload.get("token")
+        expected = os.environ.get("MCP_TOKEN")
+        if expected and (token_header != expected and token_body != expected):
+            self._send(HTTPStatus.UNAUTHORIZED, {"error": "invalid_token"})
+            return
+
+        job_id = (payload.get("job_id") or "").strip()
+        subtask = (payload.get("subtask") or "").strip() or "cloud_callback"
+        content = payload.get("content")
+        if not job_id:
+            self._send(HTTPStatus.BAD_REQUEST, {"error": "missing_job_id"})
+            return
+
+        with JOBS_LOCK:
+            job = JOBS.get(job_id)
+        if not job:
+            self._send(HTTPStatus.NOT_FOUND, {"error": "unknown_job_id"})
+            return
+
+        job_dir = pathlib.Path(job["workspace"])
+        cloud_dir = job_dir / "cloud"
+        cloud_dir.mkdir(parents=True, exist_ok=True)
+        out_path = cloud_dir / f"{subtask}.json"
+        write_text(out_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+        _append_artifact(job_id, "logs", out_path)
+
+        if isinstance(content, str) and content.strip():
+            md_path = cloud_dir / f"{subtask}.md"
+            write_text(md_path, content.rstrip() + "\n")
+            _append_artifact(job_id, "logs", md_path)
+
+        if subtask in ("risk_analysis", "risk_deception_analysis"):
+            _set_status(job_id, "cloud_analysis_partial")
+            _update_decision_payload(
+                job_id,
+                observations=str(content)
+                if content is not None
+                else "Cloud analysis callback received.",
+                engineering_status="Cloud analysis callback received",
+            )
+            _update_execution_task(job_id, "risk_deception_analysis", {"returncode": 0})
+            with JOBS_LOCK:
+                job = JOBS.get(job_id)
+                if job:
+                    job["task_flags"].add("analysis_done")
+        elif subtask in ("next_step_planning", "planning"):
+            _set_status(job_id, "cloud_planning_partial")
+            _update_decision_payload(
+                job_id,
+                recommended_next_step=str(content)
+                if content is not None
+                else "Cloud planning callback received.",
+                engineering_status="Cloud planning callback received",
+            )
+            _update_execution_task(job_id, "next_step_planning", {"returncode": 0})
+            with JOBS_LOCK:
+                job = JOBS.get(job_id)
+                if job:
+                    job["task_flags"].add("planning_done")
+        else:
+            _update_decision_payload(
+                job_id,
+                engineering_status=f"Cloud callback received: {subtask}",
+            )
+
+        _finalize_job_if_ready(job_id)
+        self._send(HTTPStatus.OK, {"ok": True, "job_id": job_id, "subtask": subtask})
+
+
+def start_callback_server() -> None:
+    try:
+        server_address = ("127.0.0.1", CLOUD_CALLBACK_PORT)
+        httpd = ThreadingHTTPServer(server_address, CodexCallbackHandler)
+        thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+        thread.start()
+    except OSError as exc:
+        _eprint(f"Callback server failed to start on {CLOUD_CALLBACK_PORT}: {exc}")
+
+
+def _normalize_callback_url(url: str) -> str:
+    url = (url or "").strip()
+    if "://" not in url:
+        url = f"https://{url}"
+    if url.endswith("/"):
+        url = url[:-1]
+    if not url.endswith("/codex/callback"):
+        url = f"{url}/codex/callback"
+    return url
+
+
+def _cloud_callback_url() -> str:
+    env_url = os.environ.get("MCP_CALLBACK_URL", "").strip()
+    if env_url:
+        return _normalize_callback_url(env_url)
+    return "https://dove-causal-reliably.ngrok-free.app/codex/callback"
+
+
+def _trigger_codex_cloud(job_id: str, intent: str, subtask: str) -> None:
+    env_id = os.environ.get("MCP_CODEX_ENV_ID", "").strip()
+    callback_url = _cloud_callback_url()
+    token = os.environ.get("MCP_TOKEN", "")
+    cloud_dir = _job_dir(job_id) / "cloud"
+    outbox_dir = cloud_dir / "outbox"
+    cloud_dir.mkdir(parents=True, exist_ok=True)
+    outbox_dir.mkdir(parents=True, exist_ok=True)
+
+    _, ththesis = get_roots()
+    prompt = (
+        "ROLE: Codex Cloud subtask\n"
+        f"JOB_ID: {job_id}\n"
+        f"SUBTASK: {subtask}\n"
+        f"INTENT: {intent}\n\n"
+        "TASK:\n"
+        "Complete the subtask and POST results to the callback URL.\n\n"
+        "CALLBACK:\n"
+        f"- URL: {callback_url}\n"
+        f"- Header: X-MCP-TOKEN: {token}\n"
+        '- Body JSON: {"job_id":"...","subtask":"...","status":"success","content":{"summary":"...","details":"...","artifacts":["..."]}}\n'
+    )
+
+    out_path = outbox_dir / f"{subtask}_request.json"
+    write_text(
+        out_path,
+        json.dumps(
+            {
+                "job_id": job_id,
+                "intent": intent,
+                "subtask": subtask,
+                "callback_url": callback_url,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+    )
+    _append_artifact(job_id, "logs", out_path)
+
+    task_name = (
+        "risk_deception_analysis"
+        if subtask == "risk_analysis"
+        else "next_step_planning"
+    )
+    planned_args = ["--env", env_id if env_id else "<MCP_CODEX_ENV_ID>", prompt]
+    _update_execution_task(
+        job_id,
+        task_name,
+        {"command": "codex cloud exec", "args": planned_args},
+    )
+
+    if not env_id:
+        err_path = outbox_dir / f"{subtask}_error.txt"
+        write_text(err_path, "Missing MCP_CODEX_ENV_ID for codex cloud exec.\n")
+        _append_artifact(job_id, "logs", err_path)
+        _update_execution_task(job_id, task_name, {"returncode": 1})
+        return
+
+    cmd = ["codex", "cloud", "exec", "--env", env_id, prompt]
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(ththesis),
+            capture_output=True,
+            text=True,
+            timeout=3600,
+        )
+        stdout_path = cloud_dir / f"{subtask}_stdout.log"
+        stderr_path = cloud_dir / f"{subtask}_stderr.log"
+        write_text(stdout_path, proc.stdout or "")
+        write_text(stderr_path, proc.stderr or "")
+        _append_artifact(job_id, "logs", stdout_path)
+        _append_artifact(job_id, "logs", stderr_path)
+        _update_execution_task(job_id, task_name, {"returncode": proc.returncode})
+    except Exception as exc:
+        err_path = cloud_dir / f"{subtask}_exec_error.txt"
+        write_text(err_path, f"{exc}\n")
+        _append_artifact(job_id, "logs", err_path)
+        _update_execution_task(job_id, task_name, {"returncode": 1})
+
+
 def tool_get_state_next_state(args: Dict[str, Any]) -> Dict[str, Any]:
     """
     Return the 'Next State (Tentative)' section from Thesis/00_State/state.md.
@@ -366,7 +1031,9 @@ def tool_get_state_next_state(args: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # ----------- Codex Cloud Prompt Tools (C) -----------
-def tool_generate_codex_cloud_state_check_prompt(args: Dict[str, Any]) -> Dict[str, Any]:
+def tool_generate_codex_cloud_state_check_prompt(
+    args: Dict[str, Any],
+) -> Dict[str, Any]:
     """
     Generate a Codex Cloud prompt for senior-researcher state sanity check.
     Reads Thesis/00_State/state.md.
@@ -438,7 +1105,9 @@ def tool_generate_codex_cloud_state_check_prompt(args: Dict[str, Any]) -> Dict[s
     }
 
 
-def tool_generate_codex_cloud_backlog_exec_prompt(args: Dict[str, Any]) -> Dict[str, Any]:
+def tool_generate_codex_cloud_backlog_exec_prompt(
+    args: Dict[str, Any],
+) -> Dict[str, Any]:
     """
     Generate a Codex Cloud prompt to execute a backlog experiment.
     Reads Thesis/00_State/backlog.md only for path reference (does not return content).
@@ -851,38 +1520,118 @@ def tool_summarize_results(args: Dict[str, Any]) -> Dict[str, Any]:
 
 # ----------------- MCP tools registry -----------------
 TOOLS = [
-    {
-        "name": "load_workspace_state",
-        "description": "Read Thesis/00_State/* and Thesis/Directory-Structure.md",
-        "inputSchema": {"type": "object", "properties": {}},
-    },
-    {
-        "name": "load_shorthand_rules",
-        "description": "Read Thesis/00_State/shorthand.md",
-        "inputSchema": {"type": "object", "properties": {}},
-    },
-    {
-        "name": "append_mcp_log",
-        "description": "Append to Thesis/90_MCPLogs/YYYY-MM-DD.md",
-        "inputSchema": {
+    types.Tool(
+        name="run_intent",
+        description=(
+            "PRIMARY ENTRYPOINT: execute a high-level research intent. This tool "
+            "creates a job, schedules CLI/Cloud work, and returns a job_id for polling. "
+            "Do not provide manual instructions or paste code; always use this tool."
+        ),
+        inputSchema={
+            "type": "object",
+            "properties": {
+                "intent": {"type": "string"},
+                "job_type": {"type": "string"},
+                "cli_task": {"type": "string"},
+                "cli_args": {"type": "array", "items": {"type": "string"}},
+                "start_cloud": {"type": "boolean"},
+            },
+            "required": ["intent"],
+        },
+    ),
+    types.Tool(
+        name="create_job",
+        description="Fallback only. Create a research job (no execution yet) and return its workspace + callback URL",
+        inputSchema={
+            "type": "object",
+            "properties": {
+                "intent": {"type": "string"},
+                "job_type": {"type": "string"},
+            },
+            "required": ["intent"],
+        },
+    ),
+    types.Tool(
+        name="submit_job",
+        description="Fallback only. Submit a job to run CLI + Codex Cloud subtasks asynchronously",
+        inputSchema={
+            "type": "object",
+            "properties": {
+                "job_id": {"type": "string"},
+                "cli_task": {"type": "string"},
+                "cli_args": {"type": "array", "items": {"type": "string"}},
+                "start_cloud": {"type": "boolean"},
+            },
+            "required": ["job_id"],
+        },
+    ),
+    types.Tool(
+        name="get_job",
+        description="Get current job payload and status without blocking (use after run_intent)",
+        inputSchema={
+            "type": "object",
+            "properties": {"job_id": {"type": "string"}},
+            "required": ["job_id"],
+        },
+    ),
+    types.Tool(
+        name="job_create",
+        description="Alias for create_job (backward compatibility)",
+        inputSchema={
+            "type": "object",
+            "properties": {
+                "intent": {"type": "string"},
+                "job_type": {"type": "string"},
+            },
+            "required": ["intent"],
+        },
+    ),
+    types.Tool(
+        name="job_get",
+        description="Alias for get_job (backward compatibility)",
+        inputSchema={
+            "type": "object",
+            "properties": {"job_id": {"type": "string"}},
+            "required": ["job_id"],
+        },
+    ),
+    types.Tool(
+        name="job_list",
+        description="List known jobs and their statuses",
+        inputSchema={"type": "object", "properties": {}},
+    ),
+    types.Tool(
+        name="load_workspace_state",
+        description="INTERNAL ONLY: Read Thesis/00_State/* and Thesis/Directory-Structure.md",
+        inputSchema={"type": "object", "properties": {}},
+    ),
+    types.Tool(
+        name="load_shorthand_rules",
+        description="INTERNAL ONLY: Read Thesis/00_State/shorthand.md",
+        inputSchema={"type": "object", "properties": {}},
+    ),
+    types.Tool(
+        name="append_mcp_log",
+        description="INTERNAL ONLY: Append to Thesis/90_MCPLogs/YYYY-MM-DD.md",
+        inputSchema={
             "type": "object",
             "properties": {"date": {"type": "string"}, "content": {"type": "string"}},
             "required": ["content"],
         },
-    },
-    {
-        "name": "append_daily_notes",
-        "description": "Append raw draft thoughts to Thesis/DailyNotes.md",
-        "inputSchema": {
+    ),
+    types.Tool(
+        name="append_daily_notes",
+        description="INTERNAL ONLY: Append raw draft thoughts to Thesis/DailyNotes.md",
+        inputSchema={
             "type": "object",
             "properties": {"content": {"type": "string"}},
             "required": ["content"],
         },
-    },
-    {
-        "name": "append_thesis_kanban_conversation",
-        "description": "Append an AI conversation entry to Thesis Kanban.md under a lane heading (absolute path allowed)",
-        "inputSchema": {
+    ),
+    types.Tool(
+        name="append_thesis_kanban_conversation",
+        description="INTERNAL ONLY: Append an AI conversation entry to Thesis Kanban.md under a lane heading (absolute path allowed)",
+        inputSchema={
             "type": "object",
             "properties": {
                 "path": {"type": "string"},
@@ -895,11 +1644,11 @@ TOOLS = [
             },
             "required": ["lane", "title"],
         },
-    },
-    {
-        "name": "propose_research_phase_note",
-        "description": "Propose (or approved-write) a formal note under Thesis/20_Research_Phase/",
-        "inputSchema": {
+    ),
+    types.Tool(
+        name="propose_research_phase_note",
+        description="INTERNAL ONLY: Propose (or approved-write) a formal note under Thesis/20_Research_Phase/",
+        inputSchema={
             "type": "object",
             "properties": {
                 "title": {"type": "string"},
@@ -911,25 +1660,66 @@ TOOLS = [
                 "approval": {"type": "string"},
             },
         },
-    },
-    {
-        "name": "propose_state_update",
-        "description": "Propose patches (diffs) for state/decisions/backlog",
-        "inputSchema": {
+    ),
+    types.Tool(
+        name="propose_state_update",
+        description="INTERNAL ONLY: Propose patches (diffs) for state/decisions/backlog",
+        inputSchema={
             "type": "object",
-            "properties": {"proposals": {"type": "array"}},
+            "properties": {
+                "proposals": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "file": {"type": "string"},
+                            "append": {"type": "string"},
+                            "section_title": {"type": "string"},
+                            "replace_content": {"type": "string"},
+                            "rationale": {"type": "string"},
+                            "confidence": {"type": "number"},
+                        },
+                        "required": ["file"],
+                    },
+                    "description": "List of proposal objects for state/decisions/backlog updates",
+                }
+            },
             "required": ["proposals"],
         },
-    },
-    {
-        "name": "get_state_next_state",
-        "description": "Return the 'Next State (Tentative)' section from Thesis/00_State/state.md",
-        "inputSchema": {"type": "object", "properties": {}},
-    },
-    {
-        "name": "generate_codex_cloud_state_check_prompt",
-        "description": "Generate a ready-to-paste Codex Cloud prompt for senior-researcher state sanity check (uses Thesis/00_State/state.md)",
-        "inputSchema": {
+    ),
+    types.Tool(
+        name="apply_state_update",
+        description="INTERNAL ONLY: Apply state/decisions/backlog updates (requires approval == '定案')",
+        inputSchema={
+            "type": "object",
+            "properties": {
+                "approval": {"type": "string"},
+                "proposals": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "file": {"type": "string"},
+                            "append": {"type": "string"},
+                            "section_title": {"type": "string"},
+                            "replace_content": {"type": "string"},
+                        },
+                        "required": ["file"],
+                    },
+                },
+            },
+            "required": ["approval", "proposals"],
+        },
+    ),
+    types.Tool(
+        name="get_state_next_state",
+        description="INTERNAL ONLY: Return the 'Next State (Tentative)' section from Thesis/00_State/state.md",
+        inputSchema={"type": "object", "properties": {}},
+    ),
+    types.Tool(
+        name="generate_codex_cloud_state_check_prompt",
+        description="INTERNAL ONLY: Generate a ready-to-paste Codex Cloud prompt for senior-researcher state sanity check (uses Thesis/00_State/state.md)",
+        inputSchema={
             "type": "object",
             "properties": {
                 "research_background": {"type": "string"},
@@ -938,11 +1728,11 @@ TOOLS = [
                 "extra_context": {"type": "string"},
             },
         },
-    },
-    {
-        "name": "generate_codex_cloud_backlog_exec_prompt",
-        "description": "Generate a ready-to-paste Codex Cloud prompt to execute a backlog experiment",
-        "inputSchema": {
+    ),
+    types.Tool(
+        name="generate_codex_cloud_backlog_exec_prompt",
+        description="INTERNAL ONLY: Generate a ready-to-paste Codex Cloud prompt to execute a backlog experiment",
+        inputSchema={
             "type": "object",
             "properties": {
                 "backlog_item": {"type": "string"},
@@ -955,11 +1745,11 @@ TOOLS = [
             },
             "required": ["backlog_item"],
         },
-    },
-    {
-        "name": "academic_search",
-        "description": "Search academic sources (IEEE/ACM/Springer/Elsevier/Wiley/arXiv/Nature/Science) via Crossref+arXiv, strict filtering",
-        "inputSchema": {
+    ),
+    types.Tool(
+        name="academic_search",
+        description="INTERNAL ONLY: Search academic sources (IEEE/ACM/Springer/Elsevier/Wiley/arXiv/Nature/Science) via Crossref+arXiv, strict filtering",
+        inputSchema={
             "type": "object",
             "properties": {
                 "query": {"type": "string"},
@@ -967,29 +1757,29 @@ TOOLS = [
             },
             "required": ["query"],
         },
-    },
-    {
-        "name": "academic_fetch",
-        "description": "Fetch content from whitelisted academic domains only",
-        "inputSchema": {
+    ),
+    types.Tool(
+        name="academic_fetch",
+        description="INTERNAL ONLY: Fetch content from whitelisted academic domains only",
+        inputSchema={
             "type": "object",
             "properties": {"url": {"type": "string"}},
             "required": ["url"],
         },
-    },
-    {
-        "name": "code_read",
-        "description": "Read THThesis files (src/scripts/configs)",
-        "inputSchema": {
+    ),
+    types.Tool(
+        name="code_read",
+        description="INTERNAL ONLY: Read THThesis files (src/scripts/configs)",
+        inputSchema={
             "type": "object",
             "properties": {"path": {"type": "string"}},
             "required": ["path"],
         },
-    },
-    {
-        "name": "code_edit_propose",
-        "description": "Produce unified diff for a proposed edit (no write)",
-        "inputSchema": {
+    ),
+    types.Tool(
+        name="code_edit_propose",
+        description="INTERNAL ONLY: Produce unified diff for a proposed edit (no write)",
+        inputSchema={
             "type": "object",
             "properties": {
                 "path": {"type": "string"},
@@ -997,11 +1787,11 @@ TOOLS = [
             },
             "required": ["path", "new_content"],
         },
-    },
-    {
-        "name": "code_edit_commit",
-        "description": "Commit an edit (requires approval='APPROVE_CODE_EDIT')",
-        "inputSchema": {
+    ),
+    types.Tool(
+        name="code_edit_commit",
+        description="INTERNAL ONLY: Commit an edit (requires approval='APPROVE_CODE_EDIT')",
+        inputSchema={
             "type": "object",
             "properties": {
                 "path": {"type": "string"},
@@ -1010,11 +1800,11 @@ TOOLS = [
             },
             "required": ["path", "new_content", "approval"],
         },
-    },
-    {
-        "name": "run_task",
-        "description": "Run whitelisted THThesis/scripts tasks",
-        "inputSchema": {
+    ),
+    types.Tool(
+        name="run_task",
+        description="INTERNAL ONLY: Run whitelisted THThesis/scripts tasks",
+        inputSchema={
             "type": "object",
             "properties": {
                 "task": {"type": "string"},
@@ -1023,16 +1813,123 @@ TOOLS = [
             },
             "required": ["task"],
         },
-    },
-    {
-        "name": "summarize_results",
-        "description": "List recent artifacts in THThesis/results",
-        "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}}},
-    },
+    ),
+    types.Tool(
+        name="summarize_results",
+        description="INTERNAL ONLY: List recent artifacts in THThesis/results",
+        inputSchema={"type": "object", "properties": {"path": {"type": "string"}}},
+    ),
 ]
 
 
 def handle_tools_call(name: str, args: Dict[str, Any]) -> Any:
+    if name == "run_intent":
+        intent = (args.get("intent") or "").strip()
+        if not intent:
+            raise ValueError("Missing intent")
+        job_type = (args.get("job_type") or "auto").strip()
+        if job_type == "auto":
+            job_type = _infer_job_type(intent)
+        if job_type not in JOB_TYPES:
+            raise ValueError(f"job_type must be one of: {sorted(JOB_TYPES)} or 'auto'")
+        job = create_job(intent, job_type, None, [])
+        submit_args = {
+            "job_id": job["job_id"],
+            "cli_task": (args.get("cli_task") or "").strip() or None,
+            "cli_args": args.get("cli_args") or [],
+            "start_cloud": bool(args.get("start_cloud", True)),
+        }
+        handle_tools_call("submit_job", submit_args)
+        payload = job_payload(job)
+        payload["note"] = "Job started. Use get_job to poll for incremental updates."
+        return payload
+    if name in ("create_job", "job_create"):
+        intent = (args.get("intent") or "").strip()
+        if not intent:
+            raise ValueError("Missing intent")
+        job_type = (args.get("job_type") or "experiment").strip()
+        if job_type not in JOB_TYPES:
+            raise ValueError(f"job_type must be one of: {sorted(JOB_TYPES)}")
+        job = create_job(intent, job_type, None, [])
+        return {
+            "job_id": job["job_id"],
+            "workspace": job["workspace"],
+            "manifest_path": job["manifest_path"],
+            "callback_url": _cloud_callback_url(),
+            "current_state": job["status"],
+            "policy": "Use run_intent when possible. Do not provide manual steps or paste code.",
+        }
+    if name == "submit_job":
+        job_id = (args.get("job_id") or "").strip()
+        if not job_id:
+            raise ValueError("Missing job_id")
+        cli_task = (args.get("cli_task") or "").strip() or None
+        cli_args = args.get("cli_args") or []
+        if not isinstance(cli_args, list):
+            raise ValueError("cli_args must be array of strings")
+        start_cloud = bool(args.get("start_cloud", True))
+        with JOBS_LOCK:
+            job = JOBS.get(job_id)
+        if not job:
+            raise ValueError("Unknown job_id")
+        EXECUTOR.submit(_run_cli_task, job_id, cli_task, [str(a) for a in cli_args])
+        if start_cloud:
+            _append_execution_task(
+                job_id,
+                {
+                    "type": "codex_cloud",
+                    "name": "risk_deception_analysis",
+                    "command": "codex_cloud",
+                    "args": [job["intent"]],
+                    "returncode": None,
+                },
+            )
+            _append_execution_task(
+                job_id,
+                {
+                    "type": "codex_cloud",
+                    "name": "next_step_planning",
+                    "command": "codex_cloud",
+                    "args": [job["intent"]],
+                    "returncode": None,
+                },
+            )
+            EXECUTOR.submit(
+                _trigger_codex_cloud, job_id, job["intent"], "risk_analysis"
+            )
+            EXECUTOR.submit(
+                _trigger_codex_cloud, job_id, job["intent"], "next_step_planning"
+            )
+        else:
+            with JOBS_LOCK:
+                job = JOBS.get(job_id)
+                if job:
+                    job["task_flags"].update({"analysis_done", "planning_done"})
+                    _write_manifest(job)
+        return {"job_id": job_id, "state": "running"}
+    if name in ("get_job", "job_get"):
+        job_id = (args.get("job_id") or "").strip()
+        if not job_id:
+            raise ValueError("Missing job_id")
+        with JOBS_LOCK:
+            job = JOBS.get(job_id)
+        if not job:
+            raise ValueError("Unknown job_id")
+        return job_payload(job)
+    if name == "job_list":
+        with JOBS_LOCK:
+            return {
+                "jobs": [
+                    {
+                        "job_id": job["job_id"],
+                        "intent": job["intent"],
+                        "status": job["status"],
+                        "created_at": job["created_at"],
+                        "workspace": job["workspace"],
+                    }
+                    for job in JOBS.values()
+                ]
+            }
     if name == "load_workspace_state":
         return tool_load_workspace_state(args)
     if name == "load_shorthand_rules":
@@ -1047,6 +1944,8 @@ def handle_tools_call(name: str, args: Dict[str, Any]) -> Any:
         return tool_propose_research_phase_note(args)
     if name == "propose_state_update":
         return tool_propose_state_update(args)
+    if name == "apply_state_update":
+        return tool_apply_state_update(args)
     if name == "get_state_next_state":
         return tool_get_state_next_state(args)
     if name == "generate_codex_cloud_state_check_prompt":
@@ -1070,8 +1969,39 @@ def handle_tools_call(name: str, args: Dict[str, Any]) -> Any:
     raise ValueError(f"Unknown tool: {name}")
 
 
+server = Server(SERVER_NAME, version=SERVER_VERSION)
+
+
+@server.list_tools()
+async def list_tools() -> List[types.Tool]:
+    return TOOLS
+
+
+@server.call_tool()
+async def call_tool(name: str, arguments: Dict[str, Any] | None):
+    args = arguments or {}
+    return handle_tools_call(name, args)
+
+
+async def run_server():
+    # MCP SDK stdio transport replaces the custom JSON-RPC loop and advertises
+    # the official protocol version supported by the SDK.
+    start_callback_server()
+    if os.environ.get("MCP_SELFTEST_ON_START", "").strip() == "1":
+        _selftest_create_job_and_callback()
+    async with stdio_server() as (read_stream, write_stream):
+        await server.run(
+            read_stream,
+            write_stream,
+            server.create_initialization_options(
+                notification_options=NotificationOptions(),
+                experimental_capabilities={},
+            ),
+        )
+
+
 def main():
-    # Redirect stderr to a log file to avoid polluting JSON-RPC streams.
+    # Redirect stderr to a log file to avoid polluting stdio MCP streams.
     try:
         base = os.environ.get("MCP_THTHESIS_DIR") or os.getcwd()
         log_path = pathlib.Path(base) / ".codex" / "mcp_server.log"
@@ -1079,67 +2009,7 @@ def main():
         sys.stderr = open(log_path, "a", encoding="utf-8")
     except Exception:
         pass
-    while True:
-        msg = read_json_line()
-        if msg is None:
-            continue
-        try:
-            method = msg.get("method")
-            id_ = msg.get("id")
-            params = msg.get("params") or {}
-            is_notification = id_ is None
-
-            if method == "initialize":
-                result = {
-                    "protocolVersion": PROTOCOL_VERSION,
-                    "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
-                    "capabilities": {"tools": {}},
-                }
-                write_json(rpc_result(id_, result))
-
-            elif method in ("initialized", "notifications/initialized"):
-                # Notification per MCP handshake; no response expected.
-                if not is_notification:
-                    write_json(rpc_result(id_, {"ok": True}))
-
-            elif method == "tools/list":
-                write_json(rpc_result(id_, {"tools": TOOLS}))
-
-            elif method == "tools/call":
-                name = params.get("name")
-                args = params.get("arguments") or {}
-                res = handle_tools_call(name, args)
-                write_json(
-                    rpc_result(
-                        id_,
-                        {
-                            "content": [
-                                {
-                                    "type": "text",
-                                    "text": json.dumps(res, ensure_ascii=False),
-                                }
-                            ]
-                        },
-                    )
-                )
-
-            elif method in ("shutdown", "exit"):
-                if not is_notification:
-                    write_json(rpc_result(id_, {"ok": True}))
-                if method == "exit":
-                    break
-
-            else:
-                if not is_notification:
-                    write_json(rpc_error(id_, -32601, f"Method not found: {method}"))
-
-        except Exception as e:
-            _eprint("Error:", str(e))
-            _eprint(traceback.format_exc())
-            if msg.get("id") is not None:
-                write_json(
-                    rpc_error(msg.get("id"), -32000, "Server error", {"exception": str(e)})
-                )
+    anyio.run(run_server)
 
 
 if __name__ == "__main__":
