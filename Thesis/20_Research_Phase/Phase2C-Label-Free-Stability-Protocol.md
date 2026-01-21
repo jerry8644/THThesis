@@ -95,6 +95,17 @@ Source: `results/phase2C_completeness/phase2C_completeness_summary.json` (real, 
 - Axis Y: Δm1_cv **-0.0081**, Δm1_iqr/median **+0.0015**, Δm2_within_record_l1 **+0.0046**, Δcross_speed_ratio **+0.4206**.
 - Axis Z: Δm1_cv **+0.0078**, Δm1_iqr/median **-0.0187**, Δm2_within_record_l1 **+0.0051**, Δcross_speed_ratio **+0.1335**.
 
+**Baseline snapshot (sep0.15_seg10, real):** magnitude m1_cv 0.503, m1_iqr/median 0.803, m2_within_record_l1 0.203, m2_jsd_mean 0.0119, cross_speed_ratio 1.115.
+
+**Axis comparison at baseline (sep0.15_seg10, real):**
+- Axis X: m1_cv 0.492, m1_iqr/median 0.729, m2_within_record_l1 0.223, cross_speed_ratio 0.057.
+- Axis Y: m1_cv 0.498, m1_iqr/median 0.817, m2_within_record_l1 0.204, cross_speed_ratio 1.128.
+- Axis Z: m1_cv 0.511, m1_iqr/median 0.792, m2_within_record_l1 0.226, cross_speed_ratio 0.951.
+
+**Control snapshot (sep0.15_seg10, magnitude):**
+- Shuffled: m1_cv 0.576, m1_iqr/median 0.978, m2_within_record_l1 0.205, m2_jsd_mean 0.011, cross_speed_ratio 0.299, autocorr_lag_var 2.13.
+- Random: m1_cv 1.167, m1_iqr/median 1.558, m2_within_record_l1 0.247, m2_jsd_mean 0.026, cross_speed_ratio 0.265, autocorr_lag_var 0.00.
+
 **Control means (all settings, averaged):**
 - **Shuffled:** m1_cv 0.566, m1_iqr/median 0.933, m2_within_record_l1 0.196, m2_jsd_mean 0.012, cross_speed_ratio 0.579.
 - **Random:** m1_cv 1.144, m1_iqr/median 1.572, m2_within_record_l1 0.265, m2_jsd_mean 0.029, cross_speed_ratio 0.731.

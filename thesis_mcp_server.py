@@ -186,6 +186,39 @@ def _cloud_task_name(subtask: str) -> str:
     return subtask or "codex_cloud"
 
 
+def _normalize_cloud_subtasks(value: Any) -> List[str]:
+    if value is None:
+        return ["risk_analysis"]
+    if isinstance(value, str):
+        raw_items = [v.strip() for v in value.replace(";", ",").split(",")]
+    elif isinstance(value, list):
+        raw_items = [str(v).strip() for v in value]
+    else:
+        raise ValueError("cloud_subtasks must be a list or comma-delimited string")
+
+    normalized: List[str] = []
+    for item in raw_items:
+        if not item:
+            continue
+        lowered = item.lower()
+        if lowered in ("risk_analysis", "risk_deception_analysis", "analysis"):
+            normalized.append("risk_analysis")
+        elif lowered in ("next_step_planning", "planning"):
+            normalized.append("next_step_planning")
+        else:
+            raise ValueError(f"Unknown cloud subtask: {item}")
+    if not normalized:
+        return ["risk_analysis"]
+    seen: set[str] = set()
+    deduped: List[str] = []
+    for item in normalized:
+        if item in seen:
+            continue
+        seen.add(item)
+        deduped.append(item)
+    return deduped
+
+
 def _run_codex_cloud(args: List[str], timeout: int) -> Tuple[int, str, str]:
     _, ththesis = get_roots()
     cmd = ["codex", "cloud"] + args
@@ -675,7 +708,13 @@ def _finalize_job_if_ready(job_id: str) -> None:
             return
         if job.get("terminal_error"):
             return
-        required = {"cli_done", "analysis_done", "planning_done"}
+        required = {"cli_done"}
+        for task in job.get("execution_tasks", []):
+            if task.get("type") != "codex_cloud":
+                continue
+            flag = _cloud_task_flag(task.get("name") or "")
+            if flag:
+                required.add(flag)
         if required.issubset(job["task_flags"]):
             job["status"] = "decision_payload_complete"
             job["finished_at"] = _now_iso()
@@ -1056,12 +1095,34 @@ def _write_monitor_md_snapshot() -> None:
         if p.is_file() and p.suffix.lower() in {".json", ".txt"} and not p.name.startswith(".")
     ]
 
+    tag_pattern = re.compile(r"(#mcpserver|#codexcli|#codexcloud)", re.IGNORECASE)
+
+    def _canonical_tag(tag: str) -> str:
+        tag = (tag or "").strip()
+        if not tag:
+            return ""
+        tag_lower = tag.lower()
+        if tag_lower == "#mcpserver":
+            return "#MCPServer"
+        if tag_lower == "#codexcli":
+            return "#CodexCli"
+        if tag_lower == "#codexcloud":
+            return "#CodexCloud"
+        return tag
+
+    def _select_preferred_tag(tags: List[str]) -> str:
+        preferred = ["#codexcloud", "#codexcli", "#mcpserver"]
+        for candidate in preferred:
+            if candidate in tags:
+                return _canonical_tag(candidate)
+        return ""
+
     def _job_run_tag(job: Dict[str, Any]) -> str:
         if _job_has_task_type(job, "codex_cloud"):
-            return "#codexcloud"
+            return "#CodexCloud"
         if _job_has_task_type(job, "cli"):
-            return "#codexcli"
-        return ""
+            return "#CodexCli"
+        return "#MCPServer"
 
     def _payload_artifacts(job: Dict[str, Any]) -> List[str]:
         artifacts = job.get("decision_payload", {}).get("artifacts")
@@ -1103,14 +1164,34 @@ def _write_monitor_md_snapshot() -> None:
         return str(dir_path.resolve())
 
     def _format_output_link(path_str: str) -> str | None:
+        path_str = _strip_results_markdown(path_str)
         path = pathlib.Path(path_str)
+        results_root = _results_root().resolve()
+        if not path.is_absolute():
+            path = (results_root / path).resolve()
+        else:
+            try:
+                rel_to_ththesis = path.relative_to(ththesis)
+            except ValueError:
+                rel_to_ththesis = None
+            if rel_to_ththesis is not None:
+                candidate = (results_root / rel_to_ththesis).resolve()
+                if candidate.exists():
+                    path = candidate
+
+        def _display_path(path_obj: pathlib.Path) -> pathlib.Path:
+            try:
+                return path_obj.relative_to(results_root)
+            except ValueError:
+                return path_obj
+
         if path.suffix.lower() == ".json":
             # Avoid JSON in Kanban; link to parent folder instead.
-            parent = path.parent
+            parent = _display_path(path.parent)
             return f"[results]({parent})"
         if path.suffix.lower() == ".md":
-            return f"[results]({path})"
-        return f"[results]({path})"
+            return f"[results]({_display_path(path)})"
+        return f"[results]({_display_path(path)})"
 
     def _infer_outputs_from_intent(intent: str) -> List[str]:
         text = (intent or "").lower()
@@ -1128,6 +1209,17 @@ def _write_monitor_md_snapshot() -> None:
             if candidate.exists():
                 outputs.append(str(candidate))
         return outputs
+
+    def _extract_results_paths_from_intent(intent: str) -> List[str]:
+        if not intent:
+            return []
+        matches = re.findall(r"(results/[A-Za-z0-9_./-]+)", intent)
+        cleaned: List[str] = []
+        for match in matches:
+            value = match.rstrip(").,;:")
+            if value and value not in cleaned:
+                cleaned.append(value)
+        return cleaned
 
     def _job_output_links(job: Dict[str, Any]) -> List[str]:
         # Prefer explicit artifacts from decision payload.
@@ -1154,7 +1246,30 @@ def _write_monitor_md_snapshot() -> None:
                     if picked:
                         return [picked]
 
+        job_id = str(job.get("job_id") or "").strip()
+        if job_id:
+            job_root = _results_root() / job_id
+            for candidate in (job_root / "cloud", job_root / "cli", job_root):
+                picked = _pick_output_from_dir(candidate)
+                if picked:
+                    return [picked]
+
         outputs = _infer_outputs_from_intent(job.get("intent", ""))
+        intent_paths = _extract_results_paths_from_intent(job.get("intent", ""))
+        if intent_paths:
+            for path_str in intent_paths:
+                candidate = _normalize_output_path(path_str)
+                if candidate.exists():
+                    outputs.append(str(candidate))
+        if outputs:
+            seen: set[str] = set()
+            deduped: List[str] = []
+            for item in outputs:
+                if item in seen:
+                    continue
+                seen.add(item)
+                deduped.append(item)
+            return deduped
         return outputs
 
     def format_active_item(job: Dict[str, Any]) -> str:
@@ -1238,6 +1353,26 @@ def _write_monitor_md_snapshot() -> None:
             return None
         return head, tail
 
+    def _extract_run_tag(line: str) -> str:
+        tags = [tag.lower() for tag in tag_pattern.findall(line)]
+        return _select_preferred_tag(tags)
+
+    def _normalize_run_tag(line: str, override_tag: str = "") -> str:
+        parts = _split_results_section(line)
+        if parts:
+            head, tail = parts
+        else:
+            head, tail = line, ""
+        tags = [tag.lower() for tag in tag_pattern.findall(head)]
+        chosen = _canonical_tag(override_tag) if override_tag else _select_preferred_tag(tags)
+        head_clean = tag_pattern.sub("", head)
+        head_clean = re.sub(r"\s{2,}", " ", head_clean).strip()
+        if chosen:
+            head_clean = f"{head_clean} {chosen}".rstrip()
+        if tail:
+            return head_clean + " results: " + tail
+        return head_clean
+
     def _extract_links_from_line(line: str) -> List[str]:
         parts = _split_results_section(line)
         if not parts:
@@ -1303,10 +1438,11 @@ def _write_monitor_md_snapshot() -> None:
                     if _extract_line_title(line) == title:
                         new_links = _extract_links_from_line(item)
                         updated = _append_links(line, new_links)
+                        updated = _normalize_run_tag(updated, _extract_run_tag(item))
                         lines_in[i] = updated
                         break
                 continue
-            new_items.append(item)
+            new_items.append(_normalize_run_tag(item, _extract_run_tag(item)))
             if title:
                 existing_titles.add(title)
         if new_items and not append_only_existing:
@@ -1332,6 +1468,11 @@ def _write_monitor_md_snapshot() -> None:
     for idx, line in enumerate(lines):
         if " results: " in line:
             lines[idx] = _normalize_results_line(line)
+
+    # Normalize run tags to a single canonical tag per line.
+    for idx, line in enumerate(lines):
+        if tag_pattern.search(line):
+            lines[idx] = _normalize_run_tag(line)
 
     if "%% kanban:settings" not in "\n".join(lines):
         lines.extend(
@@ -1438,6 +1579,7 @@ def _process_inbox_file(path: pathlib.Path) -> None:
         if not isinstance(cli_args, list):
             raise ValueError("cli_args must be array of strings")
         start_cloud = _parse_bool(payload.get("start_cloud", True), default=True)
+        cloud_subtasks = payload.get("cloud_subtasks")
 
         job = create_job(intent, job_type, None, [], source="inbox")
         submit_args = {
@@ -1445,6 +1587,7 @@ def _process_inbox_file(path: pathlib.Path) -> None:
             "cli_task": cli_task,
             "cli_args": cli_args,
             "start_cloud": start_cloud,
+            "cloud_subtasks": cloud_subtasks,
         }
         handle_tools_call("submit_job", submit_args)
         ack = {
@@ -2738,6 +2881,7 @@ TOOLS = [
                 "cli_task": {"type": "string"},
                 "cli_args": {"type": "array", "items": {"type": "string"}},
                 "start_cloud": {"type": "boolean"},
+                "cloud_subtasks": {"type": "array", "items": {"type": "string"}},
             },
             "required": ["intent"],
         },
@@ -2764,6 +2908,7 @@ TOOLS = [
                 "cli_task": {"type": "string"},
                 "cli_args": {"type": "array", "items": {"type": "string"}},
                 "start_cloud": {"type": "boolean"},
+                "cloud_subtasks": {"type": "array", "items": {"type": "string"}},
             },
             "required": ["job_id"],
         },
@@ -3041,6 +3186,7 @@ def handle_tools_call(name: str, args: Dict[str, Any]) -> Any:
             "cli_task": (args.get("cli_task") or "").strip() or None,
             "cli_args": args.get("cli_args") or [],
             "start_cloud": bool(args.get("start_cloud", True)),
+            "cloud_subtasks": args.get("cloud_subtasks"),
         }
         handle_tools_call("submit_job", submit_args)
         payload = job_payload(job)
@@ -3071,43 +3217,40 @@ def handle_tools_call(name: str, args: Dict[str, Any]) -> Any:
         if not isinstance(cli_args, list):
             raise ValueError("cli_args must be array of strings")
         start_cloud = bool(args.get("start_cloud", True))
+        cloud_subtasks = _normalize_cloud_subtasks(args.get("cloud_subtasks"))
         with JOBS_LOCK:
             job = JOBS.get(job_id)
         if not job:
             raise ValueError("Unknown job_id")
+        with JOBS_LOCK:
+            job = JOBS.get(job_id)
+            if job:
+                job["cloud_subtasks"] = cloud_subtasks
+                _write_manifest(job)
         EXECUTOR.submit(_run_cli_task, job_id, cli_task, [str(a) for a in cli_args])
         if start_cloud:
-            _append_execution_task(
-                job_id,
-                {
-                    "type": "codex_cloud",
-                    "name": "risk_deception_analysis",
-                    "command": "codex_cloud",
-                    "args": [job["intent"]],
-                    "returncode": None,
-                },
-            )
-            _append_execution_task(
-                job_id,
-                {
-                    "type": "codex_cloud",
-                    "name": "next_step_planning",
-                    "command": "codex_cloud",
-                    "args": [job["intent"]],
-                    "returncode": None,
-                },
-            )
-            EXECUTOR.submit(
-                _trigger_codex_cloud, job_id, job["intent"], "risk_analysis"
-            )
-            EXECUTOR.submit(
-                _trigger_codex_cloud, job_id, job["intent"], "next_step_planning"
-            )
+            for subtask in cloud_subtasks:
+                _append_execution_task(
+                    job_id,
+                    {
+                        "type": "codex_cloud",
+                        "name": _cloud_task_name(subtask),
+                        "command": "codex_cloud",
+                        "args": [job["intent"]],
+                        "returncode": None,
+                    },
+                )
+                EXECUTOR.submit(_trigger_codex_cloud, job_id, job["intent"], subtask)
         else:
             with JOBS_LOCK:
                 job = JOBS.get(job_id)
                 if job:
-                    job["task_flags"].update({"analysis_done", "planning_done"})
+                    flags = {
+                        _cloud_task_flag(subtask)
+                        for subtask in cloud_subtasks
+                        if _cloud_task_flag(subtask)
+                    }
+                    job["task_flags"].update(flags)
                     _write_manifest(job)
         return {"job_id": job_id, "state": "running"}
     if name in ("get_job", "job_get"):

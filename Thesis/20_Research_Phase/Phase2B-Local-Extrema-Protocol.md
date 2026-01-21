@@ -89,6 +89,10 @@ Source: `results/phase2B_completeness/phase2B_completeness_summary.json` (27 run
 | positive | 0.15 | 0.269 | 0.417 | 0.350 | 0.036 | 0.713 |
 | positive | 0.20 | 0.256 | 0.382 | 0.428 | 0.050 | 1.710 |
 
+**Baseline snapshot (both_sep0.15_seg10):** m1_cv 0.503, m1_iqr/median 0.803, m2_within_record_l1 0.203, m2_jsd_mean 0.0119, cross_speed_ratio 1.115.
+
+**Overall ranges across settings (magnitude-only):** m1_cv 0.240-0.515, m1_iqr/median 0.373-0.834, m2_within_record_l1 0.119-0.485, m2_jsd_mean 0.0055-0.062, cross_speed_ratio 0.523-4.309.
+
 **Control summaries (both_sep0.15_seg10):** `results/phase2B_completeness/phase2B_completeness_controls.json`
 - **Shuffled** mean metrics: m1_cv 0.562, m1_iqr/median 0.975, m2_within_record_l1 0.236, m2_jsd_mean 0.014, peak_rate_cv 0.024.
 - **Randomized** mean metrics: m1_cv 1.069, m1_iqr/median 1.567, m2_within_record_l1 0.278, m2_jsd_mean 0.028, peak_rate_cv 0.026.
