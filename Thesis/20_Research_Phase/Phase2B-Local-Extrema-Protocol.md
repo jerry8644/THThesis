@@ -72,6 +72,31 @@ For each dataset + condition + variant:
 
 Store under: `THThesis/results/phase2b_local_extrema/...`
 
+## Latest completeness run summary (magnitude-only)
+Source: `results/phase2B_completeness/phase2B_completeness_summary.json` (27 runs: polarity ∈ {both, positive, negative}, min separation ∈ {0.10, 0.15, 0.20}, window ∈ {8, 10, 12} seconds).
+
+**Averaged across window sizes (mean metrics):**
+
+| Polarity | Min Sep | m1_cv | m1_iqr/median | m2_within_record_l1 | m2_jsd_mean | Cross-speed ratio |
+| --- | --- | --- | --- | --- | --- | --- |
+| both | 0.10 | 0.515 | 0.804 | 0.139 | 0.007 | 0.707 |
+| both | 0.15 | 0.503 | 0.803 | 0.209 | 0.013 | 1.115 |
+| both | 0.20 | 0.511 | 0.834 | 0.278 | 0.023 | 0.523 |
+| negative | 0.10 | 0.291 | 0.443 | 0.234 | 0.016 | 0.785 |
+| negative | 0.15 | 0.254 | 0.417 | 0.322 | 0.029 | 0.732 |
+| negative | 0.20 | 0.240 | 0.373 | 0.417 | 0.048 | 2.423 |
+| positive | 0.10 | 0.320 | 0.472 | 0.281 | 0.022 | 4.309 |
+| positive | 0.15 | 0.269 | 0.417 | 0.350 | 0.036 | 0.713 |
+| positive | 0.20 | 0.256 | 0.382 | 0.428 | 0.050 | 1.710 |
+
+**Control summaries (both_sep0.15_seg10):** `results/phase2B_completeness/phase2B_completeness_controls.json`
+- **Shuffled** mean metrics: m1_cv 0.562, m1_iqr/median 0.975, m2_within_record_l1 0.236, m2_jsd_mean 0.014, peak_rate_cv 0.024.
+- **Randomized** mean metrics: m1_cv 1.069, m1_iqr/median 1.567, m2_within_record_l1 0.278, m2_jsd_mean 0.028, peak_rate_cv 0.026.
+
+**Interpretation:**
+- Smaller min-separation (0.10) keeps within-record divergence lower, while larger min-separation reduces m1_cv but inflates m2 divergence and often destabilizes cross-speed ratios (notably positive_sep0.10 and negative_sep0.20).
+- With magnitude-only runs, there is no evidence of a single polarity/min-separation setting that dominates across temporal regularity, within-record consistency, and cross-speed stability simultaneously.
+
 ## Success / Stop Criteria
 - **Proceed** if stability metrics improve relative to Phase 1 baseline *and* improvements are robust to sensitivity checks.
 - **Stop** if improvements are inconsistent across conditions or highly sensitive to small parameter changes.
@@ -79,3 +104,6 @@ Store under: `THThesis/results/phase2b_local_extrema/...`
 ## Risk Notes
 - Local extrema may overfit noise without smoothing; this is why smoothing is *optional* and only used for sensitivity.
 - Quantile-based Δt_min could mask true multimodality; report full interval distributions alongside summary metrics.
+
+## Decision update
+Based on the current completeness run, the phase remains **provisional**: results are sensitive to min-separation choices and the magnitude-only setting does not provide a stable winner across all metrics. Additional representation comparisons (using the Phase 2-A axis decision, if justified) are required before advancing to Phase 2-C.

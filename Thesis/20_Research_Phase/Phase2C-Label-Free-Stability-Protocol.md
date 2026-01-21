@@ -86,3 +86,17 @@ Phase 2-C should be **abandoned** if any of the following hold:
 ## Notes
 - Phase 2-C does **not** claim physiological validity or event identity.
 - Phase 2-C is strictly a **stability** protocol; any downstream modeling remains Phase 3.
+
+## Latest completeness run summary
+Source: `results/phase2C_completeness/phase2C_completeness_summary.json` (real, shuffled, and random conditions across sep {0.10, 0.15, 0.20} and window {8, 10, 12}).
+
+**Real-condition averages (axis − magnitude, averaged across settings):**
+- Axis X: Δm1_cv **+0.0035**, Δm1_iqr/median **-0.0597**, Δm2_within_record_l1 **+0.0168**, Δcross_speed_ratio **-0.5235**.
+- Axis Y: Δm1_cv **-0.0081**, Δm1_iqr/median **+0.0015**, Δm2_within_record_l1 **+0.0046**, Δcross_speed_ratio **+0.4206**.
+- Axis Z: Δm1_cv **+0.0078**, Δm1_iqr/median **-0.0187**, Δm2_within_record_l1 **+0.0051**, Δcross_speed_ratio **+0.1335**.
+
+**Control means (all settings, averaged):**
+- **Shuffled:** m1_cv 0.566, m1_iqr/median 0.933, m2_within_record_l1 0.196, m2_jsd_mean 0.012, cross_speed_ratio 0.579.
+- **Random:** m1_cv 1.144, m1_iqr/median 1.572, m2_within_record_l1 0.265, m2_jsd_mean 0.029, cross_speed_ratio 0.731.
+
+**Interpretation:** Axis X reduces cross-speed ratio on average but increases within-record divergence; Axis Y improves m1_cv slightly but does not improve m2; Axis Z is neutral-to-worse on most metrics. Controls remain worse than real data on temporal regularity (m1 metrics), supporting that the stability metrics are sensitive to temporal structure, but no axis shows a clean improvement across all Phase 2-C criteria.

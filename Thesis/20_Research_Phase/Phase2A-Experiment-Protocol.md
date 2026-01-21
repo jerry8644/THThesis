@@ -70,6 +70,14 @@ If a single-axis summary is needed for narrative simplicity:
 - Improvement depends on parameter tuning or selective segmentation.
 - Axis selection is unstable across sessions/conditions.
 
+## Latest completeness run summary (axis sweep)
+Using `results/phase2A_axis_multimetric_sweep/phase2A_multimetric_summary.json`:
+- **Average deltas vs magnitude (axis − magnitude across sep/segment settings):**
+  - Axis X: Δm1_cv **+0.008**, Δm1_iqr/median **-0.073**, Δm2_within_record_l1 **+0.0168**.
+  - Axis Y: Δm1_cv **-0.026**, Δm1_iqr/median **-0.039**, Δm2_within_record_l1 **+0.0046**.
+  - Axis Z: Δm1_cv **+0.020**, Δm1_iqr/median **+0.018**, Δm2_within_record_l1 **+0.0051**.
+- **Interpretation:** Axis Y improves temporal regularity (m1_cv, m1_iqr/median) on average but slightly worsens within-record consistency (m2). Axis X improves m1_iqr/median but degrades m1_cv and m2. Axis Z is neutral-to-worse on most metrics. No single axis currently improves all core criteria simultaneously, so Phase 2-A remains **inconclusive** pending stricter selection criteria or additional runs.
+
 ## Outputs
 - A structured comparison table/summary across axes and magnitude for each criterion.
 - Plots for Δt distributions and consistency metrics with identical formatting across representations.
