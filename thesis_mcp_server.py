@@ -1034,38 +1034,35 @@ def _write_monitor_md_snapshot() -> None:
         if p.is_file() and p.suffix.lower() in {".json", ".txt"} and not p.name.startswith(".")
     ]
 
-    tag_map = {
-        "MCP Server": "#MCPServer",
-        "Codex Cli": "#CodexCli",
-        "Codex Cloud": "#CodexCloud",
-    }
+    def _job_run_tag(job: Dict[str, Any]) -> str:
+        if _job_has_task_type(job, "codex_cloud"):
+            return "#codexcloud"
+        if _job_has_task_type(job, "cli"):
+            return "#codexcli"
+        return ""
 
     def format_active_item(job: Dict[str, Any]) -> str:
         intent = _truncate_text(job.get("intent", ""))
-        return f"- [ ] **{intent or 'job'}**"
+        tag = _job_run_tag(job)
+        line = f"- [ ] **{intent or 'job'}**"
+        if tag:
+            line += f" {tag}"
+        return line
 
     def format_completed_item(job: Dict[str, Any]) -> str:
         intent = _truncate_text(job.get("intent", ""))
-        tags: List[str] = [tag_map["MCP Server"]]
-        if _job_has_task_type(job, "cli"):
-            tags.append(tag_map["Codex Cli"])
-        if _job_has_task_type(job, "codex_cloud"):
-            tags.append(tag_map["Codex Cloud"])
+        tag = _job_run_tag(job)
         line = f"- [x] **{intent or 'job'}**"
-        if tags:
-            line += f" {' '.join(tags)}"
+        if tag:
+            line += f" {tag}"
         return line
 
     def format_error_item(job: Dict[str, Any]) -> str:
         intent = _truncate_text(job.get("intent", ""))
-        tags: List[str] = [tag_map["MCP Server"]]
-        if _job_has_task_type(job, "cli"):
-            tags.append(tag_map["Codex Cli"])
-        if _job_has_task_type(job, "codex_cloud"):
-            tags.append(tag_map["Codex Cloud"])
+        tag = _job_run_tag(job)
         line = f"- [ ] **{intent or 'job'}**"
-        if tags:
-            line += f" {' '.join(tags)}"
+        if tag:
+            line += f" {tag}"
         return line
 
     sections: Dict[str, List[str]] = {"MCP Server": [], "Codex Cli": [], "Codex Cloud": []}
@@ -1077,60 +1074,72 @@ def _write_monitor_md_snapshot() -> None:
         for name in _active_task_names(job, "codex_cloud"):
             sections["Codex Cloud"].append(f"- [ ] **{name}** → {parent}")
 
-    lines = [
-        "---",
-        "kanban-plugin: list",
-        "---",
-        "",
-        "## MCP Server",
-    ]
-    if sections["MCP Server"]:
-        lines.extend(sections["MCP Server"])
-    lines.extend(
-        [
-            "",
-            "## Codex Cli",
-        ]
+    def _extract_titles(lines_in: List[str]) -> set[str]:
+        titles: set[str] = set()
+        for line in lines_in:
+            if not line.lstrip().startswith("- ["):
+                continue
+            m = re.search(r"\\*\\*(.+?)\\*\\*", line)
+            if m:
+                titles.add(m.group(1).strip())
+        return titles
+
+    def _ensure_heading(lines_in: List[str], heading: str) -> int:
+        for i, line in enumerate(lines_in):
+            if line.strip() == heading:
+                return i
+        if lines_in and lines_in[-1].strip():
+            lines_in.append("")
+        lines_in.extend([heading, ""])
+        return len(lines_in) - 2
+
+    def _insert_new_items(lines_in: List[str], heading: str, items: List[str], existing_titles: set[str]) -> None:
+        if not items:
+            return
+        idx = _ensure_heading(lines_in, heading)
+        insert_pos = idx + 1
+        new_items = []
+        for item in items:
+            m = re.search(r"\\*\\*(.+?)\\*\\*", item)
+            title = m.group(1).strip() if m else item
+            if title in existing_titles:
+                continue
+            new_items.append(item)
+            existing_titles.add(title)
+        if new_items:
+            lines_in[insert_pos:insert_pos] = new_items
+
+    if kanban_path.exists():
+        existing = read_text(kanban_path)
+        lines = existing.splitlines()
+    else:
+        lines = ["---", "kanban-plugin: list", "---", ""]
+
+    existing_titles = _extract_titles(lines)
+
+    _insert_new_items(lines, "## MCP Server", sections["MCP Server"], existing_titles)
+    _insert_new_items(lines, "## Codex Cli", sections["Codex Cli"], existing_titles)
+    _insert_new_items(lines, "## Codex Cloud", sections["Codex Cloud"], existing_titles)
+    _insert_new_items(lines, "## Error", [format_error_item(j) for j in error_jobs[:12]], existing_titles)
+    _insert_new_items(
+        lines, "## Completed", [format_completed_item(j) for j in completed_jobs[:12]], existing_titles
     )
-    if sections["Codex Cli"]:
-        lines.extend(sections["Codex Cli"])
-    lines.extend(
-        [
-            "",
-            "## Codex Cloud",
-        ]
-    )
-    if sections["Codex Cloud"]:
-        lines.extend(sections["Codex Cloud"])
-    lines.extend(
-        [
-            "",
-            "## Error",
-        ]
-    )
-    if error_jobs:
-        lines.extend([format_error_item(j) for j in error_jobs[:12]])
-    lines.extend(
-        [
-            "",
-            "## Completed",
-        ]
-    )
-    if completed_jobs:
-        lines.extend([format_completed_item(j) for j in completed_jobs[:12]])
-    lines.extend(
-        [
-            "",
-            "%% kanban:settings",
-            "",
-            "```",
-            '{"kanban-plugin":"board","list-collapse":[false,false,false,false,false]}',
-            "```",
-            "",
-            "%%",
-            "",
-        ]
-    )
+
+    if "%% kanban:settings" not in "\n".join(lines):
+        lines.extend(
+            [
+                "",
+                "%% kanban:settings",
+                "",
+                "```",
+                '{"kanban-plugin":"board","list-collapse":[false,false,false,false,false]}',
+                "```",
+                "",
+                "%%",
+                "",
+            ]
+        )
+
     write_text(kanban_path, "\n".join(lines).rstrip() + "\n")
 
 
@@ -1340,18 +1349,30 @@ def tool_append_thesis_kanban_conversation(args: Dict[str, Any]) -> Dict[str, An
     link = (args.get("link") or "").strip()
     notes = (args.get("notes") or "").strip()
     date = (args.get("date") or "").strip()
+    run_tag = (args.get("run_tag") or "").strip().lower()
 
     if not lane or not title:
         raise ValueError("Missing required fields: lane and title")
 
-    entry = f"- [{'x' if checked else ' '}] **{title}**"
+    # Enforce a single run tag (#codexcli or #codexcloud) and strip legacy tags.
+    tag_pattern = re.compile(r"(#mcpserver|#codexcli|#codexcloud)", re.IGNORECASE)
+    title_clean = tag_pattern.sub("", title).strip()
+    notes_clean = tag_pattern.sub("", notes).strip()
+
+    if run_tag not in {"#codexcli", "#codexcloud"}:
+        raise ValueError("Missing required field: run_tag (#codexcli or #codexcloud)")
+    selected_tag = run_tag
+
+    entry = f"- [{'x' if checked else ' '}] **{title_clean}**"
+    if selected_tag:
+        entry += f" {selected_tag}"
     body_lines: List[str] = []
     if date:
         body_lines.append(date)
     if link:
         body_lines.append(link)
-    if notes:
-        for line in notes.splitlines():
+    if notes_clean:
+        for line in notes_clean.splitlines():
             stripped = line.strip()
             if stripped:
                 body_lines.append(stripped)
