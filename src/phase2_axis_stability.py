@@ -73,6 +73,31 @@ def _load_signal(csv_path: Path, representation: str) -> Tuple[np.ndarray, np.nd
             signal = df[az_col].to_numpy()
         else:
             raise ValueError(f"Unsupported axis representation: {representation}")
+    elif representation.startswith("plane:"):
+        if not (ax_col and ay_col and az_col):
+            raise ValueError("Missing acceleration axis columns for plane representation.")
+        plane = representation.split(":", 1)[1]
+        ax = df[ax_col].to_numpy()
+        ay = df[ay_col].to_numpy()
+        az = df[az_col].to_numpy()
+        if plane == "xy":
+            signal = np.sqrt(ax ** 2 + ay ** 2)
+        elif plane == "xz":
+            signal = np.sqrt(ax ** 2 + az ** 2)
+        elif plane == "yz":
+            signal = np.sqrt(ay ** 2 + az ** 2)
+        else:
+            raise ValueError(f"Unsupported plane representation: {representation}")
+    elif representation == "pca1":
+        if not (ax_col and ay_col and az_col):
+            raise ValueError("Missing acceleration axis columns for pca1 representation.")
+        ax = df[ax_col].to_numpy()
+        ay = df[ay_col].to_numpy()
+        az = df[az_col].to_numpy()
+        mat = np.column_stack([ax, ay, az]).astype(float)
+        mat = mat - np.mean(mat, axis=0, keepdims=True)
+        _, _, vh = np.linalg.svd(mat, full_matrices=False)
+        signal = mat @ vh[0]
     else:
         raise ValueError(f"Unsupported representation: {representation}")
 

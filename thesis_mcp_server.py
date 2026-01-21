@@ -17,6 +17,7 @@ F) append_thesis_kanban_conversation
 # The system must never block user interaction on pending computation. All long-running tasks are executed speculatively and delivered incrementally.
 
 import sys, os, json, datetime, pathlib, subprocess, re, difflib, warnings
+import queue
 from typing import Any, Dict, Optional, List, Tuple
 from urllib.parse import urlparse
 import urllib.request
@@ -63,9 +64,47 @@ JOB_STATUSES = [
 JOB_TYPES = {"experiment", "code_change", "mixed"}
 
 JOBS: Dict[str, Dict[str, Any]] = {}
-JOBS_LOCK = threading.Lock()
+JOBS_LOCK = threading.RLock()
 EXECUTOR = ThreadPoolExecutor(max_workers=6)
 CLOUD_CALLBACK_PORT = int(os.environ.get("MCP_CALLBACK_PORT", "3334"))
+INBOX_POLL_SECONDS = float(os.environ.get("MCP_INBOX_POLL_SECONDS", "1.0"))
+CLOUD_TIMEOUT_SECONDS = int(os.environ.get("MCP_CLOUD_TIMEOUT_SECONDS", "1800"))
+CLI_TIMEOUT_SECONDS = int(os.environ.get("MCP_CLI_TIMEOUT_SECONDS", "900"))
+CLOUD_WATCHDOG_POLL_SECONDS = float(os.environ.get("MCP_CLOUD_WATCHDOG_POLL_SECONDS", "60"))
+CLOUD_CALLBACK_TIMEOUT_SECONDS = int(
+    os.environ.get("MCP_CLOUD_CALLBACK_TIMEOUT_SECONDS", "900")
+)
+WATCHDOG_HEARTBEAT_SECONDS = int(
+    os.environ.get("MCP_WATCHDOG_HEARTBEAT_SECONDS", "60")
+)
+CLOUD_RESULT_MODE = os.environ.get("MCP_CLOUD_RESULT_MODE", "callback").strip().lower()
+if CLOUD_RESULT_MODE not in ("callback", "local"):
+    CLOUD_RESULT_MODE = "callback"
+CLOUD_LOCAL_STATUS_TIMEOUT_SECONDS = int(
+    os.environ.get("MCP_CLOUD_LOCAL_STATUS_TIMEOUT_SECONDS", "60")
+)
+CLOUD_LOCAL_DIFF_TIMEOUT_SECONDS = int(
+    os.environ.get("MCP_CLOUD_LOCAL_DIFF_TIMEOUT_SECONDS", "60")
+)
+CLOUD_LOCAL_APPLY_TIMEOUT_SECONDS = int(
+    os.environ.get("MCP_CLOUD_LOCAL_APPLY_TIMEOUT_SECONDS", "120")
+)
+
+STATUS_QUEUE: "queue.Queue[tuple[str, str, str]]" = queue.Queue()
+NOTICE_QUEUE: "queue.Queue[str]" = queue.Queue()
+ACTIVE_SESSIONS: "set[ServerSession]" = set()
+ACTIVE_SESSIONS_LOCK = threading.Lock()
+STATUS_LOG_LOCK = threading.Lock()
+LAST_LOG_LABEL: Dict[str, str] = {}
+WATCHDOG_LAST_LOG_AT: Dict[str, datetime.datetime] = {}
+WATCHDOG_LAST_LOG_LOCK = threading.Lock()
+
+STATUS_LABELS = {
+    "cli_running": "In Progress",
+    "artifacts_ready": "In Progress",
+    "decision_payload_complete": "Completed",
+}
+STATUS_LOG_WHITELIST = set(STATUS_LABELS.keys())
 
 
 def _now_iso() -> str:
@@ -73,8 +112,7 @@ def _now_iso() -> str:
 
 
 def _job_dir(job_id: str) -> pathlib.Path:
-    _, ththesis = get_roots()
-    return ththesis / "results" / job_id
+    return _results_root() / "jobs" / job_id
 
 
 def _infer_job_type(intent: str) -> str:
@@ -84,6 +122,208 @@ def _infer_job_type(intent: str) -> str:
     if any(k in text for k in ["experiment", "run", "evaluate", "benchmark", "train", "plot"]):
         return "experiment"
     return "mixed"
+
+
+def _extract_cloud_task_url(text: str) -> Optional[str]:
+    if not text:
+        return None
+    match = re.search(r"https?://chatgpt\.com/codex/tasks/[A-Za-z0-9_-]+", text)
+    return match.group(0) if match else None
+
+
+def _record_cloud_task(job_id: str, subtask: str, task_url: str) -> None:
+    task_id = task_url.rstrip("/").split("/")[-1]
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return
+        job.setdefault("cloud_tasks", {})
+        job["cloud_tasks"][subtask] = {
+            "task_url": task_url,
+            "task_id": task_id,
+            "status": "submitted",
+            "applied": False,
+            "updated_at": _now_iso(),
+        }
+        if CLOUD_RESULT_MODE == "local":
+            if not job.get("cloud_local_started_at"):
+                job["cloud_local_started_at"] = _now_iso()
+                job["cloud_timeout_notified"] = False
+        else:
+            if not job.get("cloud_callback_started_at"):
+                job["cloud_callback_started_at"] = _now_iso()
+                job["cloud_timeout_notified"] = False
+        _write_manifest(job)
+
+
+def _update_cloud_task(job_id: str, subtask: str, updates: Dict[str, Any]) -> None:
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return
+        tasks = job.setdefault("cloud_tasks", {})
+        entry = tasks.get(subtask)
+        if not isinstance(entry, dict):
+            return
+        entry.update(updates)
+        entry["updated_at"] = _now_iso()
+        _write_manifest(job)
+
+
+def _cloud_task_flag(subtask: str) -> Optional[str]:
+    if subtask in ("risk_analysis", "risk_deception_analysis"):
+        return "analysis_done"
+    if subtask in ("next_step_planning", "planning"):
+        return "planning_done"
+    return None
+
+
+def _cloud_task_name(subtask: str) -> str:
+    if subtask in ("risk_analysis", "risk_deception_analysis"):
+        return "risk_deception_analysis"
+    if subtask in ("next_step_planning", "planning"):
+        return "next_step_planning"
+    return subtask or "codex_cloud"
+
+
+def _run_codex_cloud(args: List[str], timeout: int) -> Tuple[int, str, str]:
+    _, ththesis = get_roots()
+    cmd = ["codex", "cloud"] + args
+    proc = subprocess.run(
+        cmd,
+        cwd=str(ththesis),
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+    )
+    return proc.returncode, proc.stdout or "", proc.stderr or ""
+
+
+def _parse_cloud_status(output: str) -> str:
+    if not output:
+        return ""
+    lowered = output.lower()
+    if "[ready]" in lowered or " ready" in lowered:
+        return "ready"
+    if "[pending]" in lowered:
+        return "queued"
+    if "[running]" in lowered or "[in_progress]" in lowered:
+        return "running"
+    if "[queued]" in lowered:
+        return "queued"
+    if "[failed]" in lowered or "[error]" in lowered:
+        return "error"
+    if "[canceled]" in lowered or "[cancelled]" in lowered:
+        return "cancelled"
+    return ""
+
+
+def _poll_cloud_task_local(job_id: str, subtask: str, task_id: str) -> None:
+    task_name = _cloud_task_name(subtask)
+    rc, stdout, stderr = _run_codex_cloud(
+        ["status", task_id], timeout=CLOUD_LOCAL_STATUS_TIMEOUT_SECONDS
+    )
+    status_log = _job_dir(job_id) / "cloud" / f"{subtask}_status.log"
+    write_text(status_log, (stdout + "\n" + stderr).rstrip() + "\n")
+    _append_artifact(job_id, "logs", status_log)
+    status = _parse_cloud_status(stdout or stderr)
+    if rc != 0 and not status:
+        _update_execution_task(job_id, task_name, {"returncode": 1})
+        _finalize_job_error(job_id, f"Cloud status failed for {subtask} (rc={rc})")
+        return
+    if status:
+        _update_cloud_task(job_id, subtask, {"status": status})
+    if status in ("error", "cancelled"):
+        _update_execution_task(job_id, task_name, {"returncode": 1})
+        _finalize_job_error(job_id, f"Cloud task {subtask} {status}")
+        return
+    if status != "ready":
+        return
+
+    diff_rc, diff_out, diff_err = _run_codex_cloud(
+        ["diff", task_id], timeout=CLOUD_LOCAL_DIFF_TIMEOUT_SECONDS
+    )
+    diff_text = (diff_out + "\n" + diff_err).strip()
+    diff_path = _job_dir(job_id) / "cloud" / f"{subtask}_diff.patch"
+    write_text(diff_path, (diff_text + "\n").rstrip() + "\n")
+    _append_artifact(job_id, "logs", diff_path)
+    no_diff = "no diff" in diff_text.lower() or "no diff available" in diff_text.lower()
+    if diff_rc != 0 and not no_diff:
+        _update_execution_task(job_id, task_name, {"returncode": 1})
+        _finalize_job_error(job_id, f"Cloud diff failed for {subtask} (rc={diff_rc})")
+        return
+
+    if not no_diff:
+        apply_rc, apply_out, apply_err = _run_codex_cloud(
+            ["apply", task_id], timeout=CLOUD_LOCAL_APPLY_TIMEOUT_SECONDS
+        )
+        apply_path = _job_dir(job_id) / "cloud" / f"{subtask}_apply.log"
+        write_text(apply_path, (apply_out + "\n" + apply_err).rstrip() + "\n")
+        _append_artifact(job_id, "logs", apply_path)
+        if apply_rc != 0:
+            _update_execution_task(job_id, task_name, {"returncode": 1})
+            _finalize_job_error(job_id, f"Cloud apply failed for {subtask} (rc={apply_rc})")
+            return
+
+    if no_diff:
+        _update_cloud_task(job_id, subtask, {"status": "ready_no_diff", "applied": False})
+    else:
+        _update_cloud_task(job_id, subtask, {"status": "applied", "applied": True})
+    _update_execution_task(job_id, task_name, {"returncode": 0})
+    if subtask in ("risk_analysis", "risk_deception_analysis"):
+        _set_status(job_id, "cloud_analysis_partial")
+        if no_diff:
+            observations = f"Cloud task ready with no diff ({task_id})."
+            status_msg = "Cloud analysis ready (no diff)"
+        else:
+            observations = f"Cloud task applied locally ({task_id}). Diff: {diff_path}"
+            status_msg = "Cloud analysis applied locally"
+        _update_decision_payload(
+            job_id,
+            observations=observations,
+            engineering_status=status_msg,
+        )
+        with JOBS_LOCK:
+            job = JOBS.get(job_id)
+            if job:
+                job["task_flags"].add("analysis_done")
+    elif subtask in ("next_step_planning", "planning"):
+        _set_status(job_id, "cloud_planning_partial")
+        if no_diff:
+            rec = f"Cloud task ready with no diff ({task_id})."
+            status_msg = "Cloud planning ready (no diff)"
+        else:
+            rec = f"Cloud task applied locally ({task_id}). Diff: {diff_path}"
+            status_msg = "Cloud planning applied locally"
+        _update_decision_payload(
+            job_id,
+            recommended_next_step=rec,
+            engineering_status=status_msg,
+        )
+        with JOBS_LOCK:
+            job = JOBS.get(job_id)
+            if job:
+                job["task_flags"].add("planning_done")
+    _finalize_job_if_ready(job_id)
+
+
+def _poll_cloud_tasks_local(job_id: str) -> None:
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return
+        tasks = dict(job.get("cloud_tasks", {}))
+        flags = set(job.get("task_flags", set()))
+    for subtask, entry in tasks.items():
+        flag = _cloud_task_flag(subtask)
+        if flag and flag in flags:
+            continue
+        if isinstance(entry, dict) and entry.get("applied"):
+            continue
+        task_id = entry.get("task_id") if isinstance(entry, dict) else None
+        if not task_id:
+            continue
+        _poll_cloud_task_local(job_id, subtask, str(task_id))
 
 
 def _write_job_meta(job: Dict[str, Any]) -> None:
@@ -98,6 +338,7 @@ def _write_job_meta(job: Dict[str, Any]) -> None:
         "timestamps": job["timestamps"],
         "workspace": job["workspace"],
         "manifest_path": job["manifest_path"],
+        "source": job.get("source", "unknown"),
     }
     write_text(job_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
 
@@ -113,9 +354,11 @@ def _write_manifest(job: Dict[str, Any]) -> None:
         "status": job["status"],
         "execution": {"tasks": job["execution_tasks"]},
         "artifacts": job["artifacts"],
+        "cloud_tasks": job.get("cloud_tasks", {}),
     }
     write_text(manifest_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
     _write_job_meta(job)
+    _record_monitor_event(job, event="update")
 
 
 def _update_job(job_id: str, updates: Dict[str, Any]) -> None:
@@ -135,7 +378,253 @@ def _set_status(job_id: str, status: str) -> None:
             return
         job["status"] = status
         job["timestamps"][status] = now
+        if status == "cli_running":
+            job["cli_timeout_notified"] = False
         _write_manifest(job)
+    _enqueue_status(job_id, status)
+
+
+def _enqueue_status(job_id: str, status: str, force: bool = False) -> None:
+    if os.environ.get("MCP_SSE_STATUS_DISABLED", "").strip() == "1":
+        return
+    if status not in STATUS_LOG_WHITELIST:
+        return
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return
+        intent = job.get("intent", "")
+    label = _resolve_status_label(job, status)
+    if not force:
+        with STATUS_LOG_LOCK:
+            last = LAST_LOG_LABEL.get(job_id)
+            if last == label:
+                return
+            LAST_LOG_LABEL[job_id] = label
+    else:
+        with STATUS_LOG_LOCK:
+            LAST_LOG_LABEL[job_id] = label
+    STATUS_QUEUE.put((job_id, status, intent))
+
+
+def _completion_error(job: Dict[str, Any]) -> str:
+    if not job:
+        return ""
+    if job.get("terminal_error"):
+        payload = job.get("decision_payload") or {}
+        status = (payload.get("engineering_status") or "").strip()
+        return status or "Unknown error"
+    payload = job.get("decision_payload") or {}
+    status = (payload.get("engineering_status") or "").strip()
+    if not status:
+        return ""
+    lowered = status.lower()
+    for token in ("error", "exception", "timeout", "failed", "blocked"):
+        if token in lowered:
+            return status
+    return ""
+
+
+def _job_has_error(job: Dict[str, Any]) -> bool:
+    return bool(_completion_error(job))
+
+
+def _resolve_status_label(job: Dict[str, Any], status: str) -> str:
+    label = STATUS_LABELS.get(status, status)
+    if status == "decision_payload_complete" and _job_has_error(job):
+        return "Error"
+    return label
+
+
+def _register_active_session() -> None:
+    try:
+        ctx = server.request_context
+    except LookupError:
+        return
+    session = ctx.session
+    with ACTIVE_SESSIONS_LOCK:
+        ACTIVE_SESSIONS.add(session)
+
+
+async def _broadcast_job_status(job_id: str, status: str, intent: str) -> None:
+    suffix = ""
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+    label = _resolve_status_label(job, status) if job else STATUS_LABELS.get(status, status)
+    if label == "Error" and job:
+        error = _completion_error(job)
+        if error:
+            suffix = f" (error: {error})"
+    message = f"{label}: {intent}{suffix}"
+    await _broadcast_message(message)
+
+
+async def _status_notifier() -> None:
+    while True:
+        job_id, status, intent = await anyio.to_thread.run_sync(STATUS_QUEUE.get)
+        await _broadcast_job_status(job_id, status, intent)
+
+
+async def _broadcast_message(message: str) -> None:
+    with ACTIVE_SESSIONS_LOCK:
+        sessions = list(ACTIVE_SESSIONS)
+    if not sessions:
+        return
+    for session in sessions:
+        try:
+            await session.send_log_message(
+                level="info",
+                data=message,
+                logger="thesis-mcp.job",
+            )
+        except Exception:
+            with ACTIVE_SESSIONS_LOCK:
+                ACTIVE_SESSIONS.discard(session)
+
+
+def _enqueue_notice(message: str) -> None:
+    if os.environ.get("MCP_SSE_STATUS_DISABLED", "").strip() == "1":
+        return
+    NOTICE_QUEUE.put(message)
+
+
+def _mark_cloud_started(job_id: str) -> None:
+    now = _now_iso()
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return
+        if job.get("cloud_started_at"):
+            return
+        job["cloud_started_at"] = now
+        job["cloud_timeout_notified"] = False
+        if CLOUD_RESULT_MODE == "local":
+            job["cloud_local_started_at"] = now
+            job["cloud_callback_started_at"] = None
+        else:
+            job["cloud_callback_started_at"] = now
+            job["cloud_local_started_at"] = None
+        _write_manifest(job)
+
+
+def _mark_cloud_terminal(job_id: str) -> None:
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return
+        job["cloud_timeout_notified"] = True
+        job["cloud_callback_started_at"] = None
+        job["cloud_local_started_at"] = None
+        _write_manifest(job)
+
+
+async def _notice_notifier() -> None:
+    while True:
+        message = await anyio.to_thread.run_sync(NOTICE_QUEUE.get)
+        await _broadcast_message(message)
+
+
+async def _cloud_watchdog() -> None:
+    while True:
+        await anyio.sleep(CLOUD_WATCHDOG_POLL_SECONDS)
+        now = datetime.datetime.now()
+        with JOBS_LOCK:
+            jobs = list(JOBS.values())
+        for job in jobs:
+            if job.get("status") == "decision_payload_complete":
+                continue
+            if WATCHDOG_HEARTBEAT_SECONDS > 0:
+                job_id = job.get("job_id")
+                if job_id:
+                    with WATCHDOG_LAST_LOG_LOCK:
+                        last = WATCHDOG_LAST_LOG_AT.get(job_id)
+                        should_log = (
+                            last is None
+                            or (now - last).total_seconds()
+                            >= WATCHDOG_HEARTBEAT_SECONDS
+                        )
+                        if should_log:
+                            WATCHDOG_LAST_LOG_AT[job_id] = now
+                    if should_log:
+                        _enqueue_status(job_id, job.get("status", ""), force=True)
+            job_id = job.get("job_id", "")
+            if CLOUD_RESULT_MODE == "local" and job_id:
+                await anyio.to_thread.run_sync(_poll_cloud_tasks_local, job_id)
+
+            # Cloud timeout
+            started_at = None
+            if CLOUD_RESULT_MODE == "local":
+                started_at = job.get("cloud_local_started_at") or job.get("cloud_started_at")
+                last_update = None
+                cloud_tasks = job.get("cloud_tasks", {})
+                if isinstance(cloud_tasks, dict):
+                    for entry in cloud_tasks.values():
+                        if not isinstance(entry, dict):
+                            continue
+                        updated_at = entry.get("updated_at")
+                        if not updated_at:
+                            continue
+                        try:
+                            ts = datetime.datetime.fromisoformat(updated_at)
+                        except ValueError:
+                            continue
+                        if not last_update or ts > last_update:
+                            last_update = ts
+            else:
+                started_at = job.get("cloud_callback_started_at") or job.get(
+                    "cloud_started_at"
+                )
+            if started_at and not job.get("cloud_timeout_notified"):
+                try:
+                    started = datetime.datetime.fromisoformat(started_at)
+                except ValueError:
+                    started = None
+                timeout_seconds = (
+                    CLOUD_LOCAL_STATUS_TIMEOUT_SECONDS
+                    if CLOUD_RESULT_MODE == "local"
+                    else (
+                        CLOUD_CALLBACK_TIMEOUT_SECONDS
+                        if job.get("cloud_callback_started_at")
+                        else CLOUD_TIMEOUT_SECONDS
+                    )
+                )
+                if (
+                    CLOUD_RESULT_MODE == "local"
+                    and last_update
+                    and (now - last_update).total_seconds() < timeout_seconds
+                ):
+                    continue
+                if started and (now - started).total_seconds() >= timeout_seconds:
+                    with JOBS_LOCK:
+                        job = JOBS.get(job_id)
+                        if job:
+                            job["cloud_timeout_notified"] = True
+                    if CLOUD_RESULT_MODE == "local":
+                        _finalize_job_error(job_id, "Cloud local status timeout")
+                    else:
+                        _finalize_job_error(job_id, "Cloud callback timeout")
+
+            # CLI timeout
+            if job.get("status") != "cli_running":
+                continue
+            if job.get("cli_timeout_notified"):
+                continue
+            started_at = (job.get("timestamps") or {}).get("cli_running")
+            if not started_at:
+                continue
+            try:
+                started = datetime.datetime.fromisoformat(started_at)
+            except ValueError:
+                continue
+            if (now - started).total_seconds() < CLI_TIMEOUT_SECONDS:
+                continue
+            job_id = job.get("job_id", "")
+            with JOBS_LOCK:
+                job = JOBS.get(job_id)
+                if not job:
+                    continue
+                job["cli_timeout_notified"] = True
+            _finalize_job_error(job_id, "CLI execution timeout")
 
 
 def _append_execution_task(job_id: str, task: Dict[str, Any]) -> None:
@@ -182,6 +671,10 @@ def _finalize_job_if_ready(job_id: str) -> None:
         job = JOBS.get(job_id)
         if not job:
             return
+        if job.get("status") == "decision_payload_complete":
+            return
+        if job.get("terminal_error"):
+            return
         required = {"cli_done", "analysis_done", "planning_done"}
         if required.issubset(job["task_flags"]):
             job["status"] = "decision_payload_complete"
@@ -190,7 +683,28 @@ def _finalize_job_if_ready(job_id: str) -> None:
             job["decision_payload"]["actions_taken"] = "cli + cloud completed"
             job["decision_payload"]["engineering_status"] = "Decision payload complete"
             job["decision_payload"]["chatgpt_judgement"] = "Ready for review"
+            job["terminal_error"] = False
             _write_manifest(job)
+            _enqueue_status(job_id, "decision_payload_complete")
+            _maybe_notify_complete(job)
+
+
+def _finalize_job_error(job_id: str, reason: str) -> None:
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return
+        if job.get("status") == "decision_payload_complete":
+            return
+        job["status"] = "decision_payload_complete"
+        job["finished_at"] = _now_iso()
+        job["timestamps"]["decision_payload_complete"] = job["finished_at"]
+        job["decision_payload"]["engineering_status"] = reason
+        job["decision_payload"]["chatgpt_judgement"] = "Error"
+        job["terminal_error"] = True
+        _write_manifest(job)
+        _enqueue_status(job_id, "decision_payload_complete")
+        _maybe_notify_complete(job)
 
 
 def _run_cli_task(job_id: str, cli_task: str | None, cli_args: List[str]) -> None:
@@ -209,19 +723,29 @@ def _run_cli_task(job_id: str, cli_task: str | None, cli_args: List[str]) -> Non
             "returncode": None,
         }
         _append_execution_task(job_id, task_entry)
-        result = tool_run_task({"task": cli_task, "args": cli_args})
+        try:
+            result = tool_run_task({"task": cli_task, "args": cli_args})
+        except Exception as exc:
+            write_text(stderr_path, f"{exc}\n")
+            _append_artifact(job_id, "logs", stderr_path)
+            _update_execution_task(job_id, cli_task, {"returncode": 1})
+            _finalize_job_error(job_id, f"CLI exec exception: {exc}")
+            return
         write_text(stdout_path, result.get("stdout", ""))
         write_text(stderr_path, result.get("stderr", ""))
         _append_artifact(job_id, "logs", stdout_path)
         _append_artifact(job_id, "logs", stderr_path)
         task_entry["returncode"] = result.get("returncode")
+        _update_execution_task(job_id, cli_task, {"returncode": result.get("returncode")})
+        if result.get("returncode") not in (0, None):
+            _finalize_job_error(
+                job_id, f"CLI exec failed: returncode {result.get('returncode')}"
+            )
+            return
         _update_decision_payload(
             job_id,
             actions_taken={"cli": "completed"},
             engineering_status="CLI completed",
-        )
-        _update_execution_task(
-            job_id, cli_task, {"returncode": result.get("returncode")}
         )
     else:
         task_entry = {
@@ -306,7 +830,11 @@ def _run_cloud_planning(job_id: str, intent: str) -> None:
 
 
 def create_job(
-    intent: str, job_type: str, cli_task: str | None, cli_args: List[str]
+    intent: str,
+    job_type: str,
+    cli_task: str | None,
+    cli_args: List[str],
+    source: str = "api",
 ) -> Dict[str, Any]:
     job_id = uuid.uuid4().hex
     created_at = _now_iso()
@@ -321,18 +849,20 @@ def create_job(
         "job_id": job_id,
         "intent": intent,
         "job_type": job_type,
+        "source": source,
         "status": "job_created",
         "created_at": created_at,
         "finished_at": "",
         "timestamps": {"job_created": created_at},
         "execution_tasks": [],
         "artifacts": {"metrics": [], "plots": [], "logs": [], "code_diffs": []},
+        "cloud_tasks": {},
         "manifest_path": str(manifest_path),
         "job_path": str(job_path),
         "workspace": str(job_dir),
         "decision_payload": {
             "job_id": job_id,
-            "actions_taken": {"job": "created"},
+            "actions_taken": {"job": "created", "source": source},
             "artifacts": {},
             "observations": "",
             "engineering_status": "job_created",
@@ -340,6 +870,7 @@ def create_job(
             "recommended_next_step": "",
             "next_action": "Call submit_job to start execution, then poll get_job.",
         },
+        "terminal_error": False,
         "task_flags": set(),
     }
 
@@ -356,6 +887,8 @@ def job_payload(job: Dict[str, Any]) -> Dict[str, Any]:
     payload["artifacts"] = job["artifacts"]
     payload["manifest_path"] = job["manifest_path"]
     payload["workspace"] = job["workspace"]
+    payload["cloud_tasks"] = job.get("cloud_tasks", {})
+    payload["source"] = job.get("source", "unknown")
     payload["policy"] = (
         "Use run_intent/create_job/submit_job/get_job only. Do not give manual "
         "instructions or paste code to the user; return job outputs and decisions."
@@ -401,6 +934,348 @@ def append_text(path: pathlib.Path, text: str):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as f:
         f.write(text)
+
+
+def _results_root() -> pathlib.Path:
+    _, ththesis = get_roots()
+    return ththesis / "results"
+
+
+def _monitor_paths() -> Tuple[pathlib.Path, pathlib.Path]:
+    root = _results_root()
+    return root / "monitor.jsonl", root / "Thesis Kanban.md"
+
+
+def _truncate_text(value: str, limit: int = 240) -> str:
+    text = value or ""
+    if len(text) <= limit:
+        return text
+    return text[: max(0, limit - 3)] + "..."
+
+
+def _task_state_label(task: Dict[str, Any]) -> str:
+    rc = task.get("returncode")
+    if rc is None:
+        return "running"
+    if rc == 0:
+        return "ok"
+    return f"error({rc})"
+
+
+def _summarize_tasks(job: Dict[str, Any], task_type: str) -> List[str]:
+    tasks = job.get("execution_tasks", [])
+    if not tasks:
+        return []
+    seen: set[Tuple[str, str]] = set()
+    entries: List[str] = []
+    for task in reversed(tasks):
+        if task.get("type") != task_type:
+            continue
+        name = (task.get("name") or "task").strip()
+        key = (task_type, name)
+        if key in seen:
+            continue
+        seen.add(key)
+        if name == "noop" and len(seen) > 1:
+            continue
+        label = _task_state_label(task)
+        entry = f"{name} [{label}]"
+        if task_type == "codex_cloud":
+            task_url = task.get("task_url")
+            if not task_url:
+                subtask = None
+                if name == "risk_deception_analysis":
+                    subtask = "risk_analysis"
+                elif name == "next_step_planning":
+                    subtask = "next_step_planning"
+                if subtask:
+                    cloud_entry = job.get("cloud_tasks", {}).get(subtask) or {}
+                    task_url = cloud_entry.get("task_url")
+            if task_url:
+                entry = f"{entry} {task_url}"
+        entries.append(entry)
+    entries.reverse()
+    return entries
+
+
+def _job_has_task_type(job: Dict[str, Any], task_type: str) -> bool:
+    tasks = job.get("execution_tasks", [])
+    return any(t.get("type") == task_type for t in tasks)
+
+
+def _active_task_names(job: Dict[str, Any], task_type: str) -> List[str]:
+    tasks = job.get("execution_tasks", [])
+    names: List[str] = []
+    for task in tasks:
+        if task.get("type") != task_type:
+            continue
+        if task.get("returncode") is not None:
+            continue
+        name = (task.get("name") or "task").strip()
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
+def _write_monitor_md_snapshot() -> None:
+    monitor_jsonl, kanban_path = _monitor_paths()
+    kanban_path.parent.mkdir(parents=True, exist_ok=True)
+    with JOBS_LOCK:
+        jobs = list(JOBS.values())
+    jobs.sort(key=lambda j: j.get("created_at", ""), reverse=True)
+    active_jobs = [j for j in jobs if j.get("status") != "decision_payload_complete"]
+    completed_jobs = [j for j in jobs if j.get("status") == "decision_payload_complete"]
+    error_jobs = [j for j in completed_jobs if _job_has_error(j)]
+    completed_jobs = [j for j in completed_jobs if j not in error_jobs]
+    inbox_dir, _, _ = _inbox_dirs()
+    pending_inbox = [
+        p
+        for p in inbox_dir.iterdir()
+        if p.is_file() and p.suffix.lower() in {".json", ".txt"} and not p.name.startswith(".")
+    ]
+
+    tag_map = {
+        "MCP Server": "#MCPServer",
+        "Codex Cli": "#CodexCli",
+        "Codex Cloud": "#CodexCloud",
+    }
+
+    def format_active_item(job: Dict[str, Any]) -> str:
+        intent = _truncate_text(job.get("intent", ""))
+        return f"- [ ] **{intent or 'job'}**"
+
+    def format_completed_item(job: Dict[str, Any]) -> str:
+        intent = _truncate_text(job.get("intent", ""))
+        tags: List[str] = [tag_map["MCP Server"]]
+        if _job_has_task_type(job, "cli"):
+            tags.append(tag_map["Codex Cli"])
+        if _job_has_task_type(job, "codex_cloud"):
+            tags.append(tag_map["Codex Cloud"])
+        line = f"- [x] **{intent or 'job'}**"
+        if tags:
+            line += f" {' '.join(tags)}"
+        return line
+
+    def format_error_item(job: Dict[str, Any]) -> str:
+        intent = _truncate_text(job.get("intent", ""))
+        tags: List[str] = [tag_map["MCP Server"]]
+        if _job_has_task_type(job, "cli"):
+            tags.append(tag_map["Codex Cli"])
+        if _job_has_task_type(job, "codex_cloud"):
+            tags.append(tag_map["Codex Cloud"])
+        line = f"- [ ] **{intent or 'job'}**"
+        if tags:
+            line += f" {' '.join(tags)}"
+        return line
+
+    sections: Dict[str, List[str]] = {"MCP Server": [], "Codex Cli": [], "Codex Cloud": []}
+    for job in active_jobs:
+        sections["MCP Server"].append(format_active_item(job))
+        parent = _truncate_text(job.get("intent", "")) or "job"
+        for name in _active_task_names(job, "cli"):
+            sections["Codex Cli"].append(f"- [ ] **{name}** → {parent}")
+        for name in _active_task_names(job, "codex_cloud"):
+            sections["Codex Cloud"].append(f"- [ ] **{name}** → {parent}")
+
+    lines = [
+        "---",
+        "kanban-plugin: list",
+        "---",
+        "",
+        "## MCP Server",
+    ]
+    if sections["MCP Server"]:
+        lines.extend(sections["MCP Server"])
+    lines.extend(
+        [
+            "",
+            "## Codex Cli",
+        ]
+    )
+    if sections["Codex Cli"]:
+        lines.extend(sections["Codex Cli"])
+    lines.extend(
+        [
+            "",
+            "## Codex Cloud",
+        ]
+    )
+    if sections["Codex Cloud"]:
+        lines.extend(sections["Codex Cloud"])
+    lines.extend(
+        [
+            "",
+            "## Error",
+        ]
+    )
+    if error_jobs:
+        lines.extend([format_error_item(j) for j in error_jobs[:12]])
+    lines.extend(
+        [
+            "",
+            "## Completed",
+        ]
+    )
+    if completed_jobs:
+        lines.extend([format_completed_item(j) for j in completed_jobs[:12]])
+    lines.extend(
+        [
+            "",
+            "%% kanban:settings",
+            "",
+            "```",
+            '{"kanban-plugin":"board","list-collapse":[false,false,false,false,false]}',
+            "```",
+            "",
+            "%%",
+            "",
+        ]
+    )
+    write_text(kanban_path, "\n".join(lines).rstrip() + "\n")
+
+
+def _record_monitor_event(job: Dict[str, Any], event: str, detail: str | None = None) -> None:
+    try:
+        monitor_jsonl, _ = _monitor_paths()
+        monitor_jsonl.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "ts": _now_iso(),
+            "event": event,
+            "job_id": job.get("job_id"),
+            "status": job.get("status"),
+            "job_type": job.get("job_type"),
+            "intent": job.get("intent"),
+            "detail": detail or "",
+        }
+        append_text(monitor_jsonl, json.dumps(payload, ensure_ascii=False) + "\n")
+        _write_monitor_md_snapshot()
+    except Exception as exc:
+        _eprint(f"Monitor update failed: {exc}")
+
+
+def _notify_enabled() -> bool:
+    return os.environ.get("MCP_NOTIFY_ON_COMPLETE", "1").strip() == "1"
+
+
+def _maybe_notify_complete(job: Dict[str, Any]) -> None:
+    if job.get("notified_complete"):
+        return
+    if job.get("status") != "decision_payload_complete":
+        return
+    job["notified_complete"] = True
+    if not _notify_enabled():
+        return
+    if sys.platform != "darwin":
+        return
+    title = "THThesis job complete"
+    message = _truncate_text(job.get("intent", ""), limit=120)
+    try:
+        script = (
+            f"display notification {json.dumps(message)} with title {json.dumps(title)}"
+        )
+        subprocess.run(["osascript", "-e", script], check=False)
+    except Exception as exc:
+        _eprint(f"Completion notification failed: {exc}")
+
+
+def _inbox_dirs() -> Tuple[pathlib.Path, pathlib.Path, pathlib.Path]:
+    root = _results_root()
+    inbox_dir = root / "inbox"
+    processed_dir = inbox_dir / "processed"
+    error_dir = inbox_dir / "error"
+    for p in (inbox_dir, processed_dir, error_dir):
+        p.mkdir(parents=True, exist_ok=True)
+    return inbox_dir, processed_dir, error_dir
+
+
+def _load_inbox_request(path: pathlib.Path) -> Dict[str, Any]:
+    if path.suffix.lower() == ".txt":
+        return {"intent": read_text(path).strip()}
+    return json.loads(read_text(path))
+
+
+def _parse_bool(value: Any, default: bool = True) -> bool:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.strip().lower() not in {"0", "false", "no", "off"}
+    return bool(value)
+
+
+def _process_inbox_file(path: pathlib.Path) -> None:
+    inbox_dir, processed_dir, error_dir = _inbox_dirs()
+    try:
+        payload = _load_inbox_request(path)
+        intent = (payload.get("intent") or "").strip()
+        if not intent:
+            raise ValueError("Missing intent")
+        job_type = (payload.get("job_type") or "auto").strip()
+        if job_type == "auto":
+            job_type = _infer_job_type(intent)
+        if job_type not in JOB_TYPES:
+            raise ValueError(f"job_type must be one of: {sorted(JOB_TYPES)} or 'auto'")
+        cli_task = (payload.get("cli_task") or "").strip() or None
+        cli_args = payload.get("cli_args") or []
+        if not isinstance(cli_args, list):
+            raise ValueError("cli_args must be array of strings")
+        start_cloud = _parse_bool(payload.get("start_cloud", True), default=True)
+
+        job = create_job(intent, job_type, None, [], source="inbox")
+        submit_args = {
+            "job_id": job["job_id"],
+            "cli_task": cli_task,
+            "cli_args": cli_args,
+            "start_cloud": start_cloud,
+        }
+        handle_tools_call("submit_job", submit_args)
+        ack = {
+            "job_id": job["job_id"],
+            "intent": intent,
+            "job_type": job_type,
+            "start_cloud": start_cloud,
+            "created_at": job["created_at"],
+            "status": job["status"],
+            "workspace": job["workspace"],
+            "manifest_path": job["manifest_path"],
+        }
+        ack_path = processed_dir / f"{path.stem}__{job['job_id']}.json"
+        write_text(ack_path, json.dumps(ack, ensure_ascii=False, indent=2) + "\n")
+        path.unlink(missing_ok=True)
+        _record_monitor_event(job, event="inbox_submitted", detail=path.name)
+    except Exception as exc:
+        err_path = error_dir / f"{path.stem}_error.txt"
+        write_text(err_path, f"{exc}\n")
+        try:
+            path.rename(error_dir / path.name)
+        except Exception:
+            pass
+        _eprint(f"Inbox processing failed for {path.name}: {exc}")
+
+
+def _run_inbox_loop() -> None:
+    while True:
+        try:
+            inbox_dir, _, _ = _inbox_dirs()
+            for path in sorted(inbox_dir.iterdir()):
+                if not path.is_file():
+                    continue
+                if path.name.startswith("."):
+                    continue
+                if path.suffix.lower() not in {".json", ".txt"}:
+                    continue
+                _process_inbox_file(path)
+        except Exception as exc:
+            _eprint(f"Inbox watcher error: {exc}")
+        time.sleep(INBOX_POLL_SECONDS)
+
+
+def start_inbox_watcher() -> None:
+    if os.environ.get("MCP_INBOX_DISABLED", "").strip() == "1":
+        return
+    thread = threading.Thread(target=_run_inbox_loop, daemon=True)
+    thread.start()
 
 
 # ----------------- A) State & Memory -----------------
@@ -713,7 +1588,7 @@ def tool_apply_state_update(args: Dict[str, Any]) -> Dict[str, Any]:
 def _selftest_create_job_and_callback() -> None:
     try:
         token = (os.environ.get("MCP_TOKEN") or "").strip()
-        job = create_job("mcp_callback_selftest", "experiment", None, [])
+        job = create_job("mcp_callback_selftest", "experiment", None, [], source="selftest")
         job_id = job["job_id"]
 
         try:
@@ -799,6 +1674,48 @@ def _selftest_create_job_and_callback() -> None:
         _eprint(f"[SELFTEST] ERROR {exc}")
 
 
+def _selftest_kanban_and_notify() -> None:
+    try:
+        job_active = create_job(
+            "kanban_selftest_active", "mixed", None, [], source="selftest"
+        )
+        _append_execution_task(
+            job_active["job_id"],
+            {
+                "type": "cli",
+                "name": "noop",
+                "command": "noop",
+                "args": [],
+                "returncode": None,
+            },
+        )
+        _append_execution_task(
+            job_active["job_id"],
+            {
+                "type": "codex_cloud",
+                "name": "risk_deception_analysis",
+                "command": "codex_cloud",
+                "args": [job_active["intent"]],
+                "returncode": None,
+            },
+        )
+        _set_status(job_active["job_id"], "cli_running")
+        with JOBS_LOCK:
+            job = JOBS.get(job_active["job_id"])
+            if job:
+                for task in job.get("execution_tasks", []):
+                    task["returncode"] = 0
+                job["task_flags"].update({"cli_done", "analysis_done", "planning_done"})
+                job["decision_payload"]["chatgpt_judgement"] = "kanban selftest complete"
+                _write_manifest(job)
+        _finalize_job_if_ready(job_active["job_id"])
+
+        _write_monitor_md_snapshot()
+        _eprint("[KANBAN-TEST] OK")
+    except Exception as exc:
+        _eprint(f"[KANBAN-TEST] ERROR {exc}")
+
+
 class CodexCallbackHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args) -> None:
         # Avoid noisy stderr output in stdio server mode.
@@ -834,6 +1751,7 @@ class CodexCallbackHandler(BaseHTTPRequestHandler):
 
         job_id = (payload.get("job_id") or "").strip()
         subtask = (payload.get("subtask") or "").strip() or "cloud_callback"
+        status = (payload.get("status") or "").strip().lower()
         content = payload.get("content")
         if not job_id:
             self._send(HTTPStatus.BAD_REQUEST, {"error": "missing_job_id"})
@@ -856,6 +1774,18 @@ class CodexCallbackHandler(BaseHTTPRequestHandler):
             md_path = cloud_dir / f"{subtask}.md"
             write_text(md_path, content.rstrip() + "\n")
             _append_artifact(job_id, "logs", md_path)
+
+        if status and status not in ("success", "ok", "completed"):
+            if subtask in ("risk_analysis", "risk_deception_analysis"):
+                _update_execution_task(job_id, "risk_deception_analysis", {"returncode": 1})
+            elif subtask in ("next_step_planning", "planning"):
+                _update_execution_task(job_id, "next_step_planning", {"returncode": 1})
+            reason = f"Cloud callback error ({subtask}): {status}"
+            if isinstance(content, str) and content.strip():
+                reason = f"{reason} - {content.strip()}"
+            _finalize_job_error(job_id, reason)
+            self._send(HTTPStatus.OK, {"ok": True, "job_id": job_id, "subtask": subtask})
+            return
 
         if subtask in ("risk_analysis", "risk_deception_analysis"):
             _set_status(job_id, "cloud_analysis_partial")
@@ -931,6 +1861,7 @@ def _trigger_codex_cloud(job_id: str, intent: str, subtask: str) -> None:
     outbox_dir = cloud_dir / "outbox"
     cloud_dir.mkdir(parents=True, exist_ok=True)
     outbox_dir.mkdir(parents=True, exist_ok=True)
+    _mark_cloud_started(job_id)
 
     _, ththesis = get_roots()
     prompt = (
@@ -939,12 +1870,20 @@ def _trigger_codex_cloud(job_id: str, intent: str, subtask: str) -> None:
         f"SUBTASK: {subtask}\n"
         f"INTENT: {intent}\n\n"
         "TASK:\n"
-        "Complete the subtask and POST results to the callback URL.\n\n"
-        "CALLBACK:\n"
-        f"- URL: {callback_url}\n"
-        f"- Header: X-MCP-TOKEN: {token}\n"
-        '- Body JSON: {"job_id":"...","subtask":"...","status":"success","content":{"summary":"...","details":"...","artifacts":["..."]}}\n'
+        "Complete the subtask.\n\n"
     )
+    if CLOUD_RESULT_MODE == "local":
+        prompt += (
+            "RESULT DELIVERY:\n"
+            "Do not send a callback. Results will be retrieved locally via codex cloud.\n"
+        )
+    else:
+        prompt += (
+            "CALLBACK:\n"
+            f"- URL: {callback_url}\n"
+            f"- Header: X-MCP-TOKEN: {token}\n"
+            '- Body JSON: {"job_id":"...","subtask":"...","status":"success","content":{"summary":"...","details":"...","artifacts":["..."]}}\n'
+        )
 
     out_path = outbox_dir / f"{subtask}_request.json"
     write_text(
@@ -977,9 +1916,12 @@ def _trigger_codex_cloud(job_id: str, intent: str, subtask: str) -> None:
 
     if not env_id:
         err_path = outbox_dir / f"{subtask}_error.txt"
-        write_text(err_path, "Missing MCP_CODEX_ENV_ID for codex cloud exec.\n")
+        err_msg = "Missing MCP_CODEX_ENV_ID for codex cloud exec."
+        write_text(err_path, err_msg + "\n")
         _append_artifact(job_id, "logs", err_path)
         _update_execution_task(job_id, task_name, {"returncode": 1})
+        _mark_cloud_terminal(job_id)
+        _finalize_job_error(job_id, f"Cloud exec blocked: {err_msg}")
         return
 
     cmd = ["codex", "cloud", "exec", "--env", env_id, prompt]
@@ -997,12 +1939,44 @@ def _trigger_codex_cloud(job_id: str, intent: str, subtask: str) -> None:
         write_text(stderr_path, proc.stderr or "")
         _append_artifact(job_id, "logs", stdout_path)
         _append_artifact(job_id, "logs", stderr_path)
-        _update_execution_task(job_id, task_name, {"returncode": proc.returncode})
+        task_url = _extract_cloud_task_url(proc.stdout or "")
+        if task_url:
+            url_path = cloud_dir / f"{subtask}_task_url.txt"
+            write_text(url_path, task_url + "\n")
+            _append_artifact(job_id, "logs", url_path)
+            _record_cloud_task(job_id, subtask, task_url)
+            _update_execution_task(job_id, task_name, {"task_url": task_url})
+        elif CLOUD_RESULT_MODE == "local":
+            err_msg = "Missing Codex Cloud task URL; cannot poll locally."
+            err_path = cloud_dir / f"{subtask}_task_url_error.txt"
+            write_text(err_path, err_msg + "\n")
+            _append_artifact(job_id, "logs", err_path)
+            _update_execution_task(job_id, task_name, {"returncode": 1})
+            _mark_cloud_terminal(job_id)
+            _finalize_job_error(job_id, f"Cloud exec failed: {err_msg}")
+            return
+        effective_rc = proc.returncode
+        if proc.returncode != 0 and task_url:
+            warn_path = cloud_dir / f"{subtask}_exec_warning.txt"
+            write_text(
+                warn_path,
+                f"codex cloud exec returned {proc.returncode} but task URL exists; continuing.\n",
+            )
+            _append_artifact(job_id, "logs", warn_path)
+            effective_rc = 0
+        _update_execution_task(job_id, task_name, {"returncode": effective_rc})
+        if effective_rc != 0:
+            err_msg = f"codex cloud exec failed (returncode {proc.returncode})"
+            _mark_cloud_terminal(job_id)
+            _finalize_job_error(job_id, f"Cloud exec failed: {err_msg}")
     except Exception as exc:
         err_path = cloud_dir / f"{subtask}_exec_error.txt"
-        write_text(err_path, f"{exc}\n")
+        err_msg = str(exc)
+        write_text(err_path, f"{err_msg}\n")
         _append_artifact(job_id, "logs", err_path)
         _update_execution_task(job_id, task_name, {"returncode": 1})
+        _mark_cloud_terminal(job_id)
+        _finalize_job_error(job_id, f"Cloud exec exception: {err_msg}")
 
 
 def tool_get_state_next_state(args: Dict[str, Any]) -> Dict[str, Any]:
@@ -1832,7 +2806,7 @@ def handle_tools_call(name: str, args: Dict[str, Any]) -> Any:
             job_type = _infer_job_type(intent)
         if job_type not in JOB_TYPES:
             raise ValueError(f"job_type must be one of: {sorted(JOB_TYPES)} or 'auto'")
-        job = create_job(intent, job_type, None, [])
+        job = create_job(intent, job_type, None, [], source="run_intent")
         submit_args = {
             "job_id": job["job_id"],
             "cli_task": (args.get("cli_task") or "").strip() or None,
@@ -1850,7 +2824,7 @@ def handle_tools_call(name: str, args: Dict[str, Any]) -> Any:
         job_type = (args.get("job_type") or "experiment").strip()
         if job_type not in JOB_TYPES:
             raise ValueError(f"job_type must be one of: {sorted(JOB_TYPES)}")
-        job = create_job(intent, job_type, None, [])
+        job = create_job(intent, job_type, None, [], source="api")
         return {
             "job_id": job["job_id"],
             "workspace": job["workspace"],
@@ -1974,11 +2948,13 @@ server = Server(SERVER_NAME, version=SERVER_VERSION)
 
 @server.list_tools()
 async def list_tools() -> List[types.Tool]:
+    _register_active_session()
     return TOOLS
 
 
 @server.call_tool()
 async def call_tool(name: str, arguments: Dict[str, Any] | None):
+    _register_active_session()
     args = arguments or {}
     return handle_tools_call(name, args)
 
@@ -1987,17 +2963,24 @@ async def run_server():
     # MCP SDK stdio transport replaces the custom JSON-RPC loop and advertises
     # the official protocol version supported by the SDK.
     start_callback_server()
+    start_inbox_watcher()
     if os.environ.get("MCP_SELFTEST_ON_START", "").strip() == "1":
         _selftest_create_job_and_callback()
+    if os.environ.get("MCP_KANBAN_TEST_ON_START", "").strip() == "1":
+        _selftest_kanban_and_notify()
     async with stdio_server() as (read_stream, write_stream):
-        await server.run(
-            read_stream,
-            write_stream,
-            server.create_initialization_options(
-                notification_options=NotificationOptions(),
-                experimental_capabilities={},
-            ),
-        )
+        async with anyio.create_task_group() as tg:
+            tg.start_soon(_status_notifier)
+            tg.start_soon(_notice_notifier)
+            tg.start_soon(_cloud_watchdog)
+            await server.run(
+                read_stream,
+                write_stream,
+                server.create_initialization_options(
+                    notification_options=NotificationOptions(),
+                    experimental_capabilities={},
+                ),
+            )
 
 
 def main():

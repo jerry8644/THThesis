@@ -154,4 +154,46 @@ Failure (kill) criteria:
 Interpretation:
 If successful, directional information is justified as a necessary assumption for stabilizing candidate structure in Phase 2. If unsuccessful, directional information alone is insufficient as a stabilizing assumption and should not be carried forward.
 
+Phase 2-B: Local-Extrema Candidate Definition (Minimal Parameters + Sensitivity Check)
+
+Objective:
+Define event candidates using a minimal, parameter-light local-extrema rule and evaluate whether candidate structure remains stable under small parameter perturbations, without introducing physiological definitions or ground truth.
+
+Baseline (aligned to Phase 1 assumptions):
+	•	Signal representation: acceleration magnitude (with optional parallel single-axis runs if Phase 2-A is active)
+	•	Data usage: full walking recordings, including turning
+	•	Preprocessing: identical to Phase 1 (no band limitation, no steady-segment filtering)
+	•	No event labels, no physiological event mapping
+
+Candidate definition (minimal parameters):
+	•	Local extrema defined by sign changes in the first difference (strictly greater/less than immediate neighbors).
+	•	Optional minimal smoothing: none by default; if needed, a single fixed-width moving average is applied uniformly.
+	•	Single parameter: minimum separation (Δt_min) between consecutive extrema to avoid trivial oscillations.
+
+Sensitivity check design:
+	1.	Select a conservative baseline Δt_min (e.g., 0.2 s) with no additional thresholds.
+	2.	Perturb Δt_min within a narrow band (e.g., ±0.05–0.10 s) and optionally toggle the minimal smoothing on/off.
+	3.	Recompute candidate sets and stability metrics to verify that qualitative structure does not depend on a single tuned parameter.
+
+Evaluation criteria (label-free, quantitative):
+	1.	Temporal regularity:
+	•	Compute inter-extrema intervals (Δt) and summarize variability (CV or IQR/median).
+	2.	Within-record consistency:
+	•	Compare Δt distributions or autocorrelation across equal-length segments.
+	3.	Cross-speed consistency:
+	•	Compare variability patterns across slow/normal/fast walking.
+	4.	Sensitivity stability:
+	•	Variability metrics should change smoothly with Δt_min perturbations; no sharp collapse in structure.
+
+Success condition:
+Candidate structure remains qualitatively stable across small Δt_min perturbations (and optional minimal smoothing toggle), with consistent improvements over Phase 1 baselines on at least two of the three stability criteria.
+
+Failure (kill) criteria:
+	•	Candidate structure changes drastically with small Δt_min perturbations.
+	•	Apparent improvements appear only at a single tuned Δt_min.
+	•	No improvement over Phase 1 baselines on any stability criterion.
+
+Interpretation:
+If stable under minimal parameter perturbations, local-extrema candidate definition is justified as a defensible minimal assumption for Phase 2. If not, local-extrema-based candidates are too parameter-sensitive to serve as a Phase 2 foundation.
+
 Phase 1 paper-ready materials (figure captions, negative-result narratives, and literature positioning) have been completed and stored under Thesis/20_Research_Phase/. Phase 1 is considered fully archived at the documentation level.

@@ -4,6 +4,7 @@ set -euo pipefail
 # Allow opt-in selftest flag without changing default startup behavior.
 SELFTEST=0
 CLOUDTEST=0
+KANBANTEST=0
 if [[ "${1:-}" == "selftest" ]]; then
   SELFTEST=1
   export MCP_SELFTEST_ON_START=1
@@ -15,6 +16,12 @@ if [[ "${1:-}" == "cloudtest" ]]; then
   echo "[cloudtest] starting end-to-end cloud run"
   shift
 fi
+if [[ "${1:-}" == "kanbantest" ]]; then
+  KANBANTEST=1
+  export MCP_KANBAN_TEST_ON_START=1
+  echo "[kanbantest] MCP_KANBAN_TEST_ON_START=1"
+  shift
+fi
 
 # ====== EDIT THESE IF YOUR PATHS DIFFER ======
 THESIS_ROOT="/Users/jerry/Desktop/THThesis"
@@ -23,8 +30,50 @@ VENV_PY="$THESIS_ROOT/.venv/bin/python"
 
 export MCP_THESIS_DIR="$THESIS_ROOT/Thesis"
 export MCP_THTHESIS_DIR="$THESIS_ROOT"
+export MCP_CODEX_ENV_ID="${MCP_CODEX_ENV_ID:-THThesis}"
+export MCP_CLOUD_RESULT_MODE="${MCP_CLOUD_RESULT_MODE:-local}"
+export MCP_CLOUD_WATCHDOG_POLL_SECONDS="${MCP_CLOUD_WATCHDOG_POLL_SECONDS:-60}"
+export MCP_CLOUD_TIMEOUT_SECONDS="${MCP_CLOUD_TIMEOUT_SECONDS:-60}"
+export MCP_CLOUD_CALLBACK_TIMEOUT_SECONDS="${MCP_CLOUD_CALLBACK_TIMEOUT_SECONDS:-900}"
+export MCP_CLOUD_LOCAL_STATUS_TIMEOUT_SECONDS="${MCP_CLOUD_LOCAL_STATUS_TIMEOUT_SECONDS:-60}"
+export MCP_CLOUD_LOCAL_DIFF_TIMEOUT_SECONDS="${MCP_CLOUD_LOCAL_DIFF_TIMEOUT_SECONDS:-60}"
+export MCP_CLOUD_LOCAL_APPLY_TIMEOUT_SECONDS="${MCP_CLOUD_LOCAL_APPLY_TIMEOUT_SECONDS:-60}"
+export MCP_CLI_TIMEOUT_SECONDS="${MCP_CLI_TIMEOUT_SECONDS:-60}"
+export MCP_WATCHDOG_HEARTBEAT_SECONDS="${MCP_WATCHDOG_HEARTBEAT_SECONDS:-60}"
 MCP_CALLBACK_PORT="${MCP_CALLBACK_PORT:-3334}"
 export MCP_CALLBACK_PORT
+CALLBACK_TUNNEL="${MCP_CALLBACK_TUNNEL:-}"
+USE_CALLBACK_TUNNEL=1
+if [[ "$MCP_CLOUD_RESULT_MODE" == "local" ]]; then
+  USE_CALLBACK_TUNNEL=0
+  CALLBACK_TUNNEL="none"
+fi
+if [[ -z "$CALLBACK_TUNNEL" ]]; then
+  if command -v cloudflared >/dev/null 2>&1; then
+    CALLBACK_TUNNEL="cloudflared"
+  else
+    CALLBACK_TUNNEL="ngrok"
+  fi
+fi
+
+# Ensure codex binary is discoverable when launched via mcp-proxy.
+CODEX_BIN="${CODEX_BIN:-}"
+if [[ -z "$CODEX_BIN" ]]; then
+  if command -v codex >/dev/null 2>&1; then
+    CODEX_BIN="$(command -v codex)"
+  else
+    for candidate in "$HOME"/.vscode/extensions/openai.chatgpt-*/bin/*/codex; do
+      if [[ -x "$candidate" ]]; then
+        CODEX_BIN="$candidate"
+        break
+      fi
+    done
+  fi
+fi
+if [[ -n "$CODEX_BIN" ]]; then
+  export CODEX_BIN
+  export PATH="$(dirname "$CODEX_BIN"):$PATH"
+fi
 
 PORT="${PORT:-3333}"
 if [[ -n "${1:-}" && "${1}" =~ ^[0-9]+$ ]]; then
@@ -358,13 +407,23 @@ cleanup() {
   echo "Stopping..."
   kill "$PROXY_PID" 2>/dev/null || true
   kill "$NGROK_PID" 2>/dev/null || true
+  if [[ -n "${CLOUDFLARED_PID:-}" ]]; then
+    kill "$CLOUDFLARED_PID" 2>/dev/null || true
+  fi
   wait "$PROXY_PID" 2>/dev/null || true
   wait "$NGROK_PID" 2>/dev/null || true
+  if [[ -n "${CLOUDFLARED_PID:-}" ]]; then
+    wait "$CLOUDFLARED_PID" 2>/dev/null || true
+  fi
   exit 0
 }
 trap cleanup INT TERM
 
-echo "[2/3] Starting ngrok agent with 2 tunnels (mcp + callback) ..."
+if [[ "$USE_CALLBACK_TUNNEL" -eq 1 && "$CALLBACK_TUNNEL" == "ngrok" ]]; then
+  echo "[2/3] Starting ngrok agent with 2 tunnels (mcp + callback) ..."
+else
+  echo "[2/3] Starting ngrok agent for mcp tunnel ..."
+fi
 NGROK_CFG_DIR="${NGROK_CFG_DIR:-/tmp}"
 NGROK_CFG_PATH="${NGROK_CFG_DIR}/thesis-ngrok.yml"
 mkdir -p "$NGROK_CFG_DIR"
@@ -395,10 +454,14 @@ tunnels:
     proto: http
     addr: 127.0.0.1:${PORT}
     domain: dove-causal-reliably.ngrok-free.app
+EOF
+if [[ "$CALLBACK_TUNNEL" == "ngrok" ]]; then
+  cat >>"$NGROK_CFG_PATH" <<EOF
   callback:
     proto: http
     addr: 127.0.0.1:${MCP_CALLBACK_PORT}
 EOF
+fi
 
 ngrok start --all --config "$NGROK_CFG_PATH" >/dev/null &
 NGROK_PID=$!
@@ -408,27 +471,66 @@ if ! kill -0 "$NGROK_PID" 2>/dev/null; then
   echo "ngrok failed to start (check authtoken / verification)."
   exit 1
 fi
+CB_PUBLIC_URL=""
+if [[ "$USE_CALLBACK_TUNNEL" -eq 1 && "$CALLBACK_TUNNEL" == "ngrok" ]]; then
 CB_PUBLIC_URL="$(python3 - <<'PY'
-import json, urllib.request
+import json, os, urllib.request
 j = json.loads(urllib.request.urlopen('http://127.0.0.1:4040/api/tunnels').read())
-for t in j.get('tunnels', []):
-    pub = t.get('public_url','')
-    addr = (t.get('config', {}) or {}).get('addr','')
-    if addr.endswith(':3334'):
-        print(pub); raise SystemExit
-for t in j.get('tunnels', []):
-    pub = t.get('public_url','')
-    if pub.startswith('https://'):
-        print(pub); raise SystemExit
-print('')
+scheme = os.environ.get('MCP_CALLBACK_SCHEME', 'http').strip().lower()
+
+def find_by_scheme(target):
+    for t in j.get('tunnels', []):
+        pub = t.get('public_url','')
+        addr = (t.get('config', {}) or {}).get('addr','')
+        if addr.endswith(':3334') and pub.startswith(target + '://'):
+            return pub
+    return ''
+
+pub = find_by_scheme(scheme)
+if not pub:
+    other = 'https' if scheme == 'http' else 'http'
+    pub = find_by_scheme(other)
+if not pub:
+    for t in j.get('tunnels', []):
+        pub = t.get('public_url','')
+        addr = (t.get('config', {}) or {}).get('addr','')
+        if addr.endswith(':3334'):
+            break
+if not pub:
+    print('')
+else:
+    if scheme == 'http' and pub.startswith('https://'):
+        pub = 'http://' + pub[len('https://'):]
+    print(pub)
 PY
 )"
-if [[ -z "$CB_PUBLIC_URL" ]]; then
-  echo "Failed to discover callback public URL from ngrok API (http://127.0.0.1:4040/api/tunnels)."
-  echo "Make sure no other ngrok instance is running (pkill ngrok) and port 4040 is available."
-  exit 1
+elif [[ "$USE_CALLBACK_TUNNEL" -eq 1 ]]; then
+  CLOUDFLARED_LOG="${CLOUDFLARED_LOG:-/tmp/thesis-cloudflared.log}"
+  : >"$CLOUDFLARED_LOG"
+  cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:${MCP_CALLBACK_PORT}" >"$CLOUDFLARED_LOG" 2>&1 &
+  CLOUDFLARED_PID=$!
+  for _ in $(seq 1 40); do
+    CB_PUBLIC_URL="$(grep -Eo 'https://[a-z0-9.-]*trycloudflare.com' "$CLOUDFLARED_LOG" | head -n 1 || true)"
+    if [[ -n "$CB_PUBLIC_URL" ]]; then
+      break
+    fi
+    sleep 0.5
+  done
 fi
-export MCP_CALLBACK_URL="${CB_PUBLIC_URL}/codex/callback"
+if [[ "$USE_CALLBACK_TUNNEL" -eq 1 ]]; then
+  if [[ -z "$CB_PUBLIC_URL" ]]; then
+    if [[ "$CALLBACK_TUNNEL" == "ngrok" ]]; then
+      echo "Failed to discover callback public URL from ngrok API (http://127.0.0.1:4040/api/tunnels)."
+      echo "Make sure no other ngrok instance is running (pkill ngrok) and port 4040 is available."
+    else
+      echo "Failed to discover callback public URL from cloudflared logs."
+    fi
+    exit 1
+  fi
+  export MCP_CALLBACK_URL="${CB_PUBLIC_URL}/codex/callback"
+else
+  export MCP_CALLBACK_URL="http://127.0.0.1:${MCP_CALLBACK_PORT}/codex/callback"
+fi
 
 echo "[1/3] Starting mcp-proxy on port $PORT ..."
 mcp-proxy --port "$PORT" --pass-environment "$VENV_PY" "$SERVER_PY" &
@@ -437,10 +539,14 @@ PROXY_PID=$!
 # Give uvicorn a moment
 sleep 1
 
-echo "[3/3] MCP Server URL for ChatGPT:"
+echo "[3/3] MCP Server URL:"
 echo "https://$NGROK_DOMAIN/sse"
 echo "Callback URL:"
-echo "$MCP_CALLBACK_URL"
+if [[ "$USE_CALLBACK_TUNNEL" -eq 1 ]]; then
+  echo "$MCP_CALLBACK_URL"
+else
+  echo "(local mode; no callback tunnel)"
+fi
 echo
 echo "Keep this terminal open. Press Ctrl+C to stop."
 
@@ -467,5 +573,9 @@ if [[ "$SELFTEST" -eq 1 ]]; then
   fi
 fi
 
-# Wait for both background jobs so Ctrl+C triggers cleanup cleanly
-wait "$PROXY_PID" "$NGROK_PID"
+# Wait for background jobs so Ctrl+C triggers cleanup cleanly
+if [[ -n "${CLOUDFLARED_PID:-}" ]]; then
+  wait "$PROXY_PID" "$NGROK_PID" "$CLOUDFLARED_PID"
+else
+  wait "$PROXY_PID" "$NGROK_PID"
+fi
