@@ -1020,8 +1020,30 @@ def _active_task_names(job: Dict[str, Any], task_type: str) -> List[str]:
 def _write_monitor_md_snapshot() -> None:
     monitor_jsonl, kanban_path = _monitor_paths()
     kanban_path.parent.mkdir(parents=True, exist_ok=True)
+    _, ththesis = get_roots()
     with JOBS_LOCK:
         jobs = list(JOBS.values())
+    append_only_existing = False
+    if not jobs:
+        append_only_existing = True
+        jobs_root = _results_root() / "jobs"
+        if jobs_root.exists():
+            for manifest in jobs_root.glob("*/manifest.json"):
+                try:
+                    payload = json.loads(manifest.read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                job = {
+                    "job_id": payload.get("job_id"),
+                    "intent": payload.get("intent"),
+                    "job_type": payload.get("job_type"),
+                    "status": payload.get("status"),
+                    "execution_tasks": payload.get("execution", {}).get("tasks", []),
+                    "artifacts": payload.get("artifacts", {}),
+                    "decision_payload": payload.get("decision_payload", {}),
+                    "terminal_error": payload.get("terminal_error", False),
+                }
+                jobs.append(job)
     jobs.sort(key=lambda j: j.get("created_at", ""), reverse=True)
     active_jobs = [j for j in jobs if j.get("status") != "decision_payload_complete"]
     completed_jobs = [j for j in jobs if j.get("status") == "decision_payload_complete"]
@@ -1041,6 +1063,100 @@ def _write_monitor_md_snapshot() -> None:
             return "#codexcli"
         return ""
 
+    def _payload_artifacts(job: Dict[str, Any]) -> List[str]:
+        artifacts = job.get("decision_payload", {}).get("artifacts")
+        if isinstance(artifacts, list):
+            return [str(a) for a in artifacts if str(a).strip()]
+        if isinstance(artifacts, dict):
+            paths: List[str] = []
+            for value in artifacts.values():
+                if isinstance(value, list):
+                    paths.extend([str(v) for v in value if str(v).strip()])
+                elif isinstance(value, str) and value.strip():
+                    paths.append(value)
+            return paths
+        return []
+
+    def _normalize_output_path(path_str: str) -> pathlib.Path:
+        candidate = pathlib.Path(path_str)
+        if candidate.is_absolute():
+            return candidate
+        return (ththesis / path_str).resolve()
+
+    def _pick_output_from_dir(dir_path: pathlib.Path) -> str | None:
+        if not dir_path.exists() or not dir_path.is_dir():
+            return None
+        patterns = [
+            "*summary*.md",
+            "*summary*.json",
+            "*report*.md",
+            "*metrics*.csv",
+            "*metrics*.json",
+            "*.md",
+            "*.json",
+            "*.csv",
+        ]
+        for pattern in patterns:
+            matches = sorted(dir_path.glob(pattern))
+            if matches:
+                return str(matches[0].resolve())
+        return str(dir_path.resolve())
+
+    def _format_output_link(path_str: str) -> str | None:
+        path = pathlib.Path(path_str)
+        if path.suffix.lower() == ".json":
+            # Avoid JSON in Kanban; link to parent folder instead.
+            parent = path.parent
+            return f"[results]({parent})"
+        if path.suffix.lower() == ".md":
+            return f"[results]({path})"
+        return f"[results]({path})"
+
+    def _infer_outputs_from_intent(intent: str) -> List[str]:
+        text = (intent or "").lower()
+        outputs: List[str] = []
+        if "phase 2-b" in text or "phase2-b" in text or "phase 2b" in text:
+            candidate = ththesis / "results/phase2B_local_extrema/phase2b_local_extrema_summary.json"
+            if candidate.exists():
+                outputs.append(str(candidate))
+        if "phase 2-c" in text or "phase2-c" in text or "phase 2c" in text:
+            candidate = ththesis / "results/phase2C_stability/phase2C_stability_summary.md"
+            if candidate.exists():
+                outputs.append(str(candidate))
+        if "phase 2-a" in text or "phase2-a" in text or "phase 2a" in text:
+            candidate = ththesis / "results/phase2A_axis_stability/phase2A_axis_stability_summary.md"
+            if candidate.exists():
+                outputs.append(str(candidate))
+        return outputs
+
+    def _job_output_links(job: Dict[str, Any]) -> List[str]:
+        # Prefer explicit artifacts from decision payload.
+        outputs = []
+        for item in _payload_artifacts(job):
+            if item:
+                outputs.append(str(_normalize_output_path(item)))
+        if outputs:
+            return outputs
+
+        # Next, look for output_dir/output_root in CLI args.
+        for task in job.get("execution_tasks", []):
+            if task.get("type") != "cli":
+                continue
+            for arg in task.get("args", []):
+                if not isinstance(arg, str) or "=" not in arg:
+                    continue
+                key, value = arg.split("=", 1)
+                key = key.strip()
+                value = value.strip()
+                if key in {"output_dir", "output_root"} and value:
+                    candidate = _normalize_output_path(value)
+                    picked = _pick_output_from_dir(candidate)
+                    if picked:
+                        return [picked]
+
+        outputs = _infer_outputs_from_intent(job.get("intent", ""))
+        return outputs
+
     def format_active_item(job: Dict[str, Any]) -> str:
         intent = _truncate_text(job.get("intent", ""))
         tag = _job_run_tag(job)
@@ -1055,6 +1171,11 @@ def _write_monitor_md_snapshot() -> None:
         line = f"- [x] **{intent or 'job'}**"
         if tag:
             line += f" {tag}"
+        links = _job_output_links(job)
+        if links:
+            formatted = [l for l in (_format_output_link(p) for p in links) if l]
+            if formatted:
+                line += f" results: {', '.join(formatted)}"
         return line
 
     def format_error_item(job: Dict[str, Any]) -> str:
@@ -1063,6 +1184,11 @@ def _write_monitor_md_snapshot() -> None:
         line = f"- [ ] **{intent or 'job'}**"
         if tag:
             line += f" {tag}"
+        links = _job_output_links(job)
+        if links:
+            formatted = [l for l in (_format_output_link(p) for p in links) if l]
+            if formatted:
+                line += f" results: {', '.join(formatted)}"
         return line
 
     sections: Dict[str, List[str]] = {"MCP Server": [], "Codex Cli": [], "Codex Cloud": []}
@@ -1079,9 +1205,11 @@ def _write_monitor_md_snapshot() -> None:
         for line in lines_in:
             if not line.lstrip().startswith("- ["):
                 continue
-            m = re.search(r"\\*\\*(.+?)\\*\\*", line)
+            m = re.search(r"\*\*(.+?)\*\*", line)
             if m:
-                titles.add(m.group(1).strip())
+                title = m.group(1).strip()
+                if title:
+                    titles.add(title)
         return titles
 
     def _ensure_heading(lines_in: List[str], heading: str) -> int:
@@ -1093,6 +1221,74 @@ def _write_monitor_md_snapshot() -> None:
         lines_in.extend([heading, ""])
         return len(lines_in) - 2
 
+    def _extract_line_title(line: str) -> str:
+        m = re.search(r"\*\*(.+?)\*\*", line)
+        return m.group(1).strip() if m else ""
+
+    def _split_results_section(line: str) -> Tuple[str, str] | None:
+        token = " results: "
+        if token not in line:
+            return None
+        idx = line.rfind(token)
+        head = line[:idx]
+        tail = line[idx + len(token):]
+        if not tail.strip():
+            return None
+        if "[results](" not in tail and "/" not in tail and ".md" not in tail:
+            return None
+        return head, tail
+
+    def _extract_links_from_line(line: str) -> List[str]:
+        parts = _split_results_section(line)
+        if not parts:
+            return []
+        _, tail = parts
+        return [seg.strip() for seg in tail.split(",") if seg.strip()]
+
+    def _strip_results_markdown(item: str) -> str:
+        if item.startswith("[results](") and item.endswith(")"):
+            return item[len("[results](") : -1].strip()
+        return item.strip()
+
+    def _normalize_results_line(line: str) -> str:
+        parts = _split_results_section(line)
+        if not parts:
+            return line
+        head, tail = parts
+        raw_items = [seg.strip() for seg in tail.split(",") if seg.strip()]
+        normalized = []
+        for raw in raw_items:
+            path_str = _strip_results_markdown(raw)
+            formatted = _format_output_link(path_str)
+            if formatted and formatted not in normalized:
+                normalized.append(formatted)
+        if not normalized:
+            return head
+        return head + " results: " + ", ".join(normalized)
+
+    def _append_links(line: str, links: List[str]) -> str:
+        if not links:
+            return line
+        existing_raw = _extract_links_from_line(line)
+        existing = []
+        for item in existing_raw:
+            formatted = _format_output_link(_strip_results_markdown(item))
+            if formatted and formatted not in existing:
+                existing.append(formatted)
+        new_links = []
+        for item in links:
+            formatted = _format_output_link(item)
+            if formatted and formatted not in existing and formatted not in new_links:
+                new_links.append(formatted)
+        merged = existing + new_links
+        if not merged:
+            return line
+        parts = _split_results_section(line)
+        if parts:
+            base, _ = parts
+            return base + " results: " + ", ".join(merged)
+        return line + " results: " + ", ".join(merged)
+
     def _insert_new_items(lines_in: List[str], heading: str, items: List[str], existing_titles: set[str]) -> None:
         if not items:
             return
@@ -1100,13 +1296,20 @@ def _write_monitor_md_snapshot() -> None:
         insert_pos = idx + 1
         new_items = []
         for item in items:
-            m = re.search(r"\\*\\*(.+?)\\*\\*", item)
-            title = m.group(1).strip() if m else item
-            if title in existing_titles:
+            title = _extract_line_title(item)
+            if title and title in existing_titles:
+                # Update existing line with missing links/tags without overwriting user edits.
+                for i, line in enumerate(lines_in):
+                    if _extract_line_title(line) == title:
+                        new_links = _extract_links_from_line(item)
+                        updated = _append_links(line, new_links)
+                        lines_in[i] = updated
+                        break
                 continue
             new_items.append(item)
-            existing_titles.add(title)
-        if new_items:
+            if title:
+                existing_titles.add(title)
+        if new_items and not append_only_existing:
             lines_in[insert_pos:insert_pos] = new_items
 
     if kanban_path.exists():
@@ -1124,6 +1327,11 @@ def _write_monitor_md_snapshot() -> None:
     _insert_new_items(
         lines, "## Completed", [format_completed_item(j) for j in completed_jobs[:12]], existing_titles
     )
+
+    # Normalize any existing results formatting (remove JSON links, enforce [results](...)).
+    for idx, line in enumerate(lines):
+        if " results: " in line:
+            lines[idx] = _normalize_results_line(line)
 
     if "%% kanban:settings" not in "\n".join(lines):
         lines.extend(
