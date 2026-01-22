@@ -131,7 +131,12 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--refine-max-runs", type=int, default=0, help="If >0, cap refinement invocations per loop.")
     p.add_argument("--refine-jobs", type=int, default=0, help="Parallel jobs for refinement runner (0=auto).")
     p.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2, 3, 4])
-    p.add_argument("--min-sep-grid", nargs="+", type=float, default=[0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60])
+    p.add_argument(
+        "--min-sep-grid",
+        nargs="+",
+        type=float,
+        default=[0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60],
+    )
     p.add_argument("--window-grid", nargs="+", type=float, default=[0.40, 0.50, 0.60])
     return p.parse_args()
 
