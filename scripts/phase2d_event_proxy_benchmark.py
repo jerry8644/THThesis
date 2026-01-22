@@ -52,6 +52,33 @@ def _shuffle_signal(sig: np.ndarray, seed: int) -> np.ndarray:
     return sig[idx]
 
 
+def _time_shift_signal(sig: np.ndarray, seed: int) -> np.ndarray:
+    if len(sig) == 0:
+        return sig
+    rng = np.random.default_rng(seed)
+    shift = int(rng.integers(0, len(sig)))
+    return np.roll(sig, shift)
+
+
+def _phase_randomize_signal(sig: np.ndarray, seed: int) -> np.ndarray:
+    """
+    Fourier phase randomization: preserve power spectrum, destroy phase structure.
+    Stronger negative control than full permutation for bandpass-driven methods.
+    """
+    x = _demean_and_scale(sig)
+    if len(x) < 4:
+        return x
+    rng = np.random.default_rng(seed)
+    X = np.fft.rfft(x)
+    mag = np.abs(X)
+    new_phase = rng.uniform(0.0, 2.0 * np.pi, size=len(X))
+    new_phase[0] = 0.0  # keep DC real
+    if len(x) % 2 == 0 and len(X) > 1:
+        new_phase[-1] = 0.0  # Nyquist (real) for even-length signals
+    Y = mag * np.exp(1j * new_phase)
+    y = np.fft.irfft(Y, n=len(x))
+    return y.astype(float)
+
 def _bandpass(sig: np.ndarray, fs: float, low_hz: float, high_hz: float, order: int = 4) -> np.ndarray:
     if not (0 < low_hz < high_hz < fs / 2):
         raise ValueError("Invalid bandpass range.")
@@ -81,6 +108,39 @@ def _enforce_min_sep_indices(idxs: np.ndarray, fs: float, min_sep_sec: float) ->
     return np.asarray(kept, dtype=int)
 
 
+def _jitter_event_indices(idxs: np.ndarray, n: int, fs: float, jitter_sec: float, seed: int) -> np.ndarray:
+    if len(idxs) == 0:
+        return idxs
+    rng = np.random.default_rng(int(seed))
+    jitter = int(round(float(jitter_sec) * float(fs)))
+    if jitter < 1:
+        return idxs
+    offsets = rng.integers(-jitter, jitter + 1, size=len(idxs))
+    out = (idxs.astype(int) + offsets.astype(int)).astype(int)
+    out = np.clip(out, 0, max(0, int(n) - 1))
+    out = np.sort(out)
+    return out
+
+
+def _random_event_indices(
+    n_events: int, n: int, fs: float, min_sep_sec: float, window_sec: float, seed: int
+) -> np.ndarray:
+    if n_events <= 0 or n <= 0:
+        return np.array([], dtype=int)
+    half_len = int(round(float(window_sec) * float(fs)))
+    lo = max(0, half_len)
+    hi = max(lo + 1, int(n) - half_len - 1)
+    if hi <= lo:
+        return np.array([], dtype=int)
+
+    rng = np.random.default_rng(int(seed))
+    # NOTE: We intentionally DO NOT enforce min-sep here. A repulsion constraint can
+    # accidentally create quasi-regular spacing that aliases to the gait period and
+    # yields a misleadingly "stable" template under the null.
+    idxs = rng.integers(lo, hi, size=int(n_events)).astype(int)
+    if len(idxs) < 3:
+        return np.array([], dtype=int)
+    return np.sort(idxs)
 def _interp_crossing_time(t: np.ndarray, y: np.ndarray, i0: int, i1: int, y0: float = 0.0) -> float:
     x0 = float(t[i0])
     x1 = float(t[i1])
@@ -822,6 +882,12 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--methods", nargs="+", default=["all"])
     parser.add_argument("--anchors", nargs="+", default=["axis:x", "magnitude"])
     parser.add_argument("--target", default="magnitude", choices=["axis:x", "axis:y", "axis:z", "magnitude"])
+    parser.add_argument(
+        "--controls",
+        nargs="+",
+        default=["real", "shuffled_anchor", "shuffled_target"],
+        help="Which conditions to evaluate. Default keeps runtime low; add stronger controls as needed.",
+    )
     parser.add_argument("--min-sep-sec", type=float, default=0.40)
     parser.add_argument("--window-sec", type=float, default=0.50)
     parser.add_argument("--output-dir", default="results/phase2D_event_proxy_benchmark")
@@ -866,7 +932,13 @@ def main() -> None:
 
             for preset_idx, preset in enumerate(presets):
                 # Evaluate 3 conditions: real / shuffled_anchor / shuffled_target
-                conditions = ["real", "shuffled_anchor", "shuffled_target"]
+                conditions = [c.strip() for c in (args.controls or []) if c.strip()]
+                if not conditions:
+                    conditions = ["real", "shuffled_anchor", "shuffled_target"]
+                if "real" not in set(conditions):
+                    conditions = ["real", *conditions]
+
+                real_idxs_by_dataset: Dict[str, np.ndarray] = {}
                 for cond in conditions:
                     templates_by_speed: Dict[str, List[np.ndarray]] = {"slow": [], "normal": [], "fast": []}
                     template_rms_by_speed: Dict[str, float] = {}
@@ -885,6 +957,7 @@ def main() -> None:
                         if cond == "shuffled_anchor":
                             seed = _stable_seed(
                                 "anchor",
+                                cond,
                                 f"run_seed={run_seed}",
                                 dataset,
                                 anchor,
@@ -896,6 +969,7 @@ def main() -> None:
                         elif cond == "shuffled_target":
                             seed = _stable_seed(
                                 "target",
+                                cond,
                                 f"run_seed={run_seed}",
                                 dataset,
                                 anchor,
@@ -904,21 +978,117 @@ def main() -> None:
                             )
                             sig_anchor_used = sig_anchor
                             sig_target_used = _shuffle_signal(sig_target, seed=seed)
+                        elif cond == "phase_randomized_anchor":
+                            seed = _stable_seed(
+                                "anchor",
+                                cond,
+                                f"run_seed={run_seed}",
+                                dataset,
+                                anchor,
+                                method_name,
+                                json.dumps(preset, sort_keys=True),
+                            )
+                            sig_anchor_used = _phase_randomize_signal(sig_anchor, seed=seed)
+                            sig_target_used = sig_target
+                        elif cond == "phase_randomized_target":
+                            seed = _stable_seed(
+                                "target",
+                                cond,
+                                f"run_seed={run_seed}",
+                                dataset,
+                                anchor,
+                                method_name,
+                                json.dumps(preset, sort_keys=True),
+                            )
+                            sig_anchor_used = sig_anchor
+                            sig_target_used = _phase_randomize_signal(sig_target, seed=seed)
+                        elif cond == "time_shifted_anchor":
+                            seed = _stable_seed(
+                                "anchor",
+                                cond,
+                                f"run_seed={run_seed}",
+                                dataset,
+                                anchor,
+                                method_name,
+                                json.dumps(preset, sort_keys=True),
+                            )
+                            sig_anchor_used = _time_shift_signal(sig_anchor, seed=seed)
+                            sig_target_used = sig_target
+                        elif cond == "time_shifted_target":
+                            seed = _stable_seed(
+                                "target",
+                                cond,
+                                f"run_seed={run_seed}",
+                                dataset,
+                                anchor,
+                                method_name,
+                                json.dumps(preset, sort_keys=True),
+                            )
+                            sig_anchor_used = sig_anchor
+                            sig_target_used = _time_shift_signal(sig_target, seed=seed)
                         else:
                             sig_anchor_used = sig_anchor
                             sig_target_used = sig_target
 
                         try:
-                            t_events = fn(t, sig_anchor_used, fs, dict(preset))
+                            if cond == "jittered_events":
+                                t_events = np.array([], dtype=float)
+                            elif cond == "random_events":
+                                t_events = np.array([], dtype=float)
+                            else:
+                                t_events = fn(t, sig_anchor_used, fs, dict(preset))
                         except Exception:
                             t_events = np.array([], dtype=float)
-                        if len(t_events) == 0:
-                            continue
-                        # enforce min-sep at time level
-                        idxs = _to_indices_from_times(t, np.asarray(t_events, dtype=float))
+                        if cond == "jittered_events":
+                            base = real_idxs_by_dataset.get(dataset)
+                            if base is None or len(base) == 0:
+                                continue
+                            seed = _stable_seed(
+                                "jitter",
+                                cond,
+                                f"run_seed={run_seed}",
+                                dataset,
+                                anchor,
+                                method_name,
+                                json.dumps(preset, sort_keys=True),
+                            )
+                            idxs = _jitter_event_indices(
+                                np.asarray(base, dtype=int),
+                                n=len(t),
+                                fs=fs,
+                                jitter_sec=max(0.5, float(args.window_sec)),
+                                seed=seed,
+                            )
+                        elif cond == "random_events":
+                            base = real_idxs_by_dataset.get(dataset)
+                            if base is None or len(base) == 0:
+                                continue
+                            seed = _stable_seed(
+                                "random",
+                                cond,
+                                f"run_seed={run_seed}",
+                                dataset,
+                                anchor,
+                                method_name,
+                                json.dumps(preset, sort_keys=True),
+                            )
+                            idxs = _random_event_indices(
+                                n_events=int(len(base)),
+                                n=len(t),
+                                fs=fs,
+                                min_sep_sec=float(args.min_sep_sec),
+                                window_sec=float(args.window_sec),
+                                seed=seed,
+                            )
+                        else:
+                            if len(t_events) == 0:
+                                continue
+                            idxs = _to_indices_from_times(t, np.asarray(t_events, dtype=float))
                         idxs = _enforce_min_sep_indices(idxs, fs, float(args.min_sep_sec))
                         if len(idxs) < 3:
                             continue
+                        if cond == "real":
+                            real_idxs_by_dataset[dataset] = idxs.copy()
                         peak_counts[speed] += int(len(idxs))
 
                         tmpl, rms = _template_eval(
@@ -1051,21 +1221,39 @@ def main() -> None:
                     return next((r for r in candidate_rows if json.dumps(r.params, sort_keys=True) == key and r.condition == cond), None)
 
                 real = _pick("real")
+                if not real:
+                    continue
+                control_rows: List[EvalResult] = []
+                for cond in conditions:
+                    if cond == "real":
+                        continue
+                    r = _pick(cond)
+                    if r:
+                        control_rows.append(r)
+                if not control_rows:
+                    continue
+
+                # Back-compat handles: keep these if available.
                 anc = _pick("shuffled_anchor")
                 tgt = _pick("shuffled_target")
-                if not real or not anc or not tgt:
-                    continue
+
+                ctrl_corr_abs = max((abs(float(r.corr_mean)) for r in control_rows if np.isfinite(r.corr_mean)), default=float("nan"))
+                ctrl_rms = float(np.nanmean([float(r.template_rms_mean) for r in control_rows]))
+
                 s = _score_candidate(
                     corr_mean=real.corr_mean,
                     peak_time_std=real.peak_time_std_sec,
                     ipi_monotonic_ok=real.ipi_monotonic_ok,
-                    corr_anchor_ctrl=anc.corr_mean,
-                    corr_target_ctrl=tgt.corr_mean,
+                    corr_anchor_ctrl=ctrl_corr_abs,
+                    corr_target_ctrl=ctrl_corr_abs,
                     rms_real=real.template_rms_mean,
-                    rms_ctrl=float(np.nanmean([anc.template_rms_mean, tgt.template_rms_mean])),
+                    rms_ctrl=ctrl_rms,
                 )
                 if s > best_score:
                     best_score = s
+                    controls_dict: Dict[str, object] = {}
+                    for r in control_rows:
+                        controls_dict[r.condition] = _row_to_dict(r)
                     best_pack = {
                         "method": method_name,
                         "anchor": anchor,
@@ -1073,9 +1261,12 @@ def main() -> None:
                         "best_params": json.loads(key),
                         "score": float(s),
                         "real": _row_to_dict(real),
-                        "shuffled_anchor": _row_to_dict(anc),
-                        "shuffled_target": _row_to_dict(tgt),
+                        "controls": controls_dict,
                     }
+                    if anc:
+                        best_pack["shuffled_anchor"] = _row_to_dict(anc)
+                    if tgt:
+                        best_pack["shuffled_target"] = _row_to_dict(tgt)
             if best_pack is None:
                 best_pack = {
                     "method": method_name,
@@ -1086,6 +1277,7 @@ def main() -> None:
                     "real": None,
                     "shuffled_anchor": None,
                     "shuffled_target": None,
+                    "controls": {},
                 }
             (method_dir / "best_result.json").write_text(json.dumps(best_pack, ensure_ascii=True, indent=2), encoding="utf-8")
             best_results.append(best_pack)

@@ -45,8 +45,7 @@ def _safe_float(x: Any) -> float:
 
 def _decide_pass(
     real: Dict[str, Any],
-    shuf_anchor: Dict[str, Any],
-    shuf_target: Dict[str, Any],
+    controls: Dict[str, Dict[str, Any]],
     corr_threshold: float,
     ctrl_corr_max: float,
     rms_ratio_min: float,
@@ -54,25 +53,29 @@ def _decide_pass(
     reasons: List[str] = []
     corr_real = _safe_float(real.get("corr_mean"))
     ipi_ok = bool(real.get("ipi_monotonic_ok"))
-    corr_a = abs(_safe_float(shuf_anchor.get("corr_mean")))
-    corr_t = abs(_safe_float(shuf_target.get("corr_mean")))
+
+    ctrl_corrs: Dict[str, float] = {}
+    for name, payload in (controls or {}).items():
+        if isinstance(payload, dict):
+            ctrl_corrs[str(name)] = abs(_safe_float(payload.get("corr_mean")))
+    ctrl_corr_max_abs = max((v for v in ctrl_corrs.values() if v == v), default=float("nan"))
+
     rms_real = _safe_float(real.get("template_rms_mean"))
-    rms_ctrl = float("nan")
-    if shuf_anchor and shuf_target:
-        rms_ctrl = float(
-            (_safe_float(shuf_anchor.get("template_rms_mean")) + _safe_float(shuf_target.get("template_rms_mean")))
-            / 2.0
-        )
+    ctrl_rms_vals = [_safe_float(v.get("template_rms_mean")) for v in (controls or {}).values() if isinstance(v, dict)]
+    ctrl_rms_vals = [v for v in ctrl_rms_vals if v == v]
+    rms_ctrl = float(sum(ctrl_rms_vals) / len(ctrl_rms_vals)) if ctrl_rms_vals else float("nan")
     rms_ratio = (rms_real / rms_ctrl) if (rms_ctrl and rms_ctrl > 0 and rms_real == rms_real) else float("nan")
 
     if not (corr_real == corr_real and corr_real >= corr_threshold):
         reasons.append(f"corr_mean(real) < {corr_threshold:.2f} or NaN")
     if not ipi_ok:
         reasons.append("IPI monotonicity failed (slow>normal>fast)")
-    if not (corr_a == corr_a and corr_a <= ctrl_corr_max):
-        reasons.append(f"control corr (shuffled_anchor) > {ctrl_corr_max:.2f} or NaN")
-    if not (corr_t == corr_t and corr_t <= ctrl_corr_max):
-        reasons.append(f"control corr (shuffled_target) > {ctrl_corr_max:.2f} or NaN")
+    if not (ctrl_corr_max_abs == ctrl_corr_max_abs and ctrl_corr_max_abs <= ctrl_corr_max):
+        offenders = [k for k, v in sorted(ctrl_corrs.items()) if v == v and v > ctrl_corr_max]
+        if offenders:
+            reasons.append(f"control corr too high (>{ctrl_corr_max:.2f}): {', '.join(offenders)}")
+        else:
+            reasons.append(f"control corr max > {ctrl_corr_max:.2f} or NaN")
     if not (rms_ratio == rms_ratio and rms_ratio >= rms_ratio_min):
         reasons.append(f"template RMS ratio (real/ctrl) < {rms_ratio_min:.1f} or NaN")
     return (len(reasons) == 0), reasons
@@ -97,12 +100,24 @@ def main() -> None:
         anchor = item.get("anchor")
         score = _safe_float(item.get("score"))
         real = item.get("real") or {}
-        shuf_a = item.get("shuffled_anchor") or {}
-        shuf_t = item.get("shuffled_target") or {}
+        controls: Dict[str, Dict[str, Any]] = {}
+        raw_controls = item.get("controls")
+        if isinstance(raw_controls, dict):
+            for k, v in raw_controls.items():
+                if isinstance(v, dict):
+                    controls[str(k)] = v
+
+        # Back-compat: also accept legacy fields.
+        shuf_a = item.get("shuffled_anchor")
+        shuf_t = item.get("shuffled_target")
+        if isinstance(shuf_a, dict):
+            controls.setdefault("shuffled_anchor", shuf_a)
+        if isinstance(shuf_t, dict):
+            controls.setdefault("shuffled_target", shuf_t)
+
         passed, reasons = _decide_pass(
             real,
-            shuf_a,
-            shuf_t,
+            controls,
             corr_threshold=float(args.corr_threshold),
             ctrl_corr_max=float(args.ctrl_corr_max),
             rms_ratio_min=float(args.rms_ratio_min),
@@ -114,8 +129,7 @@ def main() -> None:
             "passed_gate": passed,
             "fail_reasons": reasons,
             "real": real,
-            "shuffled_anchor": shuf_a,
-            "shuffled_target": shuf_t,
+            "controls": controls,
             "best_params": item.get("best_params"),
         }
         rows.append(row)
@@ -140,21 +154,28 @@ def main() -> None:
         f"- gate thresholds: corr_mean(real)≥{float(args.corr_threshold):.2f}, |corr(control)|≤{float(args.ctrl_corr_max):.2f}, RMS ratio≥{float(args.rms_ratio_min):.1f}, IPI monotonic OK",
         "",
         "## Ranked summary (pass first, then by score)",
-        "| method | anchor | passed | score | corr(real) | ipi_ok | corr(shuf_anchor) | corr(shuf_target) | rms(real) |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| method | anchor | passed | score | corr(real) | ipi_ok | ctrl_corr_max_abs | corr(shuf_anchor) | corr(shuf_target) | rms(real) |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for r in rows_sorted:
         real = r["real"] or {}
-        sa = r["shuffled_anchor"] or {}
-        st = r["shuffled_target"] or {}
+        controls = r.get("controls") or {}
+        if not isinstance(controls, dict):
+            controls = {}
+        sa = controls.get("shuffled_anchor") or {}
+        st = controls.get("shuffled_target") or {}
+        ctrl_corrs = [abs(_safe_float(v.get("corr_mean"))) for v in controls.values() if isinstance(v, dict)]
+        ctrl_corrs = [v for v in ctrl_corrs if v == v]
+        ctrl_max = float(max(ctrl_corrs)) if ctrl_corrs else float("nan")
         md.append(
-            "| {m} | {a} | {p} | {s:.3f} | {cr:.3f} | {io} | {ca:.3f} | {ct:.3f} | {rms:.6f} |".format(
+            "| {m} | {a} | {p} | {s:.3f} | {cr:.3f} | {io} | {cm:.3f} | {ca:.3f} | {ct:.3f} | {rms:.6f} |".format(
                 m=r["method"],
                 a=r["anchor"],
                 p="PASS" if r["passed_gate"] else "FAIL",
                 s=float(r["score"]) if (r["score"] == r["score"]) else float("nan"),
                 cr=_safe_float(real.get("corr_mean")),
                 io=str(bool(real.get("ipi_monotonic_ok"))),
+                cm=ctrl_max,
                 ca=_safe_float(sa.get("corr_mean")),
                 ct=_safe_float(st.get("corr_mean")),
                 rms=_safe_float(real.get("template_rms_mean")),
@@ -175,4 +196,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
