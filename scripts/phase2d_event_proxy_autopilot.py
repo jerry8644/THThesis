@@ -129,6 +129,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--gate-rms-ratio", type=float, default=3.0)
     p.add_argument("--refine-only-failed", action="store_true", default=True)
     p.add_argument("--refine-max-runs", type=int, default=0, help="If >0, cap refinement invocations per loop.")
+    p.add_argument("--refine-jobs", type=int, default=0, help="Parallel jobs for refinement runner (0=auto).")
     p.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2, 3, 4])
     p.add_argument("--min-sep-grid", nargs="+", type=float, default=[0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60])
     p.add_argument("--window-grid", nargs="+", type=float, default=[0.40, 0.50, 0.60])
@@ -226,6 +227,8 @@ def main() -> None:
             *[f"{float(v):.2f}" for v in args.window_grid],
             "--seeds",
             *[str(int(s)) for s in args.seeds],
+            "--jobs",
+            str(int(args.refine_jobs)),
         ]
         if bool(args.refine_only_failed):
             refine_cmd.append("--only-failed")
@@ -264,4 +267,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

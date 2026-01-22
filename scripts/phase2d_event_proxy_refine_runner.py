@@ -7,8 +7,10 @@ import os
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
@@ -22,7 +24,7 @@ if not VENV_PY.exists():
 
 
 def _parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Phase2D refinement runner (grid search via repeated benchmark runs).")
+    p = argparse.ArgumentParser(description="Phase2D refinement runner (resume-safe, parallel).")
     p.add_argument("--base-run-dir", required=True, help="Baseline run dir (contains analysis_todo.json).")
     p.add_argument("--output-dir", required=True, help="Refinement output dir.")
     p.add_argument("--anchors", nargs="+", default=["axis:x", "magnitude"])
@@ -31,7 +33,8 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--window-grid", nargs="+", type=float, default=[0.40, 0.50, 0.60])
     p.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2, 3, 4])
     p.add_argument("--only-failed", action="store_true", help="Only refine methods that failed the baseline gate.")
-    p.add_argument("--max-runs", type=int, default=0, help="If >0, cap total benchmark invocations.")
+    p.add_argument("--max-runs", type=int, default=0, help="If >0, cap NEW invocations (does not count cached).")
+    p.add_argument("--jobs", type=int, default=0, help="Parallel workers (0=auto).")
     return p.parse_args()
 
 
@@ -46,23 +49,112 @@ def _safe_float(x: Any) -> float:
         return float("nan")
 
 
-def _aggregate_controls(rows: List[Dict[str, Any]]) -> Dict[str, float]:
-    # rows are best_result "real/shuffled_*" dicts; we aggregate abs(control corr) and RMS ratio.
-    ca = [_safe_float(r.get("corr_mean")) for r in rows if r.get("condition") == "shuffled_anchor"]
-    ct = [_safe_float(r.get("corr_mean")) for r in rows if r.get("condition") == "shuffled_target"]
-    real = next((r for r in rows if r.get("condition") == "real"), {})
+def _mean(values: Iterable[float]) -> float:
+    vals = [float(v) for v in values if v == v]
+    return float(sum(vals) / len(vals)) if vals else float("nan")
+
+
+def _auto_jobs(requested: int) -> int:
+    if requested and requested > 0:
+        return int(requested)
+    ncpu = os.cpu_count() or 4
+    return max(1, min(10, ncpu - 2))
+
+
+def _aggregate_controls(best_obj: Dict[str, Any]) -> Dict[str, float]:
+    def _get(cond: str) -> Dict[str, Any]:
+        d = best_obj.get(cond) or {}
+        if not isinstance(d, dict):
+            return {}
+        return d
+
+    real = _get("real")
+    shuf_a = _get("shuffled_anchor")
+    shuf_t = _get("shuffled_target")
+
+    corr_real = _safe_float(real.get("corr_mean"))
+    ipi_ok = bool(real.get("ipi_monotonic_ok", False))
+    ctrl_a = abs(_safe_float(shuf_a.get("corr_mean")))
+    ctrl_t = abs(_safe_float(shuf_t.get("corr_mean")))
+
     rms_real = _safe_float(real.get("template_rms_mean"))
-    rms_ctrls = [_safe_float(r.get("template_rms_mean")) for r in rows if r.get("condition") in {"shuffled_anchor", "shuffled_target"}]
-    rms_ctrl = float(sum(rms_ctrls) / len(rms_ctrls)) if rms_ctrls else float("nan")
+    rms_ctrl = float((_safe_float(shuf_a.get("template_rms_mean")) + _safe_float(shuf_t.get("template_rms_mean"))) / 2.0)
     rms_ratio = (rms_real / rms_ctrl) if (rms_ctrl and rms_ctrl > 0 and rms_real == rms_real) else float("nan")
+
     return {
-        "corr_real": _safe_float(real.get("corr_mean")),
-        "ipi_ok": bool(real.get("ipi_monotonic_ok", False)),
-        "ctrl_corr_anchor_abs_mean": float(sum(abs(v) for v in ca if v == v) / max(1, len([v for v in ca if v == v]))),
-        "ctrl_corr_target_abs_mean": float(sum(abs(v) for v in ct if v == v) / max(1, len([v for v in ct if v == v]))),
+        "corr_real": corr_real,
+        "ipi_ok": ipi_ok,
+        "ctrl_corr_anchor_abs": ctrl_a,
+        "ctrl_corr_target_abs": ctrl_t,
         "rms_real": rms_real,
         "rms_ratio_real_over_ctrl": rms_ratio,
     }
+
+
+@dataclass(frozen=True)
+class Invocation:
+    method: str
+    anchor: str
+    min_sep_sec: float
+    window_sec: float
+    seed: int
+    run_dir: Path
+
+
+def _invocation_dir(out_root: Path, method: str, anchor: str, min_sep: float, window: float, seed: int) -> Path:
+    return (
+        out_root
+        / "invocations"
+        / f"{method}__{anchor.replace(':','_')}__sep{min_sep:.2f}__win{window:.2f}__seed{seed}"
+    )
+
+
+def _best_result_path(inv: Invocation) -> Path:
+    return inv.run_dir / inv.method / inv.anchor.replace(":", "_") / "best_result.json"
+
+
+def _ensure_invocation(inv: Invocation, target: str) -> Dict[str, Any]:
+    inv.run_dir.mkdir(parents=True, exist_ok=True)
+    agg_path = inv.run_dir / "agg.json"
+    if agg_path.exists():
+        try:
+            return {"status": "cached", "agg": _load_json(agg_path)}
+        except Exception:
+            pass
+
+    best_path = _best_result_path(inv)
+    if not best_path.exists():
+        cmd = [
+            str(VENV_PY),
+            str(REPO_ROOT / "scripts" / "phase2d_event_proxy_benchmark.py"),
+            "--methods",
+            inv.method,
+            "--anchors",
+            inv.anchor,
+            "--target",
+            str(target),
+            "--min-sep-sec",
+            f"{inv.min_sep_sec:.2f}",
+            "--window-sec",
+            f"{inv.window_sec:.2f}",
+            "--seed",
+            str(int(inv.seed)),
+            "--output-dir",
+            str(inv.run_dir),
+        ]
+        log_path = inv.run_dir / "run.log"
+        with log_path.open("w", encoding="utf-8") as f:
+            proc = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, check=False)
+        if proc.returncode != 0:
+            return {"status": "error", "returncode": int(proc.returncode)}
+
+    if not best_path.exists():
+        return {"status": "missing_best"}
+
+    best_obj = _load_json(best_path)
+    agg = _aggregate_controls(best_obj)
+    agg_path.write_text(json.dumps(agg, ensure_ascii=True, indent=2), encoding="utf-8")
+    return {"status": "ok", "agg": agg}
 
 
 def main() -> None:
@@ -78,7 +170,6 @@ def main() -> None:
     todo = _load_json(todo_path)
     failed_methods = sorted({t["method"] for t in todo if "method" in t})
 
-    # If not only_failed: derive methods from baseline best_results.json
     methods: List[str]
     if args.only_failed:
         methods = failed_methods
@@ -89,147 +180,130 @@ def main() -> None:
         best = _load_json(best_path)
         methods = sorted({item.get("method") for item in best if item.get("method")})
 
-    run_count = 0
-    results: List[Dict[str, Any]] = []
-
+    invocations: List[Invocation] = []
     for method in methods:
         for anchor in args.anchors:
             for min_sep in args.min_sep_grid:
                 for window in args.window_grid:
-                    # Evaluate multiple seeds to avoid a single control shuffle fluke.
-                    seed_rows: List[Dict[str, Any]] = []
                     for seed in args.seeds:
-                        run_dir = out_root / "invocations" / f"{method}__{anchor.replace(':','_')}__sep{min_sep:.2f}__win{window:.2f}__seed{seed}"
-                        run_dir.mkdir(parents=True, exist_ok=True)
-                        cmd = [
-                            str(VENV_PY),
-                            str(REPO_ROOT / "scripts" / "phase2d_event_proxy_benchmark.py"),
-                            "--methods",
-                            method,
-                            "--anchors",
-                            anchor,
-                            "--target",
-                            str(args.target),
-                            "--min-sep-sec",
-                            f"{min_sep:.2f}",
-                            "--window-sec",
-                            f"{window:.2f}",
-                            "--seed",
-                            str(int(seed)),
-                            "--output-dir",
-                            str(run_dir),
-                        ]
-                        log_path = run_dir / "run.log"
-                        with log_path.open("w", encoding="utf-8") as f:
-                            proc = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, check=False)
-                        if proc.returncode != 0:
-                            seed_rows.append({"seed": seed, "status": "error", "returncode": proc.returncode})
-                            continue
-                        # parse method/anchor best_result.json
-                        best_file = run_dir / method / anchor.replace(":", "_") / "best_result.json"
-                        if not best_file.exists():
-                            seed_rows.append({"seed": seed, "status": "missing_best"})
-                            continue
-                        best_obj = _load_json(best_file)
-                        # attach condition field so aggregators can work uniformly
-                        def _tag(d: Any, condition: str) -> Dict[str, Any]:
-                            if not isinstance(d, dict):
-                                return {"condition": condition}
-                            out = dict(d)
-                            out["condition"] = condition
-                            return out
-
-                        pack = [
-                            _tag(best_obj.get("real"), "real"),
-                            _tag(best_obj.get("shuffled_anchor"), "shuffled_anchor"),
-                            _tag(best_obj.get("shuffled_target"), "shuffled_target"),
-                        ]
-                        agg = _aggregate_controls(pack)
-                        seed_rows.append({"seed": seed, "status": "ok", "best": best_obj, "agg": agg})
-
-                        run_count += 1
-                        if args.max_runs and run_count >= int(args.max_runs):
-                            break
-                    if args.max_runs and run_count >= int(args.max_runs):
-                        break
-
-                    # Aggregate across seeds: keep worst-case control correlations and best corr_real.
-                    ok_rows = [r for r in seed_rows if r.get("status") == "ok"]
-                    if not ok_rows:
-                        results.append(
-                            {
-                                "method": method,
-                                "anchor": anchor,
-                                "min_sep_sec": float(min_sep),
-                                "window_sec": float(window),
-                                "status": "no_ok_runs",
-                                "seeds": seed_rows,
-                            }
+                        run_dir = _invocation_dir(out_root, str(method), str(anchor), float(min_sep), float(window), int(seed))
+                        invocations.append(
+                            Invocation(
+                                method=str(method),
+                                anchor=str(anchor),
+                                min_sep_sec=float(min_sep),
+                                window_sec=float(window),
+                                seed=int(seed),
+                                run_dir=run_dir,
+                            )
                         )
-                        continue
-                    corr_real_vals = [_safe_float(r["agg"]["corr_real"]) for r in ok_rows]
-                    ipi_ok_all = all(bool(r["agg"]["ipi_ok"]) for r in ok_rows)
-                    ctrl_a = max((_safe_float(r["agg"]["ctrl_corr_anchor_abs_mean"]) for r in ok_rows), default=float("nan"))
-                    ctrl_t = max((_safe_float(r["agg"]["ctrl_corr_target_abs_mean"]) for r in ok_rows), default=float("nan"))
-                    rms_ratio_min = min((_safe_float(r["agg"]["rms_ratio_real_over_ctrl"]) for r in ok_rows), default=float("nan"))
-                    results.append(
-                        {
-                            "method": method,
-                            "anchor": anchor,
-                            "min_sep_sec": float(min_sep),
-                            "window_sec": float(window),
-                            "corr_real_mean": float(sum(v for v in corr_real_vals if v == v) / max(1, len([v for v in corr_real_vals if v == v]))),
-                            "corr_real_max": float(max((v for v in corr_real_vals if v == v), default=float("nan"))),
-                            "ipi_ok_all_seeds": bool(ipi_ok_all),
-                            "ctrl_corr_anchor_abs_max": float(ctrl_a),
-                            "ctrl_corr_target_abs_max": float(ctrl_t),
-                            "rms_ratio_min_over_seeds": float(rms_ratio_min),
-                            "seeds": [{"seed": r.get("seed"), "status": r.get("status"), "agg": r.get("agg")} for r in seed_rows],
-                        }
-                    )
 
-                if args.max_runs and run_count >= int(args.max_runs):
-                    break
-            if args.max_runs and run_count >= int(args.max_runs):
-                break
-        if args.max_runs and run_count >= int(args.max_runs):
-            break
+    # Cap NEW work only
+    if int(args.max_runs) > 0:
+        remaining = int(args.max_runs)
+        capped: List[Invocation] = []
+        for inv in invocations:
+            if (inv.run_dir / "agg.json").exists():
+                capped.append(inv)
+                continue
+            if remaining <= 0:
+                continue
+            capped.append(inv)
+            remaining -= 1
+        invocations = capped
 
-    (out_root / "refine_results.json").write_text(json.dumps(results, ensure_ascii=True, indent=2), encoding="utf-8")
+    jobs = _auto_jobs(int(args.jobs))
+    progress_path = out_root / "progress.jsonl"
+    started = time.time()
+    done = 0
 
-    # Markdown overview: pick best config by corr_real_mean while controls small and ipi ok.
+    with ThreadPoolExecutor(max_workers=jobs) as ex:
+        futs = {ex.submit(_ensure_invocation, inv, str(args.target)): inv for inv in invocations}
+        for fut in as_completed(futs):
+            inv = futs[fut]
+            try:
+                res = fut.result()
+            except Exception as e:
+                res = {"status": "exception", "error": str(e)}
+            done += 1
+            progress_path.open("a", encoding="utf-8").write(
+                json.dumps(
+                    {
+                        "method": inv.method,
+                        "anchor": inv.anchor,
+                        "min_sep_sec": inv.min_sep_sec,
+                        "window_sec": inv.window_sec,
+                        "seed": inv.seed,
+                        "status": res.get("status"),
+                    },
+                    ensure_ascii=True,
+                )
+                + "\n"
+            )
+            if done % 200 == 0:
+                elapsed = time.time() - started
+                print(f"[refine] {done}/{len(invocations)} done (jobs={jobs}) elapsed_sec={elapsed:.1f}")
+
+    # Aggregate per config (method, anchor, min_sep, window)
+    by_key: Dict[Tuple[str, str, float, float], List[Tuple[int, Dict[str, Any]]]] = {}
+    for inv in invocations:
+        agg_path = inv.run_dir / "agg.json"
+        if not agg_path.exists():
+            continue
+        agg = _load_json(agg_path)
+        by_key.setdefault((inv.method, inv.anchor, inv.min_sep_sec, inv.window_sec), []).append((inv.seed, agg))
+
+    refine_rows: List[Dict[str, Any]] = []
+    for (method, anchor, min_sep, window), items in sorted(by_key.items()):
+        corr_real_vals = [_safe_float(a.get("corr_real")) for _, a in items]
+        ipi_ok_all = all(bool(a.get("ipi_ok")) for _, a in items)
+        ctrl_a = max((_safe_float(a.get("ctrl_corr_anchor_abs")) for _, a in items), default=float("nan"))
+        ctrl_t = max((_safe_float(a.get("ctrl_corr_target_abs")) for _, a in items), default=float("nan"))
+        rms_ratio_min = min((_safe_float(a.get("rms_ratio_real_over_ctrl")) for _, a in items), default=float("nan"))
+        refine_rows.append(
+            {
+                "method": method,
+                "anchor": anchor,
+                "min_sep_sec": float(min_sep),
+                "window_sec": float(window),
+                "corr_real_mean": _mean(corr_real_vals),
+                "corr_real_max": float(max((v for v in corr_real_vals if v == v), default=float("nan"))),
+                "ipi_ok_all_seeds": bool(ipi_ok_all),
+                "ctrl_corr_anchor_abs_max": float(ctrl_a),
+                "ctrl_corr_target_abs_max": float(ctrl_t),
+                "rms_ratio_min_over_seeds": float(rms_ratio_min),
+                "seeds": [{"seed": seed, "agg": agg} for seed, agg in sorted(items)],
+            }
+        )
+
+    (out_root / "refine_results.json").write_text(json.dumps(refine_rows, ensure_ascii=True, indent=2), encoding="utf-8")
+
+    # Pick best config per (method, anchor)
     md = [
         "# Phase2D Refinement Summary",
         "",
         f"- base_run: `{base_run}`",
         f"- target: `{args.target}`",
         f"- anchors: {', '.join(args.anchors)}",
+        f"- jobs: {jobs}",
         f"- min_sep_grid: {', '.join(f'{v:.2f}' for v in args.min_sep_grid)}",
         f"- window_grid: {', '.join(f'{v:.2f}' for v in args.window_grid)}",
         f"- seeds: {', '.join(str(s) for s in args.seeds)}",
         "",
-        "Rows below show the best config found per (method, anchor) among tried grids, using a conservative gate:",
-        "- require `ipi_ok_all_seeds=true`",
-        "- minimize `ctrl_corr_*_abs_max`",
-        "- keep `rms_ratio_min_over_seeds` high",
-        "",
         "| method | anchor | best(min_sep,window) | corr_real_mean | ipi_ok_all | ctrl_anchor_abs_max | ctrl_target_abs_max | rms_ratio_min |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
-    # group by method+anchor
-    by_key: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
-    for r in results:
-        if r.get("status") == "no_ok_runs":
-            continue
-        key = (str(r["method"]), str(r["anchor"]))
-        by_key.setdefault(key, []).append(r)
 
-    for (method, anchor), rows in sorted(by_key.items()):
-        # score: corr_real_mean - penalties for control, require ipi_ok_all
-        best_row = None
+    grouped: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
+    for r in refine_rows:
+        grouped.setdefault((str(r["method"]), str(r["anchor"])), []).append(r)
+
+    for (method, anchor), rows in sorted(grouped.items()):
+        # prefer ipi_ok_all_seeds then maximize corr_real_mean while minimizing control corr
+        best_row: Optional[Dict[str, Any]] = None
         best_score = -1e18
         for r in rows:
-            if not r.get("ipi_ok_all_seeds"):
+            if not bool(r.get("ipi_ok_all_seeds")):
                 continue
             cr = _safe_float(r.get("corr_real_mean"))
             ca = _safe_float(r.get("ctrl_corr_anchor_abs_max"))
@@ -239,9 +313,11 @@ def main() -> None:
             if score > best_score:
                 best_score = score
                 best_row = r
-        if best_row is None:
-            # fallback: best corr_real_mean even if ipi failed
+        if best_row is None and rows:
             best_row = max(rows, key=lambda x: _safe_float(x.get("corr_real_mean")))
+
+        if not best_row:
+            continue
         md.append(
             "| {m} | {a} | ({sep:.2f},{win:.2f}) | {cr:.3f} | {ipi} | {ca:.3f} | {ct:.3f} | {rr:.2f} |".format(
                 m=method,
