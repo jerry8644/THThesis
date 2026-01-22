@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Thesis MCP Server",
+      "type": "python",
+      "request": "launch",
+      "program": "${workspaceFolder}/thesis_mcp_server.py",
+      "console": "integratedTerminal",
+      "justMyCode": false,
+      "env": {
+        "MCP_THESIS_DIR": "${workspaceFolder}/Thesis",
+        "MCP_THTHESIS_DIR": "${workspaceFolder}",
+        "MCP_CODEX_ENV_ID": "THThesis",
+        "MCP_CLOUD_RESULT_MODE": "local",
+        "PYTHONUNBUFFERED": "1"
+      },
+      "preLaunchTask": "thesis-check-venv"
+    }
+  ]
+}

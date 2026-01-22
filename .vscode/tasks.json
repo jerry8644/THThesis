@@ -1,0 +1,82 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "thesis-check-venv",
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "-c",
+        "if [[ ! -d '.venv' ]]; then echo 'Creating venv...'; python3 -m venv .venv; source .venv/bin/activate; pip install -e .; fi"
+      ],
+      "presentation": {
+        "reveal": "silent",
+        "panel": "dedicated"
+      },
+      "runOptions": {
+        "runOn": "folderOpen"
+      }
+    },
+    {
+      "label": "Start Thesis MCP",
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/start-thesis-mcp.sh"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "new"
+      },
+      "runOptions": {
+        "instanceLimit": 1
+      }
+    },
+    {
+      "label": "Start Thesis MCP (selftest)",
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/start-thesis-mcp.sh",
+        "selftest"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "Run Pipeline",
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "-c",
+        "source .venv/bin/activate && python scripts/run_pipeline.py mode=baseline"
+      ],
+      "cwd": "${workspaceFolder}",
+      "presentation": {
+        "reveal": "always",
+        "panel": "new"
+      }
+    },
+    {
+      "label": "Summarize Results",
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "-c",
+        "source .venv/bin/activate && python -c \"import sys; sys.path.insert(0, '${workspaceFolder}'); from thesis_mcp_server import summarize_results_json; print(summarize_results_json('${workspaceFolder}/results'))\""
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "new"
+      }
+    }
+  ]
+}
