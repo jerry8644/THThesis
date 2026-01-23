@@ -1,0 +1,104 @@
+# Phase 3 — Learning-Based Refinement (from Phase2 event proxies)
+
+This chapter is the bridge from Phase 2 (label-free event proxy selection) to Phase 4 (evaluation). The core question is:
+
+> Can we turn a **label-free event proxy** into a **learnable training target**, and then train a model that produces a more robust proxy (or a refined event signal) than the raw heuristic?
+
+We explicitly do **not** claim “IC/TC physiological events” here unless we later add ground-truth validation.
+
+---
+
+## 1) Inputs from Phase 2 (what we decided)
+
+### 1.1 Phase 2D decision baseline (falsifiable gate)
+We keep an event proxy only if it is:
+- **Cross-speed template-consistent** (shape is stable across slow/normal/fast)
+- **Cadence/IPI sane** (slow > normal > fast)
+- **Not explainable by chance alignment**, using calibrated null distributions (many random seeds)
+
+Decision + novelty positioning:
+- `/Users/jerry/Desktop/THThesis/Thesis/20_Research_Phase/Phase2D-Related-Work-and-Novelty.md`
+
+### 1.2 Proxies selected for Phase 3
+Main / strongest:
+- `emd_zero_crossing (magnitude)`
+
+Backup / strong but with higher “random can sometimes look similar” risk:
+- `derivative_phase (magnitude)`
+
+Calibration evidence (50 random seeds):
+- `/Users/jerry/Desktop/THThesis/results/phase2D_null_calibration_run_20260122_1/null_summary.md`
+
+---
+
+## 2) Phase 3 “learnability gate” (sanity check before building a bigger model)
+
+### 2.1 Why we need this
+Even if an event proxy looks stable (Phase 2), it may still be useless for learning if:
+- the proxy depends on subtle global statistics that a local window model cannot see, or
+- the proxy is too noisy/inconsistent at the sample level.
+
+So before building a heavy Phase 3 model, we run a minimal test:
+- Convert proxy events into **binary labels** (within a tolerance window around each event).
+- Train a simple classifier on windowed IMU magnitude.
+- Validate on held-out sessions (`Data 3`) to avoid self-overfitting.
+
+### 2.2 What we ran (local)
+Overnight sweep (logistic regression, many configs):
+- `/Users/jerry/Desktop/THThesis/results/phase3_overnight_20260123_002154/summary.md`
+
+The best AUC we observed:
+- `derivative_phase_magnitude`: **AUC=0.967** (tol=0.07s, win=0.40s)
+- `emd_zero_crossing_magnitude`: **AUC=0.951** (tol=0.07s, win=0.40s)
+
+Negative control behaved correctly:
+- `random_events_like_emd`: best AUC around **0.50** and **F1=0**, i.e., not learnable as a meaningful target.
+
+Interpretation:
+- The selected proxies are not only “stable-looking”; they are also **learnable** from local windows, which makes Phase 3 viable.
+
+---
+
+## 3) Ablation: “Is EMD actually doing anything beyond bandpass + zero-crossing?”
+
+To avoid a weak novelty claim (“it’s just bandpass + zero-cross”), we tested a direct baseline:
+- `bandpass_zero_crossing_magnitude` (same gait-band filter, no EMD sifting)
+
+Results (fixed tol=0.05s, win=0.30s, 5 random seeds):
+- `/Users/jerry/Desktop/THThesis/results/phase3_ablation_bpzc_20260123_005626/summary.md`
+
+Key outcome:
+- `emd_zero_crossing_magnitude` learnability is higher than the bandpass-only baseline (AUC ~0.93 vs ~0.896 in this setting).
+- Random controls remain near chance.
+
+Null-calibration evidence (to avoid “the null also aligns sometimes” criticism):
+- EMD null calibration (50 seeds): `/Users/jerry/Desktop/THThesis/results/phase2D_null_calibration_run_20260122_1/null_summary.md`
+  - `emd_zero_crossing (magnitude)`: `corr_random_abs_p99=0.210`, `rms_ratio_p05=7.01`, `ipi_ok_rate=1.00`
+- Bandpass baseline null calibration (50 seeds): `/Users/jerry/Desktop/THThesis/results/phase2D_null_calibration_bpzc_20260123_013847/null_summary.md`
+  - `bandpass_zero_crossing (magnitude)`: `corr_random_abs_p99=0.345`, `rms_ratio_p05=7.28`, `ipi_ok_rate=0.00`
+
+Interpretation:
+- The **protocol** (Phase2D gates + null calibration + learnability) is still the main contribution,
+- but EMD-based proxy also shows a measurable benefit vs a simple baseline in learnability.
+
+---
+
+## 4) What Phase 3 should become (actual learning-based refinement)
+
+Given the proxies are learnable, Phase 3 can now do one (or both) of the following:
+
+### 4.1 Proxy distillation / denoising
+Train a model to predict “event-probability over time” from IMU windows using proxy-derived targets.
+Then use the model output as a smoother, more robust event signal than the raw heuristic.
+
+### 4.2 Multi-proxy teacher ensemble (optional)
+Use `emd_zero_crossing` as main teacher and `derivative_phase` as a secondary constraint:
+- Encourage agreement where both teachers align.
+- Downweight regions where teachers disagree or where null-risk indicators are high.
+
+---
+
+## 5) Immediate next steps (engineering checklist)
+- Pick a default labeling configuration (`tol_sec`, `win_half_sec`) from the learnability sweep and lock it.
+- Add a small Phase 3 model (start simple): 1D CNN/TCN or even a stronger linear baseline, then compare.
+- Define Phase 4 evaluation: stability + (optional) limited physiological plausibility checks.

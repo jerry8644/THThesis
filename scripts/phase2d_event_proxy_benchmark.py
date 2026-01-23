@@ -530,6 +530,20 @@ def _method_emd_zero_crossings(t: np.ndarray, sig: np.ndarray, fs: float, params
     return np.asarray(times, dtype=float)
 
 
+def _method_bandpass_zero_crossings(t: np.ndarray, sig: np.ndarray, fs: float, params: Dict[str, object]) -> np.ndarray:
+    """
+    Baseline ablation for EMD-based proxy:
+    Same bandpass, but directly use positive-going zero-crossings on the filtered signal.
+    """
+    low, high = params["bandpass_hz"]
+    x = _bandpass(_demean_and_scale(sig), fs, float(low), float(high))
+    idxs = np.where((x[:-1] < 0) & (x[1:] >= 0))[0]
+    times: List[float] = []
+    for i in idxs:
+        times.append(_interp_crossing_time(t, x, int(i), int(i + 1), y0=0.0))
+    return np.asarray(times, dtype=float)
+
+
 def _method_ar_prediction_error_peaks(t: np.ndarray, sig: np.ndarray, fs: float, params: Dict[str, object]) -> np.ndarray:
     p = int(params.get("ar_order", 10))
     win_sec = float(params.get("window_sec", 2.0))
@@ -819,6 +833,14 @@ def _method_registry() -> Dict[str, Tuple[MethodFn, List[Dict[str, object]]]]:
             [
                 {"bandpass_hz": (0.6, 3.0), "max_imfs": 3, "sifts": 8},
                 {"bandpass_hz": (0.8, 2.5), "max_imfs": 3, "sifts": 10},
+            ],
+        ),
+        "bandpass_zero_crossing": (
+            _method_bandpass_zero_crossings,
+            [
+                {"bandpass_hz": (0.6, 3.0)},
+                {"bandpass_hz": (0.8, 2.5)},
+                {"bandpass_hz": (0.6, 3.5)},
             ],
         ),
         "ar_pred_error_peaks": (

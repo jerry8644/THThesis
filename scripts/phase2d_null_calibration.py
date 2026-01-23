@@ -103,11 +103,11 @@ def _select_candidates(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     for r in rows:
         if not (r["corr_real_mean"] == r["corr_real_mean"] and r["corr_real_mean"] >= 0.50):
             continue
-        if not bool(r["ipi_ok_all"]):
-            continue
         if not (r["rms_ratio_min"] == r["rms_ratio_min"] and r["rms_ratio_min"] >= 3.0):
             continue
         if not (r["min_sep_sec"] == r["min_sep_sec"] and r["window_sec"] == r["window_sec"]):
+            continue
+        if not bool(r.get("allow_ipi_fail", False)) and not bool(r["ipi_ok_all"]):
             continue
         out.append(r)
     return out
@@ -238,6 +238,9 @@ def _parse_args() -> argparse.Namespace:
     )
     p.add_argument("--output-dir", default="", help="Output root dir (default auto-tagged under results/phase2D_null_calibration)")
     p.add_argument("--target", default="magnitude", choices=["axis:x", "axis:y", "axis:z", "magnitude"])
+    p.add_argument("--methods", nargs="*", default=[], help="If set, only include these methods from the summary.")
+    p.add_argument("--anchors", nargs="*", default=[], help="If set, only include these anchors from the summary.")
+    p.add_argument("--allow-ipi-fail", action="store_true", help="Include candidates even if ipi_ok_all=false (for ablations/diagnostics).")
     p.add_argument("--num-seeds", type=int, default=30)
     p.add_argument("--seed-start", type=int, default=0)
     p.add_argument("--jobs", type=int, default=8)
@@ -256,6 +259,19 @@ def main() -> None:
     (out_root / "invocations").mkdir(parents=True, exist_ok=True)
 
     rows = _parse_refine_summary_controls(summary_path)
+    allow_ipi_fail = bool(args.allow_ipi_fail)
+
+    # Optional filtering (for targeted calibration runs).
+    if args.methods:
+        want = {m.strip() for m in args.methods if m.strip()}
+        rows = [r for r in rows if r.get("method") in want]
+    if args.anchors:
+        want = {a.strip() for a in args.anchors if a.strip()}
+        rows = [r for r in rows if r.get("anchor") in want]
+
+    if allow_ipi_fail:
+        for r in rows:
+            r["allow_ipi_fail"] = True
     candidates = _select_candidates(rows)
     _write_json(out_root / "candidates.json", candidates)
 
@@ -346,4 +362,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

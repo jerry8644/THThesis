@@ -4,6 +4,21 @@ Goal: Expand the set of **label-free event-proxy mechanisms** for unlabeled gait
 
 ---
 
+## Status (what we have actually validated so far)
+We already ran a Phase2D benchmark + strong negative controls and selected a short list of **Phase3-ready** proxies.
+
+Key evidence artifacts:
+- Phase2D decision framing + novelty positioning: `/Users/jerry/Desktop/THThesis/Thesis/20_Research_Phase/Phase2D-Related-Work-and-Novelty.md`
+- Null calibration (random-events, 50 seeds) for main candidates: `/Users/jerry/Desktop/THThesis/results/phase2D_null_calibration_run_20260122_1/null_summary.md`
+- Ablation baseline null calibration (bandpass-only zero crossing, 50 seeds): `/Users/jerry/Desktop/THThesis/results/phase2D_null_calibration_bpzc_20260123_013847/null_summary.md`
+- Phase3 “learnability gate” sweep: `/Users/jerry/Desktop/THThesis/results/phase3_overnight_20260123_002154/summary.md`
+- Phase3 ablation (EMD vs bandpass-only): `/Users/jerry/Desktop/THThesis/results/phase3_ablation_bpzc_20260123_005626/summary.md`
+
+Working takeaways (short):
+- `emd_zero_crossing (magnitude)` remains the cleanest **mainline** candidate (passes cadence sanity and has low null similarity tail).
+- `derivative_phase (magnitude)` is strong but needs more careful presentation because the null can sometimes look similar in corr.
+- A simple `bandpass_zero_crossing (magnitude)` baseline is learnable, but it fails cadence/IPI monotonic sanity and shows a higher null-corr tail than EMD.
+
 ## Candidates (10–15)
 
 ### 1) Analytic-signal phase crossing (Hilbert phase)

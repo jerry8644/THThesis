@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# Local paper intake (do not commit PDFs)
+papers/
+
