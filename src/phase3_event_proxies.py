@@ -5,7 +5,7 @@ from typing import Dict, List, Tuple
 
 import numpy as np
 from scipy.interpolate import CubicSpline
-from scipy.signal import butter, filtfilt, find_peaks, hilbert, welch
+from scipy.signal import butter, filtfilt, find_peaks, hilbert, stft, welch
 
 
 def demean_and_scale(sig: np.ndarray) -> np.ndarray:
@@ -128,16 +128,23 @@ def proxy_emd_zero_cross_events(
     max_imfs: int = 3,
     sifts: int = 8,
     min_sep_sec: float = 0.20,
+    imf_select: str = "center",
 ) -> np.ndarray:
     low, high = bandpass_hz
     x = bandpass(demean_and_scale(sig), fs, float(low), float(high))
     imfs = _emd_extract_imfs(t, x, max_imfs=max_imfs, sifts=sifts)
     best_imf = imfs[0]
     best_score = -1.0
+    sel = str(imf_select).strip().lower()
+    if sel not in {"dominant", "center"}:
+        sel = "dominant"
+    f_target = _dominant_freq_hz(x, fs, band=(float(low), float(high))) if sel == "dominant" else float("nan")
+    if not np.isfinite(f_target):
+        f_target = 0.5 * (float(low) + float(high))
     for imf in imfs:
         f0 = _dominant_freq_hz(imf, fs, band=(float(low), float(high)))
         if np.isfinite(f0):
-            score = -abs(f0 - 0.5 * (float(low) + float(high)))
+            score = -abs(f0 - float(f_target))
             if score > best_score:
                 best_score = score
                 best_imf = imf
@@ -166,5 +173,148 @@ def proxy_bandpass_zero_cross_events(
     for i in zc:
         times.append(_interp_crossing_time(t, x, int(i), int(i + 1), y0=0.0))
     idxs = np.searchsorted(t, np.asarray(times, dtype=float), side="left")
+    idxs = np.clip(idxs, 0, len(t) - 1).astype(int)
+    return enforce_min_sep_indices(idxs, fs=fs, min_sep_sec=min_sep_sec)
+
+
+def proxy_energy_ratio_events(
+    t: np.ndarray,
+    sig: np.ndarray,
+    fs: float,
+    *,
+    low_band_hz: Tuple[float, float] = (0.6, 2.0),
+    high_band_hz: Tuple[float, float] = (2.0, 6.0),
+    min_sep_sec: float = 0.40,
+) -> np.ndarray:
+    x = demean_and_scale(sig)
+    a = bandpass(x, fs, float(low_band_hz[0]), float(low_band_hz[1]))
+    b = bandpass(x, fs, float(high_band_hz[0]), float(high_band_hz[1]))
+    ea = np.abs(hilbert(a))
+    eb = np.abs(hilbert(b))
+    ratio = ea / (eb + 1e-9)
+    ratio = ratio - float(np.mean(ratio))
+    distance = max(1, int(round(float(min_sep_sec) * float(fs))))
+    peaks, _ = find_peaks(ratio, distance=distance)
+    idxs = np.asarray(peaks, dtype=int)
+    return enforce_min_sep_indices(idxs, fs=fs, min_sep_sec=min_sep_sec)
+
+
+def proxy_highband_energy_peaks_events(
+    t: np.ndarray,
+    sig: np.ndarray,
+    fs: float,
+    *,
+    high_band_hz: Tuple[float, float] = (2.0, 6.0),
+    min_sep_sec: float = 0.40,
+) -> np.ndarray:
+    x = demean_and_scale(sig)
+    b = bandpass(x, fs, float(high_band_hz[0]), float(high_band_hz[1]))
+    eb = np.abs(hilbert(b))
+    eb = eb - float(np.mean(eb))
+    distance = max(1, int(round(float(min_sep_sec) * float(fs))))
+    peaks, _ = find_peaks(eb, distance=distance)
+    idxs = np.asarray(peaks, dtype=int)
+    return enforce_min_sep_indices(idxs, fs=fs, min_sep_sec=min_sep_sec)
+
+
+def _spectral_entropy(pxx: np.ndarray, eps: float = 1e-12) -> float:
+    p = pxx.astype(float)
+    p = p / (float(np.sum(p)) + float(eps))
+    return float(-np.sum(p * np.log(p + float(eps))))
+
+
+def proxy_spectral_entropy_minima_events(
+    t: np.ndarray,
+    sig: np.ndarray,
+    fs: float,
+    *,
+    bandpass_hz: Tuple[float, float] = (0.6, 6.0),
+    window_sec: float = 1.0,
+    hop_sec: float = 0.05,
+    min_sep_sec: float = 0.40,
+) -> np.ndarray:
+    """
+    Spectral-entropy minima proxy:
+      - compute STFT on demeaned/scaled signal
+      - compute entropy of band-limited power spectrum per time frame
+      - detect minima (peaks of -entropy) as event times
+    """
+    low, high = bandpass_hz
+    nperseg = max(16, int(round(float(window_sec) * float(fs))))
+    noverlap = max(0, nperseg - int(round(float(hop_sec) * float(fs))))
+    f, tt, Zxx = stft(demean_and_scale(sig), fs=float(fs), nperseg=nperseg, noverlap=noverlap)
+    pxx = np.abs(Zxx) ** 2
+    band = (f >= float(low)) & (f <= float(high))
+    if not np.any(band):
+        band = (f >= 0.0) & (f <= float(fs) / 2.0)
+    ent = np.array([_spectral_entropy(pxx[band, i]) for i in range(pxx.shape[1])], dtype=float)
+    distance = max(1, int(round(float(min_sep_sec) / max(float(hop_sec), 1e-6))))
+    peaks, _ = find_peaks(-ent, distance=distance)
+    if len(peaks) == 0:
+        return np.array([], dtype=int)
+    t0 = float(t[0]) if len(t) else 0.0
+    times = t0 + tt[peaks].astype(float)
+    idxs = np.searchsorted(t, times, side="left")
+    idxs = np.clip(idxs, 0, len(t) - 1).astype(int)
+    return enforce_min_sep_indices(idxs, fs=fs, min_sep_sec=min_sep_sec)
+
+
+def proxy_masked_pca_recon_minima_events(
+    t: np.ndarray,
+    sig: np.ndarray,
+    fs: float,
+    *,
+    window_sec: float = 1.0,
+    hop_sec: float = 0.05,
+    rank: int = 6,
+    mask_frac: float = 0.30,
+    min_sep_sec: float = 0.40,
+    seed: int = 0,
+) -> np.ndarray:
+    """
+    Masked PCA reconstruction-error minima proxy (band-agnostic):
+      - slice signal into overlapping windows
+      - learn low-rank basis via SVD
+      - randomly mask a fraction of samples, reconstruct from basis, compute RMS error
+      - interpret minima (peaks of -error) as "most predictable rhythm moments"
+    """
+    x = demean_and_scale(sig)
+    win = max(16, int(round(float(window_sec) * float(fs))))
+    hop = max(1, int(round(float(hop_sec) * float(fs))))
+    windows: List[np.ndarray] = []
+    centers: List[float] = []
+    for start in range(0, len(x) - win, hop):
+        end = start + win
+        w = x[start:end].copy()
+        w = w - float(np.mean(w))
+        windows.append(w)
+        centers.append(float(t[start + win // 2]))
+    if len(windows) < max(10, int(rank) + 2):
+        return np.array([], dtype=int)
+    W = np.vstack(windows)  # (n, win)
+    _, _, Vt = np.linalg.svd(W, full_matrices=False)
+    r = int(max(1, min(int(rank), Vt.shape[0])))
+    B = Vt[:r].T  # (win, r)
+    rng = np.random.default_rng(int(seed))
+    errs: List[float] = []
+    for i in range(W.shape[0]):
+        w = W[i].copy()
+        mask = rng.random(win) < float(mask_frac)
+        obs = w.copy()
+        obs[mask] = 0.0
+        if np.all(mask) or np.all(~mask):
+            errs.append(float("inf"))
+            continue
+        coef, *_ = np.linalg.lstsq(B[~mask], obs[~mask], rcond=None)
+        recon = B @ coef
+        err = w - recon
+        errs.append(float(np.sqrt(float(np.mean(err**2)))))
+    e = np.asarray(errs, dtype=float)
+    distance = max(1, int(round(float(min_sep_sec) / max(float(hop_sec), 1e-6))))
+    peaks, _ = find_peaks(-e, distance=distance)
+    if len(peaks) == 0:
+        return np.array([], dtype=int)
+    times = np.asarray([centers[int(i)] for i in peaks], dtype=float)
+    idxs = np.searchsorted(t, times, side="left")
     idxs = np.clip(idxs, 0, len(t) - 1).astype(int)
     return enforce_min_sep_indices(idxs, fs=fs, min_sep_sec=min_sep_sec)

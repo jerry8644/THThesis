@@ -47,3 +47,26 @@ This note turns “reading papers” into actionable **engineering research** de
 
 **Action:** Maintain ablation baselines (bandpass zero-cross, peak heuristics) to show what we improved and why.
 
+## 7) Pitfall: “ground truth” is sometimes another IMU (label quality is inherited)
+**Typical issue:** Some papers use foot IMU–derived events as the “ground truth” for training/evaluating trunk/waist models.
+This is practical, but it is not equivalent to force-plate GRF timing; the evaluation inherits proxy bias.
+
+**Our delta:** We do not need event labels for Phase2D acceptance; we treat the “periodic looks good” failure mode as a first-class risk.
+
+**Action:** When citing timing numbers, always state the ground truth source:
+- GRF/force plate vs
+- CoP/pressure insole/FSR vs
+- IMU-proxy labels.
+
+## 8) Pitfall: tolerance-window accuracy can be misleading
+**Typical issue:** High accuracy under a tolerance window (e.g., ±1–6 ms) can hide:
+- class imbalance,
+- dataset leakage,
+- or a weak/derived ground truth.
+
+**Our delta:** We prefer falsification-style checks that measure “chance alignment risk” (seeded nulls) rather than a single accuracy number.
+
+**Action:** For any Phase3 proxy-learnability report, include:
+- dataset-level splits,
+- negative controls,
+- and at least one conservative statistic (e.g., p05 effect size; p99 null tail).

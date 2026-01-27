@@ -17,19 +17,30 @@ Common method families:
 - HMM/CRF style phase models
 - deep learning seq2seq / temporal models
 
-TODO (thesis writing): add verified citations here (DOI/PMID) for representative supervised + rule-based + deep learning gait-event detection papers.
+Representative examples we actually downloaded/read (see `RelatedWork-Comparison-Matrix.md`):
+- Sacrum IMU vs OMC vs GRF validation (RMSE/CoV dispersion emphasized): Sensors 2025 (10.3390/s25247652).
+- Thigh accelerometer GED vs pressure treadmill (error bounds): Gait & Posture 2020 (10.1016/j.gaitpost.2020.06.004).
+- Fuzzy logic GED with lower-limb IMU, multi-event (HS/TS/HO/TO): IEEE Sensors Journal 2024 (10.1109/JSEN.2024.3406596).
+- DL GED from single waist IMU with foot-IMU “ground truth”: Sensors 2022 (10.3390/s22218226).
+- Robust real-time GED across diverse activities/conditions using a single foot IMU with pressure-insole reference: IEEE TIM 2025 (10.1109/TIM.2025.3643042).
+- Terrain robustness benchmarking (flat → irregular terrains) with a marker-based reference, showing performance degradation off flat and a few robust algorithms: IEEE TNSRE 2025 (10.1109/TNSRE.2025.3596319).
+- “Smartphone realism” (hand/pocket carry positions) event detection via supervised LSTM with ~77 ms median timing error: Computer Methods in Biomechanics 2024 (10.1080/10255842.2024.2423252).
 
 ### B) Oscillator / phase-tracking approaches (phase estimation as the primary object)
 There is established work using **phase tracking / adaptive oscillators** (PLL/AFO-like) to estimate gait phase and derive events from phase landmarks:
-TODO (thesis writing): add verified citations (AFO / PLL / phase-tracking gait phase estimation).
+Downloaded/read examples:
+- Head-mounted IMU + Adaptive Frequency Oscillator (AFO) to estimate gait phase and detect HS (symmetric gait works; asymmetric fails): Sensors 2023 (10.3390/s23125500).
+- Speed-adaptive gait phase estimation via phase portrait + gait-frequency-adaptive filtering (reduce phase deviation across speed changes): Sensors 2023 (10.3390/s23198276).
 
 ### C) Unsupervised / “less supervised” event identification
 There are works that compare multiple unsupervised-ish heuristics across conditions (often still validated against ground truth):
-TODO (thesis writing): add verified citations for “unsupervised heuristic comparisons” (running/walking, different conditions).
+- Multi-task locomotion GED using a single shank gyroscope validated vs vertical GRF across 9 locomotion tasks (turns + running) shows how condition changes degrade event timing even for strong shank signals: Gait & Posture 2020 (10.1016/j.gaitpost.2020.06.019).
+- “Unsupervised / free-living” phase detection in wearables often means *uncontrolled walking*, but still relies on labeled phases and sequence constraints (FSM) and focuses on embedded feasibility: preprint (10.21203/rs.3.rs-1461319/v2).
+- “Unsupervised outdoors” phase estimation can still require an initial indoor force-plate + mocap calibration to define gait patterns before deploying outdoors: IEEE Access 2022 (10.1109/ACCESS.2022.3227344).
 
 ### D) Self-supervised gait event detection (emerging)
 Some newer work explores self-supervised training setups (still typically anchored to some event definition and/or evaluation protocol):
-TODO (thesis writing): add verified citations for self-supervised / weakly-supervised gait event detection from wearable or smartphone IMU.
+- Contrastive self-supervised pretraining for smartphone IMU gait event detection with sensor-aware augmentations and label-efficiency studies: Applied Sciences 2025 (10.3390/app152211974).
 
 ## 2) What we did (Phase 2D + early Phase 3) in “research-method” terms
 ### 2.1 The object is not “IC/TC detector” (important framing)
@@ -97,3 +108,6 @@ To defend “not dataset-specific”, we should add at least one:
 
 ### C) Physiological plausibility mapping (optional but strengthens narrative)
 Once a proxy is accepted, provide a **hypothesis** of its biomechanical meaning and test it with limited spot-checks.
+
+## 7) See also (problem framing)
+- `/Users/jerry/Desktop/THThesis/Thesis/20_Research_Phase/Research-Problem-and-Contribution.md`

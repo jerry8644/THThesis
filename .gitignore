@@ -5,3 +5,18 @@ __pycache__/
 # Local paper intake (do not commit PDFs)
 papers/
 
+# Local virtualenvs / caches
+venv/
+.venv/
+.cache/
+
+# Codex / cloud tooling logs and sandboxes
+error.log
+results/cloud_sandbox_repo/
+
+# Telegram bridge (secrets/state)
+.codex/telegram_bridge.json
+.codex/telegram_bridge.state.json
+.codex/telegram_bridge.token
+.codex/telegram_bridge.pid
+.codex/telegram_bridge.log

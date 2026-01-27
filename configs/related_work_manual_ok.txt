@@ -1,0 +1,13 @@
+# Related-work shortlist numbers manually verified (treat as OK in audit)
+#
+# Use this when:
+# - the PDF is correct (title/venue match), but DOI is not extractable via tools, and
+# - we still want to keep the paper in the thesis.
+#
+# Format: one shortlist number per line.
+
+34
+55
+68
+74
+

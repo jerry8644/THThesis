@@ -388,6 +388,23 @@ def _method_energy_ratio_changepoint(t: np.ndarray, sig: np.ndarray, fs: float, 
     return t[peaks]
 
 
+def _method_highband_energy_peaks(t: np.ndarray, sig: np.ndarray, fs: float, params: Dict[str, object]) -> np.ndarray:
+    """
+    Ablation for energy_ratio:
+    Instead of ratio(low_envelope / high_envelope), detect peaks directly on the high-band envelope.
+    This matches the intuition: "events happen when high-frequency energy spikes".
+    """
+    low2, high2 = params["high_band_hz"]
+    x = _demean_and_scale(sig)
+    b = _bandpass(x, fs, float(low2), float(high2))
+    eb = np.abs(hilbert(b))
+    eb = eb - float(np.mean(eb))
+    min_sep_sec = float(params.get("min_sep_sec", 0.4))
+    distance = max(1, int(round(min_sep_sec * fs)))
+    peaks, _ = find_peaks(eb, distance=distance)
+    return t[peaks]
+
+
 def _method_recurrence_density(t: np.ndarray, sig: np.ndarray, fs: float, params: Dict[str, object]) -> np.ndarray:
     win_sec = float(params["window_sec"])
     step_sec = float(params["step_sec"])
@@ -513,11 +530,16 @@ def _method_emd_zero_crossings(t: np.ndarray, sig: np.ndarray, fs: float, params
     imfs = _emd_extract_imfs(t, x, max_imfs=int(params.get("max_imfs", 3)), sifts=int(params.get("sifts", 8)))
     best_imf = imfs[0]
     best_score = -1.0
+    select_mode = str(params.get("imf_select", "dominant")).strip().lower()
+    if select_mode not in {"dominant", "center"}:
+        select_mode = "dominant"
+    f_target = _dominant_freq_hz(x, fs, band=(float(low), float(high))) if select_mode == "dominant" else float("nan")
+    if not np.isfinite(f_target):
+        f_target = 0.5 * (float(low) + float(high))
     for imf in imfs:
         f0 = _dominant_freq_hz(imf, fs, band=(float(low), float(high)))
         if np.isfinite(f0):
-            # prefer mid-band
-            score = -abs(f0 - 0.5 * (float(low) + float(high)))
+            score = -abs(f0 - float(f_target))
             if score > best_score:
                 best_score = score
                 best_imf = imf
@@ -814,6 +836,13 @@ def _method_registry() -> Dict[str, Tuple[MethodFn, List[Dict[str, object]]]]:
                 {"low_band_hz": (0.6, 2.5), "high_band_hz": (2.5, 7.0), "min_sep_sec": 0.40},
             ],
         ),
+        "highband_energy_peaks": (
+            _method_highband_energy_peaks,
+            [
+                {"low_band_hz": (0.6, 2.0), "high_band_hz": (2.0, 6.0), "min_sep_sec": 0.40},
+                {"low_band_hz": (0.6, 2.5), "high_band_hz": (2.5, 7.0), "min_sep_sec": 0.40},
+            ],
+        ),
         "recurrence_density": (
             _method_recurrence_density,
             [
@@ -831,8 +860,16 @@ def _method_registry() -> Dict[str, Tuple[MethodFn, List[Dict[str, object]]]]:
         "emd_zero_crossing": (
             _method_emd_zero_crossings,
             [
-                {"bandpass_hz": (0.6, 3.0), "max_imfs": 3, "sifts": 8},
-                {"bandpass_hz": (0.8, 2.5), "max_imfs": 3, "sifts": 10},
+                {"bandpass_hz": (0.6, 3.0), "max_imfs": 3, "sifts": 8, "imf_select": "center"},
+                {"bandpass_hz": (0.8, 2.5), "max_imfs": 3, "sifts": 10, "imf_select": "center"},
+            ],
+        ),
+        # Alternative: IMF chosen by proximity to the filtered signal's dominant frequency (exploratory).
+        "emd_zero_crossing_dominant": (
+            _method_emd_zero_crossings,
+            [
+                {"bandpass_hz": (0.6, 3.0), "max_imfs": 3, "sifts": 8, "imf_select": "dominant"},
+                {"bandpass_hz": (0.8, 2.5), "max_imfs": 3, "sifts": 10, "imf_select": "dominant"},
             ],
         ),
         "bandpass_zero_crossing": (

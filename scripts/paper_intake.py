@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from pypdf import PdfReader
 
@@ -31,14 +31,133 @@ def _extract_text(pdf_path: Path, *, max_pages: int = 8) -> str:
             t = page.extract_text() or ""
         except Exception:
             t = ""
-        texts.append(t)
+        texts.append(t.replace("\x00", " "))
     return "\n\n".join(texts).strip()
 
 
 def _find_doi(text: str) -> Optional[str]:
-    # Very permissive DOI matcher (handles "doi:" prefixes and bare DOIs).
-    m = re.search(r"\b10\.\d{4,9}/[-._;()/:A-Z0-9]+\b", text, flags=re.IGNORECASE)
-    return m.group(0) if m else None
+    def sanitize(raw: str) -> Optional[str]:
+        d = re.sub(r"\s+", "", raw.strip())
+        if not d:
+            return None
+        if d.lower().startswith("10.13039/"):
+            return None
+
+        # Trim common non-DOI tails seen in PDF text extraction (e.g., page headers).
+        stop_tokens = [
+            "PLOS",
+            "PLOSONE",
+            "IEEE",
+            "EDITOR",
+            "HTTP",
+            "HTTPS",
+            "WWW",
+            "MDPI",
+            "SENSORS",
+            "APPL",
+            "ACCEPTED",
+            "PUBLISHED",
+            "RECEIVED",
+            "ABSTRACT",
+            "OCTOBER",
+            "NOVEMBER",
+            "DECEMBER",
+            "JANUARY",
+            "FEBRUARY",
+            "MARCH",
+            "APRIL",
+            "MAY",
+            "JUNE",
+            "JULY",
+            "AUGUST",
+            "SEPTEMBER",
+        ]
+        up = d.upper()
+        cut = len(d)
+        for tok in stop_tokens:
+            idx = up.find(tok)
+            if idx != -1:
+                cut = min(cut, idx)
+        d = d[:cut]
+
+        # Strip trailing punctuation and common figure/table DOI suffixes in PLOS-like layouts.
+        d = d.rstrip(".,;:)]}>\"'")
+        d = re.sub(r"\.(?:g|t|s)\d{2,4}$", "", d, flags=re.IGNORECASE)
+
+        # Common extraction artifact: IEEE DOIs sometimes concatenate with a word (no whitespace),
+        # e.g. "...3643042motion". Prefer the numeric DOI when present.
+        if d.lower().startswith("10.1109/"):
+            d2 = re.sub(r"[a-z]+$", "", d, flags=re.IGNORECASE)
+            if d2 and "10.1109/" in d2:
+                d = d2
+
+        # Basic sanity: must still look like a DOI.
+        if not re.fullmatch(r"10\.\d{4,9}/[-._;()/:A-Z0-9]+", d, flags=re.IGNORECASE):
+            return None
+        return d
+
+    def extract_candidates(s: str) -> List[Tuple[str, int]]:
+        out: List[Tuple[str, int]] = []
+
+        # Standard DOI form (more reliable because it already has a clear token boundary).
+        for m in re.findall(r"\b10\.\d{4,9}/[-._;()/:A-Z0-9]+\b", s, flags=re.IGNORECASE):
+            out.append((m, 100))
+
+        # Handle whitespace/newlines inside DOI tokens (common in some PDF extracts),
+        # e.g. "10.1371/j\nournal.pone.0073152" or "10.1 109/...".
+        for m in re.findall(
+            r"\b10\.(?:\d\s*){4,9}/(?:[-._;()/:A-Z0-9]\s*)+\b",
+            s,
+            flags=re.IGNORECASE,
+        ):
+            out.append((m, 50))
+
+        # De-duplicate (keep best source score) while preserving order of first appearance.
+        seen: Dict[str, int] = {}
+        uniq: List[Tuple[str, int]] = []
+        for raw, src_score in out:
+            dd = sanitize(raw)
+            if not dd:
+                continue
+            if dd in seen:
+                if src_score > seen[dd]:
+                    seen[dd] = src_score
+                continue
+            seen[dd] = src_score
+            uniq.append((dd, src_score))
+        return uniq
+
+    # Prefer DOIs that appear early (avoid reference lists in compiled proceedings/abstract PDFs).
+    head = text[:20000]
+    cands = extract_candidates(head)
+    if not cands:
+        cands = extract_candidates(text)
+    if not cands:
+        return None
+
+    def quality(doi: str) -> int:
+        try:
+            tail = doi.split("/", 1)[1]
+        except Exception:
+            return -10_000
+        q = 0
+        if len(tail) < 4:
+            q -= 500
+        if not any(ch.isdigit() for ch in tail):
+            q -= 250
+        if all(sep not in tail for sep in (".", "-", "_")):
+            q -= 50
+        return q
+
+    best_doi = None
+    best_score = None
+    for doi, src_score in cands:
+        score = src_score + quality(doi)
+        key = (score, len(doi))
+        if best_score is None or key > best_score:
+            best_score = key
+            best_doi = doi
+    return best_doi
 
 
 def _first_nonempty_lines(text: str, n: int = 10) -> List[str]:
@@ -114,4 +233,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

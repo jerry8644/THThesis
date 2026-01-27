@@ -1,0 +1,16 @@
+{
+  "chat_id": null,
+  "allowed_user_ids": [],
+  "poll_seconds": 1.0,
+  "telegram_timeout_seconds": 2,
+
+  "codex_autopick": true,
+  "codex_resume": "session",
+  "codex_session_id": null,
+  "codex_model": null,
+  "codex_timeout_seconds": 180,
+  "codex_bin": null,
+  "codex_ack_immediate": true,
+  "codex_max_queue": 10
+}
+

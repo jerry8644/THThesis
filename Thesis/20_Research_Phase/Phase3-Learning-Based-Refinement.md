@@ -20,11 +20,18 @@ Decision + novelty positioning:
 - `/Users/jerry/Desktop/THThesis/Thesis/20_Research_Phase/Phase2D-Related-Work-and-Novelty.md`
 
 ### 1.2 Proxies selected for Phase 3
-Main / strongest:
-- `emd_zero_crossing (magnitude)`
+Main / strongest (learnability + stability):
+- `derivative_phase (magnitude)` — best learnability on our data
 
-Backup / strong but with higher “random can sometimes look similar” risk:
-- `derivative_phase (magnitude)`
+Secondary / complementary (still strong):
+- `emd_zero_crossing (magnitude)` — strong and interpretable; also beats a bandpass-only baseline in our learnability ablation
+
+Optional backups (only if we need extra diversity later):
+- `highband_energy_peaks (axis:x)` — energy/impact style proxy (works but higher null-risk than the mainline)
+- `spectral_entropy_minima (magnitude)` — “regularity moment” proxy (moderately learnable; not as clean as mainline)
+
+Not recommended for Phase 3 (based on learnability):
+- `masked_pca_recon_minima (magnitude)` — weak learnability in our current setup
 
 Calibration evidence (50 random seeds):
 - `/Users/jerry/Desktop/THThesis/results/phase2D_null_calibration_run_20260122_1/null_summary.md`
@@ -56,6 +63,15 @@ Negative control behaved correctly:
 
 Interpretation:
 - The selected proxies are not only “stable-looking”; they are also **learnable** from local windows, which makes Phase 3 viable.
+
+Latest fixed-config MVP (tol=0.05s, win=0.30s, 5 seeds; with stratified random control):
+- `/Users/jerry/Desktop/THThesis/results/phase3_mvp_fixed2_20260126_211416/`
+  - `derivative_phase_magnitude`: AUC ≈ **0.955**
+  - `emd_zero_crossing_magnitude`: AUC ≈ **0.934**
+  - `random_events_like_emd`: AUC ≈ **0.495** (near chance)
+
+Full ablation (same config; includes energy + entropy + masked-PCA backups):
+- `/Users/jerry/Desktop/THThesis/results/phase3_full_ablation_20260126_211459/summary.md`
 
 ---
 
@@ -90,6 +106,13 @@ Given the proxies are learnable, Phase 3 can now do one (or both) of the followi
 ### 4.1 Proxy distillation / denoising
 Train a model to predict “event-probability over time” from IMU windows using proxy-derived targets.
 Then use the model output as a smoother, more robust event signal than the raw heuristic.
+
+We already prototyped this using the same numpy logreg “student” trained on `derivative_phase_magnitude`, then applied to all datasets:
+- `/Users/jerry/Desktop/THThesis/results/phase3_refine_logreg_20260126_211913/refined/README.md`
+- Cross-speed template correlation of the student-predicted events is high:
+  - slow/normal ≈ **0.88**
+  - slow/fast ≈ **0.90**
+  - normal/fast ≈ **0.97**
 
 ### 4.2 Multi-proxy teacher ensemble (optional)
 Use `emd_zero_crossing` as main teacher and `derivative_phase` as a secondary constraint:

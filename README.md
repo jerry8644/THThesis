@@ -22,6 +22,22 @@
 
 ---
 
+## Telegram Bridge (Codex ↔ Telegram)
+
+用途：把 Telegram 當成「遠端版 Codex 對話介面」：你在手機送一句話，bridge 會接續你本機的 Codex session 回你一段回答（包含成功送出的 ACK）。
+
+快速開始（一次性）：
+
+1. 用 Telegram 的 @BotFather 建立 bot，拿到 token。
+2. `./tools/codex_telegram_bridge/once.sh`（會提示輸入 token、建立 config，然後前景啟動；用完 Ctrl-C 結束）
+3. 在 Telegram 對 bot 發 `/bind`
+
+手機端常用：
+
+- 直接送一段文字＝送出一個 inbox job（等同 `/job <intent>`）
+- `/toggle off` 暫停推送（仍可收指令）
+- `/cat results/xxx.md` 或 `/tail .codex/mcp_server.log 200` 讀檔
+
 ## adn
 
 用途：  

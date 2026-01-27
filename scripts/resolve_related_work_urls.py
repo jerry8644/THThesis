@@ -33,6 +33,22 @@ def _extract_title(line: str) -> Optional[str]:
     return None
 
 
+_DOI_RE = re.compile(r"\b10\.\d{4,9}/[-._;()/:A-Z0-9]+\b", flags=re.IGNORECASE)
+
+
+def _extract_doi_from_line(line: str) -> Optional[str]:
+    m = _DOI_RE.search(line)
+    return m.group(0) if m else None
+
+
+def _extract_doi_from_block(block_lines: List[str]) -> Optional[str]:
+    for ln in block_lines:
+        doi = _extract_doi_from_line(ln)
+        if doi:
+            return doi
+    return None
+
+
 @dataclass(frozen=True)
 class CrossrefHit:
     doi: str
@@ -40,6 +56,13 @@ class CrossrefHit:
     score: float
     title: str
     year: Optional[int]
+
+
+def _norm_title(s: str) -> str:
+    s = (s or "").strip().lower()
+    s = re.sub(r"\s+", " ", s)
+    s = s.strip(" .;:!?")
+    return s
 
 
 def _crossref_lookup(title: str, timeout_sec: float = 20.0) -> Optional[CrossrefHit]:
@@ -67,8 +90,8 @@ def _crossref_lookup(title: str, timeout_sec: float = 20.0) -> Optional[Crossref
             best = hit
         else:
             # Prefer exact title match; otherwise higher score.
-            exact_best = best.title.strip().lower() == title.strip().lower()
-            exact_hit = hit.title.strip().lower() == title.strip().lower()
+            exact_best = _norm_title(best.title) == _norm_title(title)
+            exact_hit = _norm_title(hit.title) == _norm_title(title)
             if exact_hit and not exact_best:
                 best = hit
             elif exact_hit == exact_best and hit.score > best.score:
@@ -96,14 +119,27 @@ def _update_entry_block(block_lines: List[str], title: str, hit: Optional[Crossr
         out.insert(1, "- **Identifier:** UNVERIFIED.")
         idx_ident = 1
 
+    # Preserve indentation style from the identifier line.
+    indent = re.match(r"^(\s*)", out[idx_ident]).group(1) if idx_ident is not None else ""
+
     # Remove any existing "- URL:" lines inside this block (we will re-add deterministically).
     out = [ln for ln in out if not ln.strip().lower().startswith("- **url:**") and not ln.strip().lower().startswith("- url:")]
 
-    if hit and hit.score >= float(min_score):
-        out[idx_ident] = f"- **Identifier:** DOI {hit.doi}."
-        out.insert(idx_ident + 1, f"- **URL:** https://doi.org/{hit.doi}")
+    # If the block already contains a DOI (even if marked UNVERIFIED), trust it and add a DOI URL.
+    existing_doi = _extract_doi_from_block(out)
+
+    if existing_doi:
+        out[idx_ident] = f"{indent}- **Identifier:** DOI {existing_doi}."
+        out.insert(idx_ident + 1, f"{indent}- **URL:** https://doi.org/{existing_doi}")
+    elif hit:
+        exact = _norm_title(hit.title) == _norm_title(title)
+        if exact or hit.score >= float(min_score):
+            out[idx_ident] = f"{indent}- **Identifier:** DOI {hit.doi}."
+            out.insert(idx_ident + 1, f"{indent}- **URL:** https://doi.org/{hit.doi}")
+        else:
+            out.insert(idx_ident + 1, f"{indent}- **URL:** {_scholar_search_url(title)} (search)")
     else:
-        out.insert(idx_ident + 1, f"- **URL:** {_scholar_search_url(title)} (search)")
+        out.insert(idx_ident + 1, f"{indent}- **URL:** {_scholar_search_url(title)} (search)")
 
     return out
 
@@ -231,4 +267,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

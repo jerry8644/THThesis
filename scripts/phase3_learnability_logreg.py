@@ -197,6 +197,7 @@ def main() -> None:
     y_tr_list: List[np.ndarray] = []
     X_te_list: List[np.ndarray] = []
     y_te_list: List[np.ndarray] = []
+    test_chunks: List[Dict[str, Any]] = []
     meta_rows: List[Dict[str, Any]] = []
 
     for split, ds_list in [("train", train_ds), ("test", test_ds)]:
@@ -209,12 +210,22 @@ def main() -> None:
             event_idxs = _load_events(events_dir, proxy, dataset)
             y = _label_from_events(len(t), event_idxs, tol=tol)
             X = _window_matrix(sig.astype(float), half=half)
+            # Avoid edge artifacts from zero-padding in _window_matrix:
+            # only keep indices where the full window exists.
+            if half > 0 and len(t) > 2 * half:
+                sl = slice(half, len(t) - half)
+                X = X[sl]
+                y = y[sl]
+            else:
+                X = X[:0]
+                y = y[:0]
 
+            speed = _speed_from_dataset(dataset)
             meta_rows.append(
                 {
                     "split": split,
                     "dataset": dataset,
-                    "speed": _speed_from_dataset(dataset),
+                    "speed": speed,
                     "n_samples": int(len(t)),
                     "event_count": int(len(event_idxs)),
                     "positive_rate": float(np.mean(y)),
@@ -230,6 +241,7 @@ def main() -> None:
             else:
                 X_te_list.append(X)
                 y_te_list.append(y)
+                test_chunks.append({"dataset": dataset, "speed": speed, "X": X, "y": y})
 
     X_tr = np.vstack(X_tr_list)
     y_tr = np.concatenate(y_tr_list).astype(float)
@@ -252,6 +264,33 @@ def main() -> None:
     auc = _roc_auc(y_te, p_te)
     f1 = _f1_at_threshold(y_te, p_te, thr=0.5)
 
+    per_dataset_rows: List[Dict[str, Any]] = []
+    aucs_ds: List[float] = []
+    f1s_ds: List[float] = []
+    for ch in test_chunks:
+        Xc = (ch["X"] - mu) / sd
+        pc = _sigmoid(Xc @ w + b)
+        yc = ch["y"].astype(int)
+        auc_c = _roc_auc(yc, pc)
+        f1_c = _f1_at_threshold(yc, pc, thr=0.5)
+        per_dataset_rows.append(
+            {
+                "dataset": ch["dataset"],
+                "speed": ch["speed"],
+                "n": int(len(yc)),
+                "positive_rate": float(np.mean(yc)) if len(yc) else float("nan"),
+                "auc": float(auc_c),
+                "f1@0.5": float(f1_c),
+            }
+        )
+        if np.isfinite(auc_c):
+            aucs_ds.append(float(auc_c))
+        if np.isfinite(f1_c):
+            f1s_ds.append(float(f1_c))
+
+    auc_macro = float(np.mean(aucs_ds)) if aucs_ds else float("nan")
+    f1_macro = float(np.mean(f1s_ds)) if f1s_ds else float("nan")
+
     out = {
         "proxy": proxy,
         "signal": str(args.signal),
@@ -261,7 +300,9 @@ def main() -> None:
         "test_n": int(len(y_te)),
         "test_positive_rate": float(np.mean(y_te)),
         "auc": float(auc),
+        "auc_macro_dataset": float(auc_macro),
         "f1@0.5": float(f1),
+        "f1_macro_dataset": float(f1_macro),
         "l2": float(args.l2),
         "lr": float(args.lr),
         "epochs": int(args.epochs),
@@ -269,6 +310,8 @@ def main() -> None:
     }
     (out_root / "result.json").write_text(json.dumps(out, ensure_ascii=True, indent=2), encoding="utf-8")
     pd.DataFrame(meta_rows).to_csv(out_root / "dataset_meta.csv", index=False)
+    pd.DataFrame(per_dataset_rows).to_csv(out_root / "test_metrics_by_dataset.csv", index=False)
+    np.savez(out_root / "scaler.npz", mu=mu, sd=sd)
     np.save(out_root / "weights.npy", w)
     (out_root / "bias.txt").write_text(f"{b}\n", encoding="utf-8")
 
@@ -287,6 +330,8 @@ def main() -> None:
         "## Artifacts",
         f"- `{out_root / 'result.json'}`",
         f"- `{out_root / 'dataset_meta.csv'}`",
+        f"- `{out_root / 'test_metrics_by_dataset.csv'}`",
+        f"- `{out_root / 'scaler.npz'}`",
         f"- `{out_root / 'weights.npy'}`",
     ]
     (out_root / "README.md").write_text("\n".join(md) + "\n", encoding="utf-8")
@@ -294,4 +339,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
