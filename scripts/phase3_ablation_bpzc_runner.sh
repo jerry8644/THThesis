@@ -17,8 +17,8 @@ echo "[1/3] export proxy event timestamps"
 echo "[2/3] learnability (fixed config, multi-seed)"
 declare -a PROXIES=("emd_zero_crossing_magnitude" "bandpass_zero_crossing_magnitude" "random_events_like_emd" "random_events_like_bpzc")
 declare -a SEEDS=("0" "1" "2" "3" "4")
-TOL="0.05"
-WIN="0.30"
+TOL="${TOL:-0.05}"
+WIN="${WIN:-0.30}"
 
 mkdir -p "$OUT/learnability"
 for proxy in "${PROXIES[@]}"; do
@@ -103,4 +103,3 @@ print("\n".join(lines))
 PY
 
 echo "[phase3-ablation] done"
-

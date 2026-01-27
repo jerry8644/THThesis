@@ -28,8 +28,8 @@ echo "[1.5/3] combine labels (OR/AND)"
 echo "[2/3] learnability (5 seeds)"
 declare -a PROXIES=("emd_zero_crossing_magnitude" "derivative_phase_magnitude" "emd_or_der_magnitude" "emd_and_der_magnitude" "random_events_like_emd")
 declare -a SEEDS=("0" "1" "2" "3" "4")
-TOL="0.05"
-WIN="0.30"
+TOL="${TOL:-0.05}"
+WIN="${WIN:-0.30}"
 
 mkdir -p "$OUT/learnability"
 for proxy in "${PROXIES[@]}"; do

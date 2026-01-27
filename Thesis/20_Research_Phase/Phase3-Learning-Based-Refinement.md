@@ -125,3 +125,16 @@ Use `emd_zero_crossing` as main teacher and `derivative_phase` as a secondary co
 - Pick a default labeling configuration (`tol_sec`, `win_half_sec`) from the learnability sweep and lock it.
 - Add a small Phase 3 model (start simple): 1D CNN/TCN or even a stronger linear baseline, then compare.
 - Define Phase 4 evaluation: stability + (optional) limited physiological plausibility checks.
+
+### 5.1 Minimal HS/TO plausibility check (sparse gold subset; no full labeling)
+If we want to discuss **HS/TO alignment** (even cautiously), we need at least *some* direct evidence.
+We do **not** label the whole dataset; we label a tiny subset and report timing error distributions.
+
+Workflow (local):
+- Build a default segment list (slow/normal/fast; short mid-section clips): `scripts/phase3_hsto_build_sparse_gold_segments.py`
+- Generate per-segment “label packets” (slice CSV + optional plot + empty labels.csv): `scripts/phase3_hsto_make_labeling_packets.py`
+- Fill `labels.csv` manually (HS/TO times; ±50–80ms tolerance is acceptable for the first pass).
+- Evaluate teacher vs student peaks against sparse labels: `scripts/phase3_hsto_eval_sparse_gold.py`
+
+Convenience wrapper:
+- `scripts/phase3_hsto_quickstart.sh`
