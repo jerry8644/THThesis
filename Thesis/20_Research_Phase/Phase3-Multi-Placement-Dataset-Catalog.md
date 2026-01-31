@@ -21,6 +21,18 @@
 |---|---|---|---|---|
 | **Walking Recognition Dataset (CiTIUS)** | back pocket / hand / bag / etc (realistic carry) | Phone sensors for activity recognition (no HS/TO) | https://ieee-dataport.org/documents/walking-recognition-dataset-citius | 可用來測「不同擺放下，proxy/p(t) 是否還有週期性」但不能當 HS/TO 驗證。 |
 
+## Deployment add-on (internal, not a public dataset)
+
+即使 proxy 在多擺放仍能產生穩定 gait anchors，真實部署仍會遇到：
+- 走到一半換擺放（右口袋→手持/包包）
+- 需要避免 pseudo-label loop 在切換期間被污染
+- （必要時）切換到 per-placement expert
+
+我們目前已用自己的資料做出一個可工作的 MVP（可在論文中作為工程擴展或 future work）：
+- placement classifier（step-synchronous xyz）：`results/phase3_placement_classifier_20260128_153631_xyz/summary.md`
+- switch detection（synthetic）：`results/phase3_switch_sim_v4/summary.md`
+- no-switch false positives（real recordings sanity）：`results/phase3_switch_fp_20260131_162633_v2/summary.md`
+
 ## What we still lack (explicitly)
 - 一個 **公開**、且 **真的把手機放 “褲子口袋”**、又同時有 **外部 foot-contact (HS/TO)** 的 dataset。
 - 目前最接近 pocket ground truth 的可能路徑是：找有 pocket placement 的研究，看它是否提供 data / code / supplementary；或走 Route C（自己同步加一顆 shank IMU 當 silver reference）。

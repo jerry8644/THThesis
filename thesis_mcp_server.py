@@ -726,6 +726,11 @@ def _finalize_job_if_ready(job_id: str) -> None:
             _write_manifest(job)
             _enqueue_status(job_id, "decision_payload_complete")
             _maybe_notify_complete(job)
+    # After releasing the lock, optionally auto-commit/push any changes produced by this job.
+    try:
+        _auto_git_commit_push(job)
+    except Exception as exc:
+        _eprint(f"auto-git: failed: {exc}")
 
 
 def _finalize_job_error(job_id: str, reason: str) -> None:
@@ -744,6 +749,11 @@ def _finalize_job_error(job_id: str, reason: str) -> None:
         _write_manifest(job)
         _enqueue_status(job_id, "decision_payload_complete")
         _maybe_notify_complete(job)
+    # Even on error, auto-commit/push can be useful to preserve any partial edits (opt-in).
+    try:
+        _auto_git_commit_push(job)
+    except Exception as exc:
+        _eprint(f"auto-git: failed: {exc}")
 
 
 def _run_cli_task(job_id: str, cli_task: str | None, cli_args: List[str]) -> None:
@@ -1095,6 +1105,9 @@ def _write_monitor_md_snapshot() -> None:
         if p.is_file() and p.suffix.lower() in {".json", ".txt"} and not p.name.startswith(".")
     ]
 
+    # Jerry rule: exactly one tag per task, and only:
+    # - #codexcli (local runs)
+    # - #codexcloud (cloud runs)
     tag_pattern = re.compile(r"(#mcpserver|#codexcli|#codexcloud)", re.IGNORECASE)
 
     def _canonical_tag(tag: str) -> str:
@@ -1102,27 +1115,27 @@ def _write_monitor_md_snapshot() -> None:
         if not tag:
             return ""
         tag_lower = tag.lower()
-        if tag_lower == "#mcpserver":
-            return "#MCPServer"
         if tag_lower == "#codexcli":
-            return "#CodexCli"
+            return "#codexcli"
         if tag_lower == "#codexcloud":
-            return "#CodexCloud"
+            return "#codexcloud"
         return tag
 
     def _select_preferred_tag(tags: List[str]) -> str:
-        preferred = ["#codexcloud", "#codexcli", "#mcpserver"]
+        preferred = ["#codexcloud", "#codexcli"]
         for candidate in preferred:
             if candidate in tags:
                 return _canonical_tag(candidate)
-        return ""
+        # Default to local for any legacy/unknown tags.
+        return "#codexcli"
 
     def _job_run_tag(job: Dict[str, Any]) -> str:
         if _job_has_task_type(job, "codex_cloud"):
-            return "#CodexCloud"
+            return "#codexcloud"
         if _job_has_task_type(job, "cli"):
-            return "#CodexCli"
-        return "#MCPServer"
+            return "#codexcli"
+        # Default to local tag; we no longer emit #mcpserver in Kanban.
+        return "#codexcli"
 
     def _payload_artifacts(job: Dict[str, Any]) -> List[str]:
         artifacts = job.get("decision_payload", {}).get("artifacts")
@@ -1179,16 +1192,13 @@ def _write_monitor_md_snapshot() -> None:
                 if candidate.exists():
                     path = candidate
 
-        def _display_path(path_obj: pathlib.Path) -> pathlib.Path:
-            try:
-                return path_obj.relative_to(results_root)
-            except ValueError:
-                return path_obj
+        def _display_path(path_obj: pathlib.Path) -> str:
+            # Jerry rule: Kanban links must use absolute paths.
+            return str(path_obj.resolve())
 
         if path.suffix.lower() == ".json":
             # Avoid JSON in Kanban; link to parent folder instead.
-            parent = _display_path(path.parent)
-            return f"[results]({parent})"
+            return f"[results]({_display_path(path.parent)})"
         if path.suffix.lower() == ".md":
             return f"[results]({_display_path(path)})"
         return f"[results]({_display_path(path)})"
@@ -1536,6 +1546,90 @@ def _maybe_notify_complete(job: Dict[str, Any]) -> None:
         _eprint(f"Completion notification failed: {exc}")
 
 
+def _auto_git_enabled() -> bool:
+    return os.environ.get("MCP_AUTO_GIT_PUSH", "0").strip() == "1"
+
+
+def _auto_git_commit_push(job: Dict[str, Any]) -> None:
+    """
+    Auto stage + commit + push after a job completes.
+
+    Notes:
+    - opt-in only via MCP_AUTO_GIT_PUSH=1
+    - we stage a thesis-focused allowlist (avoid committing huge results/jobs)
+    - if push fails (auth/network), we log to stderr but do not fail the job
+    """
+    if not _auto_git_enabled():
+        return
+    try:
+        _, ththesis = get_roots()
+    except Exception:
+        return
+
+    repo_root = pathlib.Path(ththesis).resolve()
+    if not (repo_root / ".git").exists():
+        return
+
+    def _run(cmd: List[str], timeout: int = 60) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            cmd,
+            cwd=str(repo_root),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+
+    inside = _run(["git", "rev-parse", "--is-inside-work-tree"])
+    if inside.returncode != 0 or inside.stdout.strip() != "true":
+        return
+
+    add = _run(
+        [
+            "git",
+            "add",
+            "-A",
+            "--",
+            "Thesis",
+            "scripts",
+            "src",
+            "configs",
+            "README.md",
+            "start-thesis-mcp.sh",
+            "thesis_mcp_server.py",
+            "results/Thesis Kanban.md",
+            "results/*.md",
+            "results/*/*.md",
+            ":(exclude)results/jobs",
+            ":(exclude)results/jobs/**",
+            ":(exclude)results/**/per_dataset",
+            ":(exclude)results/**/per_dataset/**",
+        ]
+    )
+    if add.returncode != 0:
+        _eprint(f"auto-git: add failed: {add.stderr.strip()}")
+        return
+
+    status = _run(["git", "status", "--porcelain"])
+    if status.returncode != 0 or not status.stdout.strip():
+        return
+
+    job_id = str(job.get("job_id") or "").strip()
+    intent = _truncate_text(str(job.get("intent") or "").strip(), limit=80)
+    outcome = "error" if job.get("terminal_error") else "ok"
+    msg = f"auto: {outcome} {job_id} {intent}".strip()
+
+    commit = _run(["git", "commit", "-m", msg], timeout=120)
+    if commit.returncode != 0:
+        _eprint(f"auto-git: commit skipped/failed: {commit.stderr.strip()}")
+        return
+
+    push = _run(["git", "push"], timeout=300)
+    if push.returncode != 0:
+        _eprint(f"auto-git: push failed: {push.stderr.strip()}")
+
+
 def _inbox_dirs() -> Tuple[pathlib.Path, pathlib.Path, pathlib.Path]:
     root = _results_root()
     inbox_dir = root / "inbox"
@@ -1717,18 +1811,18 @@ def tool_append_thesis_kanban_conversation(args: Dict[str, Any]) -> Dict[str, An
     entry = f"- [{'x' if checked else ' '}] **{title_clean}**"
     if selected_tag:
         entry += f" {selected_tag}"
-    body_lines: List[str] = []
-    if date:
-        body_lines.append(date)
+
+    # Jerry preference: keep Kanban as single-line items (no <br> blocks).
+    # If a link/path is provided, attach it as a results link.
     if link:
-        body_lines.append(link)
-    if notes_clean:
-        for line in notes_clean.splitlines():
-            stripped = line.strip()
-            if stripped:
-                body_lines.append(stripped)
-    if body_lines:
-        entry += "<br><br>" + "<br>".join(body_lines)
+        link_str = link.strip()
+        if link_str.startswith("[results](") and link_str.endswith(")"):
+            entry += f" results: {link_str}"
+        elif "/" in link_str:
+            entry += f" results: [results]({link_str})"
+        else:
+            # non-path link: keep as-is, but still under "results:" for consistency
+            entry += f" results: {link_str}"
 
     candidate = pathlib.Path(rel_path)
     path = (

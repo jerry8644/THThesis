@@ -169,6 +169,43 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--events-dir", required=True, help="Output dir from phase3_prepare_event_labels.py")
     p.add_argument("--proxy", required=True, help="Proxy folder name (e.g., emd_zero_crossing_magnitude)")
     p.add_argument("--signal", default="magnitude", choices=["axis:x", "axis:y", "axis:z", "magnitude"])
+    p.add_argument(
+        "--dataset-prefix",
+        action="append",
+        default=[],
+        help=(
+            "Optional: only include datasets whose key starts with this prefix (repeatable). "
+            "Example: --dataset-prefix iphone_walk_left_pocket_"
+        ),
+    )
+    p.add_argument(
+        "--train-prefix",
+        action="append",
+        default=[],
+        help=(
+            "Optional: explicitly define which dataset prefixes go to TRAIN (repeatable). "
+            "If set (or --test-prefix is set), the default split-by-Data3 is overridden."
+        ),
+    )
+    p.add_argument(
+        "--test-prefix",
+        action="append",
+        default=[],
+        help=(
+            "Optional: explicitly define which dataset prefixes go to TEST (repeatable). "
+            "If set (or --train-prefix is set), the default split-by-Data3 is overridden."
+        ),
+    )
+    p.add_argument(
+        "--train-ids",
+        default="Data 1,Data 2",
+        help="When using --train-prefix/--test-prefix: comma-separated data IDs for TRAIN (default: Data 1,Data 2).",
+    )
+    p.add_argument(
+        "--test-ids",
+        default="Data 3",
+        help="When using --train-prefix/--test-prefix: comma-separated data IDs for TEST (default: Data 3).",
+    )
     p.add_argument("--half-window-sec", type=float, default=0.30)
     p.add_argument("--label-tol-sec", type=float, default=0.05)
     p.add_argument("--l2", type=float, default=1e-2)
@@ -190,7 +227,35 @@ def main() -> None:
     if not datasets:
         raise FileNotFoundError(f"No datasets found under {events_dir/proxy}")
 
-    train_ds, test_ds = _split_train_test(datasets)
+    train_prefixes = [str(p) for p in (args.train_prefix or []) if str(p).strip()]
+    test_prefixes = [str(p) for p in (args.test_prefix or []) if str(p).strip()]
+
+    prefixes = [str(p) for p in (args.dataset_prefix or []) if str(p).strip()]
+    if prefixes:
+        datasets = [d for d in datasets if any(d.startswith(p) for p in prefixes)]
+        if not datasets:
+            raise FileNotFoundError(f"No datasets matched --dataset-prefix={prefixes} under {events_dir/proxy}")
+
+    if train_prefixes or test_prefixes:
+        train_ids = [x.strip() for x in str(args.train_ids).split(",") if x.strip()]
+        test_ids = [x.strip() for x in str(args.test_ids).split(",") if x.strip()]
+        if not train_ids or not test_ids:
+            raise ValueError("--train-ids/--test-ids must be non-empty when using --train-prefix/--test-prefix")
+
+        def is_train(d: str) -> bool:
+            return any(d.startswith(p) for p in train_prefixes) and any(d.endswith(i) for i in train_ids)
+
+        def is_test(d: str) -> bool:
+            return any(d.startswith(p) for p in test_prefixes) and any(d.endswith(i) for i in test_ids)
+
+        train_ds = [d for d in datasets if is_train(d)]
+        test_ds = [d for d in datasets if is_test(d)]
+        if not train_ds:
+            raise FileNotFoundError(f"No TRAIN datasets matched train_prefix={train_prefixes} train_ids={train_ids}")
+        if not test_ds:
+            raise FileNotFoundError(f"No TEST datasets matched test_prefix={test_prefixes} test_ids={test_ids}")
+    else:
+        train_ds, test_ds = _split_train_test(datasets)
 
     # build matrices
     X_tr_list: List[np.ndarray] = []

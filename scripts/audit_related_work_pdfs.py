@@ -215,6 +215,11 @@ def main() -> int:
             continue
         pdf = papers_dir / f"{n}.pdf"
         if not _is_pdf(pdf):
+            # Dataset-only / non-PDF artifacts: accept `papers/manual/<N>.*` (e.g. Zenodo ZIP)
+            alt = sorted(papers_dir.glob(f"{n}.*"))
+            if alt:
+                rows_ok.append(f"- [ok-dataset] #{n:02d} `{expected_by_n.get(n, ('NO_DOI', ''))[0]}` — {expected_by_n.get(n, ('', '(dataset/non-pdf item)'))[1]} (`{alt[0]}`)")
+                continue
             rows_missing.append(f"- #{n:02d} missing: `{pdf}`")
             continue
 
@@ -231,6 +236,14 @@ def main() -> int:
         if exp_doi and exp_doi in found:
             rows_ok.append(f"- [ok] #{n:02d} `{exp_doi}` — {exp_title}")
             continue
+
+        # Accept versioned DOI variants (e.g. /v1 vs /v2) as equivalent.
+        if exp_doi:
+            exp_base = re.sub(r"/v\d+$", "", exp_doi)
+            found_bases = {re.sub(r"/v\d+$", "", d) for d in found}
+            if exp_base and exp_base in found_bases:
+                rows_ok.append(f"- [ok-version] #{n:02d} `{exp_doi}` — {exp_title} (`{pdf}`)")
+                continue
 
         # If DOI extraction failed but this paper was manually verified, accept and record as manual-ok.
         if n in manual_ok:

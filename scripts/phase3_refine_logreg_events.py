@@ -153,6 +153,15 @@ def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Apply a trained Phase3 logreg model to produce refined event predictions.")
     p.add_argument("--model-dir", required=True, help="Output dir from phase3_learnability_logreg.py")
     p.add_argument("--signal", default="magnitude", choices=["axis:x", "axis:y", "axis:z", "magnitude"])
+    p.add_argument(
+        "--dataset-prefix",
+        action="append",
+        default=[],
+        help=(
+            "Optional: only run on datasets whose key starts with this prefix (repeatable). "
+            "Example: --dataset-prefix iphone_walk_handheld_"
+        ),
+    )
     p.add_argument("--half-window-sec", type=float, default=0.30)
     p.add_argument("--min-sep-sec", type=float, default=0.30)
     p.add_argument("--smooth-sec", type=float, default=0.0, help="Moving-average smoothing on p(t) before peak picking.")
@@ -175,6 +184,17 @@ def main() -> None:
     csvs = sorted(data_root.glob("*/Data */Raw Data.csv"))
     if not csvs:
         raise FileNotFoundError("No CSVs found under data/raw/*/Data */Raw Data.csv")
+
+    prefixes = [str(p) for p in (args.dataset_prefix or []) if str(p).strip()]
+    if prefixes:
+        kept = []
+        for pth in csvs:
+            ds = str(pth.parent.relative_to(data_root))
+            if any(ds.startswith(p) for p in prefixes):
+                kept.append(pth)
+        csvs = kept
+        if not csvs:
+            raise FileNotFoundError(f"No datasets matched --dataset-prefix={prefixes} under data/raw/*/Data */Raw Data.csv")
 
     per_ds_rows: List[Dict[str, Any]] = []
     templates_by_speed: Dict[str, List[np.ndarray]] = {"slow": [], "normal": [], "fast": [], "unknown": []}

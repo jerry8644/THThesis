@@ -17,6 +17,12 @@ In a real smartphone setting, the phone may be carried in different placements (
 So we treat this as an explicit research goal:
 > Build a Phase2D→Phase3 pipeline that can produce event proxies and train models that remain usable under **phone placement changes** (placement-agnostic as much as possible), not only under speed changes.
 
+Status (so far):
+- Verified on **left pocket** + **handheld** (bag pending). See:
+  - `/Users/jerry/Desktop/THThesis/results/phase3_crossplacement_left_handheld_summary.md`
+  - `/Users/jerry/Desktop/THThesis/results/phase3_crossplacement_generalization_summary.md`
+  - `/Users/jerry/Desktop/THThesis/Thesis/20_Research_Phase/Phase3-CrossPlacement-Mainline-Results.md`
+
 ## 2) Why “just use existing gait event detection papers” is not enough
 Most related work optimizes **HS/TO timing accuracy** against a ground truth (GRF/CoP/insoles) and reports ms-level errors.
 That’s valuable, but it assumes we already have labels.
@@ -44,8 +50,12 @@ We don’t merely report performance across conditions; we use it to **disqualif
 - `Cross-Speed-Shape`: templates must remain similar across slow/normal/fast.
 - `Cadence-Sanity`: event rate must behave like gait cadence (slow > normal > fast).
 For the real-world requirement, we extend “condition” to include **phone placement**:
-- `Cross-Placement-Shape` (planned): templates should remain similar across placements.
-- `Placement-Robustness` (planned): a proxy that only works in one placement is disqualified for deployment-oriented claims.
+- `Cross-Placement-Shape` (verified for left pocket + handheld): templates remain similar across placements.
+- `Placement-Robustness` (partially verified): learnability + cadence sanity hold across these placements; bag is the next stress test.
+ - `Placement-Switch Safety` (deployment add-on): detect mid-run placement switch and pause updates / switch expert to avoid polluting the loop.
+   - `/Users/jerry/Desktop/THThesis/results/phase3_placement_switch_expert_story_20260128.md`
+   - `/Users/jerry/Desktop/THThesis/results/phase3_switch_sim_v4/summary.md`
+   - `/Users/jerry/Desktop/THThesis/results/phase3_switch_fp_20260131_162633_v2/summary.md`
 
 ### C) Null-calibrated chance-alignment control (seeded distributions)
 Because gait is periodic, random alignment can look “template-like”.
@@ -75,3 +85,57 @@ For the final thesis story, we aim to show that the same protocol can also be us
 - Related-work fast digest (key numbers): `/Users/jerry/Desktop/THThesis/results/related_work_fast_digest.md`
 - Phase2D null calibration outputs: `/Users/jerry/Desktop/THThesis/results/phase2D_null_calibration_run_20260122_1/null_summary.md`
 - Phase3 minimal learnability outputs: `/Users/jerry/Desktop/THThesis/results/phase3_overnight_20260123_002154/summary.md`
+- Cross-placement (left pocket + handheld) summary: `/Users/jerry/Desktop/THThesis/results/phase3_crossplacement_left_handheld_summary.md`
+- Cross-placement generalization (train right → test others): `/Users/jerry/Desktop/THThesis/results/phase3_crossplacement_generalization_summary.md`
+- Phase3 cross-placement mainline (fixed params + canonical pointers): `/Users/jerry/Desktop/THThesis/Thesis/20_Research_Phase/Phase3-CrossPlacement-Mainline-Results.md`
+
+## 6) Why “cross-condition gait detection” is valuable (application + research impact)
+If our method can output a stable **gait anchor** (one-per-step event) under *different real-world conditions* (especially placement/orientation), it unlocks things that many papers struggle with in deployment:
+
+### A) What we can do *without* HS/TO (still useful)
+Even if we don’t claim gold HS/TO, a stable per-step anchor already enables:
+- **Cutting / alignment**: slice IMU into stride-synchronous windows (for analysis, clustering, or model training).
+- **Cadence & variability monitoring**: stride-time / cadence changes over days (remote monitoring).
+- **Stride-synchronous feature extraction**: e.g., stability, smoothness, asymmetry proxies (useful in rehab tracking).
+- **Walking-bout quality control**: reject non-walking segments by cadence sanity + template consistency.
+
+This is important because in smartphone deployment, the first failure mode is often: “we cannot even reliably align steps when placement changes.”
+
+### B) What it unblocks for Phase3/Phase4 (the “research bottleneck” it solves)
+Most GED pipelines assume: “event definition is known + labels exist (or can be evaluated with tolerance windows).”
+In the real world, that assumption breaks, so model progress stalls because:
+- you can’t create training windows consistently (no stable anchors),
+- you can’t scale labeling across placements/subjects/sessions,
+- and you can’t tell whether a model learned “gait” or just “periodicity”.
+
+Our Phase2D→Phase3 design targets exactly this bottleneck:
+> first build a **defensible training target** (proxy/anchor) under no labels, then learn `p(t)` and refine to events.
+
+### C) Why “placement robustness” is a real engineering gap (what prior work often sidesteps)
+Many strong results use foot/shank IMUs or fixed placement. Smartphone reality is different:
+- phone may be in left pocket / right pocket / hand / bag,
+- orientation can flip/rotate,
+- signal-to-event relationship changes by placement.
+
+So the key “value” claim we aim to prove is:
+> a repeatable pipeline that can **re-discover** or **select** an event proxy per condition (or learn an expert/selector), instead of requiring a fixed placement + full labels.
+
+### D) What would count as “solving a real problem” in this thesis
+For a master’s-level engineering research claim, we don’t need to beat ms-level HS/TO timing on force-plate datasets.
+We do need to show:
+1) In one placement (right pocket), the pipeline is stable and learnable (done).
+2) When we change placement, we can still produce usable anchors **by design** (expert/selector or re-discovery), not by luck.
+3) The resulting anchors are good enough to drive Phase3 learning and downstream alignment/segmentation.
+
+## 7) Next steps (all-local, prioritized for thesis value)
+1) **Cross-placement data (left pocket / bag / handheld)**  
+   Use the same 2-sec still + ~60-sec walk protocol; drop into `data/raw/.../Raw Data.csv` (see `data/raw/README.md`).
+2) **Run the same Phase2D→Phase3 pipeline per placement**  
+   Goal: show the pipeline still produces anchors with cadence sanity + learnability; record which proxies survive per placement.
+3) **Decide and document the “placement strategy”**  
+   - If one proxy works everywhere: claim a single anchor definition.
+   - If not: claim an **expert/selector** design (per-placement proxy + per-placement student), which is still a deployable story.
+
+Update (what is already done vs pending):
+- Done: right pocket baseline + left pocket + handheld.
+- Pending: bag.

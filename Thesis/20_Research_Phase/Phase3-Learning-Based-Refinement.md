@@ -114,6 +114,18 @@ We already prototyped this using the same numpy logreg “student” trained on 
   - slow/fast ≈ **0.90**
   - normal/fast ≈ **0.97**
 
+**Update (current default refined config, aligns with our A-route decision):**
+- Refined events output (min-sep + smoothing tuned to recover cadence monotonicity):
+  - `/Users/jerry/Desktop/THThesis/results/phase3_refined_derivative_main_latest/README.md`
+  - Config: `half_window_sec=0.30`, `smooth_sec=0.05`, `min_sep_sec=0.40`
+- Teacher-vs-student sanity (Phase2D-style gates):
+  - `/Users/jerry/Desktop/THThesis/results/phase3_refine_eval_derivative_main_latest_v2/summary.md`
+  - Key: `ipi_ok=True` is restored (slow > normal > fast), so refined events behave like “one-per-step anchors” rather than over-triggering.
+
+**Route A mapping (do not over-claim HS/TO):**
+- FDA walkway contact edges show that our Phase2D proxies behave more like *phase anchors* than 1-to-1 HS/TO detectors:
+  - `/Users/jerry/Desktop/THThesis/results/phase3_routeA_fda_phase_mapping_report.md`
+
 ### 4.2 Multi-proxy teacher ensemble (optional)
 Use `emd_zero_crossing` as main teacher and `derivative_phase` as a secondary constraint:
 - Encourage agreement where both teachers align.
