@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 TAG="$(date +%Y%m%d_%H%M%S)"
-OUT="results/phase3_ablation_bpzc_${TAG}"
+OUT="results/phase3/phase3_ablation_bpzc_${TAG}"
 mkdir -p "$OUT"
 export OUT
 

@@ -1,0 +1,6 @@
+{
+  "poll_sec": 30,
+  "max_followups_per_job": 3,
+  "notes": "Run scripts/thesis_supervisor_agent.py to continuously enqueue follow-ups into results/inbox/ based on simple rule checks."
+}
+

@@ -22,8 +22,8 @@
 3) **負控制（避免自我欺騙）**：random / shuffled 也能對齊出模板就危險。
 
 關鍵輸出（proxy catalog + 決策基準）：
-- `/Users/jerry/Desktop/THThesis/Thesis/20_Research_Phase/Phase2D-Alternative-Event-Proxy-Catalog.md`
-- `/Users/jerry/Desktop/THThesis/Thesis/20_Research_Phase/Phase2D-Related-Work-and-Novelty.md`
+- `/Users/jerry/Desktop/THThesis/Thesis/20_Research_Phase/30_Phase2/Phase2D/30_Phase2/Phase2D/Phase2D-Alternative-Event-Proxy-Catalog.md`
+- `/Users/jerry/Desktop/THThesis/Thesis/20_Research_Phase/30_Phase2/Phase2D/30_Phase2/Phase2D/Phase2D-Related-Work-and-Novelty.md`
 
 ### Phase3：把 proxy 變成“可學、可用”的 anchor
 Phase3 做兩件事：
@@ -42,7 +42,7 @@ Phase3 已定案的一組（示例）：
 ## 4) 最新：左口袋 + 手持（已跑完 Phase2D→Phase3，包包待補）
 ### 4.1 先把 zip 轉成 Raw Data.csv（已自動完成）
 - extractor：`/Users/jerry/Desktop/THThesis/scripts/phyphox_extract_zips_to_raw_data.py`
-- report：`/Users/jerry/Desktop/THThesis/results/phyphox_extract_left_handheld.md`
+- report：`/Users/jerry/Desktop/THThesis/results/dataset_cache/reports/phyphox_extract_left_handheld.md`
 
 資料落點（現在都已有 Raw Data.csv）：
 - Left pocket：`/Users/jerry/Desktop/THThesis/data/raw/iphone_walk_left_pocket_{slow,normal,fast}_60_sec/Data {1,2,3}/Raw Data.csv`
@@ -131,5 +131,5 @@ Refined events（p(t) → events；含跨速度模板 corr + IPI 統計）：
   4) 並以跨擺放（及未來擺放切換）作為部署導向的核心目標
 
 這段在：
-- `/Users/jerry/Desktop/THThesis/Thesis/20_Research_Phase/Research-Problem-and-Contribution.md`
+- `/Users/jerry/Desktop/THThesis/Thesis/20_Research_Phase/10_Problem/10_Problem/Research-Problem-and-Contribution.md`
 - `/Users/jerry/Desktop/THThesis/Thesis/GPT/創新性分析：步態自我訓練方法的新穎程度.md`

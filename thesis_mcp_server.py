@@ -1207,15 +1207,15 @@ def _write_monitor_md_snapshot() -> None:
         text = (intent or "").lower()
         outputs: List[str] = []
         if "phase 2-b" in text or "phase2-b" in text or "phase 2b" in text:
-            candidate = ththesis / "results/phase2B_local_extrema/phase2b_local_extrema_summary.json"
+            candidate = ththesis / "results/phase2/phase2B_local_extrema/phase2b_local_extrema_summary.json"
             if candidate.exists():
                 outputs.append(str(candidate))
         if "phase 2-c" in text or "phase2-c" in text or "phase 2c" in text:
-            candidate = ththesis / "results/phase2C_stability/phase2C_stability_summary.md"
+            candidate = ththesis / "results/phase2/phase2C_stability/phase2C_stability_summary.md"
             if candidate.exists():
                 outputs.append(str(candidate))
         if "phase 2-a" in text or "phase2-a" in text or "phase 2a" in text:
-            candidate = ththesis / "results/phase2A_axis_stability/phase2A_axis_stability_summary.md"
+            candidate = ththesis / "results/phase2/phase2A_axis_stability/phase2A_axis_stability_summary.md"
             if candidate.exists():
                 outputs.append(str(candidate))
         return outputs
@@ -1672,7 +1672,9 @@ def _process_inbox_file(path: pathlib.Path) -> None:
         cli_args = payload.get("cli_args") or []
         if not isinstance(cli_args, list):
             raise ValueError("cli_args must be array of strings")
-        start_cloud = _parse_bool(payload.get("start_cloud", True), default=True)
+        # Supervisor-originated tasks: default local-first (start_cloud=false)
+        default_start_cloud = payload.get("source") != "supervisor"
+        start_cloud = _parse_bool(payload.get("start_cloud", default_start_cloud), default=default_start_cloud)
         cloud_subtasks = payload.get("cloud_subtasks")
 
         job = create_job(intent, job_type, None, [], source="inbox")
@@ -2958,6 +2960,58 @@ def tool_summarize_results(args: Dict[str, Any]) -> Dict[str, Any]:
     return {"path": rel, "files": files}
 
 
+def _supervisor_profile_path() -> pathlib.Path:
+    _, ththesis = get_roots()
+    return ththesis / "configs" / "supervisor_profile.json"
+
+
+def _supervisor_state_path() -> pathlib.Path:
+    _, ththesis = get_roots()
+    try:
+        data = json.loads((_supervisor_profile_path()).read_text(encoding="utf-8"))
+    except Exception:
+        return ththesis / "results" / "supervisor" / "supervisor_state.json"
+    rel = data.get("state_file") or "results/supervisor/supervisor_state.json"
+    return safe_join(ththesis, rel)
+
+
+def _supervisor_output_dir() -> pathlib.Path:
+    _, ththesis = get_roots()
+    try:
+        data = json.loads((_supervisor_profile_path()).read_text(encoding="utf-8"))
+    except Exception:
+        return ththesis / "results" / "supervisor"
+    rel = data.get("output_dir") or "results/supervisor"
+    return safe_join(ththesis, rel)
+
+
+def tool_get_supervisor_state(_: Dict[str, Any]) -> Dict[str, Any]:
+    """Return supervisor_state.json contents (round, sent_task_hashes, started_at)."""
+    path = _supervisor_state_path()
+    if not path.exists():
+        return {"round": 0, "sent_task_hashes": [], "started_at": "", "path": str(path)}
+    try:
+        data = json.loads(read_text(path))
+        data["path"] = str(path)
+        return data
+    except Exception as exc:
+        return {"error": str(exc), "path": str(path)}
+
+
+def tool_list_supervisor_reports(_: Dict[str, Any]) -> Dict[str, Any]:
+    """List round_*_report.md and round_*_critic.json under supervisor output_dir."""
+    out_dir = _supervisor_output_dir()
+    if not out_dir.exists():
+        return {"output_dir": str(out_dir), "reports": [], "critics": []}
+    reports = sorted(out_dir.glob("round_*_report.md"), key=lambda p: p.stat().st_mtime)
+    critics = sorted(out_dir.glob("round_*_critic.json"), key=lambda p: p.stat().st_mtime)
+    return {
+        "output_dir": str(out_dir),
+        "reports": [str(p) for p in reports],
+        "critics": [str(p) for p in critics],
+    }
+
+
 # ----------------- MCP tools registry -----------------
 TOOLS = [
     types.Tool(
@@ -3261,6 +3315,22 @@ TOOLS = [
         description="INTERNAL ONLY: List recent artifacts in THThesis/results",
         inputSchema={"type": "object", "properties": {"path": {"type": "string"}}},
     ),
+    types.Tool(
+        name="get_supervisor_state",
+        description=(
+            "Read THThesis Research Supervisor state (round, sent_task_hashes, started_at). "
+            "Use when Codex needs to see current supervisor progress or avoid duplicate tasks."
+        ),
+        inputSchema={"type": "object", "properties": {}},
+    ),
+    types.Tool(
+        name="list_supervisor_reports",
+        description=(
+            "List round report paths (round_*_report.md) and critic JSON paths from the supervisor output_dir. "
+            "Use when Codex needs to read past round reports or critic decisions."
+        ),
+        inputSchema={"type": "object", "properties": {}},
+    ),
 ]
 
 
@@ -3406,6 +3476,10 @@ def handle_tools_call(name: str, args: Dict[str, Any]) -> Any:
         return tool_run_task(args)
     if name == "summarize_results":
         return tool_summarize_results(args)
+    if name == "get_supervisor_state":
+        return tool_get_supervisor_state(args)
+    if name == "list_supervisor_reports":
+        return tool_list_supervisor_reports(args)
     raise ValueError(f"Unknown tool: {name}")
 
 

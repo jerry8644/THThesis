@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 TAG="$(date +%Y%m%d_%H%M%S)"
-OUT="results/phase3_crossplacement_${TAG}"
+OUT="results/phase3/phase3_crossplacement_${TAG}"
 mkdir -p "$OUT"
 
 echo "[crossplacement] out=$OUT"
@@ -42,7 +42,12 @@ PY
     echo "  - $placement: no datasets found (skip)"
     return 0
   fi
-  # shellcheck disable=SC2046
+  # Preserve spaces in "Data 1/2/3" by reading as an array (bash 3 compatible).
+  DATASETS=()
+  while IFS= read -r line; do
+    [[ -z "$line" ]] && continue
+    DATASETS+=("$line")
+  done <"$tmp"
   ./.venv/bin/python scripts/phase2d_event_proxy_benchmark.py \
     --methods emd_zero_crossing derivative_phase highband_energy_peaks energy_ratio \
     --anchors magnitude \
@@ -51,7 +56,7 @@ PY
     --min-sep-sec 0.40 \
     --window-sec 0.30 \
     --output-dir "$outdir" \
-    --datasets $(cat "$tmp") \
+    --datasets "${DATASETS[@]}" \
     --seed 0 \
     >"$outdir/run.log" 2>&1
   echo "  - $placement: $outdir"
@@ -122,13 +127,14 @@ if ls data/raw/iphone_walk_bag_*/*/Raw\ Data.csv >/dev/null 2>&1; then
 fi
 
 echo "[5/5] write one-page summary"
-./.venv/bin/python - <<PY >"$OUT/summary.md"
+OUT="$OUT" ./.venv/bin/python - <<'PY' >"$OUT/summary.md"
 import json
+import os
 from pathlib import Path
 
 import pandas as pd
 
-out = Path("$OUT")
+out = Path(os.environ["OUT"])
 
 def summarize_refined(ref_dir: Path):
     df = pd.read_csv(ref_dir / "refined_events_summary.csv")
@@ -188,7 +194,7 @@ lines += [
     "- If bag is missing, record bag data then rerun this script; it will auto-include it once `Raw Data.csv` exists.",
 ]
 
-print("\\n".join(lines))
+print("\n".join(lines))
 PY
 
 echo "[crossplacement] done: $OUT"

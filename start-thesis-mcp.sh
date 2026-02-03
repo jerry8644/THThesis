@@ -59,12 +59,15 @@ if [[ -z "$CALLBACK_TUNNEL" ]]; then
 fi
 
 # Ensure codex binary is discoverable when launched via mcp-proxy.
+# Prefer: PATH, then Cursor extensions, then VS Code extensions.
 CODEX_BIN="${CODEX_BIN:-}"
 if [[ -z "$CODEX_BIN" ]]; then
   if command -v codex >/dev/null 2>&1; then
     CODEX_BIN="$(command -v codex)"
   else
-    for candidate in "$HOME"/.vscode/extensions/openai.chatgpt-*/bin/*/codex; do
+    for candidate in \
+      "$HOME/Library/Application Support/Cursor/extensions/openai.chatgpt-"*/bin/*/codex \
+      "$HOME"/.vscode/extensions/openai.chatgpt-*/bin/*/codex; do
       if [[ -x "$candidate" ]]; then
         CODEX_BIN="$candidate"
         break

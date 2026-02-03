@@ -118,7 +118,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument(
         "--out-dir",
         default="",
-        help="Default: results/phase3_hsto_label_packets_<tag>/",
+        help="Default: results/phase3/phase3_hsto_label_packets_<tag>/",
     )
     p.add_argument(
         "--prob-root",
@@ -142,7 +142,11 @@ def main() -> None:
     args = _parse_args()
 
     segments_path = Path(args.segments)
-    out_dir = Path(args.out_dir) if args.out_dir else (REPO_ROOT / "results" / f"phase3_hsto_label_packets_{_now_tag()}")
+    out_dir = (
+        Path(args.out_dir)
+        if args.out_dir
+        else (REPO_ROOT / "results" / "phase3" / f"phase3_hsto_label_packets_{_now_tag()}")
+    )
     _safe_mkdir(out_dir)
 
     default_prob_root = (
@@ -271,4 +275,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

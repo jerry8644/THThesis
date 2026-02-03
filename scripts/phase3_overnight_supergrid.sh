@@ -8,7 +8,7 @@ HOURS="${HOURS:-7}"
 END_SEC=$((SECONDS + HOURS * 3600))
 
 TAG="$(date +%Y%m%d_%H%M%S)"
-OUT="results/phase3_overnight_supergrid_${TAG}"
+OUT="results/phase3/phase3_overnight_supergrid_${TAG}"
 mkdir -p "$OUT"
 
 log() {
@@ -283,4 +283,3 @@ EOF
 
 log "[6/6] done"
 log "index=$OUT/index.md"
-

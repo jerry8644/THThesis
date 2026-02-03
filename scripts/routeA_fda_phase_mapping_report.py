@@ -138,7 +138,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--pad-sec", type=float, default=0.50)
     p.add_argument("--der-min-sep", type=float, default=0.40)
     p.add_argument("--emd-min-sep", type=float, default=0.40)
-    p.add_argument("--out-dir", default="", help="Default: results/routeA_fda_phase_mapping_<tag>/")
+    p.add_argument("--out-dir", default="", help="Default: results/phase3/routeA/routeA_fda_phase_mapping_<tag>/")
     return p.parse_args()
 
 
@@ -332,4 +332,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

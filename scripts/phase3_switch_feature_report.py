@@ -249,7 +249,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--template-window-sec", type=float, default=0.30)
     p.add_argument("--template-len", type=int, default=201)
     p.add_argument("--reference-placement", default="right_pocket", choices=["right_pocket", "left_pocket", "handheld", "bag"])
-    p.add_argument("--output-dir", default="", help="Default: results/phase3_switch_feature_report_<tag>")
+    p.add_argument("--output-dir", default="", help="Default: results/phase3/phase3_switch_feature_report_<tag>")
     return p.parse_args()
 
 

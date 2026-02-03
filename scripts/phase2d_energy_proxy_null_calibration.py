@@ -160,7 +160,7 @@ def _write_md(out_path: Path, summaries: List[Dict[str, Any]], *, meta: Dict[str
 
 def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Calibrate null distributions for energy_ratio vs highband_energy_peaks (many seeds).")
-    p.add_argument("--output-dir", default="", help="Default: results/phase2D_energy_null_calibration_<tag>")
+    p.add_argument("--output-dir", default="", help="Default: results/phase2/phase2D_energy_null_calibration_<tag>")
     p.add_argument("--seeds", type=int, default=50)
     p.add_argument("--seed-start", type=int, default=0)
     p.add_argument("--jobs", type=int, default=6)
@@ -240,4 +240,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

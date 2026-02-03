@@ -134,7 +134,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--merge-tol-sec", type=float, default=0.05, help="Merge tol when combining left/right events.")
     p.add_argument("--der-min-sep", type=float, default=0.40, help="Min separation (sec) for derivative proxy events.")
     p.add_argument("--emd-min-sep", type=float, default=0.40, help="Min separation (sec) for EMD proxy events.")
-    p.add_argument("--out-dir", default="", help="Default: results/routeA_fda_proxy_eval_<tag>/")
+    p.add_argument("--out-dir", default="", help="Default: results/phase3/routeA/routeA_fda_proxy_eval_<tag>/")
     return p.parse_args()
 
 

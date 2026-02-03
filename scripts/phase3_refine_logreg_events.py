@@ -167,7 +167,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--smooth-sec", type=float, default=0.0, help="Moving-average smoothing on p(t) before peak picking.")
     p.add_argument("--threshold", type=float, default=float("nan"), help="Optional peak score threshold on p(t).")
     p.add_argument("--template-window-sec", type=float, default=0.30)
-    p.add_argument("--output-dir", default="", help="Default: results/phase3_refined_<tag>")
+    p.add_argument("--output-dir", default="", help="Default: results/phase3/phase3_refined_<tag>")
     return p.parse_args()
 
 

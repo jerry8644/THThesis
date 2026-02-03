@@ -117,7 +117,7 @@ def _summarize_baseline(best_results: List[Dict[str, Any]], gate: Gate) -> Dict[
 
 def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Phase2D autopilot: run baseline, analyze, refine failing methods, repeat.")
-    p.add_argument("--output-root", default="results/phase2D_autopilot")
+    p.add_argument("--output-root", default="results/phase2/phase2D_autopilot")
     p.add_argument("--target", default="magnitude", choices=["axis:x", "axis:y", "axis:z", "magnitude"])
     p.add_argument("--anchors", nargs="+", default=["axis:x", "magnitude"])
     p.add_argument("--baseline-min-sep", type=float, default=0.40)

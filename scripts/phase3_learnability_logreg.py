@@ -212,7 +212,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--lr", type=float, default=0.2)
     p.add_argument("--epochs", type=int, default=200)
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--output-dir", default="", help="Default: results/phase3_learnability_<tag>")
+    p.add_argument("--output-dir", default="", help="Default: results/phase3/phase3_learnability_<tag>")
     return p.parse_args()
 
 

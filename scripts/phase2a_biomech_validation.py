@@ -446,7 +446,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--output-dir",
-        default="results/phase2A_biomech_validation",
+        default="results/phase2/phase2A_biomech_validation",
         help="Output directory.",
     )
     parser.add_argument(

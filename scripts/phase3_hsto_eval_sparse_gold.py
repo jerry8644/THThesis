@@ -118,7 +118,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument(
         "--out",
         default="",
-        help="Default: results/phase3_hsto_sparse_eval_<tag>/summary.md",
+        help="Default: results/phase3/phase3_hsto_sparse_eval_<tag>/summary.md",
     )
     p.add_argument(
         "--use-student",
@@ -139,7 +139,11 @@ def main() -> None:
     if not packets_dir.exists():
         raise FileNotFoundError(str(packets_dir))
 
-    out_path = Path(args.out) if args.out else (REPO_ROOT / "results" / f"phase3_hsto_sparse_eval_{_now_tag()}" / "summary.md")
+    out_path = (
+        Path(args.out)
+        if args.out
+        else (REPO_ROOT / "results" / "phase3" / f"phase3_hsto_sparse_eval_{_now_tag()}" / "summary.md")
+    )
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     eval_sources: List[Tuple[str, str]] = []
@@ -273,4 +277,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

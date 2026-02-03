@@ -197,7 +197,7 @@ def main() -> None:
     seed = int(_get(parsed, "random_seed", 23))
     np.random.seed(seed)
 
-    output_dir = Path(str(_get(parsed, "output_dir", "results/phase2C_stability")))
+    output_dir = Path(str(_get(parsed, "output_dir", "results/phase2/phase2C_stability")))
     output_dir.mkdir(parents=True, exist_ok=True)
 
     conditions = ["real", "shuffled", "random"]

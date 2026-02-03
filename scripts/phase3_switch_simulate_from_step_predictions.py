@@ -119,7 +119,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--init-steps", type=int, default=20, help="Warmup steps used to establish initial placement state.")
     p.add_argument("--steps-per-side", type=int, default=80, help="How many steps to take from each side when synthesizing a switch stream.")
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--output-dir", default="", help="Default: results/phase3_switch_sim_<tag>")
+    p.add_argument("--output-dir", default="", help="Default: results/phase3/phase3_switch_sim_<tag>")
     return p.parse_args()
 
 

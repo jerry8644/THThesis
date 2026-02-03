@@ -233,10 +233,10 @@ def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Phase2D: calibrate thresholds using random-events null distributions (many seeds).")
     p.add_argument(
         "--input-summary",
-        default="results/phase2D_random_only_fullscan_20260122_1/refine_summary_controls.md",
+        default="results/phase2/phase2D_random_only_fullscan_20260122_1/refine_summary_controls.md",
         help="Path to refine_summary_controls.md",
     )
-    p.add_argument("--output-dir", default="", help="Output root dir (default auto-tagged under results/phase2D_null_calibration)")
+    p.add_argument("--output-dir", default="", help="Output root dir (default auto-tagged under results/phase2/phase2D_null_calibration)")
     p.add_argument("--target", default="magnitude", choices=["axis:x", "axis:y", "axis:z", "magnitude"])
     p.add_argument("--methods", nargs="*", default=[], help="If set, only include these methods from the summary.")
     p.add_argument("--anchors", nargs="*", default=[], help="If set, only include these anchors from the summary.")
@@ -254,7 +254,11 @@ def main() -> None:
     if not summary_path.exists():
         raise FileNotFoundError(f"Missing: {summary_path}")
 
-    out_root = Path(str(args.output_dir)) if args.output_dir else (REPO_ROOT / "results" / "phase2D_null_calibration" / _now_tag())
+    out_root = (
+        Path(str(args.output_dir))
+        if args.output_dir
+        else (REPO_ROOT / "results" / "phase2" / "phase2D_null_calibration" / _now_tag())
+    )
     out_root.mkdir(parents=True, exist_ok=True)
     (out_root / "invocations").mkdir(parents=True, exist_ok=True)
 

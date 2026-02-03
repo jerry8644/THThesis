@@ -13,5 +13,5 @@
   "histogram.max_sec": 3.0,
   "histogram.num_bins": 50,
   "plots": ["delta_t_hist_overlay", "m1_vs_speed"],
-  "output_dir": "results/phase2A_axis_stability"
+  "output_dir": "results/phase2/phase2A_axis_stability"
 }

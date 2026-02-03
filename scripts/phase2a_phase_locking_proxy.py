@@ -108,7 +108,7 @@ def _parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--output-dir",
-        default="results/phase2A_phase_locking",
+        default="results/phase2/phase2A_phase_locking",
         help="Output directory.",
     )
     parser.add_argument(

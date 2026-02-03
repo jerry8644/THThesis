@@ -1,0 +1,46 @@
+{
+  "state_file": "results/supervisor/supervisor_state.json",
+  "evidence_globs": [
+    "results/**/summary.md",
+    "results/**/*_summary.md",
+    "results/**/phase*/*summary*.md",
+    "Thesis/**/*.md"
+  ],
+  "step_graph": {
+    "steps": [
+      "DefineGoal",
+      "Baseline",
+      "MethodDesign",
+      "Validation",
+      "StressTest",
+      "AblationAndControls",
+      "RelatedWorkAlignment",
+      "Writeback"
+    ],
+    "allowed_next": {
+      "DefineGoal": ["Baseline", "MethodDesign"],
+      "Baseline": ["MethodDesign", "Validation"],
+      "MethodDesign": ["Validation", "StressTest", "AblationAndControls"],
+      "Validation": ["StressTest", "AblationAndControls", "Writeback"],
+      "StressTest": ["AblationAndControls", "Writeback"],
+      "AblationAndControls": ["RelatedWorkAlignment", "Writeback"],
+      "RelatedWorkAlignment": ["Writeback"],
+      "Writeback": []
+    }
+  },
+  "policy": {
+    "max_tasks_per_round": 3,
+    "cooldown_seconds": 1200,
+    "max_total_hours": 6,
+    "stop_on_user_decision": true,
+    "allow_cloud": false
+  },
+  "local_task_defaults": {
+    "start_cloud": false,
+    "job_type": "experiment"
+  },
+  "output_dir": "results/supervisor",
+  "reports_prefix": "round_",
+  "critic_suffix": "_critic.json",
+  "report_suffix": "_report.md"
+}

@@ -203,7 +203,7 @@ def main() -> None:
 
     polarity = str(parsed.get("event_proxy.polarity", "both"))
 
-    output_dir = Path(str(parsed.get("output_dir", "results/phase2A_axis_multimetric_sweep")))
+    output_dir = Path(str(parsed.get("output_dir", "results/phase2/phase2A_axis_multimetric_sweep")))
     output_dir.mkdir(parents=True, exist_ok=True)
 
     rows: List[Row] = []

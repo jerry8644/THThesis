@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 TAG="$(date +%Y%m%d_%H%M%S)"
-OUT="results/phase3_refine_or_teacher_${TAG}"
+OUT="results/phase3/phase3_refine_or_teacher_${TAG}"
 mkdir -p "$OUT"
 export OUT
 
@@ -64,4 +64,3 @@ echo "[4/4] apply + eval (min_sep=0.40)"
 
 echo "[phase3-refine-or] done"
 echo "$OUT"
-

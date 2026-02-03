@@ -121,7 +121,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--confirm-steps", type=int, default=5)
     p.add_argument("--margin", type=float, default=0.25)
     p.add_argument("--init-steps", type=int, default=20)
-    p.add_argument("--output-dir", default="", help="Default: results/phase3_switch_fp_<tag>")
+    p.add_argument("--output-dir", default="", help="Default: results/phase3/phase3_switch_fp_<tag>")
     return p.parse_args()
 
 

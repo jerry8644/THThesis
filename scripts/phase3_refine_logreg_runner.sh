@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 TAG="$(date +%Y%m%d_%H%M%S)"
-OUT="results/phase3_refine_logreg_${TAG}"
+OUT="results/phase3/phase3_refine_logreg_${TAG}"
 mkdir -p "$OUT"
 export OUT
 
@@ -44,4 +44,3 @@ echo "[3/3] apply student to produce refined events"
 
 echo "[phase3-refine] done"
 echo "$OUT"
-

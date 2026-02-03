@@ -168,7 +168,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument(
         "--out-dir",
         default="",
-        help="Default: results/routeA_fda_sample_parse_<tag>/",
+        help="Default: results/phase3/routeA/routeA_fda_sample_parse_<tag>/",
     )
     p.add_argument(
         "--merge-tol-sec",
@@ -271,4 +271,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

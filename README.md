@@ -1,5 +1,8 @@
 # MCP Usage Guide
 
+> 專案導航見 [INDEX.md](INDEX.md)。  
+> **Workflow Optimizer**：持續優化所有 workflow（含 agent 使用方式）→ 見 [INDEX.md#常用指令](INDEX.md) 與 [Thesis/00_State/agent_usage.md](Thesis/00_State/agent_usage.md)。啟動：`python3 scripts/workflow_optimizer.py --daemon`；停止：建立 `configs/workflow_optimizer_stop`。
+
 [adn](##adn) → 記錄當下還沒想清楚、可能會被推翻的原始想法`Daily Notes`
 [aml](##aml) → 紀錄這個 session 實際做了哪些事（事實，不是想法）`90_MCPLogs/`  
 [atk](##atk) → 把 AI 工具對話記錄到 Thesis Kanban（寫入指定 lane）  

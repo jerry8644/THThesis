@@ -85,7 +85,7 @@ def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Phase2D follow-up autopilot: run additional experiments if still insufficient.")
     p.add_argument("--watch-refine-dir", required=True, help="Directory that will produce refine_summary.md")
     p.add_argument("--poll-sec", type=float, default=60.0)
-    p.add_argument("--output-root", default="results/phase2D_followups")
+    p.add_argument("--output-root", default="results/phase2/phase2D_followups")
     return p.parse_args()
 
 
@@ -121,4 +121,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

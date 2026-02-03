@@ -401,7 +401,7 @@ def main():
         hist_max_sec = float(_get(parsed, "histogram.max_sec", 3.0))
         hist_num_bins = int(_get(parsed, "histogram.num_bins", 50))
 
-        output_dir = str(_get(parsed, "output_dir", "results/phase2A_axis_stability"))
+        output_dir = str(_get(parsed, "output_dir", "results/phase2/phase2A_axis_stability"))
         plots = _get(parsed, "plots", [])
         if isinstance(plots, str):
             plots = [plots]

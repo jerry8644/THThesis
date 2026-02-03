@@ -70,7 +70,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument(
         "--out",
         default="",
-        help="Output CSV path. Default: results/phase3_hsto_sparse_gold_<tag>/segments.csv",
+        help="Output CSV path. Default: results/phase3/phase3_hsto_sparse_gold_<tag>/segments.csv",
     )
     p.add_argument(
         "--include-static",
@@ -82,7 +82,11 @@ def _parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = _parse_args()
-    out_csv = Path(args.out) if args.out else (REPO_ROOT / "results" / f"phase3_hsto_sparse_gold_{_now_tag()}" / "segments.csv")
+    out_csv = (
+        Path(args.out)
+        if args.out
+        else (REPO_ROOT / "results" / "phase3" / f"phase3_hsto_sparse_gold_{_now_tag()}" / "segments.csv")
+    )
     out_csv.parent.mkdir(parents=True, exist_ok=True)
 
     rows: List[Segment] = []
@@ -117,4 +121,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

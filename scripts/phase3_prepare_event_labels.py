@@ -105,7 +105,7 @@ def _stratified_random_indices(rng: np.random.Generator, lo: int, hi: int, n_eve
 
 def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Phase3 prep: generate event timestamps for selected Phase2D proxies.")
-    p.add_argument("--output-dir", default="", help="Default: results/phase3_event_labels_<tag>")
+    p.add_argument("--output-dir", default="", help="Default: results/phase3/phase3_event_labels_<tag>")
     p.add_argument("--seed", type=int, default=0, help="Seed for random-events baseline.")
     p.add_argument("--target", default="magnitude", choices=["axis:x", "axis:y", "axis:z", "magnitude"])
     p.add_argument("--include-random", action="store_true", help="Also generate random_events with same count as emd proxy.")

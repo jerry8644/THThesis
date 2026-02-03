@@ -227,7 +227,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--signal", default="magnitude", choices=["axis:x", "axis:y", "axis:z", "magnitude"])
     p.add_argument("--window-sec", type=float, default=0.30)
     p.add_argument("--rng-seed", type=int, default=0)
-    p.add_argument("--output-dir", default="", help="Default: results/phase3_refine_eval_<tag>")
+    p.add_argument("--output-dir", default="", help="Default: results/phase3/phase3_refine_eval_<tag>")
     return p.parse_args()
 
 
@@ -296,4 +296,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

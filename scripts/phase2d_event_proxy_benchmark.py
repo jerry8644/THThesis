@@ -949,7 +949,7 @@ def _parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--min-sep-sec", type=float, default=0.40)
     parser.add_argument("--window-sec", type=float, default=0.50)
-    parser.add_argument("--output-dir", default="results/phase2D_event_proxy_benchmark")
+    parser.add_argument("--output-dir", default="results/phase2/phase2D_event_proxy_benchmark")
     parser.add_argument("--datasets", nargs="*", default=[])
     parser.add_argument("--max-hours", type=float, default=12.0)
     parser.add_argument("--seed", type=int, default=0)
