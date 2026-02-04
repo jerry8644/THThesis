@@ -1,5 +1,6 @@
 {
   "chat_id": null,
+  "chat_ids": [],
   "allowed_user_ids": [],
   "poll_seconds": 1.0,
   "telegram_timeout_seconds": 2,
@@ -13,4 +14,3 @@
   "codex_ack_immediate": true,
   "codex_max_queue": 10
 }
-

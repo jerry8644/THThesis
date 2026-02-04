@@ -83,7 +83,9 @@ def _parse_int(value: Any) -> Optional[int]:
 
 @dataclasses.dataclass
 class BridgeConfig:
+    # Backward-compat: older configs used single `chat_id`. New configs should use `chat_ids`.
     chat_id: Optional[int] = None
+    chat_ids: List[int] = dataclasses.field(default_factory=list)
     allowed_user_ids: List[int] = dataclasses.field(default_factory=list)
     poll_seconds: float = 1.0
     telegram_timeout_seconds: int = 2
@@ -105,6 +107,9 @@ def _load_config(path: pathlib.Path, repo_root: pathlib.Path) -> BridgeConfig:
         raw = json.loads(_read_text(path) or "{}")
         if isinstance(raw, dict):
             cfg.chat_id = _parse_int(raw.get("chat_id")) or cfg.chat_id
+            chat_ids = raw.get("chat_ids")
+            if isinstance(chat_ids, list):
+                cfg.chat_ids = [x for x in (_parse_int(v) for v in chat_ids) if x]
             allowed = raw.get("allowed_user_ids")
             if isinstance(allowed, list):
                 cfg.allowed_user_ids = [x for x in (_parse_int(v) for v in allowed) if x]
@@ -127,6 +132,21 @@ def _load_config(path: pathlib.Path, repo_root: pathlib.Path) -> BridgeConfig:
             if isinstance(codex_model, str) and codex_model.strip():
                 cfg.codex_model = codex_model.strip()
     return cfg
+
+
+def _effective_chat_ids(cfg: BridgeConfig) -> List[int]:
+    ids = list(cfg.chat_ids or [])
+    if cfg.chat_id and cfg.chat_id not in ids:
+        ids.append(cfg.chat_id)
+    # Stable order, no dups.
+    out: List[int] = []
+    seen: set[int] = set()
+    for x in ids:
+        if x in seen:
+            continue
+        seen.add(x)
+        out.append(x)
+    return out
 
 
 def _save_config(path: pathlib.Path, cfg: BridgeConfig) -> None:
@@ -637,7 +657,7 @@ def _handle_command(
             "\n".join(
                 [
                     "Codex Telegram Bridge",
-                    "- /bind: bind this chat",
+                    "- /bind: allow this chat (DM or group)",
                     "- /sessions [n]: list local sessions",
                     "- /session <n>: pick session from /sessions",
                     "- /active: show active session",
@@ -653,7 +673,10 @@ def _handle_command(
         return
 
     if text.startswith("/bind"):
-        cfg.chat_id = chat_id
+        # Add current chat (DM or group) to allowlist.
+        if chat_id not in cfg.chat_ids:
+            cfg.chat_ids.append(chat_id)
+        cfg.chat_id = cfg.chat_id or chat_id
         if user_id and user_id not in cfg.allowed_user_ids:
             cfg.allowed_user_ids.append(user_id)
         # Auto-pick a local session on first bind (so "現在講到哪裡" works).
@@ -663,7 +686,7 @@ def _handle_command(
                 cfg.codex_resume = "session"
                 cfg.codex_session_id = picked.session_id
         _save_config(config_path, cfg)
-        reply("Bound. Send /sessions then /session <n> if you want to switch.")
+        reply("OK. This chat is allowed. Send /sessions then /session <n> if you want to switch.")
         return
 
     if text.startswith("/status"):
@@ -675,11 +698,12 @@ def _handle_command(
             qsize = work_queue.qsize()
         except Exception:
             qsize = -1
+        chats = _effective_chat_ids(cfg)
         reply(
             "\n".join(
                 [
                     f"repo={repo_root}",
-                    f"chat_id={cfg.chat_id}",
+                    f"allowed_chats={chats}",
                     f"allowed_user_ids={cfg.allowed_user_ids}",
                     f"codex_target={codex_target}",
                     f"codex_model={cfg.codex_model or '(default)'}",
@@ -1160,7 +1184,9 @@ def run_bridge(repo_root: pathlib.Path, config_path: pathlib.Path) -> int:
                 continue
 
             # Gate by binding + allowlist.
-            if cfg.chat_id is not None and chat_id != cfg.chat_id:
+            allowed_chats = _effective_chat_ids(cfg)
+            is_bind = text.strip().startswith("/bind")
+            if allowed_chats and (chat_id not in allowed_chats) and (not is_bind):
                 continue
             if cfg.allowed_user_ids and user_id and user_id not in cfg.allowed_user_ids:
                 continue
@@ -1280,9 +1306,11 @@ def _find_codex_bin(cfg: BridgeConfig) -> Optional[pathlib.Path]:
         if p.exists() and _is_executable(p):
             return p.resolve()
 
-    # 3) Common VS Code extension locations
+    # 3) Cursor then VS Code extension locations
     home = pathlib.Path.home()
     patterns = [
+        "Library/Application Support/Cursor/extensions/openai.chatgpt-*/bin/*/codex",
+        "Library/Application Support/Cursor/extensions/openai.chatgpt-*/bin/*/codex.exe",
         ".vscode/extensions/openai.chatgpt-*/bin/*/codex",
         ".vscode/extensions/openai.chatgpt-*/bin/*/codex.exe",
         ".vscode-server/extensions/openai.chatgpt-*/bin/*/codex",

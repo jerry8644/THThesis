@@ -26,6 +26,7 @@
 3) 在 Telegram 對 bot 發：
 
 - `/bind`
+  - 你也可以在群組裡對 bot 發 `/bind`，這樣 bot 就會允許從該群組收指令。
 
 ## 手機端常用
 
@@ -51,3 +52,7 @@
 如果 Telegram 回覆「找不到 codex CLI」，請用其中一種方式：
 - 在 shell 設定：`export CODEX_BIN='/abs/path/to/codex'`
 - 或在 `<repo>/.codex/telegram_bridge.json` 增加：`"codex_bin": "/abs/path/to/codex"`
+
+## Remote 模式
+
+（已移除）

@@ -10,6 +10,9 @@ venv/
 .venv/
 .cache/
 
+# Workflow Optimizer: 建立此檔即停止 daemon（本機狀態不提交）
+configs/workflow_optimizer_stop
+
 # Codex / cloud tooling logs and sandboxes
 error.log
 results/cloud_sandbox_repo/

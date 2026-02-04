@@ -168,6 +168,7 @@ See `shorthand.md` for full reference.
 
 ## References
 
+- [INDEX.md](INDEX.md) — 專案導航（給人看的 vs 收好的）
 - [Thesis Workflow](Thesis/00_State/workflow.md) — MCP-first process documentation
 - [Phase Protocols](Thesis/20_Research_Phase/) — Formal research records
 - [Daily Notes](Thesis/DailyNotes.md) — Current thinking (non-authoritative)

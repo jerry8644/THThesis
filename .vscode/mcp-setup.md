@@ -1,8 +1,8 @@
-# VS Code Thesis MCP Setup Guide
+# Thesis MCP Setup Guide (Cursor / VS Code)
 
 ## Overview
 
-This workspace is configured to use a custom **Thesis MCP Server** that integrates with your research workflow, providing tools for state management, code editing, and task execution directly within VS Code.
+This workspace is configured to use a custom **Thesis MCP Server** that integrates with your research workflow, providing tools for state management, code editing, and task execution. **Primary IDE: Cursor** (VS Code–compatible; same `.vscode` config).
 
 ## Quick Start
 
@@ -10,7 +10,8 @@ This workspace is configured to use a custom **Thesis MCP Server** that integrat
 
 ```bash
 cd /Users/jerry/Desktop/THThesis
-code .
+cursor .
+# or: code .   (if using VS Code)
 ```
 
 ### 2. Initialize Virtual Environment (Automatic)
@@ -33,8 +34,9 @@ If it doesn't run automatically:
 This runs `./start-thesis-mcp.sh`, which:
 
 - Sets up environment variables (`MCP_THESIS_DIR`, `MCP_THTHESIS_DIR`, etc.)
+- Resolves `codex` from PATH or from **Cursor** / VS Code extension installs
 - Launches the MCP server via stdio
-- Exposes MCP tools to Copilot Chat
+- Exposes MCP tools to Cursor Chat / Copilot Chat
 
 #### Option B: Via Debug Configuration
 
@@ -63,8 +65,8 @@ To verify the MCP server is working:
 
 ```
 .vscode/
-├── settings.json       # Python environment & editor settings
-├── extensions.json     # Recommended VS Code extensions
+├── settings.json       # Python environment & editor settings (Cursor & VS Code)
+├── extensions.json     # Recommended extensions
 ├── launch.json         # Debug configurations
 ├── tasks.json          # Build/run tasks
 └── mcp-setup.md        # This file
@@ -101,15 +103,15 @@ To override any setting, prefix the task with environment variables:
 MCP_CLOUD_RESULT_MODE=callback bash start-thesis-mcp.sh
 ```
 
-## Copilot Chat Integration
+## Chat Integration (Cursor / Copilot)
 
-Once the MCP server is running, Copilot Chat automatically discovers all available tools. Use them directly in chat:
+Once the MCP server is running, Cursor Chat or Copilot Chat can use the MCP tools. Example:
 
 ```
 @workspace Help me update the research state about Phase 2D findings.
 ```
 
-Common MCP commands exposed to Copilot:
+Common MCP commands:
 
 - `load_workspace_state` — Fetch current research status
 - `propose_state_update` — Commit findings to canonical state
@@ -135,16 +137,26 @@ Common MCP commands exposed to Copilot:
    lsof -i :3333 :3334
    ```
 
+### Codex CLI not found
+
+`start-thesis-mcp.sh` looks for `codex` in:
+
+- `PATH` (if `codex` is installed globally)
+- `$HOME/Library/Application Support/Cursor/extensions/openai.chatgpt-*/bin/*/codex` (Cursor)
+- `$HOME/.vscode/extensions/openai.chatgpt-*/bin/*/codex` (VS Code)
+
+Set `CODEX_BIN` if your install is elsewhere, e.g. in `.codex/telegram_bridge.json` or before running the script.
+
 ### Venv Not Activating
 
 - Force recreation: `rm -rf .venv/` then run `thesis-check-venv` task
 - Verify Python 3.9+: `python3 --version`
 
-### Copilot Chat Not Seeing Tools
+### Chat Not Seeing MCP Tools
 
-1. Restart VS Code: `⌘+Shift+P` → "Developer: Reload Window"
+1. Reload the IDE: `⌘+Shift+P` → "Developer: Reload Window"
 2. Ensure MCP server is running (check Output panel for server logs)
-3. Check browser console for Copilot Chat errors
+3. Confirm MCP server is added in Cursor/VS Code MCP settings and points to the correct URL/stdio
 
 ## Environment Variables in start-thesis-mcp.sh
 
@@ -164,4 +176,4 @@ VENV_PY="$THESIS_ROOT/.venv/bin/python"
 
 ---
 
-**Last Updated**: 2026-01-22
+**Last Updated**: 2026-02-04 (Cursor as primary IDE)
