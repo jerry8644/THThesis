@@ -5,6 +5,12 @@ __pycache__/
 # Local paper intake (do not commit PDFs)
 papers/
 
+# Local datasets / recordings (keep only documentation in git)
+data/**
+!data/
+!data/raw/
+!data/raw/README.md
+
 # Local virtualenvs / caches
 venv/
 .venv/
