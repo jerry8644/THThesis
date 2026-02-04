@@ -10,6 +10,8 @@ data/**
 !data/
 !data/raw/
 !data/raw/README.md
+!data/routeA/
+!data/routeA/README.md
 
 # Local virtualenvs / caches
 venv/
