@@ -432,6 +432,7 @@ def main() -> None:
         return placement
 
     samples: List[Sample] = []
+    expected_raw_len: int | None = None  # track window length for consistency with CNN
     for ds_dir in sorted(per_dataset.iterdir()):
         if not ds_dir.is_dir():
             continue
@@ -475,6 +476,13 @@ def main() -> None:
                     center_sec=float(event_time),
                     half_window_sec=float(args.half_window_sec),
                 )
+                # Filter mismatched-length windows for fair comparison with CNN
+                if len(w) > 0:
+                    raw_len = len(w) // 3  # xyz concatenated
+                    if expected_raw_len is None:
+                        expected_raw_len = raw_len
+                    elif raw_len != expected_raw_len:
+                        continue  # skip mismatched window length
                 x = _engineered_xyz_features(w, fs=fs) if feats == "engineered_xyz" else w
             else:
                 w = _window_at_time(
@@ -484,6 +492,12 @@ def main() -> None:
                     center_sec=float(event_time),
                     half_window_sec=float(args.half_window_sec),
                 )
+                # Filter mismatched-length windows for fair comparison with CNN
+                if len(w) > 0:
+                    if expected_raw_len is None:
+                        expected_raw_len = len(w)
+                    elif len(w) != expected_raw_len:
+                        continue  # skip mismatched window length
                 x = _engineered_1d_features(w, fs=fs) if feats == "engineered_mag" else w
             if len(x) == 0:
                 continue

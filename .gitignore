@@ -1,6 +1,23 @@
 __pycache__/
 *.pyc
+*.pyo
 .DS_Store
+Thumbs.db
+
+# Editor / IDE temp files
+*.swp
+*.swo
+*~
+*.bak
+*.tmp
+
+# Python tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
 
 # Local paper intake (do not commit PDFs)
 papers/

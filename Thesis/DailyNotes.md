@@ -1,6 +1,8 @@
 ---
 color: "linear-gradient(45deg, #23d4fd 0%, #3a98f0 50%, #b721ff 100%)"
 ---
+##### 0209
+自從上次做了不同擺放位置的實驗之後就沒有後續了，今天開始重新啟動，早上獲得一些啟發，如果筆記都給AI做，完全沒有用，筆記應該要是我自己的輸出，這樣整理出來的東西才有用。
 ##### 0114
 MCP一直有問題，之前的對話還可以使用MCP，但是只要開啟新對話後就沒辦法使用，codex也一直修不好，現在修好了。
 發現跟GPT對話他都一直在告訴我他怎麼做，這樣我自己沒有思考，所以我寫了[[多模式研究對話 Prompt（含 Mode 規範）|GPT Coach prompt]] 以後都用這些mode跟gpt討論論文。
@@ -64,6 +66,9 @@ TODO:
 		- [[最終目標]]
 		- [[前人解決方法]]
 		- [[相關論文]]驗證我的這個[[前人解決方法]]有效
+## 2026-02-09 研究工作交接系統
+- 在 Cursor 和 GPT 設計並實作了一套跨 AI handoff 機制（ai-handoff.md + 專用 instructions + commands），目標是讓 Cursor / Codex / Claude Code 可以共用同一份研究狀態，隨時切換工具都不用重新解釋上下文。
+- [Claude] Handoff 驗證完成：Claude 成功依照 `ai-handoff-claude-instructions.md` 讀取狀態、產生接手摘要、更新 `ai-handoff.md`。Cursor → Claude 單向接力確認可運作，等 Cursor 回來檢查即完成完整往返。
 ## 2026-01-20 00:12
 2026-01-20
 Phase 2-A kickoff (chosen): test whether preserving directional info (single-axis) improves label-free structural stability vs acceleration magnitude.

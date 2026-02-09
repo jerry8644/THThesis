@@ -944,7 +944,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--controls",
         nargs="+",
-        default=["real", "shuffled_anchor", "shuffled_target"],
+        default=["real", "shuffled_anchor", "shuffled_target", "jittered_events", "half_cycle_shift"],
         help="Which conditions to evaluate. Default keeps runtime low; add stronger controls as needed.",
     )
     parser.add_argument("--min-sep-sec", type=float, default=0.40)
@@ -1094,6 +1094,8 @@ def main() -> None:
                                 t_events = np.array([], dtype=float)
                             elif cond == "random_events":
                                 t_events = np.array([], dtype=float)
+                            elif cond == "half_cycle_shift":
+                                t_events = np.array([], dtype=float)
                             else:
                                 t_events = fn(t, sig_anchor_used, fs, dict(preset))
                         except Exception:
@@ -1139,6 +1141,13 @@ def main() -> None:
                                 window_sec=float(args.window_sec),
                                 seed=seed,
                             )
+                        elif cond == "half_cycle_shift":
+                            base = real_idxs_by_dataset.get(dataset)
+                            if base is None or len(base) == 0:
+                                continue
+                            median_ipi = np.median(np.diff(base))
+                            shift = int(round(median_ipi / 2))
+                            idxs = np.clip(base + shift, 0, len(t) - 1)
                         else:
                             if len(t_events) == 0:
                                 continue
