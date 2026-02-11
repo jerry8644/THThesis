@@ -1,0 +1,10 @@
+{
+  "job_id": "a7d1bd60bec4441f816f6300b94f8070",
+  "intent": "Smoke: write a single line to summary.md in your job workspace. No other changes.",
+  "job_type": "experiment",
+  "start_cloud": false,
+  "created_at": "2026-02-04T02:07:36",
+  "status": "cli_running",
+  "workspace": "/Users/jerry/Desktop/THThesis/results/jobs/a7d1bd60bec4441f816f6300b94f8070",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/jobs/a7d1bd60bec4441f816f6300b94f8070/manifest.json"
+}

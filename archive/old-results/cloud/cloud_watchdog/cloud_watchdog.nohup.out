@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "/Users/jerry/Desktop/THThesis/scripts/cloud_watchdog.py", line 268, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/jerry/Desktop/THThesis/scripts/cloud_watchdog.py", line 230, in main
+    st = _task_status(t.task_id)
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jerry/Desktop/THThesis/scripts/cloud_watchdog.py", line 109, in _task_status
+    code, out = _run(["codex", "cloud", "status", task_id], cwd=REPO_ROOT, timeout_s=120)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jerry/Desktop/THThesis/scripts/cloud_watchdog.py", line 33, in _run
+    proc = subprocess.run(
+           ^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.13/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.13/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.13/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.13/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['codex', 'cloud', 'status', 'task_e_697344309f448331a4987b905134b828']' timed out after 120 seconds

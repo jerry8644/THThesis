@@ -1,0 +1,359 @@
+RESEA RCH ARTICL E
+A deep-learning approach for automatically
+detecting gait-events based on foot-marker
+kinematics in children with cerebral palsy—
+Which markers work best for which gait
+patterns?
+Yong Kuk Kim
+ID
+1
+*, Rosa M. S. Visscher
+ID
+1
+, Elke Viehweger
+2
+, Navrag B. Singh
+1
+, William
+R. Taylor
+1
+, Florian Vogl
+ID
+1
+1 Laboratory for Movement Biomecha nics, Institute for Biomecha nics, ETH Zu ¨ rich, Zu ¨ rich, Switzerlan d,
+2 Laboratory for Movement Analysis, Departme nt of Orthopedi cs, University Children ’s Hospital Basel, Basel,
+Switzerlan d
+* yong.kim @hest.ethz .ch
+Abstract
+Neuromotor pathologie s often cause motor deficits and deviations from typical locomotion,
+reducing the quality of life. Clinical gait analysis is used to effectively classify these motor
+deficits to gain deeper insights into resulting walking behaviours. To allow the ensemble
+averaging of spatio-tempor al metrics across individuals during walking, gait events, such as
+initial contact (IC) or toe-off (TO), are extracted through either manual annotation based on
+video data, or through force thresholds using force plates. This study developed a deep-
+learning long short-term memory (LSTM) approach to detect IC and TO automatically based
+on foot-marker kinematics of 363 cerebral palsy subjects (age: 11.8 ± 3.2). These foot-
+marker kinematics, including 3D positions and velocities of the markers located on the hallux
+(HLX), calcaneus (HEE), distal second metatarsal (TOE), and proximal fifth metatarsal
+(PMT5), were extracted retrospectively from standard barefoot gait analysis sessions. Dif-
+ferent input combinations of these four foot-markers were evaluated across three gait sub-
+groups (IC with the heel, midfoot, or forefoot). For the overall group, our approach detected
+89.7% of ICs within 16ms of the true event with a 18.5% false alarm rate. For TOs, only
+71.6% of events were detected with a 33.8% false alarm rate. While the TOE|HEE marker
+combination performed well across all subgroups for IC detection, optimal performance for
+TO detection required different input markers per subgroup with performance differences of
+5-10%. Thus, deep-learning LSTM based detection of IC events using the TOE|HEE mark-
+ers offers an automated alternative to avoid operator-depen dent and laborious manual
+annotation, as well as the limited step coverage and inability to measure assisted walking
+for force plate-based detection of IC events.
+PLOS ONE
+PLOS ONE | https://doi.or g/10.137 1/journal.po ne.02758 78 October 13, 2022 1 / 15
+a1111111111
+a1111111111
+a1111111111
+a1111111111
+a1111111111
+OPEN ACCESS
+Citation: Kim YK, Visscher RMS, Viehweger E,
+Singh NB, Taylor WR, Vogl F (2022) A deep-
+learning approach for automa tically detecting gait-
+events based on foot-ma rker kinematics in children
+with cerebral palsy—W hich markers work best for
+which gait patterns? PLoS ONE 17(10): e0275878.
+https://do i.org/10.1371/j ournal.pone .0275878
+Editor: Yaodong Gu, Ningbo University, CHINA
+Received: May 13, 2022
+Accepted: September 25, 2022
+Published: October 13, 2022
+Copyright: © 2022 Kim et al. This is an open
+access article distributed under the terms of the
+Creative Commons Attribution License, which
+permits unrestricte d use, distribu tion, and
+reproduction in any medium, provided the original
+author and source are credited.
+Data Availabilit y Statement: All relevant data are
+within the manuscript.
+Funding: R.V,(CH-270 .7.002.704-3), Ralf
+Loddenke mper Foundation, https://www.
+ralfloddenke mper-stiftung. com/. The funders had
+no role in study design, data collection and
+analysis, decision to publish, or prepara tion of the
+manuscript.
+Competing interests : The authors have declared
+that no competing interests exist.
+
+Introduction
+Clinical gait analysis is a key tool for monitoring neuromotor deficits in pathologies such as
+Cerebral Palsy (CP) or Parkinson’s disease. By quantitatively providing kinematic and spatio-
+temporal measures, gait analysis supports clinicians in diagnosis and treatment decisions [1,
+2]. Clinical gait analysis allows the characterisation of specific movement and functional defi-
+cits and has become an established approach in paediatric medicine for assessing movement
+disorders. To quantify these deficits across individuals, ensemble-averaged kinematics signals
+over the course of a gait cycle are used [1–6]. This process is critically dependent upon the
+accurate identification of a gait cycle. A gait cycle is most often defined using gait events such
+as initial contact (IC) and toe-off (TO), which discriminate between gait phases (stance vs
+swing). Incorrect identification of gait events could lead to errors in ensemble averaging of
+joint angles and inaccurate spatio-temporal parameters.
+In current clinical practice, clinics are equipped with either an optical motion capture sys-
+tem (OMCS), force plates, or both. IC and TO are most often detected when the vertical com-
+ponent of the ground reaction force (vGRF), measured by force plates in an instrumented
+walk way [4–6], exceeds a certain threshold. Clinics and research institutes use different vGRF
+thresholds due to a lack of standardisation, however, this difference in vGRF threshold does
+not lead to meaningful differences [4]. Unfortunately, vGRF thresholding does not always
+work well; for example, it fails to recognise the next consecutive step if a foot is already placed
+on a force plate, thus demanding one step at a time. Achieving clean force plate hits is not
+always possible in the case of paediatric subjects and/or pathological gait patterns; due to short
+leg-length they may simultaneously have multiple steps on the same force plate, requiring
+manual annotation from trained experts, which is time-consuming and operator-dependent.
+Furthermore, the force threshold technique is not applicable for assisted gait, where partici-
+pants with severe movement disorders might walk with crouches or a walker. In addition, the
+costs of force plate installation and maintenance are expensive and limit the number of steps
+available for analysis per measurement.
+For these reasons, kinematic approaches to detect gait events have been introduced as an
+alternative to force-plates or manual annotation. These kinematic approaches detect the tim-
+ing of gait events by considering the position, velocity, or acceleration of body segments,
+which can all be measured using e.g. inertial measurement units (IMUs) or OMCS [7–27].
+Majority of IMU studies for gait event detection are based on either gyroscope or accelerome-
+ter [13–17, 23–27], despite the portability and accessibility, due to the characteristic of IMUs,
+extracting as accurate kinematic data as to OMCS are challenging thereby limiting the applica-
+tion of IMUs for standard clinical gait assessment. OMCS is therefore still the most applied
+methods for collecting kinematics during clinical gait assessment to assist clinical decision
+making. So far, most works on kinematic detection algorithms based on OMCS have focused
+on cohorts with physiologically normal gait patterns, in which a heel strike constitutes the IC
+[7–12]. However, many pathologies are associated with modified walking patterns, such as
+crouch-gait in CP or toe-walking in idiopathic toe-walkers [28, 29]. While some studies have
+investigated developing kinematic algorithms based on OMCS suited to specific gait patterns
+with pathological groups [18–22], and demonstrated promising results, there is only a handful
+of studies comparing how the tailored kinematic algorithms perform on other gait patterns [4,
+10, 12]. In clinical practice, wide various gait patterns are assessed daily. Therefore, it is practi-
+cal to evaluate how these methods are generalisable across multiple gait patterns.
+Based on the results of the 2019 SOFAMEA challenge, which was a contest to design the
+best automatic approach to detect gait events based on kinematic inputs, deep-learning long
+short-term memory (LSTM) appears to be the most promising method for assessing
+PLOS ONE
+Deep-learnin g approach for automatic ally detecting gait-events
+PLOS ONE | https://doi.or g/10.137 1/journal.po ne.02758 78 October 13, 2022 2 / 15
+
+pathological gait patterns [30, 31]. Even though the SOFAMEA dataset consisted of kinematic
+data collected from CP subjects with different gait patterns (heel strike, crouch, toe-walking),
+no categorisations were provided. Consequently, it was impossible to evaluate the performance
+on these individual gait groups. Furthermore, considerable differences exist in the marker
+numbers and locations for measuring the kinematics across movement laboratories. There-
+fore, it is of particular practical relevance to evaluate how the performance of a detection algo-
+rithm changes when using different marker inputs, and whether certain inputs perform better
+than others for specific gait patterns. This study measured and categorised 363 participants
+with CP based on the part of the foot that was involved in IC (Forefoot, Midfoot, or Heel-
+strike). We then developed a deep-learning approach based on foot-marker kinematics to
+detect IC and TO and a) compared its performance across these three gait patterns, and b)
+studied what combination of marker inputs optimised the performance for each subgroup.
+Methods
+Data
+This study used a retrospective database consisting of 3D kinematic and kinetic data of 363
+participants with movement disorders classified as Gross Motor Function Classification Sys-
+tem (GMFCS) levels I to III [32], aged 3-18 (11.8 ± 3.2) years at the time of measurement, who
+underwent 3D gait analysis at one hospital between 2015 and 2017. All these participants
+could complete a barefoot walking trial without orthopaedic devices, crutches or walkers.
+Informed consent was obtained from all children or their guardians, under approval from the
+local ethical committee (KEK BASEC-Nr. 2018-01640). All measurements were conducted
+according to the Declaration of Helsinki. This investigation started in September 2019 and was
+completed in November 2021. Collected data was pseudo-anonymized, table to connect
+research ID with patient ID was stored securely on the hospital server. The 3D kinematics
+were collected using a twelve-camera optical marker system (MTX20, VICON, Oxford, UK) at
+a sampling frequency of either 150 Hz (after 2016) or 300 Hz (before 2016). Kinetic data were
+collected at a sampling frequency of 1500 Hz using four force plates (Kistler, Winterthur, Swit-
+zerland) embedded in the middle of the walkway. All participants were fitted with a modified
+Conventional Gait Model (CGM) [33], with 64 markers of 9.5mm diameter each showing in
+Fig 1.
+Whenever marker data from the calcaneus (HEE), distal metatarsal I (TOE), hallux (HLX),
+or proximal metatarsal 5 (PMT5), markers were missing due to occlusions, these trials were
+excluded. Please refer to Fig 2 for the foot markers.
+The marker positions s
+n
+were downsampled to 150 Hz, and the marker velocities v
+n
+were
+calculated by
+v
+n
+¼
+s
+nþ1
+  s
+n
+Dt
+; ð1Þ
+where n denotes the frame and Δt = 1/150 s.
+All participants were classified into three groups according to the foot region that initially
+contacted the ground:
+1. A forefoot (FF) group: consisting of toe-walkers with forefoot contact.
+2. A midfoot (MF) group: flat-foot walkers for whom the entire sole or the side of the foot
+touched the ground.
+3. A heel (HS) group: typically developed gait patterns with initial heel-strike contact.
+PLOS ONE
+Deep-learnin g approach for automatic ally detecting gait-events
+PLOS ONE | https://doi.or g/10.137 1/journal.po ne.02758 78 October 13, 2022 3 / 15
+
+The time-points of foot contact events were found by setting a threshold of 20N [4] for the
+vertical ground reaction force or by visual identification from video data by an experienced
+operator when force plate data was unavailable. Here, it is noteworthy that manual annotation
+suffers from inter-rater variability, which one study found to be less than 16ms in 84% of
+events compared to a gold standard rater [3]. To account for the uncertainty in the true gait
+events times, we modelled gait events as a Gaussian probability distribution at the nominal
+event times with a standard deviation of 16ms as shown in Fig 3. This procedure yielded 5340
+IC and 4937 TO events with a 4:2:1 ratio between heel, midfoot, and forefoot groups, consid-
+ered the ground truth.
+The dataset was split into a training-(80%), a validation-(10%), and a testset-(10%), with
+statistics shown in Table 1. Notably, each subject was only part of one of these three subsets to
+avoid the network over-fitting to the subject-specific walking patterns. Furthermore, the testset
+was identical to a previous study that investigated kinematic algorithms to allow for direct
+comparison [1]. Lastly, ten training runs were performed with different training/validation
+dataset splits and evaluated on the same testset.
+Network architecture, training, and evaluation
+Long short-term memory (LSTM) is an advanced network of recurrent neural networks
+(RNN), which may be able to utilise past information to help carry out the task in the present
+[34]. However, the length of the past using RNN is limited, whereas LSTM can store the infor-
+mation for a more extended time. This study employed LSTM for three main reasons, 1) the
+inputs are 3D time-varying kinematic data, 2) LSTM is entrenched in the research 3) two pre-
+vious studies were based on using LSTM. Hence, to compare the result, LSTM was chosen.
+Fig 1. An overview of modified Conventio nal Gait Model.
+https://d oi.org/10.1371 /journal.pone. 0275878.g001
+PLOS ONE
+Deep-learnin g approach for automatic ally detecting gait-events
+PLOS ONE | https://doi.or g/10.137 1/journal.po ne.02758 78 October 13, 2022 4 / 15
+
+The network consisted of a bidirectional LSTM, followed by a fully connected layer and a
+sigmoid activation function. The bidirectional variant of the LSTM allowed the network to
+consider the information before and after the event to make its predictions—with the draw-
+back that the network can not be used for real-time detection. To counteract the imbalance in
+the dataset, we sampled the gait groups in a 4:2:1 ratio. Each sample consisted of the 3D marker
+positions and velocities from exactly one gait event, cut to a length of 150 frames around the
+true event with a random offset within the range of ±30. The model was trained with an Adap-
+tive Moment Estimation (ADAM) optimiser and a binary-weighted cross-entropy loss, while
+the learning rate, the number of neurons in the fully connected layer, the number of LSTM lay-
+ers, and the drop-out rate were included as hyper-parameters Table 2). Models underwent the
+same set of hyper-parameters to compare the impact of input features objectively. In other
+words, each model was not optimally tuned to outperform others, but the model was selected
+for the highest performance with the given hyper-parameters set. The network was imple-
+mented using the PyTorch library on a Windows 10 (64-bit) computer. The model was trained
+and tested on a computer with a 3.6GHz CPU AMD Ryzen 7 3700X 8-Core Processor, 32GB
+Fig 2. An overview of foot markers used within analysis. The grey area indicates the part of the foot used by the HS
+group for IC, the blue area the part of the foot used by the MF group for IC, and the green area the part of the foot used
+by the FF group for IC. HS: heel-strike , IC: initial contact with the ground, MF: midfoot , FF: forefoot.
+https://d oi.org/10.1371/j ournal.pon e.0275878.g0 02
+PLOS ONE
+Deep-learnin g approach for automatic ally detecting gait-events
+PLOS ONE | https://doi.or g/10.137 1/journal.po ne.02758 78 October 13, 2022 5 / 15
+
+RAM, and an Nvidia GTX 2080 GPU card. All codes and further details regarding hyper-
+parameters can be found on our GitHub (https://github.com/ ykukkim/W04_DL).
+During the evaluation, a standard peak detector (scipy.signal.find_ peaks) predicted the time-
+point of gait events from the network output, which was a time series of values between 0 and 1.
+Only peaks higher than 0.5 were considered gait events, and for each predicted gait event, we
+calculated the time difference to the corresponding true event. Whenever a predicted peak fell
+within ±16ms of the true event, this was considered a successful prediction, while predictions
+further away were deemed to be false alarms. Similarly, we calculated how many true events had
+at least one predicted gait event within 16ms, and how many true events were missed.
+Results
+Our deep learning model predicted between 78.5% and 93.9% of true IC events (between
+58.5% and 81.4% for true TO events) depending on gait group and input marker combination
+(Table 3). Between 6.1% and 21.5% of true IC events were missed (between 18.6% and 41.5%
+of TO events). Similarly, between 71.1-89.7% (IC) and 54.4-76.9% (TO) of predictions repre-
+sented real events, and between 28.9%-10.3% (IC) or 45.6-23.1% of predictions were false
+alarms (Table 4)—again with substantial variations depending on gait group and marker
+inputs.
+Fig 4 displays the absolute prediction error over the testset for each gait group’s best per-
+forming marker combination. IC detection was more successful for the HS group than for MF
+or FF group, with MF predictions being better than FF predictions for about 80% of the sam-
+ples. For TO detection, our algorithm once again performed best for the HS group, but this
+time performance was better on FF walkers than on MF walkers.
+Fig 3. One advantage of our algorithm is that it is not binary in nature. Instead of just giving a peak event location,
+it outputs a curve. So it might be advantageou s to consider an event as a time duration (e.g. the Full-width -at-half-
+maximu m of the peak) instead of just timepoint (e.g. found through peak detection in this work).
+https://d oi.org/10.1371/j ournal.pon e.0275878.g0 03
+PLOS ONE
+Deep-learnin g approach for automatic ally detecting gait-events
+PLOS ONE | https://doi.or g/10.137 1/journal.po ne.02758 78 October 13, 2022 6 / 15
+
+Table 1. Participan t description .
+FF-Group MF-Group HS-Group
+Part(s) of the foot in contact with the ground during IC The forefoot The entire sole/the side of the foot The heel
+Amount of trials used to create Training- and Validation- set N = 96 N = 217 N = 413
+Sagittal joint angles at IC in degrees
+Ankle-dor siflexion angle [Mean (SD)] -16.5 (12.1) -5.4 (7.3) -1.9 (4.9)
+Knee-flexion angle [Mean (SD)] 14.7 (12.4) 9.6 (10.6) 5.0 (5.6)
+Hip-flexion angle [Mean (SD)] 37.1 (12.2) 34.2 (10.2) 34.4 (8.2)
+Age in years [Mean (SD, range)] 12.4 (3.1, 6.6-17.6) 12.5 (3.2, 6.3-17.9) 12.6 (3.2, 5.6-17.7)
+Sex [M/F] 53% / 47% 59% / 41% 59% / 41%
+GMFCS level [I / II / III] 62% / 32% / 6% 84% / 16% / 0% 90% / 10% / 0%
+Diagnosi s
+Neurolo gical [CP-uni / CP-bi / Other] 24% / 28% / 21% 20% / 17% / 22% 11% / 6% / 12%
+Skeletal [Malalignm ent / deformit y] 6% / 9% 8% / 24% 14% / 45%
+Muscle [Myopath y] 8% 3% 4%
+Other [Genetic / ITW] 4% / 0 15% / 1% 38%/ 0%
+Test-set N = 30 N = 30 N = 30
+Sagittal joint angles at IC in degrees
+Ankle-dor siflexion angle [Mean (SD)] -17.0 (11.8) -2.6 (7.8) -1.1 (5.7)
+Knee-flexion angle [Mean (SD)] 17.9 (13.8) 16.6 (7.6) 11.6 (10.4)
+Hip-flexion angle [Mean (SD)] 32.5 (13.7) 30.9 (10.6) 32.0 (9.0)
+Age in years [Mean (SD, range)] 11.2 (3.2, 5.9-17.3) 11.6 (3.4, 5.6-17.3) 12.6 (2.6, 7.7-17.6)
+Sex [M/F] 50% / 50% 60% / 40% 60% / 40%
+GMFCS level [I / II / III] 57% / 40% / 3% 83% / 17% / 0% 97% / 3% / 0%
+Diagnosi s
+Neurolo gical [CP-uni / CP-bi / Other] 23% / 33% / 13% 43% / 13% / 10% 7% / 17% / 0%
+Skeletal [Malalign ment syndrome / foot deformit y] 7% / 7% 14% / 7% 43% / 27%
+Muscle [Myopath y] 7% 3% 3%
+Other [Genetic / ITW] 3% / 7% 10% / 0 3% / 0
+IC: initial contact; SD: standard deviation; M: male, F: female, GMFCS: gross motor function classification system the higher the level the more severely impaired the
+motor function is in the affected individual, CP: cerebral palsy; uni: unilateral, bi: bilateral , Neurologi cal-Other: traumatic brain injury, incomplete spinal cord injury,
+infection, tumour; ITW: idiopathic toe-walkin g.
+https://do i.org/10.1371/j ournal.pone .0275878.t001
+Table 2. Hyper-para meter set for optimum performan ce.
+Input Markers— IC No.of.input features No.of LSTM layers No.of Hidden size Drop out Learning rate
+HLX|HEE 12 2 512 0.3 0.001
+TOE|HEE 12 5 256 0.3 0.001
+HLX|PM T5|HEE 18 2 256 0.3 0.001
+TOE|PMT5 |HEE 18 5 256 0.3 0.001
+HLX|TO E|HEE 18 2 512 0.3 0.001
+Input Markers— TO No.of.input features No.of LSTM layers No.of Hidden size Drop out Learning rate
+HLX|HEE 12 5 256 0.3 0.001
+TOE|HEE 12 2 512 0.3 0.001
+HLX|PM T5|HEE 18 2 256 0.3 0.001
+TOE|PMT5 |HEE 18 5 256 0.3 0.001
+HLX|TO E|HEE 18 2 256 0.3 0.001
+https://do i.org/10.1371/j ournal.pone .0275878.t002
+PLOS ONE
+Deep-learnin g approach for automatic ally detecting gait-events
+PLOS ONE | https://doi.or g/10.137 1/journal.po ne.02758 78 October 13, 2022 7 / 15
+
+Shown are the mean performances of ten models (for each subgroup and corresponding
+marker combination) trained on different training/validation splits and evaluated on the same
+testset. Irrespective of input marker combination, the training variability estimated over 10
+training runs with different training/validation dataset-splits (Tables 3 and 4), which were in
+the order of 2%- 4% for all input markers and all gait groups.
+Table 3. Percentag e of true events that have a correspo nding predicted event within ±16ms.
+Initial Contact Toe-Off
+Input Markers Forefoot MidFoot Heel Overall Forefoot MidFoot Heel Overall
+HLX|HEE 80.3±3 78.5±2.7 92.8±1.8 83.8±1.8 64.3±2.2 67.7±2.8 78.2±1.7 70.1±1.7
+TOE|HEE 90.8±2.1 85.4±2 93.2±2.2 89.7±1.3 76.4±3.5 58.5±3.5 75.5±3.1 70.1±2.4
+HLX|PMT 5|HEE 88±2.4 81.8±2.2 93.9±0.9 87.9±1.4 71±1.7 62.3±2.8 81.4±1.3 71.6±1.8
+TOE|PMT5 |HEE 88±4.1 84.8±1.7 93.2±1.6 88.7±1.7 69.8±2.2 62.8±3.7 73.1±2.5 68.6±1.8
+HLX|TOE|H EE 82.3±2.4 83±2 92.5±1.6 85.9±1.4 74.5±1.8 58.6±1.9 79.5±2.5 70.9±2
+Presented are the mean and standard error of the mean, evaluated over ten models (trained on different training/va lidation splits) on the same testset. Best
+performance s within a gait group are printed in bold font.
+https://do i.org/10.1371/j ournal.pone .0275878.t003
+Table 4. Percentag e of predicted events that correspo nd to a true event within ±16ms.
+Initial Contact Toe-Off
+Input Markers Forefoot MidFoot Heel Overall Forefoot MidFoot Heel Overall
+HLX|HE E 71.1±2.4 70.4±1.5 88.5±1.5 76.9±1.9 58±1.8 60.6±2.3 72.9±1.6 63.8±1.6
+TOE|HEE 80.4±2.9 79.5±1.4 88.7±2.2 82.5±1.5 66.9±1.9 58.8±3.3 71±2 65.6±1.7
+HLX|PMT 5|HEE 76±2.4 76.6±1.1 89.2±1.6 80.6±1.5 65.7±1.5 56.1±2.4 76.9±1 66.2±1.9
+TOE|PMT5 |HEE 76±3.1 77.9±1.2 87.7±1.1 80.5±1.5 64.7±1.9 54.4±2.7 69.8±1.9 63±1.7
+HLX|TOE|H EE 74.6±2.3 76.1±2 89.7±1.3 80.2±1.6 67.9±1.7 55.5±2 73.8±1.3 65.7±1.7
+Presented are the mean and standard error of the mean, evaluated over ten models (trained on different training/va lidation splits) on the same testset. Best
+performance s within a gait group are printed in bold font.
+https://do i.org/10.1371/j ournal.pone .0275878.t004
+Fig 4. Percent ile plot of the absolute prediction error in milliseco nds of the best performi ng model for each gait group over the testset.
+https://doi. org/10.1371/j ournal.pone .0275878.g004
+PLOS ONE
+Deep-learnin g approach for automatic ally detecting gait-events
+PLOS ONE | https://doi.or g/10.137 1/journal.po ne.02758 78 October 13, 2022 8 / 15

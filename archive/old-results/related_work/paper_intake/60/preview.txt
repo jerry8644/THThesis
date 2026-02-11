@@ -1,0 +1,408 @@
+GCCRR: A Short Sequence Gait Cycle Segmentation Method
+Based on Ear-Worn IMU
+Zhenye Xu
+lingyy@sjtu.edu.cn
+Shanghai Jiao Tong University
+Institute of Medical Robotics, School of Biomedical
+Engineering
+Shanghai, China
+Yao Guo∗
+yao.guo@sjtu.edu.cn
+Shanghai Jiao Tong University
+Institute of Medical Robotics, School of Biomedical
+Engineering
+Shanghai, China
+Figure 1: Overview of Our Work on Gait Cycle Segmentation Using Ear-Worn IMU
+Abstract
+This paper addresses the critical task of gait cycle segmentation
+using short sequences from ear-worn IMUs, a practical and non-
+invasive approach for home-based monitoring and rehabilitation of
+patients with impaired motor function. While previous studies have
+focused on IMUs positioned on the lower limbs, ear-worn IMUs
+offer a unique advantage in capturing gait dynamics with minimal
+intrusion. To address the challenges of gait cycle segmentation
+using short sequences, we introduce the Gait Characteristic Curve
+Regression and Restoration (GCCRR) method, a novel two-stage
+approach designed for fine-grained gait phase segmentation. The
+first stage transforms the segmentation task into a regression task
+on the Gait Characteristic Curve (GCC), which is a one-dimensional
+feature sequence incorporating periodic information. The second
+stage restores the gait cycle using peak detection techniques. Our
+method employs Bi-LSTM-based deep learning algorithms for re-
+gression to ensure reliable segmentation for short gait sequences.
+Evaluation on the HamlynGait dataset demonstrates that GCCRR
+∗Corresponding author
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for profit or commercial advantage and that copies bear this notice and the full citation
+on the first page. Copyrights for components of this work owned by others than the
+author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or
+republish, to post on servers or to redistribute to lists, requires prior specific permission
+and/or a fee. Request permissions from permissions@acm.org.
+UbiComp Companion ’24, October 5–9, 2024, Melbourne, VIC, Australia.
+© 2024 Copyright held by the owner/author(s). Publication rights licensed to ACM.
+ACM ISBN 979-8-4007-1058-2/24/10
+https://doi.org/10.1145/3675094.3680520
+achieves over 80% Accuracy, with a Timestamp Error below one
+sampling interval. Despite its promising results, the performance
+lags behind methods using more extensive sensor systems, high-
+lighting the need for larger, more diverse datasets. Future work
+will focus on data augmentation using motion capture systems and
+improving algorithmic generalizability.
+CCS Concepts
+• Human-centered computing →Ubiquitous and mobile com-
+puting systems and tools ; Ubiquitous computing .
+Keywords
+Ear-worn sensor, Gait cycle segmentation, IMU
+ACM Reference Format:
+Zhenye Xu and Yao Guo. 2024. GCCRR: A Short Sequence Gait Cycle Seg-
+mentation Method Based on Ear-Worn IMU. In Companion of the 2024 ACM
+International Joint Conference on Pervasive and Ubiquitous Computing (Ubi-
+Comp Companion ’24), October 5–9, 2024, Melbourne, VIC, Australia. ACM,
+New York, NY, USA, 5 pages. https://doi.org/10.1145/3675094.3680520
+1 Introduction
+Quantitative analysis of human gait can help assess the motor abil-
+ities of patients with impaired motor function and assist doctors in
+providing rehabilitation guidance and suggestions. This analysis
+can be conducted using various sensors, with IMU-based methods
+offering unique advantages. Compared to vision-based methods,
+IMU-based methods are easier to deploy, offer more consistent
+wearability, and pose a lower risk of privacy leakage[3, 7]. Thus,
+arXiv:2409.00983v2  [cs.CV]  30 Sep 2024
+
+UbiComp Companion ’24, October 5–9, 2024, Melbourne, VIC, Australia. Zhenye Xu and Yao Guo
+IMU-based methods make it possible to monitor and analyze ab-
+normal gait at home-based environments.
+Many studies have explored IMU-based gait analysis methods,
+with IMUs worn on the waist, knee joint, or shoes[4, 11, 15]. How-
+ever, research by Atallah et al.[2] indicates that ear-worn IMUs can
+sensitively capture changes in body posture during walking, and
+Min et al. ’s research[12] has also validated the potential of ear-worn
+IMU in kinetic sensing.
+Nowadays, quantitative analysis is primarily achieved through
+gait parameter extraction. Key gait parameters include gait speed,
+step length, cadence, and more[ 7]. Precise gait cycle segmenta-
+tion from the original sensor signals is essential to obtain these
+parameters. Many studies focus on gait cycle segmentation using
+lower limb-positioned IMUs. However, few studies have investi-
+gated gait segmentation methods based on ear-worn IMUs. Jarchi et
+al. proposed a gait segmentation method that relies on the singular
+value decomposition (SVD) of input signals and validated its perfor-
+mance on Parkinson’s Disease (PD) patients[8]. Diao et al. proposed
+improvements to this method[5]. However, both methods rely on
+sufficiently long periods of straight-line walking, which can present
+spatial challenges in a home environment. Prakash et al. presented
+another method to count users’ steps that is robust across different
+walking patterns and users based on ear-worn IMU[13]. However,
+this method does not focus on patients with abnormal gait and only
+performs gait counting without providing temporal markers for
+gait cycle segmentation, thus not supporting fine-grained gait cycle
+segmentation.
+In home environments, conducting gait data collection and seg-
+menting gait cycles faces a significant challenge, notably due to
+limited space. While we can categorize various motion patterns
+using ear-worn devices, this approach may introduce bias in subse-
+quent abnormal gait analysis procedures. This is especially difficult
+for urban residents, where cramped spaces make it hard to indepen-
+dently complete more than five gait cycles in a straight-line walk.
+For long-term rehabilitation patients with impaired mobility, com-
+pleting several gait cycles in one go is also challenging. Therefore,
+segmenting gait cycles using short sequences is a critical techno-
+logical bottleneck. As mentioned above, current methods using
+ear-worn sensors for gait cycle segmentation [8, 13] are inadequate
+for short sequences with fewer cycles or less evident periodicity.
+Therefore, there is a need for a method to segment gait cycles based
+on short sequences.
+To address these limitations, we propose a novel approach called
+Gait Characteristic Curve Regression and Restoration (GCCRR).
+This method involves two stages: the first stage transforms the fine-
+grained gait phase segmentation task into a regression task on the
+Gait Characteristic Curve (GCC). By doing so, we can explicitly in-
+corporate periodic information into the segmentation process. The
+second stage restores the gait cycle based on the predicted GCC
+using peak detection techniques. By incorporating LSTM-based
+deep learning algorithms, this method ensures reliable segmenta-
+tion results while maintaining compatibility with short sequences.
+With the short sequence gait cycle segmentation method, we could
+perform real-time collection and analysis of patients’ gait sequences
+based on their recently produced gait cycles.
+The remainder of this paper is structured as follows: Section 2
+introduces the ear-worn IMU-based gait segmentation, providing
+an overview of the approach, describing the devices used, detail-
+ing the Gait Characteristic Curve (GCC), and explaining the GCC
+Regression and Restoration process. Section 3 focuses on the evalu-
+ation of the proposed method, covering the dataset, model training,
+evaluation metrics, and result analysis. Section 4 presents a discus-
+sion of the findings. Section 5 concludes the paper and outlines
+directions for future research.
+2 Ear-worn IMU based Gait Segmentation
+2.1 Overview
+The key to segmenting gait cycles based on IMU sequences is to
+accurately identify the heel-strike event while walking. This is
+usually defined as a classification task for each time point across the
+whole input sequence. In this work, we take a straight walking IMU
+sequence with limited length as input and give out a classification
+label for each time point.
+2.2 Ear-Worn IMU Devices
+The acquisition of data is facilitated by the e-AR sensor developed by
+the ICL group. As described in [1, 8], the sensor is mainly composed
+of an 8051 processor, equipped with a 2.4GHz transceiver (Nordic
+nRF24E1), a 3D accelerometer (Analog Devices ADXL330), a 2MB
+EEPROM (Atmel AT45DB161), and a 55mAhr Li-Polymer battery.
+This sensor is connected to a host computer via Bluetooth Low
+Energy (BLE) technology when collecting data and the sampling
+rate is 30Hz.
+Considering the electromagnetic interference of most ear-worn
+devices[10], we use only the six-axis IMU data, which includes
+accelerometer and gyroscope data, in our subsequent analysis. Pre-
+vious studies have validated the reliability of this sensor in gait
+analysis, and its consistency across repeated wearings ensures ef-
+fective continuous tracking and data collection.
+2.3 Gait Characteristic Curve (GCC)
+As we all know, while people walk along a straight line, their gait
+data exhibit a certain periodicity due to the alternating activity of
+both feet. The periodicity can be easily obtained from long walking
+sequences through either time-domain or frequency-domain char-
+acteristics. However, it may fail in short walking sequences with
+less than three gait cycles, which are easy for people to collect by
+themselves at home but contain less obvious periodic information.
+Once segmentation is performed without periodicity, the resulting
+classification may exhibit irregular segmentation labels, which are
+deemed unacceptable.
+Our key motivation is to explicitly provide the algorithm with
+the current gait phase information and then use specific methods to
+reconstruct the gait cycle. Thus, we can turn the classification task
+into a two-step task consisting of GCC regression and gait phase
+restoration.
+GCC is the signal we construct containing periodic information
+of gait data. As shown in Figure 1, we set the left-heel-strike events
+of the GCC to 1 and the right-heel-strike events to -1, while toe-off
+events are all set to 0. Linear interpolation is then applied to fill in
+all the missing points. Thus we can draw a curve that can provide
+relative value in the gait cycle for each timestamp.
+
+GCCRR: A Short Sequence Gait Cycle Segmentation Method Based on Ear-Worn IMU UbiComp Companion ’24, October 5–9, 2024, Melbourne, VIC, Australia.
+Figure 2: Overview of the GCCRR method
+2.4 GCC Regression and Gait Cycle Restoration
+As shown in Figure 2, by performing GCC regression based on
+Bi-LSTM and gait cycle restoration based on peak detection, we can
+provide a method for gait cycle segmentation based on short-time
+sequences.
+The GCC Regression is primarily based on the Bi-LSTM framework[14]
+and following fully connected layers. The original IMU data is fed
+into a 5-layer Bi-LSTM network, and the output hidden state𝐻𝑖 for
+each timestamp is passed through a 2-layer fully connected neural
+network to get the predicted GCC 𝐺𝑖 .
+To restore the gait cycle from the predicted GCC sequence, a peak
+detection method provided by [9] is applied to the predicted GCC
+sequence. The local highest peak of the predicted GCC sequence 𝐺
+is treated as the left-heel-strike event, while the local lowest peak
+is treated as the right-heel-strike event. This approach enables gait
+cycle segmentation based on the heel-strike events.
+It is worth mentioning that as we treat the task as a classification
+task for each timestamp if we treat the heel strike event as one
+class while others as another class, simply using the classification
+accuracy to measure the performance of the algorithm for all time
+points will not work well since the classification task is highly
+imbalanced across classes. To solve this, we try to convert the
+output sequence to more class-balanced ones. So here we introduce
+the Gait Phase𝑃as the segmentation output, where we set𝑃𝑖 = 0 for
+timestamps from left heel strike to right and 𝑃𝑖 = 1 for timestamps
+from right heel strike to left. Each gait cycle contains a 𝑃𝑖 = 0 part
+and a 𝑃𝑖 = 1 part, and the class label is more balanced to apply
+evaluation metrics.
+3 Experiments and Results
+3.1 Dataset
+To facilitate the training and evaluation of our LSTM-based model,
+we utilized the Hamlyn Gait dataset[6], which comprises ear-worn
+IMU data and motion capture data from both typical individuals
+and individuals mimicking abnormal gait patterns, including toe-in,
+toe-out, supination and pronation. This dataset can provide the
+gold standard timestamps for heel strike and toe-off events based
+on the data obtained through a motion capture system. During
+Table 1: The total amount of data in various modalities in
+the HamlynGait dataset
+Subject e-AR Wear Side Normal Toe-in Toe-out Supination Pronation
+#1 L 58 48 51 22 27
+#2 L 24 26 29 38 31
+#3 L 24 36 40 23 38
+#4 L 12 20 23 21 24
+#5 R 25 33 31 34 34
+#6 R 25 24 23 26 44
+#7 R 24 30 27 47 56
+#8 R 24 0 0 32 0
+#9 R 26 20 39 25 29
+#10 R 25 47 43 46 48
+#11 R 16 11 13 11 15
+#12 R 5 0 0 17 12
+#13 R 7 6 12 7 13
+data collection, participants were instructed to walk back and forth
+within a 3×3-meter space. The dataset encompasses data from 13
+subjects, encompassing 5 distinct gait modalities. Table 1 presents
+the number of gait cycles observed for each subject and gait mode.
+It is worth noting that each straight walking period usually contains
+1 to 3 gait cycles.
+3.2 Implementation Details
+We quantitatively assessed our model’s performance in gait cy-
+cle segmentation using the HamlynGait dataset. These experi-
+ments were carried out on a workstation running Ubuntu 16.0
+and equipped with an NVIDIA RTX 2080 GPU. Our Bi-LSTM-based
+model was implemented using Python 3.8 and PyTorch 2.0.0. We
+set the learning rate for the Bi-LSTM model at 0.0008, and the size
+of the hidden state is set to 500.
+The model’s training utilized acceleration and angular velocity
+data from all walking gait patterns, encompassing various indi-
+viduals and gait modes, to establish a comprehensive and robust
+prediction system. Recognizing that each subject exhibits distinct
+gait characteristics, we employed the Leave One Subject Out (LOSO)
+methodology to validate the model’s performance. Specifically, we
+isolated all data from a single subject as the test set, partitioned the
+remaining data into training and validation sets at a 9:1 ratio, and
+subsequently trained the Bi-LSTM model by minimizing the Mean
+Square Error (MSE) on the training set. It is worth mentioning that
+we trained two separate models based on the wearing side of the
+e-AR sensor, one for the left side and one for the right side.
+To adapt to various step lengths of different individuals, we
+introduced a random time-stretching technique for the gait data
+used during training, with stretching factors ranging from 1 to 4
+times. This augmentation process was performed four times for
+each dataset. As a result, the entire training dataset was augmented
+five times, ensuring the model’s adaptability to cadence variations.
+3.3 Evaluation Metrics
+When it comes to evaluating the cycle segmentation algorithms,
+previous works focus on extracting gait parameters such as ca-
+dence, step length, and so on. However, due to the limited cycles
+contained in the short sequences, new evaluation parameters should
+be provided in this task. Here we come up with three quantitative
+
+UbiComp Companion ’24, October 5–9, 2024, Melbourne, VIC, Australia. Zhenye Xu and Yao Guo
+Table 2: Classification results of GCCRR on HamlynGait
+dataset
+Subject Accuracy (%) False Peak Rate (%) Timestamp Error (s)
+Left* 88.4 6.78 0.0065
+Right 80.7 7.85 0.0199
+Table 3: Ablation study of GCCRR
+Left Accuracy(%) Right Accuracy(%)
+Bi-LSTM+FC(w/o GCC) 81.4 65.6
+GCCRR 88.4 80.7
+parameters to assess the model’s proficiency and resilience in ex-
+tracting gait cycles, which are the Accuracy, the False Peak Rate,
+and the Timestamp Error. The details of the three parameters will
+be shown below.
+The Accuracy is defined as the ratio of the number of correctly
+predicted 𝑃𝑖 to the total number of𝑃𝑖 across the dataset. It can reflect
+the overall accuracy of the gait cycle segmentation algorithm.
+Another metric that we are concerned about is the False Peak
+Rate. The False Peak Rate is the ratio of the number of sequences
+in which heel strike events are incorrectly detected (less or more
+in number) to all the number of sequences. It can reflect the failure
+caused by the incorrectly identified heel strike events.
+In contrast, the Timestamp Error can reflect the failure caused by
+the timestamp shift of the successfully detected heel strike events.
+It is calculated by averaging the timestamp difference across all the
+successfully detected heel strike events.
+3.4 Result Analysis
+The performance of our GCCRR method is presented in Table 2. All
+the three metrics are averaging across the LOSO experiments. As
+described above, our model is training on two subject sets, divided
+by the wearing side of the ear-worn sensor, so the measurement is
+done respectively, too. The Left subject set includes all individuals
+who wore a sensor on their left ear during data collection, while the
+Right subject set comprises those who wore a sensor on their right
+ear. We found that the accuracy of GCCRR on both subject sets is
+above 80% overall. Furthermore, in both subject sets, the average
+Timestamp Error falls below one sampling interval, approximately
+0.033 seconds (30Hz). This indicates that the error is primarily
+due to over-detected or missing peaks rather than discrepancies in
+timestamps between the predicted and actual peaks.
+To demonstrate the necessity and effectiveness of introducing
+GCC, we used a Bi-LSTM + FC structure to directly predict 𝑃𝑖 to
+compare with our proposed GCCRR. The results are shown in Table
+3, highlighting that the extraction of GCC can significantly improve
+the performance of the task, with the improvement by 7.0% and
+15.1% of both subject sets, respectively.
+When comparing the Left and Right subject sets, GCCRR per-
+forms better on the Left subject set, which contains fewer subjects,
+and the training data of all the subjects are sufficient. This result
+may indicate a lack of generalization in the model, which is one of
+our key areas for future improvement. However, compared with the
+model without GCC, the Accuracy on the Right subject set gains
+more than on the Left, which means that the GCC may help more
+while the data is insufficient.
+4 Discussion
+With GCC providing gait cycle information, the performance of
+the gait cycle segmentation algorithm has significantly improved.
+However, the accuracy is still not as satisfying compared to gait
+cycle segmentation methods based on other sensor systems, such as
+motion capture systems or various IMU systems worn on the lower
+limb. It is worth noting that the gait cycle segmentation algorithm
+based on ear-worn IMUs is still under development, especially for
+short sequences with limited cycles. In our view, the bottleneck of
+the problem mainly lies in the lack of ear-worn IMU datasets that
+contain gold standard heel strike events. Ear-worn IMUs inherently
+have a higher level of noise, necessitating more extensive data
+to support deep learning-based gait cycle extraction algorithms.
+The generation of IMU signals based on motion capture systems
+or videos is drawing considerable attention. This approach may
+greatly assist with data augmentation in future work.
+5 Conclusion
+This paper emphasizes the importance of gait segmentation based
+on short ear-worn IMU sequences. It introduces a gait cycle segmen-
+tation method, GCCRR, which is well-suited for short sequence gait
+cycle segmentation and proposes three evaluation metrics for this
+task. To the best of our knowledge, GCCRR is the first algorithm
+designed to address this specific task, and it achieves relatively
+good performance. To further this work, we will focus on acquiring
+data from more individuals using the ear-worn IMU sensor and
+developing more reliable algorithms with better generalizability.
+6 Acknowledgement
+This work was in part supported by National Natural and Science
+Foundation of China under Grant 62203296, Shanghai Pujiang Pro-
+gram under Grant 22PJ1405500, and Science and Technology Com-
+mission of Shanghai Municipality under Grant 20DZ2220400.
+References
+[1] Louis Atallah, Omer Aziz, et al. 2013. An ear-worn sensor for the detection of
+gait impairment after abdominal surgery. Surgical innovation 20, 1 (2013), 86–94.
+[2] Louis Atallah, Benny Lo, et al. 2011. Sensor positioning for activity recognition
+using wearable accelerometers. IEEE transactions on biomedical circuits and
+systems 5, 4 (2011), 320–329.
+[3] Abdul Aziz, Ravi Karkar, et al. 2023. Earables as Medical Devices: Opportuni-
+ties and Challenges. In Adjunct Proceedings of the 2023 ACM International Joint
+Conference on Pervasive and Ubiquitous Computing & the 2023 ACM International
+Symposium on Wearable Computing . 339–341.
+[4] Guglielmo Cola, Marco Avvenuti, et al. 2015. An on-node processing approach
+for anomaly detection in gait. IEEE Sensors Journal 15, 11 (2015), 6640–6649.
+[5] Yanan Diao, Yu Ma, et al. 2020. A novel gait parameter estimation method for
+healthy adults and postoperative patients with an ear-worn sensor. Physiological
+measurement 41, 5 (2020), 05NT01.
+[6] Yao Guo, Xiao Gu, and Guang-Zhong Yang. 2021. MCDCD: Multi-source unsu-
+pervised domain adaptation for abnormal human gait detection. IEEE Journal of
+Biomedical and Health Informatics 25, 10 (2021), 4017–4028.
+[7] Yao Guo, Jianxin Yang, et al . 2022. Detection and assessment of Parkinson’s
+disease based on gait analysis: A survey. Frontiers in aging neuroscience 14 (2022),
+916971.
+[8] Delaram Jarchi, Benny Lo, et al . 2014. Validation of the e-AR sensor for gait
+event detection using the parotec foot insole with application to post-operative
+
+GCCRR: A Short Sequence Gait Cycle Segmentation Method Based on Ear-Worn IMU UbiComp Companion ’24, October 5–9, 2024, Melbourne, VIC, Australia.
+recovery monitoring. In 2014 11th International Conference on Wearable and
+Implantable Body Sensor Networks . IEEE, 127–131.
+[9] Shuo Jiang, Xingchen Wang, Maria Kyrarini, and Axel Gräser. 2017. A robust
+algorithm for gait cycle segmentation. In 2017 25th european signal processing
+conference (eusipco). IEEE, 31–35.
+[10] Fahim Kawsar, Chulhong Min, et al. 2018. Earables for personal-scale behavior
+analytics. IEEE Pervasive Computing 17, 3 (2018), 83–89.
+[11] Sinziana Mazilu, Ulf Blanke, et al. 2013. Engineers meet clinicians: augmenting
+Parkinson’s disease patients to gather information for gait rehabilitation. In
+Proceedings of the 4th augmented human international conference . 124–127.
+[12] Chulhong Min, Akhil Mathur, and Fahim Kawsar. 2018. Exploring audio and
+kinetic sensing on earable devices. In Proceedings of the 4th ACM Workshop on
+Wearable Systems and Applications . 5–10.
+[13] Jay Prakash, Zhijian Yang, et al. 2019. Stear: Robust step counting from earables.
+In Proceedings of the 1st International Workshop on Earable Computing . 36–41.
+[14] Mike Schuster and Kuldip K Paliwal. 1997. Bidirectional recurrent neural net-
+works. IEEE transactions on Signal Processing 45, 11 (1997), 2673–2681.
+[15] Lin Zhou, Can Tunca, et al. 2020. Validation of an IMU gait analysis algorithm
+for gait monitoring in daily life situations. In 2020 42nd Annual International
+Conference of the IEEE Engineering in Medicine & Biology Society (EMBC) . IEEE,
+4229–4232.

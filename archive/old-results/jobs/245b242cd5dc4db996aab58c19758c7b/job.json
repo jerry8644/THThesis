@@ -1,0 +1,17 @@
+{
+  "job_id": "245b242cd5dc4db996aab58c19758c7b",
+  "intent": "請把『實驗做法合理性審核』做成一份可追蹤的報告檔，直接寫到 results/ 下面（檔名包含日期，例如 results/experiment_audit_YYYYMMDD.md）。內容要包含：\n- 目前實驗方法/假設/指標/資料切分/比較基準（引用檔案路徑）\n- 10 個最高風險點（像審稿人質疑）+ 每個的最小驗證實驗\n- 3–5 個可以立刻先跑的低成本高資訊量實驗（用 repo allowlist 任務：evaluate/plot_results/plot_all/run_pipeline 等）\n\n並且：\n(1) 立刻先跑至少 1 個你列出的『最低成本驗證』，把結果（log/metric/plot）產出到 results/，並在報告中附上 artifact 路徑。\n(2) 如果你發現需要改程式碼才能做驗證，先用 code_edit_propose 給 patch，不要 commit。\n\n限制：不要改論文正文。",
+  "job_type": "mixed",
+  "status": "decision_payload_complete",
+  "created_at": "2026-01-31T15:51:02",
+  "finished_at": "2026-01-31T15:51:02",
+  "timestamps": {
+    "job_created": "2026-01-31T15:51:02",
+    "cli_running": "2026-01-31T15:51:02",
+    "artifacts_ready": "2026-01-31T15:51:02",
+    "decision_payload_complete": "2026-01-31T15:51:02"
+  },
+  "workspace": "/Users/jerry/Desktop/THThesis/results/jobs/245b242cd5dc4db996aab58c19758c7b",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/jobs/245b242cd5dc4db996aab58c19758c7b/manifest.json",
+  "source": "run_intent"
+}

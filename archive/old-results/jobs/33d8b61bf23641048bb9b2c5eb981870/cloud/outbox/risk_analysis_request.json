@@ -1,0 +1,6 @@
+{
+  "job_id": "33d8b61bf23641048bb9b2c5eb981870",
+  "intent": "Error sync test: missing env should mark Error in server log + Kanban.",
+  "subtask": "risk_analysis",
+  "callback_url": "https://87105b6ad1a7.ngrok-free.app/codex/callback"
+}

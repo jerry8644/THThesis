@@ -1,0 +1,10 @@
+{
+  "job_id": "e43689bb4eea4facac4238eb27beadd0",
+  "intent": "Draft Phase 2-A experiment protocol: representation rules for single-axis vs magnitude, axis selection policy, and controls. Keep aligned with Phase 1 assumptions.",
+  "job_type": "experiment",
+  "start_cloud": true,
+  "created_at": "2026-01-20T20:24:39",
+  "status": "job_created",
+  "workspace": "/Users/jerry/Desktop/THThesis/results/jobs/e43689bb4eea4facac4238eb27beadd0",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/jobs/e43689bb4eea4facac4238eb27beadd0/manifest.json"
+}

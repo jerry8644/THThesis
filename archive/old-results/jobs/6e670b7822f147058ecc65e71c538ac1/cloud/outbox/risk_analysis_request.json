@@ -1,0 +1,6 @@
+{
+  "job_id": "6e670b7822f147058ecc65e71c538ac1",
+  "intent": "測試",
+  "subtask": "risk_analysis",
+  "callback_url": "http://127.0.0.1:3334/codex/callback"
+}

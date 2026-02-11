@@ -1,0 +1,89 @@
+[
+  {
+    "method": "energy_ratio",
+    "anchor": "axis:x",
+    "target": "magnitude",
+    "best_params": {
+      "high_band_hz": [
+        2.5,
+        7.0
+      ],
+      "low_band_hz": [
+        0.6,
+        2.5
+      ],
+      "min_sep_sec": 0.4
+    },
+    "score": 3.1316068887042525,
+    "real": {
+      "method": "energy_ratio",
+      "anchor": "axis:x",
+      "target": "magnitude",
+      "params": {
+        "low_band_hz": [
+          0.6,
+          2.5
+        ],
+        "high_band_hz": [
+          2.5,
+          7.0
+        ],
+        "min_sep_sec": 0.4
+      },
+      "condition": "real",
+      "min_sep_sec": 0.2,
+      "corr_mean": 0.6536765668952795,
+      "corr_slow_normal": 0.7402726905679312,
+      "corr_slow_fast": 0.6230137377584253,
+      "corr_normal_fast": 0.597743272359482,
+      "peak_time_std_sec": 0.03205550741379018,
+      "peak_time_slow_sec": 0.30000000000000004,
+      "peak_time_normal_sec": 0.30000000000000004,
+      "peak_time_fast_sec": 0.23199999999999998,
+      "template_rms_mean": 1.1469435529619967,
+      "ipi_slow_mean": 0.7247812713012194,
+      "ipi_normal_mean": 0.7173845697983132,
+      "ipi_fast_mean": 0.6856633299252873,
+      "ipi_monotonic_ok": true,
+      "peaks_slow": 83,
+      "peaks_normal": 84,
+      "peaks_fast": 88
+    },
+    "controls": {
+      "random_events": {
+        "method": "energy_ratio",
+        "anchor": "axis:x",
+        "target": "magnitude",
+        "params": {
+          "low_band_hz": [
+            0.6,
+            2.5
+          ],
+          "high_band_hz": [
+            2.5,
+            7.0
+          ],
+          "min_sep_sec": 0.4
+        },
+        "condition": "random_events",
+        "min_sep_sec": 0.2,
+        "corr_mean": -0.14684536883625798,
+        "corr_slow_normal": -0.4987464803800427,
+        "corr_slow_fast": 0.017128047641270558,
+        "corr_normal_fast": 0.04108232622999818,
+        "peak_time_std_sec": 0.21354156504062624,
+        "peak_time_slow_sec": -0.34,
+        "peak_time_normal_sec": 0.07999999999999996,
+        "peak_time_fast_sec": 0.14,
+        "template_rms_mean": 0.3106283984970869,
+        "ipi_slow_mean": 0.9348071230096773,
+        "ipi_normal_mean": 0.9020065404369231,
+        "ipi_fast_mean": 0.8827153212000001,
+        "ipi_monotonic_ok": true,
+        "peaks_slow": 63,
+        "peaks_normal": 66,
+        "peaks_fast": 66
+      }
+    }
+  }
+]

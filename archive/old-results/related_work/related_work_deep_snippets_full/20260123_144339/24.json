@@ -1,0 +1,22 @@
+{
+  "pdf": "/Users/jerry/Desktop/THThesis/papers/manual/24.pdf",
+  "doi": "10.1016/j.gaitpost.2024.07.046",
+  "year": "2019",
+  "keyword_snippets": [
+    "Research Question / Does the mean absolute error (MAE) in detecting GE vary / significantly between the two detection methods? / (How) Do the GE detection methods impact the computation of",
+    "with the SensorMotion (based on Butterworth filter) [2] and / ScikitDigitalHealth (based on continuous wavelet transform filter) / [3] open-source Python libraries. The MAE was calculated to / measure the IC and FC difference between the two methods. SGP / features were computed considering (a) all GE detections from each",
+    "data distribution. / Results / The average MAE for IC and FC across all trials were 0.0391s and / 0.0691s respectively. When considering all the GEs of each method, / significant differences between both methods were found in all",
+    "0.0691s respectively. When considering all the GEs of each method, / significant differences between both methods were found in all / groups, except for stride regularity and step symmetry in young / controls, and step regularity, symmetry, and stride regularity in both / healthy and faller elderly groups (see Table 1). When comparing",
+    "significant differences between both methods were found in all / groups, except for stride regularity and step symmetry in young / controls, and step regularity, symmetry, and stride regularity in both / healthy and faller elderly groups (see Table 1). When comparing / both libraries for closely matching GE detections, significant results",
+    "Eighteen children with unilateral CP (11 boys; age 10.9±2.2 / years; GMFCS I/II: 16/2) and 18 TD (10 boys; age 11.3±2.7 years) / walked barefoot without assistance at self-selected speed on a flat / and uneven ground (Terrasensa, Hübner GmbH, Germany). Surface / electromyography (EMG) of the semitendinosus, vastus lateralis,",
+    "A representative EMG trial was identified for each subject across all / gait cycles (GC).[3] EMG data were high-pass filtered (Butterworth, / 20Hz, 4.order), rectified, enveloped (low-pass Butterworth, 5Hz, 4. / order) and amplitude-normalised to maximum activation during / GC4. For each subject, the explained variance of one synergy",
+    "order) and amplitude-normalised to maximum activation during / GC4. For each subject, the explained variance of one synergy / (VAF1) was extracted using Non-Negative Matrix factorization.[4– / 6] A linear mixed-effects model with fixed effects for group, ground / condition, interaction of group by ground and side (nested within",
+    "6] A linear mixed-effects model with fixed effects for group, ground / condition, interaction of group by ground and side (nested within / group) and random effects for subject was fitted to VAF1 and / controlled for speed (significance level, p≤0.05): / ESMAC Abstracts 2024 for Gait Posture Gait & Posture 113 (2024) 1–273"
+  ],
+  "number_snippets": [
+    "0.0391s … groups, except for stride regularity and step symmetry in",
+    "0.0691s … contro",
+    "20Hz … (VAF1) was",
+    "5Hz … 6] A"
+  ]
+}

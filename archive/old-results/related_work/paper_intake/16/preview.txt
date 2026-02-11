@@ -1,0 +1,627 @@
+Citation: Havashinezhadian, S.;
+Chiasson-Poirier, L.; Sylvestre, J.;
+Turcot, K. Inertial Sensor Location for
+Ground Reaction Force and Gait
+Event Detection Using Reservoir
+Computing in Gait. Int. J. Environ.
+Res. Public Health2023, 20, 3120.
+https://doi.org/10.3390/
+ijerph20043120
+Academic Editor: Giuseppe Messina
+Received: 30 December 2022
+Revised: 1 February 2023
+Accepted: 2 February 2023
+Published: 10 February 2023
+Copyright: © 2023 by the authors.
+Licensee MDPI, Basel, Switzerland.
+This article is an open access article
+distributed under the terms and
+conditions of the Creative Commons
+Attribution (CC BY) license (https://
+creativecommons.org/licenses/by/
+4.0/).
+International  Journal  of 
+Environmental Research
+and Public Health
+Article
+Inertial Sensor Location for Ground Reaction Force and Gait
+Event Detection Using Reservoir Computing in Gait
+Sara Havashinezhadian 1, *, Laurent Chiasson-Poirier 2, Julien Sylvestre 2
+ and Katia T urcot1
+1 Interdisciplinary Center for Research in Rehabilitation and Social Integration (CIRRIS), Department of
+Kinesiology, Faculty of Medicine, Université Laval, Quebec, QC G1V 0A6, Canada
+2 Department of Mechanical Engineering, Interdisciplinary Institute for Technological Innovation, Université
+de Sherbrooke, Sherbrooke, QC J1K 2R1, Canada
+* Correspondence: sahav2@ulaval.ca; Tel.: +15-(81)-9803894
+Abstract: Inertial measurement units (IMUs) have shown promising outcomes for estimating gait
+event detection (GED) and ground reaction force (GRF). This study aims to determine the best sensor
+location for GED and GRF prediction in gait using data from IMUs for healthy and medial knee
+osteoarthritis (MKOA) individuals. In this study, 27 healthy and 18 MKOA individuals participated.
+Participants walked at different speeds on an instrumented treadmill. Five synchronized IMUs
+(Physilog®, 200 Hz) were placed on the lower limb (top of the shoe, heel, above medial malleolus,
+middle and front of tibia, and on medial of shank close to knee joint). To predict GRF and GED,
+an artiﬁcial neural network known as reservoir computing was trained using combinations of
+acceleration signals retrieved from each IMU. For GRF prediction, the best sensor location was top
+of the shoe for 72.2% and 41.7% of individuals in the healthy and MKOA populations, respectively,
+based on the minimum value of the mean absolute error (MAE). For GED, the minimum MAE value
+for both groups was for middle and front of tibia, then top of the shoe. This study demonstrates that
+top of the shoe is the best sensor location for GED and GRF prediction.
+Keywords: ground reaction force; gait event detection; inertial measurement unit; reservoir comput-
+ing; sensor location
+1. Introduction
+Gait event detection (GED) and ground reaction force (GRF) predictions are essential
+for accurately monitoring gait patterns in individuals with and without musculoskeletal
+diseases (e.g., MKOA) [ 1,2]. These biomechanical metrics not only allow for the com-
+paring the body’s mechanical deviations in MKOA with healthy gait [ 3,4], but may also
+identify the disease severity [ 5–7]. Traditional methods for GED and GRF measurements
+use bulky and expensive in-laboratory settings, including force plates embedded in the
+ground or in instrumented treadmills [ 8]. However, these methods are not only cum-
+bersome and costly, but they also require dedicated space and a controlled environment
+(e.g., a motion analysis laboratory). Such a controlled environment may lead individuals
+to modify the walking strategies they would use in an ecological setting (e.g., gait speed
+variation [9]) [10,11].
+To address this problem, several wearable sensors have been developed as an attractive
+alternative that could be used for direct/indirect measurement of these biomechanical
+metrics or even in the ﬁeld for providing remote intervention (e.g., gait retraining) [ 1,2].
+However, wearable sensors providing direct GRF measurements (e.g., load cells [12,13],
+pressure sensor arrays [14], and pressure insoles [15,16]) proved limited. Load cells are
+highly expensive and not practical. Pressure insoles and sensor arrays need calibration
+before each test and are unreliable. These wearable sensors are worn under the foot and
+thus modify the foot–ground interaction. They may even change the shoes rigidity that will
+modify the walking condition. Thus, inertial measurement unit sensors (IMUs), enabling
+Int. J. Environ. Res. Public Health2023, 20, 3120. https://doi.org/10.3390/ijerph20043120 https://www.mdpi.com/journal/ijerph
+
+Int. J. Environ. Res. Public Health2023, 20, 3120 2 of 25
+the indirect measurement of these biomechanical metrics is a practical and cost-effective
+solution that is studied more and more [17,18].
+For estimating GRF and GED using IMU data only, previous studies used methods
+based on biomechanical modelling (statistical or inverse dynamic approaches) or machine
+learning. Recently, Karatsidis et al. [19] used a set of 17 IMUs to estimate three-dimensional
+GRF and moments in gait using an inverse dynamic approach for eleven healthy individuals.
+Based on IMUs-obtained 3D acceleration signals (Acc), they established the kinematics of
+23 segments; then, using Newton’s equation, the kinematics and the inertial properties of
+each segment, they determined the multidimensional GRFs. This approach was successful
+(the maximum root means square error [RMSE] for the frontal plane was 29.6%), but
+still required complicated musculoskeletal modelling and too many sensors (and their
+calibration) before use. Neugebauer et al. [ 20] suggested a different method based on a
+statistical modelling approach. They placed a biaxial accelerometer on the right hip to
+estimate GRF vertical component peak (pVGRF) in walking and running for thirty-ﬁve
+healthy teenagers. This study resulted in two statistical models: mixed and generalized
+regression, based on the signiﬁcant relationship between the log-transformed pVGRF and
+features such as monitored acceleration, centre of mass, sex, type of locomotion (run),
+etc. The average absolute difference between the actual (measured with force plate) and
+predicted pVGRF for mixed and generalized models was 5.2% (±1.6%) and 9% (±4.2%),
+respectively. However, this study was limited because it could not predict GED and the
+temporal proﬁles of GRF due to the sensor type and its location. In addition, this approach
+was complicated further because it required the manual extraction of the input signal for
+statistical modelling.
+The machine learning algorithms overcame the complexity of biomechanical modelling
+and data acquisition processes. For predicting GRF and GED in gait analysis with IMUs,
+artiﬁcial neural networks (ANNs) have already proved their usefulness because of their
+non-linear modelling and the input signal automatic extraction feature [21,22]. This method
+stemmed from the hypothesis that a relationship exists between the acceleration and the
+GRF/GED. Hence, Leporace et al. [ 23] were among the ﬁrst to use an ANN with an
+IMU on the shank. The seventeen healthy individuals that took part in this study were
+instructed to walk on an instrumented treadmill at a self-selected walking speed. IMU 3D
+acceleration was used to estimate the multidimensional GRF. The error analysis comparing
+the estimated with the measured GRF showed an adequate prediction. However, the model
+did not investigate GED.
+Ngoh et al. [24] suggested another ANN-based approach for GRF vertical component
+(VGRF) estimation via IMU anterior-posterior Acc on top of the shoe for seven healthy
+males running on a treadmill. This study also determined the stance phase via a previously
+established method [25]. The acceleration was then segmented into 100% data points of the
+stance phase. The ANN used the segmented Acc to estimate the VGRF; the results were
+then compared to the VGRF measured by force plates embedded into the treadmill. The
+average root mean square error was less than 0.017 of the participant’s body weight (BW).
+However, these results were limited to a small training sample that did not provide enough
+information to handle the input data variability. Moreover, this method ﬁrst required
+the identiﬁcation of the stance phase of each gait cycle before making a VGRF prediction.
+Resampling the data implied having at least one step delay before making a prediction.
+Therefore, the suggested sensor location and the network used in the Ngoh et al. study [24],
+did not necessarily yield good predictions that would work with a higher validation sample
+size and allow model ﬁtting when variability arose.
+Through an ANN approach, Gue et al. [ 26] investigated the best sensor location in
+walking in order to predict the GRF. The nine healthy young individuals that participated
+in this study were asked to wear instrumented shoes with 3D pressure insoles. The 3D Acc
+of the IMUs placed on C7, L5 and on the forehead helped to ﬁnd the best sensor location.
+The authors found a relatively large difference in performance depending on the sensor
+location when in an uncontrolled outdoor environment. The results showed that L5 was the
+
+Int. J. Environ. Res. Public Health2023, 20, 3120 3 of 25
+best location predicting VGRF with an average prediction error of less than 5.0%. The result
+could be attributed to the L5 location that is more stable and closer to the body’s centre of
+mass (COM). Indeed, a relationship exists between the translational acceleration and the
+GRF following Newton’s Second Law [27,28]. However, in case of aging and pathologies
+such knee osteoarthritis (OA), the upper body stability changes, and thus the results of
+sensor location in this study cannot necessarily be applied to other populations [ 29,30].
+Furthermore, this study was limited to only VGRF sensor locations in healthy young
+individuals. For GED sensor location, a systematic review by Pacini Panebianco et al.,
+2018 [31], showed that sensors placed on the shank and the foot performed better regarding
+accuracy and reliability compared to lower trunk-based ones. However, no study yet exists
+for determining the best sensor location in an integrated task of GED and GRF prediction
+in healthy and MKOA individuals, which is required before an ecological intervention such
+as gait-retraining. Beside the gap in research for sensor location in the integrated task of
+GED and GRF, previous studies used different combinations of Acc for predicting these
+biomechanical metrics (uniaxial, biaxial, triaxial) [20,32,33], while the best Acc combination
+signal input is yet to be investigated.
+To fill these gaps, an efficient and promising ANN must be used that can be quickly
+retrained for different locations and for a new type of temporal data input. Hence,
+Jaeger [ 34], suggested the reservoir computing (RC) recurrent neural network (NN)
+method. RC, as a recurrent NN paradigm, proved to be computationally low-cost and
+easy to be implemented in an IMU for further field out-lab interventions [ 35]. RC is
+specialized in processing temporal signals including accelerations, and is adaptable
+due to its fast and systematic training methodology that adjusts coefficients using a
+linear regression. The hardware implementation of RC can significantly reduce the scale
+factor and the energy needed to run such algorithms. In particular, a smart reservoir
+computing implemented in Micro Electro-Mechanical Systems (RC-MEMS) enables
+non-linear detection with an acceleration input [36].
+The numerical implementation of RC called the echo states network (ESN), is one
+of the most important and used RC methods [ 34,37,38]. ESN [ 37], and has proved to be
+promising in biomechanics applications including gesture recognition [39], muscle drive-in
+actuation [40], exoskeleton control [41] and GED [42]. ESN previously demonstrated that
+sensors on the lower limb are excellent for GED prediction (MAE not more than 10 ms) [42].
+However, the best sensor location for the prediction of integrated GED and GRF tasks using
+the same light reservoir computing algorithm as presented in [42], remains unaddressed.
+The novelty of this study is that it demonstrates the best sensor location for an integrated
+task of GED and multi-dimensional GRF prediction in able-bodied and MKOA individuals
+for the ﬁrst time and via an ESN approach. For this aim, multiple training and testing
+datasets from different sensor locations on foot and shank were used to determine the best
+sensor location and nature of input signal associated with it.
+2. Material and Methods
+2.1. Participants
+Twenty-seven able-bodied adults and eighteen MKOA individuals volunteered to
+participate in this study at the Center for Interdisciplinary Research in Rehabilitation and
+Social Integration (Cirris, Québec, QC, Canada). The participants’ demographic information
+appears in Table 1.
+
+Int. J. Environ. Res. Public Health2023, 20, 3120 4 of 25
+Table 1. Participants’ demographic information.
+Characteristics Healthy ( n = 27) MKOA ( n = 18)
+Age (y) 36.66 ±4.24 65.63 ±7.32
+Gait velocity (m/s) 1.28 ±0.13 0.75 ±0.23
+Height (m) 1.72 ±0.08 1.65 ±0.12
+Mass (kg) 73.11 ±16.45 80.51 ±15.27
+2.2. Inclusion–Exclusion Criteria
+The healthy individuals were eligible if they were over 30 years old, had no knee pain
+or injury, no history of orthopedic surgery or diabetes, and no additional neurological disor-
+ders that impaired function. The patients were included if they presented medial knee OA
+conﬁrmed with both clinical [43] and radiographic evidence on the Kellgren & Lawrence
+(KL) scale [ 44]. The MKOA individuals were excluded if they used a walking aid for
+short distances (cane, walker), had a recent history of lower limb surgery affecting their
+walking, a ligament rupture or cardiovascular and musculoskeletal disorders that limited
+their walking (e.g., back pain).
+The ethical committee approved the study (#2021–2269) and all participants signed
+the informed consent form before participating.
+2.3. Tasks and Procedures
+To assess lower limb dominance, the healthy participants kicked a ball [45]. For the
+unilateral MKOA individuals, the targeted limb was the one with the affected knee and
+for bilateral MKOA individuals, it was the most painful side. Five IMUs (Physilog®4 and
+5, Lausanne, Switzerland, 200 Hz) were placed on: (1) the top of the shoe (TS); (2) the
+heel (H); (3) above the medial malleolus (MM); (4) the middle and front of the tibia (MFT);
+and (5) the medial of the shank close to the knee joint (MK) (Figure 1). Participants self-
+selected their walking speed (SS) during a ﬁve-minute trial on the instrumented treadmill
+(Bertec, Columbus, OH, USA, 1000 Hz). Based on a previously established cross-correlation
+approach, the measured signals (IMUs and GRF) were synchronized in pre-processing [46].
+The walking at three speeds was recorded: SS, 20% faster and slower than SS.
+Int. J. Environ. Res. Public Health 2023, 20, x FOR PEER REVIEW 4 of 25 
+ 
+ 
+Table 1. Participants’ demographic information. 
+Characteristics Healthy ( n = 27) MKOA ( n = 18) 
+Age (y) 36.66 ± 4.24 65.63 ± 7.32 
+Gait velocity (m/s) 1.28 ± 0.13 0.75 ± 0.23 
+Height (m) 1.72 ± 0.08 1.65 ± 0.12 
+Mass (kg) 73.11 ± 16.45 80.51 ± 15.27 
+2.2. Inclusion–Exclusion Criteria 
+The healthy individuals were eligible if they were over 30 years old, had no knee pain 
+or injury, no history of orth opedic surgery or diabetes, an d no additional neurological 
+disorders that impaired function. The patients  were included if they presented medial 
+knee OA confirmed with both clinical [43] and radiographic evidence on the Kellgren & 
+Lawrence (KL) scale [44]. The MKOA individu als were excluded if they used a walking 
+aid for short distances (cane, walker), had a recent history of lower limb surgery affecting 
+their walking, a ligament rupture or cardiovascular and musculoskeletal disorders that 
+limited their walking (e.g., back pain). 
+The ethical committee approved the study (#2021–2269) and all participants signed 
+the informed consent form before participating. 
+2.3. Tasks and Procedures 
+To assess lower limb dominance, the healthy participants kicked a ball [45]. For the 
+unilateral MKOA individuals, the targeted li mb was the one with the affected knee and 
+for bilateral MKOA individuals, it was the most painful side. Five IMUs (Physilog®4 and 
+5, Lausanne, Switzerland, 200 Hz) were placed on: (1) the top of the shoe (TS); (2) the heel 
+(H); (3) above the medial malleolus (MM); (4) the middle and front of the tibia (MFT); and 
+(5) the medial of the shank close to the knee joint (MK) (Figure 1). Participants self-selected 
+their walking speed (SS) during a five-minute trial on the instrumented treadmill (Bertec, 
+Columbus, OH, USA, 1000 Hz). Based on a previously established cross-correlation ap-
+proach, the measured signals (IMUs and GRF) were synchronized in pre-processing [46]. 
+The walking at three speeds was recorded: SS, 20% faster and slower than SS. 
+ 
+Figure 1. IMUs location and orientation. 
+2.4. Echo State Network (ESN) Formulation 
+2.4.1. Experimental Data Used in the Network 
+The inputs were considered as IMU Acc in AP, ML and V directions, and aimed at 
+predicting the GRF and GED. The GRF and IMU signals were recorded independently. 
+As for the predicted signal, the GRF signal used was in a vertical direction on the ground 
+(V), tangential to the ground and perpendicular to the speed of the movement of the 
+walker (ML), then tangential to the ground and parallel to the direction of the walker’s 
+speed (AP), as shown in Figure 2. Figure 3 shows the GRF curves for healthy and MKOA 
+Figure 1. IMUs location and orientation.
+2.4. Echo State Network (ESN) Formulation
+2.4.1. Experimental Data Used in the Network
+The inputs were considered as IMU Acc in AP , ML and V directions, and aimed at
+predicting the GRF and GED. The GRF and IMU signals were recorded independently. As
+
+Int. J. Environ. Res. Public Health2023, 20, 3120 5 of 25
+for the predicted signal, the GRF signal used was in a vertical direction on the ground (V),
+tangential to the ground and perpendicular to the speed of the movement of the walker
+(ML), then tangential to the ground and parallel to the direction of the walker’s speed (AP),
+as shown in Figure 2. Figure 3 shows the GRF curves for healthy and MKOA individuals.
+The zones divided further to calculate the prediction error were the loading response phase,
+crucial for clinical analysis [47], between 0 and 18% of the gait cycle, and the pre-swing
+phase, between about 50 and 60% of the walk cycle.
+Int. J. Environ. Res. Public Health 2023, 20, x FOR PEER REVIEW 5 of 25 
+ 
+ 
+individuals. The zones divided further to calculate the prediction error were the loading 
+response phase, crucial for clinical analysis [47], between 0 and 18% of the gait cycle, and 
+the pre-swing phase, between about 50 and 60% of the walk cycle. 
+ 
+Figure 2. Ground reaction force orientation (Bertec, 1000 Hz). 
+ 
+ 
+(a) 
+ 
+ 
+(b) 
+Figure 3. Ground reaction force of (a) healthy and (b) MKOA individuals. 
+The RC was trained individually on each of the five locations with one of the five 
+combinations of acceleration axes. Table 2 presents the definition of the input vector u(t) 
+for each combination (the first element of each vector, 1, is the bias value). With these five 
+locations (Figure 1) and seven axes (Table 2), the task in predicting GRF is to evaluate the 
+35 different vector configurations of the input data. 
+  
+Figure 2. Ground reaction force orientation (Bertec, 1000 Hz).
+Int. J. Environ. Res. Public Health 2023, 20, x FOR PEER REVIEW 5 of 25 
+ 
+ 
+individuals. The zones divided further to calculate the prediction error were the loading 
+response phase, crucial for clinical analysis [47], between 0 and 18% of the gait cycle, and 
+the pre-swing phase, between about 50 and 60% of the walk cycle. 
+ 
+Figure 2. Ground reaction force orientation (Bertec, 1000 Hz). 
+ 
+ 
+(a) 
+ 
+ 
+(b) 
+Figure 3. Ground reaction force of (a) healthy and (b) MKOA individuals. 
+The RC was trained individually on each of the five locations with one of the five 
+combinations of acceleration axes. Table 2 presents the definition of the input vector u(t) 
+for each combination (the first element of each vector, 1, is the bias value). With these five 
+locations (Figure 1) and seven axes (Table 2), the task in predicting GRF is to evaluate the 
+35 different vector configurations of the input data. 
+  
+Figure 3. Ground reaction force of (a) healthy and (b) MKOA individuals.
+
+Int. J. Environ. Res. Public Health2023, 20, 3120 6 of 25
+The RC was trained individually on each of the ﬁve locations with one of the ﬁve
+combinations of acceleration axes. Table 2 presents the deﬁnition of the input vector u(t)
+for each combination (the ﬁrst element of each vector, 1, is the bias value). With these ﬁve
+locations (Figure 1) and seven axes (Table 2), the task in predicting GRF is to evaluate the
+35 different vector conﬁgurations of the input data.
+Table 2. Deﬁning u(t) axes of the input vector.
+Axes AP ML V AP-ML ML-V AP-V AP-ML-V
+u(ti)
+[ 1
+aAP (ti)
+] [ 1
+aML (ti)
+] [ 1
+aV (ti)
+] 
+
+1
+aAP (ti)
+aML (ti)
+
+
+
+
+1
+aML (ti)
+aV (ti)
+
+
+
+
+1
+aAP (ti)
+aV (ti)
+
+
+
+
+1
+aAP (ti)
+aML (ti)
+aV (ti)
+
+
+2.4.2. The Goal Data
+The goal data introduced as yt
+p(ti) was a column vector of three GRF elements (R(ti)).
+The signal was then normalized by the participant’s weight Wp(N) (Equation (1)).
+for LE, y t
+p(ti) = 1
+Wp
+
+
+RAP(ti)
+RML(ti)
+RV(ti)
+
+ (1)
+For the GED, the yt
+p(ti) was a column vector of ﬁve binary elements.
+for GED, y t
+p(ti) =
+
+
+HSevent(ti)
+HPevent(ti)
+FFevent(ti)
+TPevent(ti)
+TOevent(ti)
+
+
+(2)
+where each element represents a binary indicator for the presence or absence of the fol-
+lowing gait events: the heel strike (HS), the heel push (HP), the foot ﬂat (FF), the toe push,
+(TP) and the toe off (TO) on the foot. For example, the index of HS_event was one for
+the time step representing the heel strike. Only one non-zero element was deﬁned for
+each dimension of yt
+p(ti) per gait cycle. The gait events were deﬁned using the measured
+experimentally and post-processed VGRF to identify the ﬁve gait events (Figure 4) in the
+stance phase as follows:
+• HS: the rising edge of the VGRF.
+• HP: the ﬁrst maximal peak obtained after the HS.
+• FF: the minimal peak obtained after the HP . For some walking patterns, especially for
+slow, as well as for MKOA participants, no minimal peaks in the middle of the stance
+phase were found. The FF was then deﬁned by the middle point between HP and TP .
+• TP: the last maximal peaks of the VGRF.
+• TO: the falling edge of the VGRF.
+The GED was performed using the peaks detected in the reservoir prediction output
+by a peak ﬁnder algorithm. The algorithm threshold of 1.06 s for healthy and 1.09 s for
+MKOA individuals was based on 0.7 times the patients’ mean gait cycle duration in the
+training sets. Each non-zero target index was compared to the closest peaks identiﬁed
+in the ESN prediction. The mean absolute error (MAE) for all events was independently
+computed by event and record.
+
+Int. J. Environ. Res. Public Health2023, 20, 3120 7 of 25
+Int. J. Environ. Res. Public Health 2023, 20, x FOR PEER REVIEW 6 of 25 
+ 
+ 
+Table 2. Defining u(t) axes of the input vector. 
+Axes AP  ML V AP-ML ML-V AP-V AP-ML-V 
+𝑢(𝑡௜) ൤ 1
+𝑎஺௉(𝑡௜)൨ ൤ 1
+𝑎ெ௅(𝑡௜)൨ ൤ 1
+𝑎௏(𝑡௜)൨ ൥
+1
+𝑎஺௉(𝑡௜)
+𝑎ெ௅(𝑡௜)
+൩ ൥
+1
+𝑎ெ௅(𝑡௜)
+𝑎௏(𝑡௜)
+൩ ൥
+1
+𝑎஺௉(𝑡௜)
+𝑎௏(𝑡௜)
+൩ ൦
+1
+𝑎஺௉(𝑡௜)
+𝑎ெ௅(𝑡௜)
+𝑎௏(𝑡௜)
+൪ 
+2.4.2. The Goal Data 
+The goal data introduced as y୮
+୲ (t୧) was a column vector of three GRF elements 
+(R(t୧)). The signal was then normalized by the participant’s weight W୮(N) (Equation (1)). 
+for LE, y୮
+୲ (t୧) =
+ଵ
+୛౦
+቎
+R୅୔(t୧)
+R୑୐(t୧)
+R୚(t୧)
+቏  (1) 
+For the GED, the y୮
+୲ (t୧) was a column vector of  five binary elements. 
+for GED,   y୮
+୲ (t୧) =
+⎣
+⎢
+⎢
+⎢
+⎡HSୣ୴ୣ୬୲(t୧)
+HPୣ୴ୣ୬୲(t୧)
+FFୣ୴ୣ୬୲(t୧)
+TPୣ୴ୣ୬୲(t୧)
+TOୣ୴ୣ୬୲(t୧)⎦
+⎥
+⎥
+⎥
+⎤
+  (2) 
+where each element represents a binary indicator for the presence or absence of the fol-
+lowing gait events: the heel strike (HS), the heel push (HP), the foot flat (FF), the toe push, 
+(TP) and the toe off (TO) on the foot. For example, the index of HS_event was one for the 
+time step representing the heel strike. Only  one non-zero element was defined for each 
+dimension of y୮
+୲ (t୧) per gait cycle. The gait events were defined using the measured ex-
+perimentally and post-processed VGRF to identify the five gait events (Figure 4) in the 
+stance phase as follows: 
+• HS: the rising edge of the VGRF. 
+• HP: the first maximal peak obtained after the HS. 
+• FF: the minimal peak obtained after the HP . For some walking patterns, especially 
+for slow, as well as for MKOA participants, no minimal peaks in the middle of the 
+stance phase were found. The FF was then defined by the middle point between HP 
+and TP. 
+• TP: the last maximal peaks of the VGRF. 
+• TO: the falling edge of the VGRF. 
+ 
+Figure 4. Gait events investigated in the stance phase. 
+The GED was performed using the peaks detected in the reservoir prediction output 
+by a peak finder algorithm. The algorithm threshold of 1.06 s for healthy and 1.09 s for 
+MKOA individuals was based on 0.7 times the patients' mean gait cycle duration in the 
+training sets. Each non-zero target index was compared to the closest peaks identified in 
+the ESN prediction. The mean absolute erro r (MAE) for all events was independently 
+computed by event and record. 
+Figure 4. Gait events investigated in the stance phase.
+2.4.3. ESN Formulation for Finding the Goal Data
+The ESN is a numerical implementation of the RC concept formalized by Jaeger [34].
+Similar to other ANNs, ESN allows for the performing of a non-linear transformation
+between time-series Acc inputs u(t) to the goal prediction signal y(t) with an architecture
+schematized in Figure 5.
+Int. J. Environ. Res. Public Health 2023, 20, x FOR PEER REVIEW 7 of 25 
+ 
+ 
+2.4.3. ESN Formulation for Finding the Goal Data 
+The ESN is a numerical implementation of the RC concept formalized by Jaeger [34]. 
+Similar to other ANNs, ESN allows for the performing of a non-linear transformation be-
+tween time-series Acc inputs u(t) to the goal prediction signal y(t) with an architecture 
+schematized in Figure 5. 
+ 
+Figure 5. Architecture of the ESN (the cross symbol represents matrix multiplication). 
+The input weight matrix Win (N × Nin) connects the input signal u(t) (Nin × 1) to the N 
+neurons of a reservoir (which allows the linear combination of states to form a prediction 
+signal y(t) (N out × 1) (where Nout is the number of prediction signals). The function f୧ 
+represents the activation function (tanh) of the reservoir ind node. In the case of a recur-
+sive tank, a feedback weight matrix W (N × N)  connects the reservoir nodes with its past 
+output states. The parameter is a weighting factor between the present state and the past 
+state, which allows for the controlling of the forgetting rate of the past states u(t) to adjust 
+the reservoir response dynamics. The iterative calculation of the ESN is: 
+x෤(t) =t a n h  ( Winu(t) +W x ( t−τ ) )  (3) 
+x(t) =α x෤(t) +( α−1 ) x ( t−τ )  (4) 
+y(t) =W ୭୳୲x(t)  (5) 
+where y(t)  represents a delay of 1 index in the past x states. 
+Matrix Win, W and the parameter α, were selected according to the ESN hyperpa-
+rameters (HP) model according to the first optimization study published in [42]. HP were 
+selected to optimize computing capability according to the CHARC metrics. The regular-
+ization parameter has been chosen similar to the one presented in [42] to minimize giving 
+the best NRMSE in a validation dataset. The hyperparameters for reservoir computing are 
+presented in Table 3, and they were established via the approach represented in [37], ex-
+plaining how to build matrices Win and W based on these hyperparameters. 
+Table 3. Echo State Network Hyperparameters. 
+Hyperparameters Symbol Value 
+Number of nodes N 100 
+Leaking rate α 0.1053 
+W spectral radius ρ 0.7471 
+W sparsity ρ 0.21 
+Regularization parameter γ 1 × 10 −6 
+  
+Figure 5. Architecture of the ESN (the cross symbol represents matrix multiplication).
+The input weight matrix Win (N ×Nin) connects the input signal u(t) (Nin ×1) to the
+N neurons of a reservoir (which allows the linear combination of states to form a prediction
+signal y(t) (Nout ×1) (where Nout is the number of prediction signals). The function fi
+represents the activation function (tanh) of the reservoir ind node. In the case of a recursive
+tank, a feedback weight matrix W (N×N) connects the reservoir nodes with its past output
+states. The parameter is a weighting factor between the present state and the past state,
+which allows for the controlling of the forgetting rate of the past states u(t) to adjust the
+reservoir response dynamics. The iterative calculation of the ESN is:
+˜x(t) = tan h(Winu(t) + Wx(t −τ)) (3)
+x(t) = α˜x(t) + (α −1)x(t −τ) (4)
+y(t) = Woutx(t) (5)
+where y(t) represents a delay of 1 index in the past x states.
+Matrix Win, W and the parameter α, were selected according to the ESN hyperpa-
+rameters (HP) model according to the ﬁrst optimization study published in [42]. HP were
+selected to optimize computing capability according to the CHARC metrics. The regular-
+ization parameter has been chosen similar to the one presented in [42] to minimize giving
+the best NRMSE in a validation dataset. The hyperparameters for reservoir computing
+are presented in Table 3, and they were established via the approach represented in [37],
+explaining how to build matrices Win and W based on these hyperparameters.
+
+Int. J. Environ. Res. Public Health2023, 20, 3120 8 of 25
+Table 3. Echo State Network Hyperparameters.
+Hyperparameters Symbol Value
+Number of nodes N 100
+Leaking rate α 0.1053
+W spectral radius ρ 0.7471
+W sparsity ρ 0.21
+Regularization parameter γ 1 ×10−6
+2.5. Different Training Methods
+This section presents the different training methods used in ESN: the standard and
+kernel methods.
+2.5.1. Standard Training Method
+A unique Wout output weight matrix was established correlating with the exit value
+from the tank to the GRF and GED for all patients. We uniformly applied the RR method to
+all data (healthy and MKOA individuals). The database contained 135 series of continuous
+data (N_{TS} = 135) as the walking data collection of all participants. The training used
+the ﬁrst 70% of each record trial duration. Therefore, the input data was deﬁned based on
+Equation (6).
+u :
+{
+Up =
+[
+up(t1), up(t2), . . . , up(ti), . . . , up
+(
+tTp
+)]⏐⏐⏐∀1 < p < NTS
+}
+(6)
+The number of training time steps in a data series p was established as Tp, where p
+represents the recording index. The ESN calculation was based on the data series in U,
+yielding output states of set X of data series Xp, where each matrix Xp cumulated the RC
+output state vectors from all the training data series time step indices ti:
+X :
+{
+Xp =
+[
+xp(t1), xp(t2), . . . , xp(ti), . . . , xp
+(
+tTp
+)]⏐⏐⏐∀1 < p < NTS
+}
+(7)
+Next, a set Y of NTS was calculated for the goal data time series of both GED and GRF
+as follows:
+Y :
+{
+Yt
+p =
+[
+yp(t1), yp(t2), . . . , yp(ti), . . . , yp
+(
+tTp
+)]⏐⏐⏐∀1 < p < NTS
+}
+(8)
+where Yt
+p is the matrix cumulating the goal data vectors on all the signal indices time step.
+The RR method was used to establish the error minimum between states X and goal values
+Yt, as Equation (9):
+Wout = YtXt
+(
+XXT + γI
+)−1
+(9)
+where γ is the regularization parameter to avoid overﬁtting, and I is an identity matrix of
+size N ×N. The XXT in Equation (10) was determined based on the sum of the matrices of
+the pre-multiplied output states. For each goal data, XXT individually was introduced.
+XXT =
+NTS
+∑
+p=1
+XpXT
+p (10)
+Next, the YtXT matrix was deﬁned based on the sum of the pre-multiplied matrices of
+Xp and Yp on the data series of goal data as shown in Equation (11).
+YtXT =
+NTS
+∑
+p=1
+Yt
+p XT
+p (11)

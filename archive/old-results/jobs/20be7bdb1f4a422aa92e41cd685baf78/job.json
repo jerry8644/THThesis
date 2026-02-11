@@ -1,0 +1,17 @@
+{
+  "job_id": "20be7bdb1f4a422aa92e41cd685baf78",
+  "intent": "Deep-dive Phase 2-B sensitivity vs parameter-tuning critique. Analyze whether results imply true instability or conditional validity, and draft a rigorous narrative separating method-sensitivity from mere tuning. Provide recommended stance (A: unstable, B: conditional) with evidence from existing Phase 2-B outputs.",
+  "job_type": "mixed",
+  "status": "decision_payload_complete",
+  "created_at": "2026-01-21T21:44:57",
+  "finished_at": "2026-01-21T21:47:02",
+  "timestamps": {
+    "job_created": "2026-01-21T21:44:57",
+    "cli_running": "2026-01-21T21:44:57",
+    "artifacts_ready": "2026-01-21T21:44:57",
+    "decision_payload_complete": "2026-01-21T21:47:02"
+  },
+  "workspace": "/Users/jerry/Desktop/THThesis/results/jobs/20be7bdb1f4a422aa92e41cd685baf78",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/jobs/20be7bdb1f4a422aa92e41cd685baf78/manifest.json",
+  "source": "inbox"
+}

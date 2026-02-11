@@ -1,0 +1,80 @@
+diff --git a/Thesis/20_Research_Phase/Phase2A-Experiment-Protocol.md b/Thesis/20_Research_Phase/Phase2A-Experiment-Protocol.md
+index d79ae095063a68e242cc5cc9ac80d6983c867b44..212e933a8158d0bd34dde79ddcb4c901711bc4d9 100644
+--- a/Thesis/20_Research_Phase/Phase2A-Experiment-Protocol.md
++++ b/Thesis/20_Research_Phase/Phase2A-Experiment-Protocol.md
+@@ -48,37 +48,75 @@ If a single-axis summary is needed for narrative simplicity:
+ 
+ ### Control 4: Representation-only manipulation
+ - The only experimental manipulation is the representation (magnitude vs single-axis).
+ - All other pipeline steps are identical to Phase 1.
+ 
+ ## Evaluation Criteria (Label-Free)
+ 1. **Temporal regularity**
+    - Compute inter-peak intervals (Δt) using the fixed minimal peak proxy.
+    - Compare variability (e.g., CV or IQR/median) between single-axis and magnitude.
+ 2. **Within-record consistency**
+    - Compare Δt distributions or autocorrelation summaries across equal-length segments.
+    - Single-axis should exhibit lower inter-segment divergence than magnitude.
+ 3. **Cross-speed consistency**
+    - Compare variability between slow/normal/fast relative to within-speed variability.
+    - Single-axis should show reduced between-speed dispersion relative to magnitude.
+ 
+ ## Success vs Failure Conditions
+ **Success** requires consistent, parameter-insensitive improvement of at least one axis across all three criteria and all walking conditions.
+ 
+ **Failure (kill) conditions:**
+ - No axis improves over magnitude across all criteria.
+ - Improvements occur only in a single speed condition.
+ - Improvement depends on parameter tuning or selective segmentation.
+ - Axis selection is unstable across sessions/conditions.
+ 
++## Phase 2-A experiments, process, and working analysis (narrative)
++### What was run and why
++Phase 2-A was executed as a direct representation swap on the same full-walk recordings used in Phase 1 (slow/normal/fast, including turning), in order to test the single minimal assumption that *directional information* (signed single-axis acceleration) could stabilize the unlabeled event proxy structure compared to the magnitude baseline. The core run used the minimal peak proxy and segmentation shared with Phase 1, with a fixed minimum inter-peak separation and fixed segment length. We intentionally held the event-finding and segmentation parameters constant across representations to isolate the representation-only effect.
++
++**Primary run configuration (axis stability sweep):**
++- Datasets: 9 total (3 speeds × 3 recordings each).
++- Representations: magnitude baseline + axis:x, axis:y, axis:z.
++- Event proxy: signed local extrema on each axis, both polarities.
++- Controls: fixed min separation **0.15 s**, fixed segment length **10 s**, identical histogram bins (0–3 s, 50 bins).  
++
++This run explicitly tests whether any single-axis representation improves temporal regularity (M1 metrics), within-record consistency (M2 metrics), and cross-speed consistency relative to magnitude *without* tuning or event redefinition.
++
++### Key numeric outcomes (axis stability run)
++**Aggregate mean metrics across all datasets:**
++- **Axis X** shows the strongest overall improvement vs magnitude:  
++  - M1 CV mean **0.389** vs magnitude **0.530**  
++  - M1 IQR/median mean **0.594** vs **0.894**  
++  - M2 within-record L1 mean **0.173** vs **0.204**  
++  - Cross-speed dispersion (M1 CV std) **0.0296** vs **0.0599**  
++- **Axis Y** is mixed: temporal regularity is slightly better than magnitude (M1 CV mean **0.514** vs **0.530**), but within-record consistency is worse (M2 L1 **0.243** vs **0.204**).  
++- **Axis Z** is also mixed: temporal regularity improves over magnitude (M1 CV **0.484** vs **0.530**), but within-record consistency degrades (M2 L1 **0.228** vs **0.204**).  
++
++The net is that **directional information on a single axis can stabilize temporal spacing and within-record agreement**, but the effect is *axis dependent* and not uniform across Y and Z.
++
++### Completeness sweep context (parameter robustness check)
++The Phase 2-A multimetric sweep (varying min separation and segment length while keeping the same representation-only manipulations) confirms that improvements are not universally robust across axes. Axis Y shows the most consistent reductions in M1 CV in several settings, but M2 within-record metrics can still worsen relative to magnitude. Axis X provides the strongest combined improvements in the fixed 0.15 s / 10 s configuration, but its advantage diminishes or reverses under some alternative segment lengths. The result reinforces that **directional information is *necessary but not sufficient***: it helps in some axis orientations, yet does not produce a universally stable proxy without additional constraints.
++
++### Biomechanical interpretation from bandpass alignment and template failures
++Phase 1 results provide key biomechanical context for why a directional (axis-based) representation can help even without a single dominant gait frequency or recurring templates:
++
++1. **Bandpass alignment without a single dominant peak:** The Phase 1 frequency analysis showed energy concentrated in plausible gait bands (0.5–3 Hz) but *no single dominant spectral peak* even after band-pass filtering. This implies cadence energy is present but distributed across harmonics and variable stride-to-stride. A signed axis can better preserve phase relationships of forward/backward or vertical oscillations, so even when frequency content is broad, the directional signal can align peak timing more consistently than magnitude (which mixes axes and collapses sign).
++
++2. **Template absence suggests phase variability, not lack of signal:** The local shape recurrence analysis found no distinct repeating templates at window scales from 0.1–1.0 s. This indicates that waveform shape is not sufficiently stable for template matching in magnitude space. However, *timing* information can still be more stable than *shape* when sign and axis are preserved. Directional acceleration retains the alternating positive/negative impulses (e.g., forward braking/propulsion or vertical loading/unloading) that define step timing without requiring full waveform template consistency.
++
++3. **Axis dependence is biomechanically plausible:** Trunk-mounted acceleration naturally mixes vertical, mediolateral, and anterior-posterior dynamics; magnitude collapses these and can introduce cancellations or additive peaks that shift timing. An axis more aligned to the principal gait direction (e.g., anterior–posterior or vertical depending on device orientation) can preserve a consistent phase marker (e.g., braking peak), whereas a less aligned axis can be dominated by turns or side-to-side sway, eroding stability. The observed axis X advantage is consistent with this directional alignment hypothesis.
++
++Collectively, the evidence supports a *biomechanical reading* that directional axes can stabilize timing in the absence of strong template recurrence or single-frequency dominance, but that stability depends on axis alignment to primary gait dynamics rather than on universal properties of the signal.
++
+ ## Latest completeness run summary (axis sweep)
+ Using `results/phase2A_axis_multimetric_sweep/phase2A_multimetric_summary.json`:
+ - **Average deltas vs magnitude (axis − magnitude across sep/segment settings):**
+   - Axis X: Δm1_cv **+0.008**, Δm1_iqr/median **-0.073**, Δm2_within_record_l1 **+0.0168**.
+   - Axis Y: Δm1_cv **-0.026**, Δm1_iqr/median **-0.039**, Δm2_within_record_l1 **+0.0046**.
+   - Axis Z: Δm1_cv **+0.020**, Δm1_iqr/median **+0.018**, Δm2_within_record_l1 **+0.0051**.
+ - **Interpretation:** Axis Y improves temporal regularity (m1_cv, m1_iqr/median) on average but slightly worsens within-record consistency (m2). Axis X improves m1_iqr/median but degrades m1_cv and m2. Axis Z is neutral-to-worse on most metrics. No single axis currently improves all core criteria simultaneously, so Phase 2-A remains **inconclusive** pending stricter selection criteria or additional runs.
+ 
+ ## Outputs
+ - A structured comparison table/summary across axes and magnitude for each criterion.
+ - Plots for Δt distributions and consistency metrics with identical formatting across representations.
+ - A brief decision statement: **Go** (directional information justified) or **Kill** (insufficient evidence).

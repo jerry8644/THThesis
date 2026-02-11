@@ -1,0 +1,12 @@
+{
+  "job_id": "0fed1c70354640e089530ba84f8d4034",
+  "subtask": "risk_analysis",
+  "status": "success",
+  "content": {
+    "summary": "codex cloud task complete",
+    "details": "task_url: https://chatgpt.com/codex/tasks/task_e_696e3628c288833188ec6d3adf229481",
+    "artifacts": [
+      "https://chatgpt.com/codex/tasks/task_e_696e3628c288833188ec6d3adf229481"
+    ]
+  }
+}

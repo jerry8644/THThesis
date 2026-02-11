@@ -1,0 +1,64 @@
+diff --git a/Thesis/20_Research_Phase/Phase2-A-Protocol.md b/Thesis/20_Research_Phase/Phase2-A-Protocol.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d6ff135ee68ae939e124edeba131d9f6ca3a798e
+--- /dev/null
++++ b/Thesis/20_Research_Phase/Phase2-A-Protocol.md
+@@ -0,0 +1,58 @@
++# Phase 2-A Experiment Protocol: Directional vs Magnitude Representations
++
++## Purpose
++Phase 2-A evaluates a single minimal assumption: preserving directional information by using single-axis acceleration instead of magnitude. The experiment asks whether directional representations stabilize candidate structure relative to magnitude, while keeping all Phase 1 constraints intact (no event definitions, no ground truth alignment, label-free stability metrics only).
++
++## Core Assumptions (Aligned with Phase 1)
++- No ground truth labels, alignment, or accuracy metrics.
++- No predefined gait event definitions.
++- No task-specific parameter tuning beyond a fixed, minimal peak definition shared across conditions.
++- No segmentation by external heuristics (e.g., no turn removal).
++- Evaluation uses only label-free stability metrics (temporal regularity, within-record consistency, cross-speed consistency).
++
++## Data Scope
++- Use the same walking recordings used in Phase 1 (slow/normal/fast), including turning.
++- Apply identical preprocessing as Phase 1 (no band limitation, no steady-segment filtering).
++
++## Representations (Single-Axis vs Magnitude)
++### Magnitude Baseline
++- Compute acceleration magnitude: `mag = sqrt(ax^2 + ay^2 + az^2)`.
++- Use the same fixed peak detection rule as in Phase 1 (same thresholds/parameters for all conditions).
++
++### Single-Axis Directional Representations
++- Evaluate each raw axis independently: `ax`, `ay`, `az`.
++- Do not reorient axes or rotate frames; preserve native sensor axes to avoid adding assumptions.
++- Apply the identical peak detection rule used for magnitude, without per-axis tuning.
++
++## Axis Selection Policy
++- **Primary policy: no axis selection at the experiment stage.** Treat each axis as a separate candidate representation.
++- Report results for **all three axes** and compare each to magnitude.
++- If one axis is consistently better across all evaluation criteria and speeds, it is marked as a *candidate* for Phase 2-B assumptions, but not adopted yet.
++- If no axis shows consistent improvement, conclude directional information alone is insufficient.
++
++## Controls (to isolate the effect of representation)
++- **Peak definition control:** a single, fixed peak detection rule is used across magnitude and all axes.
++- **Parameter control:** no axis-specific thresholds, filters, or smoothing.
++- **Preprocessing control:** identical preprocessing pipeline as Phase 1 for all representations.
++- **Data control:** use the same recordings and segments for magnitude and axes (no axis-specific exclusions).
++
++## Evaluation Criteria (Label-Free)
++1. **Temporal regularity**
++   - Compute inter-peak intervals (Δt) and variability (e.g., CV or IQR/median).
++   - A single-axis representation is better if Δt variability is consistently lower than magnitude.
++2. **Within-record consistency**
++   - Split each recording into equal windows.
++   - Compare structural summaries (Δt distribution or autocorrelation) across windows.
++   - Lower inter-window divergence indicates higher consistency.
++3. **Cross-speed consistency**
++   - Compare variability metrics across slow/normal/fast.
++   - A single-axis representation is better if between-speed variability is lower relative to within-speed variability.
++
++## Decision Rules
++- **Success:** at least one axis shows consistent improvement vs magnitude across all three criteria and all speeds, without parameter tuning.
++- **Failure:** no axis shows consistent improvement; improvements are speed-specific, or require tuning.
++
++## Outputs
++- Per-representation summary tables: Δt variability, within-record divergence, cross-speed variability.
++- Plots mirroring Phase 1 diagnostics (Δt distributions, autocorrelation summaries) for magnitude and each axis.
++- A short decision memo noting whether directional information is justified as a minimal assumption for Phase 2.

@@ -1,0 +1,28 @@
+{
+  "job_id": "0da29d5ecdb64b47bab09c2bf37a2116",
+  "intent": "整理/重構任務（先做方案，不要大搬家）：Jerry 反映 thesis folder/notes 太亂，想要重新設計架構、精簡、讓他能快速找到筆記。\n\n請你：\n1) 先盤點 repo 目前的文件/資料夾結構，找出：重複區、過深路徑、命名不一致、臨時檔、可歸檔 items（例如舊 reports、logs、results jobs）。\n2) 提出一個『新的資訊架構』(IA)：\n   - 頂層資料夾設計（<=8 個主要入口）\n   - 命名規範（日期、phase、route、artifact）\n   - 哪些東西應該進 archive/，哪些保持 active/\n   - 需要的 index 檔（例如 Home.md / Dashboard.md / Directory-Structure.md）\n3) 產出一份 migration plan（分 3 階段）：\n   - Phase A: 只新增索引/捷徑/README（0 風險、立即可用）\n   - Phase B: 歸檔結果與 log（低風險）\n   - Phase C: 重大重命名/搬移（高風險，需要特別小心）\n4) 把方案寫成一個檔案放在 results/ 下（例如 results/folder_reorg_plan_YYYYMMDD.md），並在 results/Thesis Kanban.md 加一張卡連到它。\n\n限制：本次不要做大量搬移與刪除；先交出方案與 index 草案。",
+  "job_type": "code_change",
+  "created_at": "2026-01-31T15:54:41",
+  "finished_at": "2026-01-31T15:54:41",
+  "status": "decision_payload_complete",
+  "execution": {
+    "tasks": [
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": 0
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/jobs/0da29d5ecdb64b47bab09c2bf37a2116/cli_stdout.log"
+    ],
+    "code_diffs": []
+  },
+  "cloud_tasks": {}
+}

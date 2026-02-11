@@ -1,0 +1,286 @@
+# Paper Intake Index (local PDFs)
+
+- intake_dir: `/Users/jerry/Desktop/THThesis/results/related_work/paper_intake`
+- generated: `/Users/jerry/Desktop/THThesis/results/related_work/related_work_paper_intake_index.md`
+
+Each item links to:
+- the numbered PDF under `papers/manual/`
+- the per-paper intake summary/preview under `results/related_work/paper_intake/`
+
+- #01 `10.1186/s12984-021-00828-0` — Conclusions: Shank-mounted IMUs can be used to detect gait events during straight-line walking, slalom walking
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/1.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/1/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/1/preview.txt)
+- #02 `10.3390/app152211974` — Self-Supervised Gait Event Detection from Smartphone IMUs
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/2.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/2/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/2/preview.txt)
+- #03 `10.3390/s25206463` — Event Detection and Gait Parameter
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/3.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/3/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/3/preview.txt)
+- #04 `10.1109/TNSRE.2025.3596319` — Benchmarking of IMU-Based Gait Event
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/4.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/4/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/4/preview.txt)
+- #05 `10.1111/j.1532-5415.2005.53221.x` — Conclusions: Shank-mounted IMUs can be used to detect gait events during straight-line walking, slalom
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/5.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/5/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/5/preview.txt)
+- #06 `10.3390/s25247652` — markers on each foot and an IMU on the sacrum. Gait events were identified using two
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/6.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/6/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/6/preview.txt)
+- #07 `10.3390/s24041155` — Gait Event Detection and Travel Distance Using Waist-Worn
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/7.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/7/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/7/preview.txt)
+- #08 `10.1136/jnnp-2024-EHDN.150` — Münster, Münster, Germany
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/8.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/8/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/8/preview.txt)
+- #09 `10.1109/SII59315.2025.10870916` — gait events using IMU data. We found that accurate gait event
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/9.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/9/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/9/preview.txt)
+- #11 `10.1016/j.gaitpost.2025.07.039` — Test-Retest Reliability of Gait Event Detection Methods
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/11.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/11/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/11/preview.txt)
+- #12 `10.1109/TIM.2025.3643042` — single-IMU-based gait event detection system capable of accu-
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/12.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/12/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/12/preview.txt)
+- #13 `10.1109/ICEE67339.2025.11213589` — Keywords—Gait phase detection, IMU sensors,  LSTM network,
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/13.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/13/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/13/preview.txt)
+- #14 `10.1080/10255842.2024.2423252` — Accurate detection of gait events using neural networks and IMU data
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/14.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/14/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/14/preview.txt)
+- #15 `10.3390/s23125500` — To enable comparisons between walking trials and among different individuals, gait is
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/15.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/15/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/15/preview.txt)
+- #16 `10.3390/ijerph20043120` — to modify the walking strategies they would use in an ecological setting (e.g., gait speed
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/16.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/16/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/16/preview.txt)
+- #17 `10.3390/electronics12204319` — reduces safety risks. Therefore, walking pattern and gait-event detection technologies that
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/17.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/17/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/17/preview.txt)
+- #18 `10.36227/techrxiv.21207104.v2` — able-bodied subject walking at various speeds and slopes. Results show accurate gait event timing, with pooled data showing
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/18.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/18/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/18/preview.txt)
+- #19 `10.3389/fbioe.2025.1714473` — event detection), a refined method for accurate running gait analysis via a single
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/19.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/19/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/19/preview.txt)
+- #20 `10.3389/fbioe.2025.1679812` — Gait phase recognition of children
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/20.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/20/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/20/preview.txt)
+- #21 `10.3390/s25123629` — vestigates the use of ear-worn IMUs to identify gait events during complex walking tasks,
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/21.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/21/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/21/preview.txt)
+- #22 `10.1016/j.gaitpost.2007.07.007` — Agreement of Gait Events Detection by Inertial
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/22.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/22/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/22/preview.txt)
+- #23 `10.1109/JSEN.2024.3406596` — Gait Event Detection Based on Fuzzy Logic
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/23.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/23/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/23/preview.txt)
+- #24 `10.1016/j.gaitpost.2024.07.046` — Assessing two IMU-based gait event detection
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/24.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/24/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/24/preview.txt)
+- #26 `10.1109/SWC62898.2024.00110` — detecting gait events.
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/26.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/26/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/26/preview.txt)
+- #28 `10.1016/j.bspc.2025.108154` — stimulation walking system with real-time gait phase detection using a
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/28.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/28/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/28/preview.txt)
+- #29 `10.1109/ICCE56470.2023.10043541` — Deep Learning-Based Gait Event Prediction through
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/29.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/29/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/29/preview.txt)
+- #30 `10.3390/s22103859` — unit (IMU) sensors to detect gait events (i.e., initial and final foot contact). However, these algorithms
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/30.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/30/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/30/preview.txt)
+- #31 `10.3390/s21123989` — of how sensor location and the type of walking task effect the accuracy of gait event detection
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/31.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/31/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/31/preview.txt)
+- #32 `10.3390/s24041276` — the detection of gait phases employs a variety of sensors, such as wearable Inertial Mea-
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/32.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/32/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/32/preview.txt)
+- #33 `10.1186/s12984-024-01405-x` — Automatic gait events detection with inertial
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/33.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/33/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/33/preview.txt)
+- #34 `NOT_FOUND` — Automated detection of gait events using inertial sensor signals and a
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/34.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/34/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/34/preview.txt)
+- #35 `10.3390/s23198276` — Walking-Speed-Adaptive Gait Phase
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/35.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/35/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/35/preview.txt)
+- #36 `10.3390/ecsa-10-16192` — related to gait. Secondly, individuals employ various walking patterns throughout daily
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/36.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/36/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/36/preview.txt)
+- #37 `10.1145/3633598.3633620` — Gait Recognition and Phase Detection Using Wearable IMU
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/37.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/37/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/37/preview.txt)
+- #38 `10.1038/s41598-023-29314-4` — used to estimate GRF waveforms from inertial waveforms. Gait event estimation from both IMU data
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/38.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/38/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/38/preview.txt)
+- #39 `10.3389/fbioe.2023.1104000` — event detection, we considered 1-, 2-, and 4-phase gait models. Results of
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/39.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/39/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/39/preview.txt)
+- #40 `10.3390/s23135905` — in the motion assistance process [4–6]. Gait, or walking, is a cyclic movement exhibiting
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/40.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/40/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/40/preview.txt)
+- #41 `10.1109/JTEHM.2023.3319576` — shoe system in gait phase detection for both straight-line walking and turning walking. The results showed
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/41.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/41/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/41/preview.txt)
+- #42 `10.3390/s22218226` — Gait Events Prediction Using Hybrid CNN-RNN-Based Deep
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/42.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/42/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/42/preview.txt)
+- #44 `10.1016/j.jbiomech.2021.110880` — Accurate and reliable real-time detection of gait events using inertial measurement units (IMUs) is crucial for (1)
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/44.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/44/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/44/preview.txt)
+- #45 `10.1016/j.bspc.2021.103429` — Adversarial vulnerability of deep neural network-based gait event
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/45.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/45/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/45/preview.txt)
+- #46 `10.3390/s25020368` — Fundamental gait analysis includes the description of its phases, the distance traveled,
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/46.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/46/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/46/preview.txt)
+- #47 `10.35882/ijeeemi.v7i4.269` — Gait Variability and Phase Segmentation in Obese
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/47.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/47/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/47/preview.txt)
+- #48 `10.1109/TMRB.2023.3240284` — Real-Time Gait Phase Estimation Based on Neural
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/48.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/48/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/48/preview.txt)
+- #49 `10.1109/JSEN.2022.3177951` — detect gait events using Inertial Measurement Units (IMUs).
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/49.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/49/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/49/preview.txt)
+- #50 `10.21203/rs.3.rs-1461319/v2` — Real-Time Gait Phase Detection on Wearable
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/50.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/50/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/50/preview.txt)
+- #51 `NOT_FOUND` — Gait Phase Estimation of Unsupervised Outdoors
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/51.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/51/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/51/preview.txt)
+- #52 `10.3390/s21175749` — Gait Phase Estimation by Using LSTM in IMU-Based Gait
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/52.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/52/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/52/preview.txt)
+- #53 `10.3390/s21041347` — phase abnormality. This research proposed an inertial sensor based gait analysis method. Smoothed
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/53.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/53/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/53/preview.txt)
+- #54 `10.1016/j.medengphy.2010.03.007` — on the estimated gait events for enforcing gait phase-dependent task constraints for biomechanical analysis.
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/54.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/54/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/54/preview.txt)
+- #55 `NOT_FOUND` — Figure 2. Sample signal to show windowing technique. (1) The total change within a data window is computed and stored. (2) These are passed through a threshold which zeroes any windows that do not exceed this value. (3) The algorithm then searches through consecutive windows to identify the global maxima (i.e. gait events).
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/55.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/55/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/55/preview.txt)
+- #56 `10.1016/j.gaitpost.2020.06.019` — Gait event detection can be performed by means of diﬀerent systems
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/56.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/56/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/56/preview.txt)
+- #58 `10.3390/s24082413` — IMU-based wearable Syde® device, which allows day-long and remote continuous gait recording
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/58.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/58/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/58/preview.txt)
+- #59 `10.3390/s24082390` — Gait phase is a useful variable for the analysis andmodelling of human walking, as well
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/59.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/59/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/59/preview.txt)
+- #60 `10.1145/3675094.3680520` — approach designed for fine-grained gait phase segmentation. The
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/60.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/60/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/60/preview.txt)
+- #61 `10.1109/IROS47612.2022.9981154` — gait phase, stair slope and locomotion mode during steady
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/61.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/61/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/61/preview.txt)
+- #62 `10.1007/s12369-021-00794-6` — the gait phase information reflecting people’s walking state for creating aids for people. There are two main methods of gait
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/62.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/62/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/62/preview.txt)
+- #63 `10.1063/5.0056893` — identify the entire sub-phase of the stance of the gait based on ground contact forces measured by using the FSRs and rules of gait event
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/63.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/63/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/63/preview.txt)
+- #64 `10.1109/GMEPE/PAHCE50215.2021.9434858` — Gait events detection using inertial sensors, Apple W atch, and the
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/64.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/64/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/64/preview.txt)
+- #65 `10.3390/bios10090109` — control during walking, classifying more speciﬁc gait phases is required.
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/65.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/65/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/65/preview.txt)
+- #66 `10.3390/s20123338` — which aﬀect IMU systems, or the need for additional instrumentation to detect gait events, which
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/66.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/66/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/66/preview.txt)
+- #67 `10.3390/s20216331` — inertial motion units (IMUs) are commonly used to detect gait events during forward walking (FW).
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/67.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/67/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/67/preview.txt)
+- #68 `NOT_FOUND` — assessments (e.g., ten-meter walk test, dynamic gait index) are commonly used by clinicians to rapidly assess overall gait
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/68.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/68/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/68/preview.txt)
+- #69 `10.1371/journal.pone.0275878` — averaging of spatio-tempor al metrics across individuals during walking, gait events, such as
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/69.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/69/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/69/preview.txt)
+- #70 `10.1587/transinf.2020ZDP7503` — Gait Phase Partitioning and Footprint Detection Using Mutually
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/70.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/70/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/70/preview.txt)
+- #71 `10.1038/s41598-021-81009-w` — stance to estimate the update velocity. the gait data of 16 healthy participants that walked normally
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/71.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/71/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/71/preview.txt)
+- #72 `10.1016/j.ifacol.2020.12.287` — A Novel Approach for Gait Phase
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/72.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/72/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/72/preview.txt)
+- #73 `10.1016/j.robot.2021.103842` — to adapt to individual gaits and different walking speeds. This
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/73.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/73/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/73/preview.txt)
+- #74 `NOT_FOUND` — the gait phase. [13] develops a gait event detection with a
+  - [pdf](/Users/jerry/Desktop/THThesis/papers/manual/74.pdf)
+  - [intake](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/74/summary.md)
+  - [preview](/Users/jerry/Desktop/THThesis/results/related_work/paper_intake/74/preview.txt)
+

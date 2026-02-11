@@ -1,0 +1,450 @@
+Real-Time Wearable Gait Phase Segmentation For
+Running And Walking
+Jien-De Sui1, Wei-Han Chen2, Tzyy-Yuang Shiang3and Tian-Sheuan Chang4
+14Instituter of Electronics, National Chiao Tung University, Hsinchu, Taiwan
+23Department of Athletic Performance, National Taiwan Normal University, Taipei, Taiwan
+Email:1vigia117.ee06g@nctu.edu.tw,2gn01800083@gmail.com,3tyshiang@gmail.com,4tschang@g2.nctu.edu.tw
+Abstract —Previous gait phase detection as convolutional neural
+network (CNN) based classiﬁcation task requires cumbersome
+manual setting of time delay or heavy overlapped sliding windows
+to accurately classify each phase under different test cases, which
+is not suitable for streaming Inertial-Measurement-Unit (IMU)
+sensor data and fails to adapt to different scenarios. This paper
+presents a segmentation based gait phase detection with only a
+single six-axis IMU sensor, which can easily adapt to both walking
+and running at various speeds. The proposed segmentation uses
+CNN with gait phase aware receptive ﬁeld setting and IMU
+oriented processing order, which can ﬁt to high sampling rate
+of IMU up to 1000Hz for high accuracy and low sampling rate
+down to 20Hz for real time calculation. The proposed model on
+the 20Hz sampling rate data can achieve average error of 8.86
+ms in swing time, 9.12 ms in stance time and 96.44% accuracy
+of gait phase detection and 99.97% accuracy of stride detection.
+Its real-time implementation on mobile phone only takes 36 ms
+for 1 second length of sensor data.
+Index Terms—IMU sensor, convolution neural networks
+(CNNs), gait phase detection, personal health care.
+I. I NTRODUCTION
+Gait phase is an important parameter in a lot of applications
+such as personal health care [1-3] or sports training to further
+develop other gait parameters and applications such as gait
+cycle, stride length, stride height [4-5] and inertial navigation
+system (INS) [6]. To identify gait phase, optical or force plates
+based methods can provide accurate results but suffer from
+high product cost and limited test environments. On the other
+hand, the IMU-based system is not only low cost but also
+unconstrained to speciﬁc environments.
+Based on IMU sensor data, previous works assume zero
+velocity and accelerations in the stance phase, denoted as
+ZVU (zero velocity update) [7-10], to classify gait phase.
+[11] developed a threshold-based method for gait classiﬁcation
+with a gyroscope. [12] uses the dynamic threshold to detect
+the gait phase. [13] develops a gait event detection with a
+hidden Markov Model ﬁlter. However, these algorithms need
+personalized or per sensor calibrations, and threshold setting
+to get accurate results, or are limited to the normal walking
+speed case.
+Beyond above signal processing approaches, one popular
+way in recent years is to use neural network (NN), CNN or
+recurrent neural network (RNN) to classify gait phase since
+This work was supported in part by the Ministry of Science and Technology,
+Taiwan, under Grant 109-2634-F-009-022.
+Fig. 1. The sensor system architecture (a) and its PCB (b). (c) The position
+of sensor on the foot.
+one stride can be divided into two phase: the stance phase,
+and the swing phase.
+The NN, CNN or RNN based gait phase detection works
+[14-17] use the superior feature extraction capability of neural
+network to classify phase accurately. Their approaches con-
+sider this problem as a classiﬁcation task. However, since the
+IMU sensor data is a time streaming data but NN requires
+a ﬁxed size input, they split the input into segments, and
+classify each segment into one type of gait phase. Such whole
+segment classiﬁcation is coarse grained and thus needs a
+sliding window approach or adjusts input delay to identify
+suitable start point of gait phase, which heavily depends on
+personal walking speed and types, and thus fails to extend to
+the running case.
+To solve above problems, we treat this task as a seg-
+mentation problem with CNN. For this task, the segmenta-
+tion approach enables per sample point classiﬁcation instead
+of whole segment classiﬁcation. This ﬁne grained approach
+avoids the problem of personalized adjustment and is suitable
+for streaming sensor data and walking/running types. The
+CNN approach allows end-to-end training without explicit
+calibration, or ZVU assumption. The proposed segmentation
+network builds upon U-Net [18], called IMU-Net, but with
+978-1-7281-3320-1/20/$31.00 ©2020 IEEE
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:25:55 UTC from IEEE Xplore.  Restrictions apply. 
+
+gait phase aware receptive ﬁeld setting and IMU oriented
+processing order to attain high accuracy. This lightweight
+network can run on mobile phones in real time to enable
+wearable applications.
+II. METHODOLOGY
+A. Sensor
+Fig. 1 shows the sensor system architecture, which consists
+of a 9-axis IMU from InvenSense (MPU-9250), 1Gb ﬂash
+memory for storage, and a Bluetooth chip for wireless data
+transmission. The IMU consists of tri-axis accelerometer, tri-
+axis gyroscope and tri-axis magnetometer, but this paper only
+uses tri-axis accelerometer and tri-axis gyroscope. This sys-
+tem is integrated in a PCB of form factor 30 × 30 mm2. This
+prototype consumes 9.3mA current for the highest sampling
+rate at 1000 Hz, and can ensure all day long continuous data
+recording with the 450 mAh rechargeable 3.7 V Li-ion battery.
+The sampling rate will be constrained to 20 Hz in case of real
+time data transmission to mobile phone due to speed constraint
+of Bluetooth.
+The sensor is mounted and ﬁxed on the shoe as shown in
+Fig. 1 (c). The accelerometer has a dynamic range of ± 16 g
+(g = 9.81 m/s2) and the gyroscope has a dynamic range of ±
+2000 °/s [19].
+B. Data Collection
+Three normal subjects (two males, one female) with ages
+from 20 to 30 years old are chosen for the experiments. The
+test tasks includes running and walking with various speeds (5,
+7, 9, 11, 13, 17 and 19 km/h) based on the treadmill record. In
+addition to the speed, the data involves two common types of
+the strike: fore-foot strike (FFS) and rear-foot strikes (RFS).
+The ground truth data is collected by an optical measurement
+system, the Optojump system, which consists of transmitting
+and receiving bars to measure contact times during the activity
+with 1ms accuracy. These experiments are conducted on the
+treadmill and the ﬂat ground. The amount of the whole raw
+dataset is 1593 seconds.
+C. Data preprocessing
+Fig. 2 shows the whole processing pipeline diagram, which
+consists of two data preprocessing steps before feeding to
+IMU-Net : data synchronization, segmentation and normaliza-
+tion.
+For data synchronization, the ground truth from the Op-
+tojump system only provides start points of the stance and
+swing phases, in the unit of seconds, but the network input
+Fig. 2. The whole processing pipeline diagram.
+Fig. 3. The data after synchronization step, where the blue line is ground truth
+label (0: stance, 1: swing), and orange line is the norm of tri-accelerometer.
+from the sensor is samples from 1000Hz or 20Hz sampling
+rate. Thus, we synchronize the sensor data and the ground
+truth data according to the sampling rate of the IMU sensor,
+as shown in Fig. 3.
+After synchronization, we split the raw data to 1000-sample-
+point (1 second) windows with 500-sample-point (0.5 seconds)
+overlapping between windows, both in sensor data and ground
+truth. In which, one second window is chosen because one
+step is usually smaller than one second. Thus, this window
+can cover a whole step. In addition, the overlapping can make
+the model more robust across the window boundary. With this
+method, the whole dataset becomes 2604 seconds long, 1.6
+times than the original one. Note that the testing data is also
+split to 1000-sample-point but without any overlapping.
+The order of image segmentation input usually use CHW
+(channel × height × width). But the time series data is ex-
+panded across spatial domain (different sensors) and temporal
+domain (different sample points). Fig. 4 shows two types of
+IMU oriented processing order: Spatial-First orTemporal-
+First. The Spatial-First input will arrange input data as 1 × 6
+× 1000 (channel × sensors × one segment length) as shown
+in Fig. 4 (a). By analogy with segmentation input, applying
+convolution on the Spatial-First input will ﬁnd correlation
+Fig. 4. Two types of the IMU oriented order (a) for Spatial-First and for
+Temporal-First.
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:25:55 UTC from IEEE Xplore.  Restrictions apply. 
+
+Fig. 5. The structure of the IMU-Net.
+between different sensors ﬁrst and then fuse different temporal
+features in the later layers. The Temporal-First will arrange
+input data as 6 × 1 × 1000 (sensors × channel × one segment
+length), where 6 for 6-axis sensor data (tri-axis accelerometer,
+and tri-axis gyroscope) and 1000 for data length in a window.
+Applying convolution on the Temporal-First input will ﬁnd
+temporal correlation within each sensor ﬁrst and then fuse
+different sensor features in the later layers.
+Following segmentation, we apply normalization on our
+dataset. In our data, the scale of accelerometer range and
+gyroscope range is different, ± 16 g (g = 9.81 m/s2) and ±
+2000 °/s separately. Therefore, we divide these sensor data by
+their maximum value to avoid imbalanced input data scale.
+D. Network Architecture
+The proposed network is based on U-Net as shown in
+Fig. 5. A na ¨ıveU-Net application to this task will be like
+the following with some modiﬁcations. U-Net contains two
+paths, encoding path (left side) and a decoding path (right
+side). The encoding path consists of several combinations
+of double-convolutional layers and max pooling layers. The
+double convolutional layer has two convolutional layers, and
+each convolutional layer uses 3 × 3 ﬁlters, rectiﬁed linear
+unit (ReLU) for activation function and batch-normalization.
+Following each double-convolutional layer is a 1 × 2 max-
+pooling layer instead of widely used 2 × 2 max-pooling. This
+max-pooling is to downsample data along the temporal domain
+instead of different axises of the sensor that will lose too
+much information. The decoding path is just the reverse of
+the encoding path. In which, each step concatenates upsampled
+feature maps with the correspondingly feature maps from the
+encoding path. Similar to the encoder side, the decoder uses 1
+× 2 up-convolution. At the ﬁnal layer, a convolutional layer is
+used to map feature maps into two classes, swing phase and
+stance phase. This model setting is denoted as U-Net in this
+paper.
+Above network has two drawbacks: small receptive ﬁeld that
+will result in classiﬁcation error, and high complexity that is
+not suitable for mobile devices. Fig. 5 shows the proposed
+network architectures that is modiﬁed from U-Net, denoted as
+IMU-Net. In the collected dataset, the stance time or swingTABLE I. The detail of both model.
+Model U-Net IMU-Net
+Side Num. Layers Channel/ﬁlter size Channel/ﬁlter size
+Enc1 double-Conv 64/3 × 3 8/3 × 3
+Maxpooling */1 × 2 */1 × 4
+2 double-Conv 128/3 × 3 16/3 × 3
+Maxpooling */1 × 2 */1 × 4
+3 double-Conv 256/3 × 3 32/3 × 3
+Maxpooling */1 × 2 */1 × 4
+4 double-Conv 512/3 × 3 64/3 × 3
+Maxpooling */1 × 2 */1 × 4
+5 double-Conv 1024/3 × 3 128/3 × 3
+DecUp-conv */1 × 2 */1 × 4
+6 double-Conv 512/3 × 3 64/3 × 3
+Up-conv */1 × 2 */1 × 4
+7 double-Conv 256/3 × 3 32/3 × 3
+Up-conv */1 × 2 */1 × 4
+8 double-Conv 128/3 × 3 16/3 × 3
+Up-conv */1 × 2 */1 × 4
+9 double-Conv 64/3 × 3 8/3 × 3
+10 Conv 2/3 × 3 2/3 × 3
+Parameters 29,649,794 487,154
+FLOPs 21.6G 0.78G
+time is usually larger than the half of input. However, with
+1 × 2 max-pooling in U-Net, the receptive ﬁeld of U-Net
+is 2 × 2 × 2 × 2 × 3 = 48, which is much smaller than
+half of input size, 500. The receptive ﬁeld refers to the part
+of the input that is visible or effective in the last layer. To
+ﬁt the receptive requirement of gait phase detection without
+complexity increase, we modify the ﬁlter size of max-pooling
+layer from 1 × 2 into 1 × 4. Thus, the receptive ﬁeld of IMU-
+netis 4 × 4 × 4 × 4 × 3 = 768, larger than half of input size.
+To further reduce complexity, we also decrease the number
+of channels in each convolutional layer. Table I shows the
+detailed network architectures of both models. The proposed
+model only needs 487K parameters, which is only 1.6% of
+parameters in U-Net.
+III. T RAINING AND EVALUATION
+Both models use cross entropy as the loss function. For
+model training, we use random subsets of the training dataset
+(mini-batches), and train the model for 500 epochs with batch
+size 100. For optimization, we use the Adam optimizer with
+default setting of β= (0.9,0.999) and ϵ= 1e-8, set learning rate
+to 0.01, and initialize model parameters with random assign-
+ments from the normal distribution. For validation purposes,
+we applied a 3-fold cross validation with independent subjects
+on the training dataset and testing dataset. We also use 10% of
+training dataset for validation dataset. Besides, for obtaining
+the best model, we monitor the loss of validation set in the
+training process and save the best model when validation loss
+is minimum.
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:25:55 UTC from IEEE Xplore.  Restrictions apply. 
+
+TABLE II. The performance of U-Net and IMU-Net, Temporal-First and
+Spatial-First, where the number in swing and stance time is mean ± standard
+deviation.
+Model U-Net
+IMU-Net
+T
+ype Spatial-First Temporal-First Spatial-First Temporal-First
+Swing(ms)
+15.41±15.68 28.23±38.15 9.80±10.47 19.90±18.15
+Stance(ms)
+14.87±14.74 14.50±19.21 8.20±9.57 10.43±12.27
+Gait
+phase accuracy(%) 95.98 95.44 96.88 96.47
+Stride
+accuracy(%) 98.69 97.17 99.59 98.28
+TABLE III. The performance of two model for running and walking case. In
+Spatial-First type.
+Model U-Net
+IMU-Nnet
+T
+ype Running Walking Running Walking
+Swing(ms)
+15.36±13.95 15.82±27.11 9.26±9.57 12.94±15.24
+Stance(ms) 15.32±13.83 11.67±21.51 7.84±8.75 10.30±13.57
+Accuracy(%) 96.06 96.28 97.57 97.52
+Gait accuracy(%) 98.69 98.64 99.58 99.65
+IV. R ESULT AND REAL -TIME IMPLEMENTATION
+A. Result
+Table II shows the error analysis of both U-Net andIMU-
+Neton different types of input data with four metrics. The four
+metrics are all evaluated according to per sample prediction
+result due to the segmentation approach. The accuracy of
+stance and swing time is represented by their mean error and
+standard deviation. The accuracy of gait phase is to divide
+the correct gait phase prediction points with whole number
+of sample points. Stride accuracy is to divide the correctly
+predicted stride count with the total number of strides, which
+is more coarse grained than the gait phase accuracy.
+The result shows that the proposed IMU-Net has better
+accuracy than the na ¨ıveU-Net due to the gait phase aware
+receptive ﬁeld setting to cover more global features. The mean
+error of stance and swing phase is both lower than 10ms. The
+Spatial-First processing order has higher performance than
+other cases since the correlation between different sensors can
+be well extracted ﬁrst by the convolution layer. Table III shows
+that the IMU-Net can get high performance on both walking
+and running case.
+Table IV shows comparisons with other approaches. It is
+difﬁcult to compare our result with other work due to different
+metrics, settings and datasets. However, with the segmentation
+approach, our approach can achieve much lower errors than
+others.
+B. Real time implementation with low sampling rate
+The proposed model has implemented on mobile phone
+with real time data connection from sensors. However, the
+sampling rate of the sensor is constrained to 20 Hz in this
+case. Thus, the model is retrained with 20Hz sampled data. We
+downsample the dataset from 1000 Hz to 20 Hz by random
+downsampling, which is repeated 20 times to increase data
+amount to compensate the loss due to lower sampling rate.
+Thus, the dataset becomes 52080 seconds with 20 sample
+points per second. We use the 20 Hz dataset as the trainingTABLE IV. The comparison of previous studies and our method.
+Author
+Stance time error Swing time error
+F
+abio A. Storm [21] 31±10ms None
+J.-Y
+. Jung [15] 21.6ms (Continuous error)
+R.
+L. Evans [14] 23ms (mean error)
+Our
+method 9.80±10.47ms 8.20±9.57ms
+Author
+Stride detection accuracy
+L.
+V . Nguyen [12] 97.2%
+T
+. Steinmetzer [16] 95.8%
+Our
+method 99.59%
+Author
+Gait phase accuracy
+Z.
+Ding [17] 96.4%
+Our
+method 96.88%
+TABLE V. The accuracy of IMU-Net implement on 20Hz.
+IMU-Net @
+20Hz
+Swing(ms)
+Stance(ms) Gait phase accuracy(%) Stride accuracy(%)
+8.86±11.62 9.12±12.05 96.44 99.97
+dataset, modify the pooling size to 1 × 2 and apply the same
+training procedure. Table V show the 3-fold cross validation
+result, which has even slightly higher performance than the
+original one due to data augmentation.
+The trained model is deployed as Android application with
+TensorFlow Lite. Table VI shows the detailed results on
+multiple phones. Note that the execution time is the time of
+infering our model single time (one second sensor data) on
+the device. Based on the result, the maximum execution time
+is 36 ms, which is 3.6% of one second, and achieves real-time
+execution.
+V. C ONCLUSION
+This paper has presented a segmentation network approach
+for accurate gait phase detection based on single IMU sensor
+data. This deep learning approach enables end-to-end train-
+ing without explicit calibration or design assumption, which
+successfully adapts to various speed of walking and running.
+The network based on U-Net has modiﬁed with gait phase
+aware receptive ﬁeld settings and IMU oriented processing
+order. With 20 Hz sampling rate, the model achieves average
+error of 8.86 ± 11.62 ms on swing phase, 9.12 ± 12.05 on
+stance phase, 96.44 % accuracy of phase detection and 99.97
+% accuracy of stride detection. The model can run also on
+mobile phones in real-time with low complexity.
+TABLE VI. The execution time on different device.
+De
+vice OS CPUExecution
+Time(ms)
+Samsung
+Galaxy J5 Android 5 Qualcomm Snapdragon 410 36
+Redmi Note 5 Android 9 Qualcomm Snapdragon 636 26
+HTC U11 Android 7 Qualcomm Snapdragon 835 18
+Google Pixel 3 XL Android 9 Qualcomm Snapdragon 845 9
+Asus Zenfone 3 Android 8 Qualcomm Snapdragon 625 20
+Asus Zenfone 6 Android 9 Qualcomm Snapdragon 855 18
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:25:55 UTC from IEEE Xplore.  Restrictions apply. 
+
+REFERENCES
+[1] S. C. Milne, D. R. Hocking, N. Georgiou-Karistianis, A. Murphy, M.
+B. Delatycki, and L. A. Corben, ”Sensitivity of spatiotemporal gait
+parameters in measuring disease severity in Friedreich ataxia,” The
+Cerebellum, vol. 13, pp. 677-688.
+[2] V . Rota, L. Perucca, A. Simone, and L. Tesio, ”Walk ratio (step
+length/cadence) as a summary index of neuromotor control of gait:
+application to multiple sclerosis,” International Journal of Rehabilitation
+Research, vol. 34, pp. 265-269.
+[3] A. Viswanathan and L. Sudarsky, ”Balance and gait problems in the
+elderly,” in Handbook of clinical neurology. vol. 103: Elsevier, pp. 623-
+634.
+[4] C. H. Chen, “Accelerometer only gait parameter extraction with all con-
+volutional neural network,” M.S. thesis, Institute of Electronics, National
+Chiao Tung University, Hsinchu, Taiwan, 2018.
+[5] J. Hannink, T. Kautz, C. F. Pasluosta, K. G. Gaßmann, J. Klucken,
+and B. M. Eskoﬁer, ”Sensor-based gait parameter extraction with deep
+convolutional neural networks,” IEEE journal of biomedical and health
+informatics, vol. 21, pp. 85-93, Dec. 2016.
+[6] Y . S. Suh and S. Park, ”Pedestrian inertial navigation with gait phase
+detection assisted zero velocity updating,” in 2009 4th International
+Conference on Autonomous Robots and Agents, 2009, pp. 336-341.
+[7] X. Yun, J. Calusdian, E. R. Bachmann, and R. B. McGhee, ”Estimation
+of human foot motion during normal walking using inertial and mag-
+netic sensor measurements,” IEEE transactions on Instrumentation and
+Measurement, vol. 61, pp. 2059-2072.
+[8] C.-C. Lo, C.-P. Chiu, Y .-C. Tseng, S.-A. Chang, and L.-C. Kuo, ”A walk-
+ing velocity update technique for pedestrian dead-reckoning applications,”
+in 2011 IEEE 22nd International Symposium on Personal, Indoor and
+Mobile Radio Communications, pp. 1249-1253.
+[9] R. Zhang, H. Yang, F. H ¨oﬂinger, and L. M. Reindl, ”Adaptive zero
+velocity update based on velocity classiﬁcation for pedestrian tracking,”
+IEEE Sensors journal, vol. 17, pp. 2137-2145, 2017.
+[10] Zhu, H. Anderson, and Y . Wang, ”A real-time on-chip algorithm for
+IMU-Based gait measurement,” in Paciﬁc-Rim Conference on Multime-
+dia, pp. 93-104.
+[11] I. P. I. Pappas, T. Keller, S. Mangold, M. R. Popovic, V . Dietz,
+and M. Morari, ”A reliable gyroscope-based gait-phase detection sensor
+embedded in a shoe insole,” IEEE Sensors journal, vol. 4, pp. 268-274,
+2004.
+[12] L. V . Nguyen, H. M. La, and T. H. Duong, ”Dynamic Human Gait
+Phase Detection Algorithm,” in The ISSAT International Conference on
+Modeling of Complex Systems and Environments, Da Nang, Vietnam,
+2015.
+[13] A. Mannini, V . Genovese, and A. M. Sabatini, ”Online decoding of
+hidden Markov models for gait event detection using foot-mounted
+gyroscopes,” IEEE journal of biomedical and health informatics, vol. 18,
+pp. 1122-1130.
+[14] R. L. Evans and D. K. Arvind, ”Detection of gait phases using orient
+specks for mobile clinical gait analysis,” in 2014 11th International
+Conference on Wearable and Implantable Body Sensor Networks, pp.
+149-154.
+[15] J.-Y . Jung, W. Heo, H. Yang, and H. Park, ”A neural network-based
+gait phase classiﬁcation method using sensors equipped on lower limb
+exoskeleton robots,” Sensors, vol. 15, pp. 27738-27759.
+[16] T. Steinmetzer, I. Bo¨nninger, M. Reckhardt, F. Reinhardt, D. Erk, and
+C. M. Travieso, ”Comparison of algorithms and classiﬁers for stride
+detection using wearables,” Neural Computing and Applications, pp. 1-
+12.
+[17] Z. Ding, C. Yang, K. Xing, X. Ma, K. Yang, H. Guo, C. Yi, and F. Jiang,
+”The real time gait phase detection based on long short-term memory,” in
+2018 IEEE Third International Conference on Data Science in Cyberspace
+(DSC), pp. 33-38.
+[18] O. Ronneberger, P. Fischer, and T. Brox, ”U-Net: Convolutional net-
+works for biomedical image segmentation,” in International Conference
+on Medical image computing and computer-assisted intervention, pp. 234-
+241.
+[19] Y . S. Liu and K. A. Wen, “High precision trajectory reconstruction for
+wearable system using consumer- grade IMU,” Tech. Report., May. 2018.
+[20] M. M. Skelly and H. J. Chizeck, ”Real-time gait event detection for
+paraplegic FES walking,” IEEE Transactions on neural systems and
+rehabilitation engineering, vol. 9, pp. 59-68, 2001.[21] F. A. Storm, C. J. Buckley, and C. Mazz, ”Gait event detection in
+laboratory and real life settings: Accuracy of ankle and waist sensor based
+methods,” Gait & posture, vol. 50, pp. 42-46.
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:25:55 UTC from IEEE Xplore.  Restrictions apply.

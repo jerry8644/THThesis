@@ -1,0 +1,54 @@
+{
+  "job_id": "31605cc9224045989f92074d06494a20",
+  "intent": "Watchdog timeout test: cloud callback should trigger within 60s or timeout.",
+  "job_type": "mixed",
+  "created_at": "2026-01-20T14:53:36",
+  "finished_at": "",
+  "status": "artifacts_ready",
+  "execution": {
+    "tasks": [
+      {
+        "type": "codex_cloud",
+        "name": "risk_deception_analysis",
+        "command": "codex cloud exec",
+        "args": [
+          "--env",
+          "THThesis",
+          "ROLE: Codex Cloud subtask\nJOB_ID: 31605cc9224045989f92074d06494a20\nSUBTASK: risk_analysis\nINTENT: Watchdog timeout test: cloud callback should trigger within 60s or timeout.\n\nTASK:\nComplete the subtask and POST results to the callback URL.\n\nCALLBACK:\n- URL: https://1f37a762f1e9.ngrok-free.app/codex/callback\n- Header: X-MCP-TOKEN: \n- Body JSON: {\"job_id\":\"...\",\"subtask\":\"...\",\"status\":\"success\",\"content\":{\"summary\":\"...\",\"details\":\"...\",\"artifacts\":[\"...\"]}}\n"
+        ],
+        "returncode": 1
+      },
+      {
+        "type": "codex_cloud",
+        "name": "next_step_planning",
+        "command": "codex cloud exec",
+        "args": [
+          "--env",
+          "THThesis",
+          "ROLE: Codex Cloud subtask\nJOB_ID: 31605cc9224045989f92074d06494a20\nSUBTASK: next_step_planning\nINTENT: Watchdog timeout test: cloud callback should trigger within 60s or timeout.\n\nTASK:\nComplete the subtask and POST results to the callback URL.\n\nCALLBACK:\n- URL: https://1f37a762f1e9.ngrok-free.app/codex/callback\n- Header: X-MCP-TOKEN: \n- Body JSON: {\"job_id\":\"...\",\"subtask\":\"...\",\"status\":\"success\",\"content\":{\"summary\":\"...\",\"details\":\"...\",\"artifacts\":[\"...\"]}}\n"
+        ],
+        "returncode": 1
+      },
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": 0
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/jobs/31605cc9224045989f92074d06494a20/cli_stdout.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/31605cc9224045989f92074d06494a20/cloud/outbox/next_step_planning_request.json",
+      "/Users/jerry/Desktop/THThesis/results/jobs/31605cc9224045989f92074d06494a20/cloud/outbox/risk_analysis_request.json",
+      "/Users/jerry/Desktop/THThesis/results/jobs/31605cc9224045989f92074d06494a20/cloud/risk_analysis_exec_error.txt",
+      "/Users/jerry/Desktop/THThesis/results/jobs/31605cc9224045989f92074d06494a20/cloud/next_step_planning_exec_error.txt"
+    ],
+    "code_diffs": []
+  },
+  "cloud_tasks": {}
+}

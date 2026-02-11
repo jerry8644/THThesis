@@ -1,0 +1,160 @@
+calculate classic spinopelvic and global alignment parameters [1]:
+pelvic incidence, radiographic pelvic tilt (rPT), lumbar lordosis
+(L1S1), global tilt. They all underwent 3D gait analysis [2,3] with
+calculation of pelvic anteversion/retroversion (kinematic pelvic tilt:
+kPT), head-hip axis angle with the vertical (k-ODHA), and the gait
+deviation index (GDI that decreases with disability) [4]. Only ASD
+patients with high radiographic PT (>25°) were selected [5]. Then,
+ASD patients were grouped as high-kPT if their pelvic retroversion
+was < mean kPT-2SD in controls, otherwise as norm-kPT. Spino-
+pelvic, kinematic parameters and ODI scores were compared
+between the 2 groups.
+Results
+63 ASD with rPT>25° (32±6°) were included: 17 were classified
+as high-kPT (-2±4°) and 46 as norm-kPT (12±7°, p<0.001). Both
+groups had similar pelvic morphology (pelvic incidence=57±10°).
+High-kPT patients had an increased rPT on static radiographs (35
+±9° vs 30±4°) with a decreased lumbar lordosis (L1S1=27±22° vs
+43±21°, both p<0.05). High-kPT patients also had an increased
+global tilt (48±18° vs 38±9°) and PI-LL mismatch (29±19° vs 17
+±13°, both p<0.05) compared to norm-kPT. Both groups had
+similar k-ODHA (9±6°) and step length (0.5±0.1m) during walking.
+However, high-kPT patients had a decreased GDI (77±10 vs 84±12,
+p=0.04). Interestingly, both groups had similar ODI (42±20) scores
+(Figure 1).
+Discussion
+This study shows that an increased pelvic retroversion evidenced
+on static radiographs can be restored during walking, when the
+spinal deformity is still mild. ASD patients who maintained pelvic
+retroversion during walking were those with a more severe spinal
+malalignment (increased global tilt) and an increased radiographic
+PT with a decreased lumbar lordosis. Thus, they had to keep an
+increased pelvic retroversion during gait in order to maintain their
+head above the pelvis.
+References
+1. Diebo B. et al., The Lancet, 2019.
+2. Davis R. et al., Human Movement Science, 1991.
+3. Leardini A. et al., Clinical Biomechanics, 2011.
+4. Schwartz MH. et al., Gait and Posture, 2008.
+5. Schwab F. et al., Spine, 2006.
+Figure 1- Example of two patients with normal and high pelvic
+retroversion during walking.
+https://doi.org/10.1016/j.gaitpost.2024.07.046
+Assessing two IMU-based gait event detection
+methods and their effect on spatiotemporal gait
+parameters across young and elderly
+populations
+Redona Brahimetaj *1, Silvia Zaccardi 1,
+Ivan Bautmans 2, Bart Jansen 1
+1 Vrije Universiteit Brussel, Electronics and Informatics
+ETRO, Brussels, Belgium
+2 Vrije Universiteit Brussel, Frailty in Ageing FRIA,
+Brussels, Belgium
+Introduction
+Gait analysis is crucial for assessing mobility and health in
+various populations [1]. Accurate gait event (GE) detection – like
+initial contact (IC) and final contact (FC) - from inertial measure-
+ment units (IMUs) is challenging due to movement variability,
+impacting the computation of spatiotemporal gait parameters
+(SGP) and insights into balance and mobility. This study compares
+two different GE detection methods and assesses their impact on SGP
+computation in young and healthy controls, in healthy elderly
+controls and in elderly fallers.
+ESMAC Abstracts 2024 for Gait Posture Gait & Posture 113 (2024) 1–273
+33
+
+Research Question
+Does the mean absolute error (MAE) in detecting GE vary
+significantly between the two detection methods?
+(How) Do the GE detection methods impact the computation of
+SGP in the considered groups?
+Methods
+The study involved 40 young controls, 41 healthy elderly con-
+trols, and 37 elderly fallers. Each participant wore an IMU sensor on
+their sacrum and completed six trials of back-and-forth walking. IMU
+acceleration was adjusted for rotation/tilt, and GE were detected
+with the SensorMotion (based on Butterworth filter) [2] and
+ScikitDigitalHealth (based on continuous wavelet transform filter)
+[3] open-source Python libraries. The MAE was calculated to
+measure the IC and FC difference between the two methods. SGP
+features were computed considering (a) all GE detections from each
+method and (b) only detections that were closely aligned between
+the two methods. SGP per subject were reported as the mean over
+the six trials. The Shapiro–Wilk test was used to check for normality,
+T-test or Mann-Whitney U test to determine significance based on
+data distribution.
+Results
+The average MAE for IC and FC across all trials were 0.0391s and
+0.0691s respectively. When considering all the GEs of each method,
+significant differences between both methods were found in all
+groups, except for stride regularity and step symmetry in young
+controls, and step regularity, symmetry, and stride regularity in both
+healthy and faller elderly groups (see Table 1). When comparing
+both libraries for closely matching GE detections, significant results
+were observed only in healthy elderly controls for both the standard
+deviation and the coefficient of variation of step time.
+Table1: SGP feature results per method and group.
+Discussion
+The computational method (main difference is on the filter
+applied) significantly impacts GE detection, with SensorMotion
+detecting more IC and FC than ScikitDigitalHealth, potentially
+leading to over-detections. This trend is observed in both healthy
+elderly and fallers, indicating challenges in detecting GE in the
+elderly compared to young subjects. These differences also have a
+significant impact on the SGP parameters per group and method.
+Aligning only the closest detections between methods reduces
+discrepancies, however the existing methods should strive for
+reliability without necessitating post-processing modification and
+should work or be easily adjustable for both typical and atypical gait.
+References
+[1] Mirjam Bonanno et al, "Gait Analysis in Neurorehabilitation:
+From Research to Clinical Practice," 2023.
+[2] Simon Ho Revision et al, "SensorMotion," [Online]. Available:
+hhps://sensormotion.readthedocs.io/en/latest/source/sen-
+sormotion.html.
+[3] Adamowicz Christakis et al, Scikit digital health: Python
+package for streamlined wearable inertial sensor data pro-
+cessing. JMIR mHealth and uHealth,10(4), e36762. (2022).
+https://doi.org/10.1016/j.gaitpost.2024.07.047
+Motor control in children with cerebral palsy
+during walking on flat and uneven ground
+compared to typically developing children
+Linda Bühl *1,2, Morgan Sangeux 1,2,
+Heide Elke Viehweger 1,2, Jacqueline Romkes 1,
+Michele Widmer 1, Katrin Bracht-Schweizer 1
+1 University Children's Hospital Basel UKBB, Neuro-
+Orthopaedics Centre for Movement Analysis, Basel,
+Switzerland
+2 University Basel, Department of Biomedical
+Engineering, Basel, Switzerland
+Introduction
+Children with cerebral palsy (CP) have motor control disorders
+resulting in limited walking abilities.[1] Walking on uneven surfaces
+in daily life requires different movement adaptations to maintain
+stable ambulation. While kinematic walking adaptations on irregular
+surfaces have been demonstrated in children with CP,[2] less is
+known about their motor control during such conditions.
+Research Question
+How does selective motor control change when walking on
+uneven compared to even ground between typically developing
+children (TD) and children with CP?
+Methods
+Eighteen children with unilateral CP (11 boys; age 10.9±2.2
+years; GMFCS I/II: 16/2) and 18 TD (10 boys; age 11.3±2.7 years)
+walked barefoot without assistance at self-selected speed on a flat
+and uneven ground (Terrasensa, Hübner GmbH, Germany). Surface
+electromyography (EMG) of the semitendinosus, vastus lateralis,
+rectus femoris, gluteus medius, gastrocnemius medialis, peroneus
+longus and tibialis anterior muscles were recorded (Noraxon®, USA).
+A representative EMG trial was identified for each subject across all
+gait cycles (GC).[3] EMG data were high-pass filtered (Butterworth,
+20Hz, 4.order), rectified, enveloped (low-pass Butterworth, 5Hz, 4.
+order) and amplitude-normalised to maximum activation during
+GC4. For each subject, the explained variance of one synergy
+(VAF1) was extracted using Non-Negative Matrix factorization.[4–
+6] A linear mixed-effects model with fixed effects for group, ground
+condition, interaction of group by ground and side (nested within
+group) and random effects for subject was fitted to VAF1 and
+controlled for speed (significance level, p≤0.05):
+ESMAC Abstracts 2024 for Gait Posture Gait & Posture 113 (2024) 1–273
+34

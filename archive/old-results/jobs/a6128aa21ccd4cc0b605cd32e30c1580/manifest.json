@@ -1,0 +1,28 @@
+{
+  "job_id": "a6128aa21ccd4cc0b605cd32e30c1580",
+  "intent": "SSE external minimal test: just create a job and write a small md under results/.",
+  "job_type": "experiment",
+  "created_at": "2026-01-31T15:24:33",
+  "finished_at": "2026-01-31T15:24:33",
+  "status": "decision_payload_complete",
+  "execution": {
+    "tasks": [
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": 0
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/jobs/a6128aa21ccd4cc0b605cd32e30c1580/cli_stdout.log"
+    ],
+    "code_diffs": []
+  },
+  "cloud_tasks": {}
+}

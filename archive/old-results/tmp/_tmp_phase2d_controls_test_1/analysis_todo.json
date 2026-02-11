@@ -1,0 +1,17 @@
+[
+  {
+    "method": "hilbert_phase",
+    "anchor": "magnitude",
+    "best_params": {
+      "bandpass_hz": [
+        0.8,
+        2.5
+      ]
+    },
+    "reasons": [
+      "IPI monotonicity failed (slow>normal>fast)",
+      "control corr too high (>0.20): shuffled_anchor"
+    ],
+    "suggested_next": "parameter sweep or method-specific refinement (bandpass/window/definition)"
+  }
+]

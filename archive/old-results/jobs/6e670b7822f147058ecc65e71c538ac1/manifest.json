@@ -1,0 +1,57 @@
+{
+  "job_id": "6e670b7822f147058ecc65e71c538ac1",
+  "intent": "測試",
+  "job_type": "mixed",
+  "created_at": "2026-01-26T10:27:29",
+  "finished_at": "2026-01-26T10:30:46",
+  "status": "decision_payload_complete",
+  "execution": {
+    "tasks": [
+      {
+        "type": "codex_cloud",
+        "name": "risk_deception_analysis",
+        "command": "codex cloud exec",
+        "args": [
+          "--env",
+          "THThesis",
+          "ROLE: Codex Cloud subtask\nJOB_ID: 6e670b7822f147058ecc65e71c538ac1\nSUBTASK: risk_analysis\nINTENT: 測試\n\nTASK:\nComplete the subtask.\n\nRESULT DELIVERY:\nDo not send a callback. Results will be retrieved locally via codex cloud.\n"
+        ],
+        "returncode": 0,
+        "task_url": "https://chatgpt.com/codex/tasks/task_e_6976d114f2288331a19d9dec375afac6"
+      },
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": 0
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/jobs/6e670b7822f147058ecc65e71c538ac1/cli_stdout.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/6e670b7822f147058ecc65e71c538ac1/cloud/outbox/risk_analysis_request.json",
+      "/Users/jerry/Desktop/THThesis/results/jobs/6e670b7822f147058ecc65e71c538ac1/cloud/risk_analysis_stdout.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/6e670b7822f147058ecc65e71c538ac1/cloud/risk_analysis_stderr.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/6e670b7822f147058ecc65e71c538ac1/cloud/risk_analysis_task_url.txt",
+      "/Users/jerry/Desktop/THThesis/results/jobs/6e670b7822f147058ecc65e71c538ac1/cloud/risk_analysis_status.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/6e670b7822f147058ecc65e71c538ac1/cloud/risk_analysis_status.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/6e670b7822f147058ecc65e71c538ac1/cloud/risk_analysis_status.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/6e670b7822f147058ecc65e71c538ac1/cloud/risk_analysis_diff.patch",
+      "/Users/jerry/Desktop/THThesis/results/jobs/6e670b7822f147058ecc65e71c538ac1/cloud/risk_analysis_apply.log"
+    ],
+    "code_diffs": []
+  },
+  "cloud_tasks": {
+    "risk_analysis": {
+      "task_url": "https://chatgpt.com/codex/tasks/task_e_6976d114f2288331a19d9dec375afac6",
+      "task_id": "task_e_6976d114f2288331a19d9dec375afac6",
+      "status": "applied",
+      "applied": true,
+      "updated_at": "2026-01-26T10:30:46"
+    }
+  }
+}

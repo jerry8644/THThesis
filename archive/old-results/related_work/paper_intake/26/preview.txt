@@ -1,0 +1,940 @@
+A Lightweight Real-Time Gait Event Detection
+Method Using Wearable Inertial Sensors
+Hao Wang
+Shenzhen Institute of Advanced Technology
+Chinese Academy Sciences
+Shenzhen, China
+h.wang@siat.ac.cn
+Chaowei Cui
+Rehabilitation Department
+Binhaiwan Central Hospital of Dongguan
+Dongguan, China
+ccwei999@sina.com
+Hongxing Pei
+School of Physics and Microelectronics
+Zhengzhou University
+Zhengzhou, China
+phxlee@zzu.edu.cn
+Fangmin Sun*
+Shenzhen Institute of Advanced Technology
+Chinese Academy Sciences
+Shenzhen, China
+fm.sun@siat.ac.cn
+Abstract—Gait analysis based on sensors integrated into wear-
+able devices has become an emerging research field with the
+development of miniaturized sensors and the wide application of
+wearable devices. Accurate gait event detection is essential for
+clinical gait analysis. It is also the basis of gait phase division,
+which is of great importance for gait abnormality diagnosis,
+rehabilitation evaluation, professional running guidance, etc. This
+study aimed to propose a lightweight inertial sensor-based real-
+time gait event detection method. First, an improved method
+to enhance the plantar pressure-based gait event detection’s
+robustness was proposed, providing a reference standard for gait
+event detection. Then, significant signal features corresponding
+to each gait event were found on the angular velocity signals
+and were studied by mapping the specific gait events on the
+angular velocity signals. Four gait events could be accurately
+detected by the proposed significant feature detection method.
+The method was evaluated on a dataset collected from 15
+participants (including 9 healthy individuals and 6 recovering
+patients). The results demonstrated high accuracy, with mean
+absolute error (MAE) of 12.1, 19.6, 18.7, and 11.7 ms for the heel-
+strike, foot-flat, heel-off, and toe-off events, respectively. These
+findings suggested that the proposed method was effective for
+detecting gait events.
+Index Terms—gait event, gait phase, wearable inertial sensors,
+real-time detection.
+I. I NTRODUCTION
+Gait analysis is a systematic study of human movement. It
+is an essential technique for assessing the human lower limb
+skeletal muscle and nervous system [1]. It has been extensively
+used in various fields, including motion training, medical
+diagnosis, disease rehabilitation [2], etc. Gait is characterized
+This study was sponsored by the Strategic Priority Chinese Academy of
+Sciences (CAS) Project (grant number XDB38010100); the National Natural
+Science Foundation of China (grant number 62073310);the Key R&D Plan of
+Guangdong Province (grant number 2022B1515120062); Shenzhen Interna-
+tional Cooperation Project under grant number GJHZ20220913142808016;
+the Joint Fund of NSFC and Chongqing (grant number U21A20447);
+Shenzhen Sustainable Development Special Project with grant number
+KCXFZ20230731094100001; and the Guangdong Provincial Science and
+Technology Plan (grant number 2022A1515011557).
+by periodicity and regularity. In the process of walking, the
+time between one heel striking the ground and the same
+heel striking the ground again is called a gait cycle [3]. The
+foundation and a critical component of gait analysis is accurate
+gait event detection in each gait cycle [4].
+Gait events refer to a specific moment in the gait cycle,
+typically marked by a change in the movement pattern or
+a shift in the weight distribution [5]. Gait event detection is
+the process of identifying and analyzing specific moments or
+phases during the gait cycle, which can be used in various
+applications, such as monitoring the progress of rehabilitation
+exercises, assessing the effectiveness of orthotic devices, or
+developing personalized training programs for runners.
+With the development of microelectronic technology, mi-
+croelectromechanical systems (MEMS) technology, and com-
+puter technology, wearable sensor-based gait analysis has
+attracted increasing attention. Wearable sensors can collect
+human motion information continuously in any environment
+[6]. Therefore, wearable sensors for gait event detection can
+effectively analyze human lower-limb movement function and
+recognize abnormal gait. Although wearable sensor technology
+has become quite sophisticated, gait analysis based on wear-
+able sensors still needs improvement in precision, reliability,
+and real-time performance.
+Real-time gait event detection is important in healthcare,
+sports, and robotics. It can provide clinicians with immediate
+feedback [7], help athletes optimize their training [8], and
+generate customized gait trajectories for the rehabilitation
+robot [9]. Current real-time gait analysis methods primarily
+encompass two categories: threshold-based methods and ma-
+chine learning-based methods.
+In the aspect of threshold-based gait event detection meth-
+ods, Sahoo et al. [10] proposed a threshold-based real-time gait
+event detection approach using inertial sensors, which success-
+fully identified nine gait events with 100% accuracy and an
+average early detection time of 123 ms. Prateek et al. [11]
+583
+2024 IEEE Smart World Congress (SWC)
+2993-396X/24/$31.00 ©2024 IEEE
+DOI 10.1109/SWC62898.2024.00110
+2024 IEEE Smart World Congress (SWC) | 979-8-3315-2086-1/24/$31.00 ©2024 IEEE | DOI: 10.1109/SWC62898.2024.00110
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:22:33 UTC from IEEE Xplore.  Restrictions apply. 
+
+developed a real-time gait cycle validation and segmentation
+algorithm using inertial sensors that employs Sparsity-Assisted
+Wavelet Denoising (SAWD) to detect three key gait events:
+mid-stance, toe-off, and heel-strike. In the aspect of machine
+learning-based gait event detection methods, Zhang et al. [12]
+presented a sensor-based gait signal acquisition system utiliz-
+ing multi-sensor data and support vector machine (SVM); the
+method achieved classification results of approximately 90%
+for five gait events. Huang et al. [13] developed an online gait
+event detection method for wearable powered exoskeletons
+using dynamic time warping mean (DTW-MEAN) templates
+and ground contact forces (GCFs). The method achieved over
+95% accuracy in complex environments and maintained a time
+difference below 25 ms without retraining templates.
+Machine learning-based methods provide a more nuanced
+understanding of gait events by learning from sensor data
+[14]. These approaches can adapt to individual differences
+and environmental variations, but they often require substantial
+computational power and extensive datasets for training [15].
+Conversely, threshold-based methods offer the advantage of
+simplicity and speed, making them particularly well-suited
+for real-time applications. While threshold-based methods
+offer significant benefits, they also face challenges, and the
+threshold setting may not adapt to individual differences and
+environmental variations.
+In light of these challenges, this study aimed to present
+a real-time gait events detection method based on wearable
+sensors, the angular velocity data of the foot surface position
+was collected during walking; and the salient features of the
+angular velocity signal corresponding to different gait events
+were detected based on a threshold recognition method. The
+proposed method can detect four real-time gait events and four
+gait phases.
+The contributions of this paper are summarized as follows:
+1) We propose an improved method to enhance the robust-
+ness of the plantar pressure-based gait event detection.
+According to the different contact situations between
+the foot and the ground, four characteristic regions are
+selected on the pressure insole, and different detection
+thresholds are set to achieve the accurate annotation of
+four gait events, which provides a reference standard for
+gait event detection.
+2) We Established the correspondence between the signal
+characteristics of the angular velocity sensor and gait
+events and achieved real-time detection of gait events
+based on the angular velocity sensor. The real-time gait
+event detection is realized by the flat region recognition
+and the double trough recognition method.
+3) We designed experiments for real-time gait event de-
+tection and gait phase division based on angular veloc-
+ity sensors. Verified the effectiveness of the wearable
+inertial sensor-based gait analysis method using the
+improved plantar-pressure based gait analysis method as
+the gold standard.
+The rest of this paper is organized as follows. Section II
+introduces the experimental design and the methods of real-
+TABLE I
+STATISTICAL CHARACTERISTICS OF ALL PARTICIPANTS
+Statistical
+characteristics Healthy group Abnormal group
+Number 9 (6 males, 3 females) 6 (3 males, 3 females)
+Age 25.4 ± 2.2 41.7 ± 12.2
+Height (cm) 170.6 ± 7.3 163.3 ± 6.6
+Weight (kg) 67.3 ± 9.4 64.2 ± 10.7
+TABLE II
+INFORMATION OF THE ABNORMAL GROUP
+Participant
+ID Gender Age Disease Disease duration
+(months)
+P1 Male 36 Stroke 16
+P2 Female 55 Stroke 48
+P3 Female 32 KOA 6
+P4 Female 31 LDH 6
+P5 Male 34 Stroke 8
+P6 Male 62 LDH 24
+time gait event detection. Section III reports the experimental
+results and performance evaluation. The discussion of the
+results is provided in Section IV . Finally, the conclusion and
+the future work are presented in Section V .
+II. M ATERIALS AND METHODS
+A. Participants
+In this study, we recruited a total of 15 participants,
+comprising both healthy individuals and those with gait ab-
+normalities, to ensure a comprehensive evaluation of our
+gait event detection method. The participants were divided
+into two groups: the healthy group and the abnormal group.
+Participants were recruited from the Shenzhen Institute of
+Advanced Technology (SIAT) and hospital. All participants
+signed the written informed consent before the experiments.
+The statistical anthropometric characteristics of all partici-
+pants are summarized in Table I. The disease information of
+the abnormal group is shown in Table II.
+B. Data Collection Protocol
+The data acquisition system is illustrated in Fig. 1. The
+IMUs (Xsens Dot, Movella Technologies, Enschede, The
+Netherlands) were used to acquire the angular velocity signal
+in this study. The offline output rate of IMUs was 120 Hz, and
+the online output rate was 60 Hz. The plantar pressure sen-
+sors (RPPS- 99, Legact Technologies, Shenzhen, China) were
+used to acquire the plantar pressure signal, and its sampling
+frequency was 50 Hz. Two IMU sensors were fixed on the
+dorsal of the participant’s foot using straps, and the plantar
+pressure sensors were fixed inside the plantar as insoles.
+Participants in the healthy group were asked to walk at
+their normal speed while wearing sensors on the treadmill.
+The data collection of the participants in the abnormal group
+was performed in the rehabilitation department of the hospital.
+584
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:22:33 UTC from IEEE Xplore.  Restrictions apply. 
+
+USB
+2.4GHz
+Wireless Receiver
+Pressure Insoles
+PC software
+Bluetooth 5.0
+Xsens Dot
+APP
+(Dorsal of foot)
+(Plantar)
+Fig. 1. Structure of the data collection platform.
+The experiment was conducted in an obstacle-free corridor
+that was approximately 30 m in length. To ensure that the
+collected data reflected the participants’ natural gait, we asked
+the participants to walk freely on the experimental site for
+a few steps before the start of the experiment. During the
+experiment, the participants were asked to walk along the
+corridor 5 times back and forth at their own pace, with a
+2-minute break between each trial.
+C. Improved gait event detection method based on GRF
+1) Pressure signal feature region selection: In this study, a
+plantar pressure sensor with 99 independent sensing zones was
+employed. However, due to the high redundancy of pressure
+data, an initial screening of the data was necessary to facilitate
+subsequent computational and analytical processes. According
+to the theoretical analysis of gait biomechanics, weight is
+transferred to the foot through the bones during standing or
+walking, with the bone of the foot exerting force on the
+ground. Therefore, four specific areas of the sole force were
+selected for gait event detection: the toe, the first metatarsal,
+the fifth metatarsal, and the heel. Consequently, we opted to
+use the average values of the data from the sensing zones
+contained within these four feature regions on the pressure
+insole for subsequent analysis. The selected pressure regions
+are shown in Fig. 2.
+Given that different individuals have varying foot sizes, their
+sensing zones on the insole also differ. By identifying unique
+characteristic regions based on each person’s contact position,
+we can ensure a more precise pressure analysis. Therefore, we
+used a single insole to collect data from multiple individuals.
+2) Gait event detection based on pressure insoles: The
+baseline drift of the insole should be removed before per-
+forming pressure gait detection. The baseline value is typically
+calculated by measuring the sensor’s output when no external
+force or pressure is applied. For each feature region, its
+baseline value bk is calculated using the Eq. (1):
+Fig. 2. Plantar pressure regions. (A) Toe. (B) First metatarsal. (C) Fifth
+metatarsal. (D) Heel.
+bk = (X1 + X2 + ··· + Xm)/m (k = A, B, C, D) (1)
+where bk represents the baseline value for region k, which
+is the sensor output in a zero-pressure state; X1, X2, ··· , Xm
+are the outputs of the first m sampling points. The baseline
+value bk is subtracted from the obtained value of the pressure
+value Xk to correct the baseline drift of each sensing region.
+During a full gait cycle, four gait events occur based on the
+contact condition between the sole of the foot and the ground:
+HS, FF, HO, and TO. The plantar pressure sensor detects
+the pressure when the foot’s sole contacts with the ground,
+and a gait event is recognized by setting a threshold valueγ.
+Typically, this threshold γ is set at 3% of the individual’s body
+weight, as referenced in literature [16], [17]. The pressure
+thresholdγ is used to assess the ground contact status of the
+sensing area. If the pressure value T(i) < γ, the sensing region
+is considered off-ground, indicating that it is not in contact
+with the ground. Conversely, if the pressure valueT(i) ≥ γ,
+the region is considered on-ground, indicating that it is in
+contact with the ground.
+The contact condition between different areas of the plantar
+and the ground was used to determine four gait events. The
+specific judgment process for this was as follows:
+1) Heel Strike (HS) event: The pressure signal in the heel
+region gradually increased in each gait cycle until it
+exceeded the corresponding threshold for the first time.
+2) Foot Flat (FF) event: In each gait cycle, the first time
+point when the pressure signal in either of the two
+metatarsal regions exceeded the corresponding threshold
+was considered to be an FF event.
+3) Heel Off (HO) event: The pressure signal in the heel
+region gradually decreased in each gait cycle until it
+fell below the corresponding threshold for the first time.
+4) Toe Off (TO) event: The pressure in the toe region
+gradually decreased in each gait cycle until it fell below
+the corresponding threshold for the first time.
+D. Offline IMU-based gait event analysis
+1) Data synchronization: In order to synchronize the IMU
+and pressure data, subjects were asked to strike the ground
+585
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:22:33 UTC from IEEE Xplore.  Restrictions apply. 
+
+32 32.5 33 33.5 34 34.5 35
+Time (s)
+0
+0.5
+1
+GRF Amplitude
+32 32.5 33 33.5 34 34.5 35
+Time (s)
+-500
+0
+500
+ω (deg/s)
+Heel Signal
+Metatarsal Signal
+HS
+FF
+HO
+TO
+Toe Signal
+Angular Velocity Signal
+Fig. 3. Mapping relationship between the gait events and the angular velocity
+signal.
+one time with their right foot after the recording of both
+datasets commenced. The IMU and pressure readings were
+then temporally aligned by calculating the delay corresponding
+to the peak of the cross-correlation function between the
+recorded vertical force and vertical acceleration signals.
+2) Mapping relation of gait events between pressure signals
+and IMU signals: By mapping the gait events detected by
+the pressure signal onto the IMU signal, we found that if the
+occurrence of the HS event was taken as the initiation point
+of the gait cycle, the angular velocity signal of the y-axis
+(the forward direction) exhibits two prominent troughs and
+one distinct flat region within each gait cycle.
+Fig. 3 illustrates the alignment of the plantar pressure-
+detected gait events with the angular velocity signal. The
+analysis revealed that the double-trough characteristics were
+associated with the front and rear boundaries of the distinctive
+flat segment.
+It was found that the double-trough features corresponded
+to the initial and terminal boundaries of the level segment. The
+heel strike event was synchronized with the trough preceding
+the level segment, whereas the TO event was aligned with the
+trough succeeding it. Within the level segment, the angular
+velocity’s amplitude and rate of change were negligible. The
+FF event and HO event occurred at the onset and termination
+of the level segment, respectively.
+E. Real-Time IMU-based gait event detection
+Based on the offline analysis, we developed an algorithm for
+real-time gait event detection. This algorithm utilizes a sliding
+window approach to process the angular velocity data stream
+in real-time. It identifies gait events by scanning for specific
+patterns within the data that match the features we identified
+during offline analysis.
+1) Preprocessing of IMU signal: To minimize the latency
+of the algorithm and preserve the signal’s unique waveform,
+we have implemented a gaussian weighted moving average
+(GWMA) filter. This advanced filter places greater emphasis
+on more recent data points, making it exceptionally suitable for
+monitoring rapidly fluctuating signals with minimal latency.
+The weights are determined by a Gaussian distribution cen-
+tered on the current data point, ensuring that the influence of
+each data point diminishes smoothly as we move further back
+in time. The GWMA filtering can be represented as Eq. (2):
+y[n] =
+PL−1
+i=0 wix[n − i]
+PL−1
+i=0wi
+(2)
+where x[n] represents the incoming data stream at time
+and y[n] is the filtered output, wi are the weights assigned
+to the data points within the window. The window size L is
+chosen based on the sampling rate and the acceptable delay
+for the application, which is set to 10. The GWMA filter
+can efficiently process the incoming data stream in real time,
+providing a smoothed signal for subsequent analysis.
+Following the filtering process, linear interpolation is em-
+ployed to upsample the data from the original sampling
+frequency to a higher frequency. Linear interpolation is a
+computationally efficient method that estimates new data
+points by averaging the nearest two points in the original
+dataset [18]. This method reduces the computational demand
+significantly compared to other interpolations, allowing for
+faster processing, and is particularly well suited for real-time
+applications, all while maintaining the accuracy of gait event
+detection.
+2) Real-time Gait Event Detection: Based on the mapping
+relationship discovered, a gait event detection method based
+on the saliency characteristics of the angular velocity signal
+curve was proposed. Two IMU sensors were used to collect
+the angular velocity signals of the left and right feet during
+walking, respectively.
+The angular velocity signal exhibited two troughs and a flat
+region within each gait cycle. As the angular velocity and its
+rate of change were nearly zero in the flat region, this area
+was identified using a thresholding approach. The mean and
+the variance of the sliding window were calculated using Eq.
+(3) and Eq. (4).
+¯y = 1
+W
+WX
+i=1
+yi (3)
+s2
+i = 1
+W − 1
+WX
+i=1
+(yi − ¯y)2 (4)
+where W is the window size, which is set to 50 in this
+study; yi is the y-axis angular velocity data.
+When a new data yi+1 entering the window and the oldest
+data yi−w+1 leaving the window, the mean ¯yi+1 can be
+updated as Eq. (5):
+¯yi+1 = ¯yi + 1
+W (yi+1 − yi−W+1) (5)
+The variance s2
+i+1 can be updated using the new mean ¯yi+1
+First, update the sum of the window’s values Si+1 and the
+sum of the squares Ci+1, then update the variance:
+586
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:22:33 UTC from IEEE Xplore.  Restrictions apply. 
+
+Data Buffer
+Output: HS=i
+Output: TO=i
+Output: FF=i+1
+Output: HO=i
+MEMS IMU
+Xsens Dot
+Real-time 
+Streaming
+If Δn>0 & Δn-1<0 &
+-300<Gyro(n)<-100
+If Δi< 0& Δi+1>0
+& -300<y(i)<-100
+If Δn>0 & Δn-1>0 &
+Gyro(n)<-300
+If Δi>0 & Δi+1<0 
+& y(i)<-300
+Yes
+No
+No
+No
+No
+Accelerometer
+Gyroscope
+Magnetometer
+60 Hz
+(Output rate)
+Yes
+Yes
+Yes
+Internal 
+Intergration
+Bluetooth Bluetooth Data 
+Callback Interface
+Data Packet Parser 
+& Flow Emit
+Read data Pre-processing
+(filting and upsampling)
+1. Calculate Difference Δi=y(i+1) - y(i)
+2. Calculate Mean and V ariance    and
+3. update γM and γS 
+200Hz
+iy
+ 
+is
+1
+22
+1
+If &
+&  & 
+MMii
+iSi S
+yy
+ss
+λλ
+λλ
++
++
+<>
+<>
+1
+22
+1
+If &
+&  & 
+MMii
+iSi S
+yy
+ss
+λλ
+λλ
++
++
+><
+><
+Fig. 4. The flowchart of the proposed real-time gait detection algorithm.
+Si+1 = Si + yi+1 + yi−W+1 (6)
+Ci+1 = Ci + y2
+i+1 + y2
+i−W+1 (7)
+S2
+i+1 = 1
+W − 1(Ci+1 − 1
+W (Si+1)2) (8)
+where Si is the sum of all data points in the window, Ci is
+the sum of the squares of these data points.
+γM and γs are the thresholds of the sliding mean and
+variance. When the sliding mean y2
+i is less than the threshold
+γM , and the sliding variance s2
+i is less than γs, it will be
+judged to be a flat region.
+As different individuals have varying walking patterns, it is
+necessary to set personalized thresholds γM and γs for each
+individual. Personalized thresholds γM and γs are defined in
+Eq. (9) and Eq. (10).
+γM = α(¯yi max − ¯yi min) (9)
+γS = β(s2
+i max − s2
+i
+min) (10)
+LR MS TS SW
+0% 10% 40% 60% 100%
+HS FF HO TO HS
+Fig. 5. Gait phase division diagram.
+where α and β are two personalized factors, which are set
+to 1e-3 and 1e-4, respectively. In each gait cycle, the FF event
+was the initial point of the flat region, and the HO event was
+the terminal point of the flat region.
+Fig. 4 illustrates the real-time gait detection algorithm
+flowchart. The Xsens Dot, equipped with an Accelerometer,
+Gyroscope and Magnetometer, integrates data through internal
+sensor algorithms and transmits it to a mobile device via Blue-
+tooth . Firstly, the mobile device receives these data through
+callback interfaces, followed by processing and validation of
+data packets by a packet parser. The parsed data is published
+to the mobile device’s Data Buffer via Flow Emit, enabling
+subsequent data processing and analysis. This design enhances
+the modularity and efficiency of data stream management
+and processing. Then, the data in the Data Buffer undergoes
+preprocessing before being utilized. Subsequently, HS and TO
+are detected using thresholding and peak detection algorithms,
+while FF and HO are detected using flat region determined by
+the mean and variance from a sliding window.
+F . Gait phase division
+A gait cycle is mainly divided into two gait phases: stance
+phase and swing phase. These two gait phases are further
+divided into multiple sub-phases. Gait phase detection is
+important in gait analysis and can provide valuable information
+for assessing gait abnormalities and monitoring rehabilitation
+progress. To facilitate the analysis of normal and abnormal
+gait, we divided the gait cycle from the time when one heel
+touched the ground to the time when the same heel next
+touched the ground into four temporal phases, including HS,
+FF, HO, and TO gait events, as shown in Fig. 5. The four gait
+phases and gait cycle are defined as follows:
+1) Loading response (LR): The phase between the gait
+event HS and FF, accounting for about 10% of the gait
+cycle.
+2) Mid-stance (MS): The phase between the gait event FF
+and HO, with a time ratio of about 30% of the gait cycle.
+3) Terminal stance (TS): The phase between the HO and
+TO gait events, with a time ratio of about 20% of the
+gait cycle.
+4) Swing phase (SW): The phase between the gait events
+TO and HS of next cycle, with a time ratio of about
+40% of the gait cycle.
+587
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:22:33 UTC from IEEE Xplore.  Restrictions apply. 
+
+Algorithm 1: Gait phase division algorithm
+Input: GaitEvent = [HS, F F, HO, T O]
+Output: GaitPhase = [LR, MS, T S, SW]
+1 Gait Cycle Number: GaitNum = Length(HS) − 1;
+2 for k = 1 → GaitNum do
+3 LR = HS(k) : F F(k);
+4 MS = F F(k) : HO(k);
+5 T S= HO(k) : T O(k);
+6 SW = T O(k) : HS(k + 1);
+7 end
+8 return GaitPhase
+The pseudocode of the proposed gait phase division method
+is shown in Algorithm 1.
+III. R ESULTS
+A. Evaluation metrics
+We compared the gait event detection results of our pro-
+posed method with those obtained using plantar pressure
+insoles to evaluate the accuracy of our method. We used two
+metrics to assess the performance of the proposed method: (1)
+time deviation (TD), (2) overall accuracy.
+1) Time deviation: TD was used as an evaluation index to
+verify the accuracy of the gait event detection. It represents
+the TD between the actual detected gait event time and the
+theoretical expected time. In this study, TD referred to the
+time deviation between the IMU-based gait event time and
+the reference result based on the plantar pressure. A smaller
+TD value indicates a closer alignment between the actual
+detected gait event time and the reference time, and the
+accuracy of the gait event detection algorithm was higher.
+Conversely, a larger TD implies lower accuracy. Therefore,
+TD was used to evaluate the accuracy and merits of the gait
+event detection algorithms, and improved and optimized the
+gait event detection algorithm. The TD was calculated using
+Eq. (11):
+T D= TGyro − TGRF (11)
+where TGyro and TGRF represent the gait event occurrence
+time detected using the gyroscope and plantar pressure, re-
+spectively.
+Based on the time deviation, we define the average of the
+time deviations as the Mean Error (ME) and the average of
+the absolute value of the time deviation as the Mean Absolute
+Error (MAE). We also calculate their respective standard
+deviation (SD) to evaluate the temporal consistency of the
+algorithm and the FSR algorithm.
+2) Overall accuracy: In gait event detection, the gait event
+detected by an insole is the center. The TD error of ±8 sample
+points is commonly considered as a criterion for true-positive
+(TP) match in gait event detection [4], [19]. The number
+of events occurring within the TD range but not detected is
+considered a false-negative (FN) match, and the number of
+1.1 1.2 1.3 1.4
+Average Time (s)
+-50
+0
+50
+Time Division (ms)
+HS
+32.6
+-25
+3.8
+0.1 0.15 0.2 0.25
+Average Time (s)
+-100
+0
+100
+Time Division (ms)
+FF
+52.5
+-38.1
+7.2
+0.3 0.4 0.5 0.6
+Average Time (s)
+-100
+0
+100
+Time Division (ms)
+HO
+48.3
+-38.9
+4.7
+0.6 0.65 0.7 0.75 0.8
+Average Time (s)
+-100
+0
+100
+Time Division (ms)
+TO
+31.8
+-24.1
+3.8
+Fig. 6. Bland–Altman analysis of the four gait events detection results.
+events detected outside the TD range is considered a false-
+positive (FP) match [20]. According to the definitions, the
+Precision (P), Recall (R), and F1-score (F1) are calculated
+as Eq. (12):
+P = T P
+T P+ F P R = T P
+T P+ F N F1 = 2P R
+P + R (12)
+In this study, a matching error range of ±50 ms was used
+as the TP match.
+B. Experimental results
+1) TD result: In order to observe the distribution of TD,
+the Bland–Altman analysis is a commonly used method in the
+field of medical research and clinical practice for evaluating
+the agreement of two measurement methods. In this study,
+the Bland–Altman plot was used to analyze the agreement
+between the occurrence times of gait events detected by IMU
+and the reference occurrence time of the corresponding gait
+events.
+As shown in Fig. 6, the y-axis displays the time division
+between the occurrence time detected by the proposed IMU-
+based method and the pressure-based reference results method.
+The x-axis shows the mean value of the gait event measure-
+ments detected by the two methods. On the Bland-Altman
+plot, the central line represents the mean difference, and the
+upper and lower lines represent the Limits of Agreement
+(LOA). The majority of data points should fall between these
+limits to indicate good agreement. The results revealed that
+the TD between the IMU-detected gait event occurrence time
+and the reference results were mainly within the mean ±1.96
+standard deviation lines, indicating that the proposed IMU-
+based gait event detection method was in good agreement with
+the pressure-based reference results method.
+Table III shows the time division in gait event occurrence
+time detected by our proposed method and the reference result.
+The table includes the ME, MAE, and SD. In both the healthy
+and abnormal groups, the ME and MAE of HS and TO events
+are higher than those of FF and HO events. This suggests that
+detecting FF and HO events is more challenging. Accurate
+588
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:22:33 UTC from IEEE Xplore.  Restrictions apply. 
+
+TABLE III
+ME AND MAE OF GAIT EVENT DETECTION RESULT
+Group Gait Event ME ± SD (ms) MAE ± SD (ms)
+Healthy
+HS 3.8 ± 14.7 12.1 ± 9.3
+FF 7.2 ± 22.6 19.6 ± 14.8
+HO 4.7 ± 21.3 18.7 ± 13.5
+TO 3.8 ± 14.3 11.7 ± 8.9
+Abnormal
+HS 4.0 ± 19.4 16.0 ± 11.7
+FF 4.7 ± 29.8 24.9 ± 17.0
+HO 7.1 ± 31.1 26.4 ± 17.9
+TO 6.7 ± 18.5 15.6 ± 12.0
+TABLE IV
+OVERALL DETECTION PERFORMANCE VALUES
+Participant HS FF HO TO
+Healthy
+Precision 0.99 0.95 0.96 0.99
+Recall 0.96 0.92 0.93 0.98
+F1-score 0.97 0.93 0.94 0.98
+Healthy
+Precision 0.98 0.91 0.88 0.97
+Recall 0.95 0.90 0.93 0.96
+F1-score 0.96 0.90 0.90 0.96
+identification of flat regions is crucial for gait event detection.
+Additionally, the ME and MAE of the abnormal group are
+generally higher than those of the healthy group, indicating
+that the abnormal gait also affects the accuracy of gait event
+detection.
+2) Overall accuracy result: The performance of gait event
+detection was quantified by the number of TP, FP, and FN, and
+the Precision, Recall and F1-score were calculated. The overall
+performance is listed in Table IV. The results showed that,
+within a tolerance range of 50 ms, the precision of detecting
+HS and TO events is greater than 97% for both healthy and
+patient groups. Although the detection precision of FF and HO
+events was slightly low, it was still more than 88%. The F1-
+score of all gait events was greater than 0.90 for both healthy
+and abnormal groups. These results indicated that the proposed
+method performed better in detecting HS and TO events than
+FF and HO events.
+IV. D ISCUSSION
+In terms of event detection time deviation, table V presents
+a comparison of HS, FF, HO, and TO gait event time deviation
+among several representative wearable gait detection methods.
+The proposed method achieves good results in terms of tem-
+poral consistency. The MAE of HS and TO events is smaller
+compared to FF and HO events; the reason is that the locations
+of HS and TO events are local minimum points in the signal,
+which are easier for algorithms to identify with high precision.
+The flat regions of FF and HO are more ambiguous than the
+double troughs of HS and TO. The flat region can vary in
+duration and slope, making it more challenging to define a
+clear start and end point for these events.
+H1H2H3H4H5H6H7H8H9P1P2P3P4P5P6
+Left Foot
+0
+0.5
+1
+1.5
+2
+2.5Time (s)
+Right Foot
+0
+0.5
+1
+1.5
+2
+2.5Time (s)
+LR MS TS SW
+H1H2H3H4H5H6H7H8H9P1P2P3P4P5P6
+Fig. 7. Gait temporal parameters of the left and right feet.
+In terms of overall accuracy, most gait event detection
+results had a TD within ±50 ms, with only a few exceptions.
+According to Maqboo et al. [25], a tolerance of 50 ms
+was considered acceptable when constrained by the sensor’s
+sampling frequency at 100 Hz. Compared with the healthy
+group, the precision of the abnormal group is relatively lower,
+because healthy individuals typically exhibit more consistent
+and predictable gait patterns. In comparison, gait abnormalities
+was caused by a wide range of conditions, leading to a
+higher degree of variability in the data. This variability can
+make it more challenging for detection method to generalize
+effectively.
+The gait temporal parameters for both feet were calculated
+for each participant, with the results illustrated in Fig. 7. The
+left graph depicts the gait phases of the left foot, and the
+right graph represents those of the right foot. A comparison
+was made between gait phases for healthy group (H1–H9) and
+abnormal group (P1–P6). The gait cycle and phase of each gait
+phase during walking were found to be consistent and stable
+among healthy individuals. However, patients exhibited signif-
+icant variations in their gait cycle and gait phase, indicating a
+reduced lower-limb movement capability compared to healthy
+individuals.
+Therefore, gait analysis might serve as a valuable tool
+in evaluating and monitoring the rehabilitation progress of
+individuals with lower limb impairments. By assessing the
+gait cycle and phase proportions relative to those of patients,
+healthcare providers could identify areas of weakness and
+tailor rehabilitation strategies to address specific impairments.
+V. C ONCLUSION
+In this study, we proposed an innovative method for real-
+time gait event detection and gait phase division using wear-
+able IMU sensors. The significant features of the angular
+velocity signal were extracted and automatically recognized
+to detect gait events, with an improved plantar pressure-based
+method as the gold standard. The efficacy of our method
+was validated through experiments on data collected from 15
+subjects.
+Despite the promising findings, this study had several lim-
+itations that should be addressed in future studies. First, the
+detection of only four gait events might not provide sufficient
+589
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:22:33 UTC from IEEE Xplore.  Restrictions apply. 
+
+TABLE V
+COMPARISON OF MAE B ETWEEN THE CORRELATIVE GAIT EVENT DETECTION RESEARCH AND THIS STUDY
+Authors Year Sensors Location HS (ms) FF (ms) HO (ms) TO (ms)
+Figueiredo et. al [21] 2018 IMU Foot 55.2 ±10.1 46.1 ± 8.7 43.7 ± 6.7 17.3 ± 9.3
+Sahoo et. al [10] 2020 IMU Shank, Foot 10.4 ± 26.5 20.6 ± 86 49.1 ± 85 -13.7 ±76.6
+Gurchiek et. al [22] 2020 Accelerometer Thigh 39 ± 28 — — 28 ± 28
+Li et. al [23] 2021 Infrared Foot 20.5 ± 32 24.8 ± 25 17.1 ± 40 -25.8 ± 12
+Lu et. al [24] 2023 IMU Thigh, Shank, Foot 38 ± 13 17 ± 18 17 ± 22 39 ± 11
+This study (Healthy group) IMU Foot 12.1 ± 9.3 19.6 ± 14.8 18.7 ± 13.5 11.7 ± 8.9
+This study (Abnormal group) IMU Foot 16.0 ± 11.7 24.9 ± 17.0 26.4 ± 17.9 15.6 ± 12.0
+information for accurate gait phase recognition. Therefore,
+future studies should aim to detect more gait events and phases
+to obtain a more comprehensive understanding of gait patterns.
+Second, the restricted variety of gait abnormalities studied, the
+narrow age range of the participants, and the small sample size
+may affect the generalizability and the accuracy of gait phase
+recognition. Future studies should consider recruiting a more
+diverse population across a broader age spectrum with a wider
+range of gait abnormalities, as well as increasing the sample
+size to improve the algorithm’s robustness.
+REFERENCES
+[1] C. L. Vaughan, B. L. Davis, and J. C. O’Conners, “Dynamics of human
+gait, third ed. human kinetics,” 1992.
+[2] H. Zhao, Z. Wang, S. Qiu, J. Wang, F. Xu, Z. Wang, and Y . Shen,
+“Adaptive gait detection based on foot-mounted inertial sensors and
+multi-sensor fusion,” Information Fusion, vol. 52, pp. 157–166, 2019.
+[3] G. Cicirelli, D. Impedovo, V . Dentamaro, R. Marani, G. Pirlo, and
+T. R. D’Orazio, “Human gait analysis in neurodegenerative diseases: A
+review,” IEEE Journal of Biomedical and Health Informatics, vol. 26,
+no. 1, pp. 229–242, 2021.
+[4] M. W. Flood, B. P. O’Callaghan, and M. M. Lowery, “Gait event
+detection from accelerometry using the teager–kaiser energy operator,”
+IEEE Transactions on Biomedical Engineering, vol. 67, no. 3, pp. 658–
+666, 2019.
+[5] H. Ma and W.-H. Liao, “Human gait modeling and analysis using a
+semi-markov process with ground reaction forces,” IEEE transactions
+on neural systems and rehabilitation engineering , vol. 25, no. 6, pp.
+597–607, 2016.
+[6] W. Suliman, V . Ravi, and T. D. Pham, “A retrospective study on
+classifying gait signals using entropy measures,” in TENCON 2023-2023
+IEEE Region 10 Conference (TENCON). IEEE, 2023, pp. 948–953.
+[7] J. Wu, B. Becsek, A. Schaer, H. Maurenbrecher, G. Chatzipirpiridis,
+O. Ergeneman, S. Pan ´e, H. Torun, and B. J. Nelson, “Real-time gait
+phase detection on wearable devices for real-world free-living gait,”
+IEEE Journal of Biomedical and Health Informatics, vol. 27, no. 3,
+pp. 1295–1306, 2022.
+[8] S. R. Donahue and M. E. Hahn, “Validation of running gait event
+detection algorithms in a semi-uncontrolled environment,” Sensors,
+vol. 22, no. 9, p. 3452, 2022.
+[9] G. Chen, P. Qi, Z. Guo, and H. Yu, “Gait-event-based synchronization
+method for gait rehabilitation robots via a bioinspired adaptive oscilla-
+tor,”IEEE Transactions on Biomedical Engineering, vol. 64, no. 6, pp.
+1345–1356, 2016.
+[10] S. Sahoo, M. Saboo, D. K. Pratihar, and S. Mukhopadhyay, “Real-time
+detection of actual and early gait events during level-ground and ramp
+walking,”IEEE Sensors Journal, vol. 20, no. 14, pp. 8128–8136, 2020.
+[11] G. Prateek, P. Mazzoni, G. M. Earhart, and A. Nehorai, “Gait cycle
+validation and segmentation using inertial sensors,” IEEE Transactions
+on Biomedical Engineering, vol. 67, no. 8, pp. 2132–2144, 2019.
+[12] M. Zhang, Q. Wang, D. Liu, B. Zhao, J. Tang, and J. Sun, “Real-
+time gait phase recognition based on time domain features of multi-
+mems inertial sensors,”IEEE Transactions on Instrumentation and
+Measurement, vol. 70, pp. 1–12, 2021.
+[13] L. Huang, J. Zheng, and H. Hu, “A gait phase detection method in
+complex environment based on dtw-mean templates,” IEEE sensors
+journal, vol. 21, no. 13, pp. 15 114–15 123, 2021.
+[14] S. Qiu, H. Zhao, N. Jiang, Z. Wang, L. Liu, Y . An, H. Zhao, X. Miao,
+R. Liu, and G. Fortino, “Multi-sensor information fusion based on
+machine learning for real applications in human activity recognition:
+State-of-the-art and research challenges,”Information Fusion, vol. 80,
+pp. 241–265, 2022.
+[15] A. Gouda and J. Andrysek, “Rules-based real-time gait event detection
+algorithm for lower-limb prosthesis users during level-ground and ramp
+walking,” Sensors, vol. 22, no. 22, p. 8888, 2022.
+[16] B. Mariani, H. Rouhani, X. Crevoisier, and K. Aminian, “Quantitative
+estimation of foot-flat and stance phase of gait using foot-worn inertial
+sensors,” Gait & posture, vol. 37, no. 2, pp. 229–234, 2013.
+[17] S. Ding, X. Ouyang, T. Liu, Z. Li, and H. Yang, “Gait event detection
+of a lower extremity exoskeleton robot by an intelligent imu,” IEEE
+Sensors Journal, vol. 18, no. 23, pp. 9728–9735, 2018.
+[18] Y . Zhang and P. J. Thorburn, “Handling missing data in near real-time
+environmental monitoring: A system and a review of selected methods,”
+Future Generation Computer Systems, vol. 128, pp. 63–72, 2022.
+[19] G. P. Panebianco, M. C. Bisi, R. Stagni, and S. Fantozzi, “Analysis of
+the performance of 17 algorithms from a systematic review: Influence
+of sensor position, analysed variable and computational approach in gait
+timing estimation from imu measurements,” Gait & posture, vol. 66, pp.
+76–82, 2018.
+[20] R. Romijnders, E. Warmerdam, C. Hansen, G. Schmidt, and W. Maetzler,
+“A deep learning approach for gait event detection from a single shank-
+worn imu: Validation in healthy and neurological cohorts,” Sensors,
+vol. 22, no. 10, p. 3859, 2022.
+[21] J. Figueiredo, P. Felix, L. Costa, J. C. Moreno, and C. P. Santos,
+“Gait event detection in controlled and real-life situations: Repeated
+measures from healthy subjects,” IEEE transactions on neural systems
+and rehabilitation Engineering, vol. 26, no. 10, pp. 1945–1956, 2018.
+[22] R. D. Gurchiek, C. P. Garabed, and R. S. McGinnis, “Gait event
+detection using a thigh-worn accelerometer,” Gait & posture, vol. 80,
+pp. 214–216, 2020.
+[23] C. Li, Y . He, T. Chen, X. Chen, and S. Tian, “Real-time gait event
+detection for a lower extremity exoskeleton robot by infrared distance
+sensors,” IEEE Sensors Journal, vol. 21, no. 23, pp. 27 116–27 123,
+2021.
+[24] Y . Lu, J. Zhu, W. Chen, and X. Ma, “An imu-based real-time gait
+detection method for intelligent control of knee assistive devices,” IEEE
+Transactions on Instrumentation and Measurement, 2023.
+[25] H. F. Maqbool, M. A. B. Husman, M. I. Awad, A. Abouhossein, N. Iqbal,
+and A. A. Dehghani-Sanij, “A real-time gait event detection for lower
+limb prosthesis control and evaluation,” IEEE transactions on neural
+systems and rehabilitation engineering, vol. 25, no. 9, pp. 1500–1509,
+2016.
+590
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:22:33 UTC from IEEE Xplore.  Restrictions apply.

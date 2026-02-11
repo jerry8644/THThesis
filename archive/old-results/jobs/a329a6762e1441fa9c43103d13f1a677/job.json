@@ -1,0 +1,17 @@
+{
+  "job_id": "a329a6762e1441fa9c43103d13f1a677",
+  "intent": "請立即檢查檔案 Thesis/HOME.md 是否存在（路徑相對於 THThesis repo）。如果存在，回報完整路徑並貼出前 40 行；如果不存在，立刻建立 Thesis/HOME.md，內容：\nHOME\nToday: [請寫一個一句話可執行任務]\nStatus: Phase 3\nNext: [一句話下一步]\n建立後回報路徑與內容。不要修改其它檔案。",
+  "job_type": "code_change",
+  "status": "decision_payload_complete",
+  "created_at": "2026-01-31T18:37:31",
+  "finished_at": "2026-01-31T18:37:31",
+  "timestamps": {
+    "job_created": "2026-01-31T18:37:31",
+    "cli_running": "2026-01-31T18:37:31",
+    "artifacts_ready": "2026-01-31T18:37:31",
+    "decision_payload_complete": "2026-01-31T18:37:31"
+  },
+  "workspace": "/Users/jerry/Desktop/THThesis/results/jobs/a329a6762e1441fa9c43103d13f1a677",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/jobs/a329a6762e1441fa9c43103d13f1a677/manifest.json",
+  "source": "run_intent"
+}

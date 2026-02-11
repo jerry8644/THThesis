@@ -1,0 +1,36 @@
+{
+  "job_id": "dc3681749f504b50b99e5c712bd43880",
+  "intent": "(OpenClaw test 2) 在 results/ 寫入一個 md 檔案並回報 artifact 路徑（不用改 thesis 內容）",
+  "job_type": "experiment",
+  "created_at": "2026-01-31T15:32:08",
+  "finished_at": "2026-01-31T15:32:10",
+  "status": "decision_payload_complete",
+  "execution": {
+    "tasks": [
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": 0
+      },
+      {
+        "type": "cli",
+        "name": "run_intent",
+        "command": "run_task",
+        "args": [],
+        "returncode": 1
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/jobs/dc3681749f504b50b99e5c712bd43880/cli_stdout.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/dc3681749f504b50b99e5c712bd43880/cli_stderr.log"
+    ],
+    "code_diffs": []
+  },
+  "cloud_tasks": {}
+}

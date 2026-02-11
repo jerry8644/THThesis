@@ -1,0 +1,118 @@
+[
+  {
+    "method": "hilbert_phase",
+    "anchor": "magnitude",
+    "target": "magnitude",
+    "params": {
+      "bandpass_hz": [
+        0.6,
+        3.0
+      ]
+    },
+    "condition": "real",
+    "min_sep_sec": 0.3,
+    "corr_mean": 0.9100151366983211,
+    "corr_slow_normal": 0.9012971259064162,
+    "corr_slow_fast": 0.9029618934602284,
+    "corr_normal_fast": 0.9257863907283188,
+    "peak_time_std_sec": 0.012569805089976521,
+    "peak_time_slow_sec": -0.020999999999999963,
+    "peak_time_normal_sec": -0.02999999999999997,
+    "peak_time_fast_sec": 0.0,
+    "template_rms_mean": 1.6941646925184404,
+    "ipi_slow_mean": 0.7505276788177215,
+    "ipi_normal_mean": 0.6101231044164948,
+    "ipi_fast_mean": 0.64142346145,
+    "ipi_monotonic_ok": false,
+    "peaks_slow": 80,
+    "peaks_normal": 98,
+    "peaks_fast": 93
+  },
+  {
+    "method": "hilbert_phase",
+    "anchor": "magnitude",
+    "target": "magnitude",
+    "params": {
+      "bandpass_hz": [
+        0.6,
+        3.0
+      ]
+    },
+    "condition": "random_events",
+    "min_sep_sec": 0.3,
+    "corr_mean": -0.09284733547608648,
+    "corr_slow_normal": 0.26189737760817366,
+    "corr_slow_fast": -0.2127446441040952,
+    "corr_normal_fast": -0.32769473993233794,
+    "peak_time_std_sec": 0.09694328238717731,
+    "peak_time_slow_sec": -0.20099999999999998,
+    "peak_time_normal_sec": 0.009000000000000008,
+    "peak_time_fast_sec": 0.0,
+    "template_rms_mean": 0.22079955348963742,
+    "ipi_slow_mean": 0.37621458856582285,
+    "ipi_normal_mean": 0.3702894806515464,
+    "ipi_fast_mean": 0.36817773590652175,
+    "ipi_monotonic_ok": true,
+    "peaks_slow": 80,
+    "peaks_normal": 98,
+    "peaks_fast": 93
+  },
+  {
+    "method": "hilbert_phase",
+    "anchor": "magnitude",
+    "target": "magnitude",
+    "params": {
+      "bandpass_hz": [
+        0.8,
+        2.5
+      ]
+    },
+    "condition": "real",
+    "min_sep_sec": 0.3,
+    "corr_mean": 0.9192354067288285,
+    "corr_slow_normal": 0.9227316055284983,
+    "corr_slow_fast": 0.9265483371896769,
+    "corr_normal_fast": 0.9084262774683106,
+    "peak_time_std_sec": 0.008485281374238578,
+    "peak_time_slow_sec": -0.02999999999999997,
+    "peak_time_normal_sec": -0.04799999999999999,
+    "peak_time_fast_sec": -0.02999999999999997,
+    "template_rms_mean": 1.7511652373712348,
+    "ipi_slow_mean": 0.7390152655824999,
+    "ipi_normal_mean": 0.6104458826862244,
+    "ipi_fast_mean": 0.6537612577296703,
+    "ipi_monotonic_ok": false,
+    "peaks_slow": 81,
+    "peaks_normal": 99,
+    "peaks_fast": 92
+  },
+  {
+    "method": "hilbert_phase",
+    "anchor": "magnitude",
+    "target": "magnitude",
+    "params": {
+      "bandpass_hz": [
+        0.8,
+        2.5
+      ]
+    },
+    "condition": "random_events",
+    "min_sep_sec": 0.3,
+    "corr_mean": 0.1370603358271369,
+    "corr_slow_normal": 0.4639287221298559,
+    "corr_slow_fast": -0.12541607195480364,
+    "corr_normal_fast": 0.07266835730635841,
+    "peak_time_std_sec": 0.13555072851150599,
+    "peak_time_slow_sec": -0.21899999999999997,
+    "peak_time_normal_sec": 0.10200000000000004,
+    "peak_time_fast_sec": -0.13199999999999998,
+    "template_rms_mean": 0.24057279802929962,
+    "ipi_slow_mean": 0.3925693343337501,
+    "ipi_normal_mean": 0.366920302277551,
+    "ipi_fast_mean": 0.3746478428945055,
+    "ipi_monotonic_ok": false,
+    "peaks_slow": 81,
+    "peaks_normal": 99,
+    "peaks_fast": 92
+  }
+]

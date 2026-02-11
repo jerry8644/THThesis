@@ -1,0 +1,56 @@
+{
+  "job_id": "33d8b61bf23641048bb9b2c5eb981870",
+  "intent": "Error sync test: missing env should mark Error in server log + Kanban.",
+  "job_type": "mixed",
+  "created_at": "2026-01-20T15:19:22",
+  "finished_at": "2026-01-20T15:21:01",
+  "status": "decision_payload_complete",
+  "execution": {
+    "tasks": [
+      {
+        "type": "codex_cloud",
+        "name": "risk_deception_analysis",
+        "command": "codex cloud exec",
+        "args": [
+          "--env",
+          "THThesis",
+          "ROLE: Codex Cloud subtask\nJOB_ID: 33d8b61bf23641048bb9b2c5eb981870\nSUBTASK: risk_analysis\nINTENT: Error sync test: missing env should mark Error in server log + Kanban.\n\nTASK:\nComplete the subtask and POST results to the callback URL.\n\nCALLBACK:\n- URL: https://87105b6ad1a7.ngrok-free.app/codex/callback\n- Header: X-MCP-TOKEN: \n- Body JSON: {\"job_id\":\"...\",\"subtask\":\"...\",\"status\":\"success\",\"content\":{\"summary\":\"...\",\"details\":\"...\",\"artifacts\":[\"...\"]}}\n"
+        ],
+        "returncode": 0
+      },
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": 0
+      },
+      {
+        "type": "codex_cloud",
+        "name": "next_step_planning",
+        "command": "codex cloud exec",
+        "args": [
+          "--env",
+          "THThesis",
+          "ROLE: Codex Cloud subtask\nJOB_ID: 33d8b61bf23641048bb9b2c5eb981870\nSUBTASK: next_step_planning\nINTENT: Error sync test: missing env should mark Error in server log + Kanban.\n\nTASK:\nComplete the subtask and POST results to the callback URL.\n\nCALLBACK:\n- URL: https://87105b6ad1a7.ngrok-free.app/codex/callback\n- Header: X-MCP-TOKEN: \n- Body JSON: {\"job_id\":\"...\",\"subtask\":\"...\",\"status\":\"success\",\"content\":{\"summary\":\"...\",\"details\":\"...\",\"artifacts\":[\"...\"]}}\n"
+        ],
+        "returncode": 0
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/jobs/33d8b61bf23641048bb9b2c5eb981870/cli_stdout.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/33d8b61bf23641048bb9b2c5eb981870/cloud/outbox/risk_analysis_request.json",
+      "/Users/jerry/Desktop/THThesis/results/jobs/33d8b61bf23641048bb9b2c5eb981870/cloud/outbox/next_step_planning_request.json",
+      "/Users/jerry/Desktop/THThesis/results/jobs/33d8b61bf23641048bb9b2c5eb981870/cloud/next_step_planning_stdout.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/33d8b61bf23641048bb9b2c5eb981870/cloud/next_step_planning_stderr.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/33d8b61bf23641048bb9b2c5eb981870/cloud/risk_analysis_stdout.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/33d8b61bf23641048bb9b2c5eb981870/cloud/risk_analysis_stderr.log"
+    ],
+    "code_diffs": []
+  },
+  "cloud_tasks": {}
+}

@@ -1,0 +1,28 @@
+{
+  "job_id": "7d019bd497884d68a8ae6d57ac10da34",
+  "intent": "Smoke test task: write a one-line summary to the job workspace as summary.md.",
+  "job_type": "experiment",
+  "created_at": "2026-02-04T02:31:47",
+  "finished_at": "2026-02-04T02:31:48",
+  "status": "decision_payload_complete",
+  "execution": {
+    "tasks": [
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": 0
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/jobs/7d019bd497884d68a8ae6d57ac10da34/cli_stdout.log"
+    ],
+    "code_diffs": []
+  },
+  "cloud_tasks": {}
+}

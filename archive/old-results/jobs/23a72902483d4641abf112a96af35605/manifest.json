@@ -1,0 +1,54 @@
+{
+  "job_id": "23a72902483d4641abf112a96af35605",
+  "intent": "Draft Phase 2-C experiment protocol: label-free stability metrics, success/kill criteria, and reporting checklist. Keep aligned with Phase 1 assumptions and note negative controls.",
+  "job_type": "experiment",
+  "created_at": "2026-01-20T14:33:18",
+  "finished_at": "",
+  "status": "artifacts_ready",
+  "execution": {
+    "tasks": [
+      {
+        "type": "codex_cloud",
+        "name": "risk_deception_analysis",
+        "command": "codex cloud exec",
+        "args": [
+          "--env",
+          "<MCP_CODEX_ENV_ID>",
+          "ROLE: Codex Cloud subtask\nJOB_ID: 23a72902483d4641abf112a96af35605\nSUBTASK: risk_analysis\nINTENT: Draft Phase 2-C experiment protocol: label-free stability metrics, success/kill criteria, and reporting checklist. Keep aligned with Phase 1 assumptions and note negative controls.\n\nTASK:\nComplete the subtask and POST results to the callback URL.\n\nCALLBACK:\n- URL: https://4a7ba3de7f44.ngrok-free.app/codex/callback\n- Header: X-MCP-TOKEN: \n- Body JSON: {\"job_id\":\"...\",\"subtask\":\"...\",\"status\":\"success\",\"content\":{\"summary\":\"...\",\"details\":\"...\",\"artifacts\":[\"...\"]}}\n"
+        ],
+        "returncode": 1
+      },
+      {
+        "type": "codex_cloud",
+        "name": "next_step_planning",
+        "command": "codex cloud exec",
+        "args": [
+          "--env",
+          "<MCP_CODEX_ENV_ID>",
+          "ROLE: Codex Cloud subtask\nJOB_ID: 23a72902483d4641abf112a96af35605\nSUBTASK: next_step_planning\nINTENT: Draft Phase 2-C experiment protocol: label-free stability metrics, success/kill criteria, and reporting checklist. Keep aligned with Phase 1 assumptions and note negative controls.\n\nTASK:\nComplete the subtask and POST results to the callback URL.\n\nCALLBACK:\n- URL: https://4a7ba3de7f44.ngrok-free.app/codex/callback\n- Header: X-MCP-TOKEN: \n- Body JSON: {\"job_id\":\"...\",\"subtask\":\"...\",\"status\":\"success\",\"content\":{\"summary\":\"...\",\"details\":\"...\",\"artifacts\":[\"...\"]}}\n"
+        ],
+        "returncode": 1
+      },
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": 0
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/jobs/23a72902483d4641abf112a96af35605/cloud/outbox/next_step_planning_request.json",
+      "/Users/jerry/Desktop/THThesis/results/jobs/23a72902483d4641abf112a96af35605/cloud/outbox/risk_analysis_request.json",
+      "/Users/jerry/Desktop/THThesis/results/jobs/23a72902483d4641abf112a96af35605/cli_stdout.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/23a72902483d4641abf112a96af35605/cloud/outbox/next_step_planning_error.txt",
+      "/Users/jerry/Desktop/THThesis/results/jobs/23a72902483d4641abf112a96af35605/cloud/outbox/risk_analysis_error.txt"
+    ],
+    "code_diffs": []
+  },
+  "cloud_tasks": {}
+}

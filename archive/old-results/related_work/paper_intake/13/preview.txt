@@ -1,0 +1,704 @@
+Optimizing Dual IMU Sensor Placement for Gait 
+Phase Detection with LSTM Models 
+1st Mahya Abedi  
+dept. of Mechanical Engineering 
+Amirkabir University of Technology 
+Tehran, Iran 
+mahya.abe@aut.ac.ir 
+4th Mohammad Zareinejad  
+New Technologies Research Center 
+Amirkabir University of Technology 
+Tehran, Iran 
+mzare@aut.ac.ir
+2nd Zolfa Anvari 
+New Technologies Research Center 
+Amirkabir University of Technology 
+Tehran, Iran 
+z.anvari@aut.ac.ir
+3rd Hamed Ghafarirad 
+dept. of Mechanical Engineering 
+Amirkabir University of Technology 
+Tehran, Iran 
+Ghafarirad@aut.ac.ir 
+Abstract—Precise analysis of human gait phases is essential 
+for diagnosing motor disorders, optimizing athletic 
+performance, and designing assistive devices. However, 
+achieving high accuracy in gait phase detection while 
+maintaining real-time applicability poses significant challenges, 
+primarily due to suboptimal sensor placement and latency 
+constraints. This study addresses these challenges by optimizing 
+the placement of Inertial Measurement Unit (IMU) sensors and 
+applying quantization techniques to enhanc e real -time 
+performance. Using a Long Short -Term Memory (LSTM) 
+algorithm, four key gait phases—heel strike, toe strike, heel off, 
+and toe -off—were analyzed across five distinct sensor 
+configurations. Training features were uniquely selected for 
+each configuration based on a systematic feature selection 
+process to ensure optimal model performance. Experiments 
+under control led walking conditions demonstrated that the 
+placement of sensors on the shin and bridge of the foot achieved 
+the highest accuracy (97.4%), followed by the thigh and bridge 
+of the foot (96.34%). Additionally, quantization techniques 
+reduced latency to 3 –5 milliseconds without compromising 
+accuracy, highlighting the feasibility of real-time applications. 
+The findings of this study establish a foundation for selecting 
+optimal sensor placements tailored to specific accuracy and 
+performance requirements. Researchers and practitioners can 
+leverage these configurations to compare detection accuracy 
+against their unique application needs, facilitating the design of 
+efficient and practical gait analysis systems for medical, 
+rehabilitation, and sports contexts. 
+Keywords—Gait phase detection, IMU sensors,  LSTM network, 
+real-time optimization, sensor placement evaluation, quantization 
+techniques. 
+I. INTRODUCTION
+Walking is an essential daily activity, and its precise analysis 
+is critical for identifying motor disorders such as Parkinson's 
+disease, multiple sclerosis  (MS) and other neurological 
+conditions. In addition to its medical applications, gait 
+analysis plays a pivotal role in optimizing athletic 
+performance, enabling athletes to refine their movements and 
+improve efficiency. The insights derived from gait analysis 
+contribute to the design and control of orthoses and assistive 
+devices for patients with motor impairments[1].  
+The development of gait phase detection systems has evolved 
+significantly, transitioning from traditional signal processing 
+approaches to advanced machine learning techniques, 
+particularly Long Short -Term Memory  (LSTM) networks. 
+LSTM networks, introduced by Hochreiter and Schmidhuber 
+in 1997, addressed the vanishing gradient problem in 
+Recurrent Neural Networks (RNN) and enabled the modeling 
+of long -term dependencies in sequential data  [2]. By 
+incorporating memory cells with gating mechanisms, LSTMs 
+revolutionized temporal data analysis, making them widely 
+applicable in fields such as speech recognition, time -series 
+prediction, and eventually, gait phase detection.  One of the 
+earliest applications of technology in gait phase detection was 
+by Pappas et al. in 2001. Their work utilized gyroscopic data 
+and traditional signal processing techniques to identify gait 
+phases such as stance, heel -off, swing, and heel -strike [3]. 
+While this study was groundbreaking in leveraging wearable 
+sensors for real-time gait analysis, it faced challenges handling 
+the complexity of sequential motion data, particularly under 
+dynamic walking conditions. Traditional methods struggled 
+with capturing long -term temporal  dependencies and often 
+lacked accuracy under varying walking speeds or terrain, 
+paving the way for more advanced machine-learning 
+approaches. Following these studies in 2018, Ding et al . 
+explored the application of LSTM networks for real-time gait 
+phase detection. Their study demonstrated that LSTMs could 
+effectively model temporal dependencies, significantly 
+improving the accuracy of gait phase estimation during 
+controlled walking conditions  [4]. Similarly, Gujarathi and 
+Bhole showed the utility of Inertial Measurement Unit  (IMU) 
+sensors in analyzing motion parameters such as stride length 
+and gait time in 2019. However, they acknowledged the lack 
+of systematic investigations into optimal sensor placement  
+[5].In 2021 ,  Lee et al. extended the use of LSTM for 
+continuous gait phase estimation in robotic transfemoral 
+prostheses, achieving robust performance across various 
+walking speeds [6]. Followed by, Sarshar, Polturi, and Schega 
+(2021) implemented an LSTM -based framework for gait 
+phase detection using two IMU sensors placed on the ankles, 
+achieving an impressive accuracy in estimating phases like 
+foot-off, mid-swing, and foot-contact [7]. While this approach 
+showed the potential of portable, cost -effective IMU-based 
+2025 33rd International Conference on Electrical Engineering (ICEE)
+1056
+979-8-3315-7537-3/25/$31.00 ©2025 IEEE
+2025 33rd International Conference on Electrical Engineering (ICEE) | 979-8-3315-7537-3/25/$31.00 ©2025 IEEE | DOI: 10.1109/ICEE67339.2025.11213589
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:10:32 UTC from IEEE Xplore.  Restrictions apply. 
+
+systems for rehabilitation and health monitoring, accuracy 
+was still affected by irregular walking patterns, underlining 
+the need for further optimization. 
+Despite these advancements, no prior study has systematically 
+explored the optimal placement of dual IMU sensors for gait 
+phase detection. Previous research has primarily focused on 
+sensor-based detection but has not fully addressed how sensor 
+placement in fluences detection accuracy, especially under 
+dynamic walking conditions. This study aims to fill this gap 
+by investigating sensor configurations to enhance both 
+accuracy and efficiency in real -world applications. By 
+leveraging LSTM models and optimized mo tion data, this 
+research establishes a robust framework for applications in 
+medical diagnostics, rehabilitation, and athletic performance 
+enhancement, offering a more precise and personalized 
+approach to gait analysis. 
+High-quality motion data is critical for understanding 
+movement patterns and developing diagnostic tools. IMU 
+sensors, known for their portability and accuracy, combined 
+with Force Sensitive Resistor (FSR) sensors offer a promising 
+solution for gait analysis. Proper sensor placement is critical, 
+as improper positioning can significantly degrade model 
+performance. To address this, the study evaluates five dual -
+IMU sensor configurations and employs machine learning to 
+optimize detection accuracy. 
+The human gait cycle is defined as a cyclic movement 
+consisting of four primary phases: heel strike, toe strike, heel 
+off, and toe off, as shown in Fig. 1. 
+Toe off Heel off Toe strike Heel strike 
+Fig. 1. Gait phases during one cycle 
+The heel  strike begins the cycle as the heel contacts the 
+ground, initiating weight transfer and the stance phase. Toe 
+strike follows, with the forefoot making contact with the 
+ground to provide stability and support . During heel off, the 
+heel lifts as weight transitions to the forefoot, preparing for 
+propulsion. The toe phase marks the end of the stance phase, 
+transitioning into the swing phase where the body is propelled 
+forward by the motion of the lower limb [8]. 
+II. METHODOLOGY
+This study employs a dual -sensor approach for gait phase 
+detection, using two MPU6050 IMU sensors for motion data 
+collection and two FSR sensors to label gait phases by 
+detecting foot force variations. Five placements of IMU 
+sensors (TABLE Ⅰ) were tested t o assess the impact of 
+positioning on detection accuracy.  Accurate labeling of gait 
+phases was achieved using two FSR sensors embedded in a 
+shoe insole . FSR1 was placed under the heel to measure 
+initial contact and lift -off forces, while FSR2 was located 
+under the first  metatarsophalangeal (MTP) joint to detect 
+forefoot contact and push-off forces. 
+TABLE I. SENSOR CONFIGURATIONS 
+Configuration IMU Sensor Placement
+1 Lower back and thigh 
+2 Lower back and shin 
+3 Thigh and shin 
+4 Thigh and bridge of the foot 
+5 Shin and bridge of the foot 
+ FSR1 was activated when a specific force threshold was 
+exceeded, while FSR2 was similarly activated upon reaching 
+its respective threshold. Each gait phase was identified based 
+on the combination of  these binary states, as summarized in 
+TABLE Ⅱ.  
+TABLE II. FSR-BASED GAIT PHASE LABELING WITH THRESHOLDS 
+Pressure Distribution FSR1 
+(heel) 
+FSR2 (MTP) Gait phase Label 
+OFF ON Heel strike 0 
+ON ON Toe strike 1 
+ON OFF Heel off 2 
+OFF OFF Toe off 3 
+A. System Design
+Two system architectures were evaluated to determine the 
+optimal setup for stable and efficient data acquisition: 
+Design 1:  A Bluetooth -based system connected each IMU 
+sensor to separate Arduino boards, with FSR sensors linked to 
+one board. However, this setup faced synchronization issues 
+and frequent communication interruptions, making it 
+unsuitable for real-time applications. 
+Design 2: To address the limitations of the first design, a wired 
+system was implemented. This architecture integrated IMU 
+and FSR sensors into a single Arduino board, transmitting data 
+directly to a computer via USB. By consolidating all sensors 
+into one microcontr oller, synchronization issues were 
+resolved, ensuring accurate, real-time data capture. This setup 
+provided reliable, high-speed communication, eliminating the 
+instability observed in the Bluetooth -based approach. Its 
+simplicity and reliability made it the final choice for this study. 
+Fig. 2 illustrates the schematic of the adopted system. 
+The microcontroller calibrated the sensors to correct offsets 
+before data collection, reducing offset -related errors. 
+Experimental conditions, including walking protocols, are 
+detailed in the Experimental Test Results section. 
+B. Data Preparation  and Feature Selection
+The Arduino Nano collected force data from FSR sensors and 
+motion parameters from IMU sensors. Each IMU sensor 
+recorded 11 parameters, including acceleration, angular 
+velocity, orientation angles, and angular acceleration (TABLE 
+Ⅲ). These features formed the foundation for feature selection 
+2025 33rd International Conference on Electrical Engineering (ICEE)
+1057
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:10:32 UTC from IEEE Xplore.  Restrictions apply. 
+
+and model training by capturing motion during each gait 
+phase. 
+Fig. 2. Schematic of the final data collection system. 
+C. Data Preparation  and Feature Selection
+The Arduino Nano collected force data from FSR sensors and 
+motion parameters from IMU sensors. Each IMU sensor 
+recorded 11 parameters, including acceleration, angular 
+velocity, orientation angles, and angular acceleration (TABLE 
+Ⅲ). These features formed the foundation for feature selection 
+and model training by capturing motion during each gait 
+phase. 
+TABLE III. PARAMETERS COLLECTED FROM EACH IMU SENSORS 
+Sensor Measured 
+Parameters Description 
+MPU6050 
+Acceleration 
+(X, Y, Z) 
+the linear acceleration of the sensor 
+along three orthogonal axes, reflecting 
+translational motion. 
+Angular 
+Velocity 
+ (X, Y, Z) 
+angular velocity around each axis, 
+representing rotational motion 
+Acceleration 
+Angle (X, Y) 
+Derived from acceleration data to 
+estimate the orientation of the sensor 
+relative to gravity. 
+Angle  
+(X, Y, Z) 
+Computed by integrating gyroscopic 
+data over time to approximate 
+rotational displacement. 
+The placement and orientation of the IMU sensors at each 
+location are clearly illustrated in Fig. 3. 
+After data collection, preprocessing began with data cleaning 
+to remove invalid values and ensure dataset integrity. In this 
+model, Outliers were identified and removed using the 
+Interquartile Range (IQR) filter, which is a method used to 
+identify and remove outliers, which are data points that differ 
+significantly from most of the data.  The filter's sensitivity is 
+controlled by a factor, where higher factors retain more data 
+points by being less strict in identifying outliers.  The IQR 
+filter was tested with various factors (1, 1.5, 2, 3, 5, 10, and 
+20) as well as without filtering  [10]. The performance of the
+machine learning model under each condition was evaluated
+using the Receiver Operating Characteristic  (ROC) curve,
+which measures the model's ability to distinguish between 
+classes and minimize false positives, as shown in Fig. 4. 
+Fig. 3. Placement and orientation of the IMU sensors[9] 
+The results indicate that the model achieved its highest 
+performance without applying the IQR filter, obtaining an 
+area under the curve (AUC) of 0.99. The AUC measures a 
+model's ability to distinguish between classes, with values 
+closer to 1.0 indicating s uperior classification performance. 
+The results also demonstrate that increasing IQR factors lead 
+to improved model performance. Among the filtered models, 
+the IQR factor of 20 produced the closest performance to the 
+unfiltered data, with an AUC of 0.97. T his finding suggests 
+that IQR filtering, particularly with lower factors, may 
+inadvertently remove critical data points that are necessary for 
+accurate gait phase detection. 
+Fig. 4. ROC curves for  different IQR factors 
+2025 33rd International Conference on Electrical Engineering (ICEE)
+1058
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:10:32 UTC from IEEE Xplore.  Restrictions apply. 
+
+For machine learning models to work effectively, data must 
+be converted into a uniform format to allow the algorithm to 
+learn more efficiently. Data normalization is a scaling 
+technique that standardizes values to a specific range, 
+improving the model's co mpatibility with input data and 
+enabling faster convergence. To identify the best 
+normalization method for motion data analysis, four 
+normalization methods were evaluated: Standardization, Min-
+Max Normalization, Vector Normalization, and Robust 
+Normalization [11]. The performance of these methods was 
+assessed using the ROC curve as shown in Fig. 5. According 
+to the ROC curve results, the Robust Standardization method 
+achieved the highest AUC at 0.99, making it the most effective 
+normalization technique for this dataset. Based on these 
+findings, the Robust Standardization method was selected as 
+the normalization technique for the final model. 
+Fig. 5.  ROC curves for Comparison of Different Normalization Methods 
+After preprocessing, feature selection began by assessing the 
+impact of each feature on movement phase variations. The 
+point-biserial correlation coefficient is used to measure the 
+relationship between continuous variables (sensor data) and 
+binary variables (gait phase labels). This coefficient ranges 
+from -1 to 1, with values closer to zero indicating a weaker 
+relationship. Features with coefficients between -0.15 and 
+0.15 for both FSR sensors were considered weakly correlated 
+and removed from the dataset. In the second stage of feature 
+selection, a correlation matrix was employed to quantify the 
+pairwise relationships between continuous variables . The 
+matrix provided a correlation coefficient for each feature pair, 
+with values closer to -1 or 1 indicating strong linear 
+relationships. For strongly correlated feature pairs 
+(|coefficient| > 0.85), one feature was eliminated to avoid 
+redundancy. The retained feature was selected based on its 
+stronger correlation with the FSR data. This systematic 
+approach effectively reduced feature redundancy, while 
+maintaining the dataset's predictive integrity [12]. The final 
+selected features for each configuration are presented in 
+TABLE Ⅳ and TABLE Ⅴ. Now that the finalized features 
+have been selected, they will be used in a detection model to 
+detect gait phases. 
+TABLE IV. SELECTED FEATURES FOR EACH SENSOR PLACEMENT 
+AFTER FEATURE SELECTION FOR THE FIRST IMU. 
+Fifth 
+placement 
+Fourth 
+placement 
+Third 
+placement 
+Second 
+placement 
+First 
+placement 
+Acceleration
+(Y) 
+Acceleration
+(X) 
+Acceleration
+(X) 
+Acceleration
+(X) 
+Acceleration
+(X) 1 
+Acceleration 
+(Z) 
+Acceleration 
+angle (X) 
+Acceleration 
+(Y) 
+Acceleration 
+(Y) 
+Acceleration 
+(Y) 2 
+Angular 
+Velocity 
+(Z) 
+Angle (Y) Acceleration
+(Z) 
+Acceleration 
+(Z) 
+Acceleration
+(Z) 3 
+Acceleration 
+angle (Y) 
+Angular 
+Velocity 
+(Y) 
+Angle (X) 
+Angular 
+Velocity 
+(Y) 
+4 
+Angle (Y) Acceleration 
+angle (Y) 
+Acceleration 
+angle (X) 5 
+Angle (Z) Acceleration 
+angle (Y) 6 
+Angle (X) 7 
+Angle (Y) 8 
+TABLE V.  SELECTED FEATURES FOR EACH SENSOR PLACEMENT 
+AFTER FEATURE SELECTION FOR THE SECOND IMU. 
+Fifth 
+placement 
+Fourth 
+placement 
+Third 
+placement 
+Second 
+placement 
+First 
+placement 
+Acceleration 
+(Z) 
+Angular 
+Velocity 
+(X) 
+Acceleration 
+ (X) 
+Acceleration 
+(X) 
+Acceleration 
+(X) 1 
+Angular 
+Velocity 
+(Z) 
+Acceleration 
+angle (X) 
+Acceleration 
+(Z) 
+Acceleration 
+(Y) 
+Acceleration 
+(Z) 2 
+Acceleration 
+angle (X) Angle (Z) 
+Angular 
+Velocity 
+(Y) 
+3 
+Acceleration 
+angle (Y) 
+Acceleration 
+angle (X) 4 
+Angle (Y) Angle (X) 5 
+D. Detection Model Design
+To detect and classify gait phases, an LSTM model was 
+implemented to process sequential time -series data. Input 
+features, segmented into sequences of 30 samples, captured 
+the temporal dependencies essential for motion analysis. The 
+model architecture consisted of three LSTM layers with 64, 
+32, and 8 units, each followed by a Dropout layer with a rate 
+of 0.3 to mitigate overfitting. The final Dense layer with four 
+nodes and Softmax activation classified the data into four gait 
+phases. The model development p rocess involved several 
+steps. Data preparation segmented the raw input into 30 -
+sample sequences for time -series analysis. The model's 
+architecture was refined through trial and error, evaluating 
+different configurations of LSTM units and dropout rates to 
+identify the best setup for gait phase detection. Based on these 
+tests, the setup with 64, 32, and 8 units and a dropout rate of 
+0.3 achieved the best balance between accuracy and 
+generalization. The Adam optimizer, known for its adaptive 
+capabilities, was  employed to ensure stable and efficient 
+training. The training process incorporated an adaptive 
+2025 33rd International Conference on Electrical Engineering (ICEE)
+1059
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:10:32 UTC from IEEE Xplore.  Restrictions apply. 
+
+learning rate scheduler, which maintained a constant learning 
+rate for the first 10 epochs and then reduced it exponentially 
+to optimize convergence. To prevent overfitting, early 
+stopping was applied, halting the training process if the 
+validation loss did not improve for three consecutive epochs. 
+Finally, the model was trained over 30 epochs with a batch 
+size of 32, achieving optimal performance. 
+E. Quantization for Real-Time Optimization
+To evaluate the practical applicability of the proposed model 
+and the effectiveness of sensor placement configurations, 
+real-time walking trials were conducted. Post -training 
+quantization techniques were employed to meet the demands 
+of real-time applications by reducing the precision of model 
+weights from 32-bit floating-point to 8-bit integers [13],[14]. 
+Quantization is a critical optimization technique that 
+compresses neural network models by simplifying arithmetic 
+operations and reducing memory requireme nts, thereby 
+enabling deployment on resource -constrained embedded 
+systems. While this process introduces slight approximation 
+errors, the trade -off is minimal compared to the significant 
+gains in computational efficiency and latency reduction. This 
+makes q uantized models particularly suitable for real -time 
+applications where rapid inference is crucial. 
+III. EXPERIMENTAL TEST RESULTS
+A structured walking protocol was followed to ensure 
+consistency in data collection . All experiments were 
+conducted on a treadmill, with the subject starting from a 
+stationary position to allow for a smooth transition into a 
+steady gait. Data recording began 10 seconds after the start of 
+walking to exclude transient movements during gait  
+initiation. The recording continued for 1 minute and 10 
+seconds, but the final 10 seconds of data were discarded to 
+ensure only stable walking patterns were analyzed. 
+Consequently, 1 minute of valid gait data was retained per 
+trial.For each sensor placement configuration, this procedure 
+was repeated three times, resulting in 3 minutes of recorded 
+gait data per configuration.  
+The walking speed was set to 1 km/h to ensure controlled and 
+stable gait data collection. This speed was chosen primarily 
+to minimize noise caused by sudden accelerations and 
+variations in walking patterns, leading to more stable IMU 
+sensor readings. Addit ionally, a lower speed helps generate 
+consistent and less variable data, which is crucial for the 
+initial evaluation of sensor placements and model 
+performance. By reducing fluctuations in movement patterns, 
+the model can classify gait phases with greater accuracy. 
+To ensure reliability, the results were averaged over three 
+trials. This setup was consistently applied for both offline 
+analysis and real -time evaluations, ensuring comparable 
+conditions across experiments. 
+A. Offline Analysis of Sensor Placement Results
+Five different sensor placement configurations were tested to 
+evaluate their impact on the accuracy of gait phase detection. 
+The collected dataset was divided into two subsets: 80% for 
+training and 20% for testing. Instead of random splitting, a 
+sequential division was applied to preserve the temporal 
+continuity of gait cycles, ensuring effective learning of 
+temporal dependencies. The average accuracy for each 
+configuration was computed and summarized in Table VI. 
+To ensure robustness and reliability, each sensor placement 
+configuration was evaluated using three different datasets, 
+and the reported accuracy values in Table VI and Table VII 
+represent the mean performance across these three datasets. 
+This approach ens ures that the results are not biased by a 
+single dataset and provide a more generalizable evaluation of 
+each sensor placement configuration. 
+The results indicate that the highest accuracy (97.4%) was 
+achieved when IMU sensors were placed on the shin and the 
+bridge of the foot. This can be attributed to the dynamic 
+motion characteristics of these regions, which provide 
+distinct and informative gait phase transitions. 
+TABLE VI. ACCURACY OF GAIT PHASE DETECTION ACROSS DIFFERENT 
+SENSOR PLACEMENTS. 
+configuration Sensor Placement Overall Accuracy (%) 
+1 Lower back and thigh 91.9% 
+2 Lower back and shin 92.98% 
+3 Thigh and shin 93.27% 
+4 Thigh and bridge of the 
+foot 
+96.34% 
+5 Shin and bridge of the foot 97.4% 
+TABLE Ⅶ summarizes the accuracy of the algorithm in 
+detecting each gait phase across the five different sensor 
+configurations.The overall accuracy values reported in Table 
+VI are not directly computed as the arithmetic mean of the 
+individual gait phase accuracies presented in Table VII. 
+Instead, they represent the model’s overall classification 
+accuracy, calculated by dividing the total number of correctly 
+classified samples (across all gait phases) by the total number 
+of samples in the dataset. 
+TABLE VII. THE ACCURACY OF EACH GAIT PHASE ACROSS DIFFERENT 
+CONFIGURATIONS. 
+configuration
+Accuracy (%)
+Heel Strike Toe Strike Heel Off Toe Off 
+1 91.72 84.62 90.44 95.83
+2 93.57 85.32 90.91 696.4
+3 94.29 81.35 93.57 95.94
+4 98.70 84.61 97.02 97.52
+5 98.67 90.21 96.09 99.76
+2025 33rd International Conference on Electrical Engineering (ICEE)
+1060
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:10:32 UTC from IEEE Xplore.  Restrictions apply. 
+
+Among all gait phases, toe strike posed the greatest challenge 
+for accurate detection. Due to its longer ground contact 
+duration and gradual foot positioning changes, this phase 
+exhibited lower accuracy compared to others. Configuration 
+3 recorded the lowest accuracy for toe strike (81.35%), while 
+Configuration 5 significantly improved this to 90.21%. 
+Furthermore, Configuration 5 also demonstrated the highest 
+accuracy for the toe -off phase (99.76%). Overall, 
+Configurations 4 and 5 performed best across most  gait 
+phases, particularly in heel strike and toe-off detection. 
+The shin plays a critical role in gait phase detection due to its 
+pronounced angular velocity and acceleration variations, 
+which enhance phase differentiation. Meanwhile, the bridge 
+of the foot directly captures foot -ground interactions, 
+providing essential data for detecting heel strikes and toe-off 
+events with high precision.In contrast, IMU placements on 
+the lower back or thigh resulted in lower accuracy due to their 
+limited range of motion in relation to key gait events. These 
+locations do not capture s ufficient localized foot movement 
+data, leading to potential misclassifications in gait phase 
+transitions.Moreover, the results reinforce the importance of 
+combining leg and foot  sensor placements for optimal gait 
+phase detection. Configurations 4 and 5 consistently 
+outperformed others, demonstrating that integrating both 
+limb dynamics and foot -ground interactions leads to more 
+reliable gait phase classification. 
+B. Real-Time Analysis Results
+Real-time tests were conducted using the optimal sensor 
+placement configuration, with one sensor positioned on the 
+shin and the other on the bridge of the foot. During these 
+tests, live data from the inertial sensors was streamed into 
+the model as the subject walked. These evaluations were 
+performed to assess whether the proposed model and 
+configurations are practical and effective under real-world 
+conditions, beyond controlled experimental setups. 
+The system achieved an accuracy of 88.34% with a latency 
+range of 3 to 5 milliseconds, as shown in Table VIII, 
+highlighting its potential for real-time applications requiring 
+rapid and reliable feedback. However, a slight drop in 
+accuracy compared to offline evaluations was observed. 
+This performance reduction can primarily be attributed to 
+quantization, which was applied to optimize the model for 
+real-time execution. Quantization reduces the model’s 
+computational complexity by converting 32-bit floating-
+point weights into 8-bit integer representations, significantly 
+improving inference speed and reducing memory 
+consumption. However, this process introduces 
+approximation errors, particularly affecting LSTM-based 
+models, which rely on precise numerical representations to 
+capture long-term dependencies in sequential data. These 
+approximations led to minor inconsistencies in feature 
+representations, impacting the model’s ability to precisely 
+differentiate gait phases in real-time conditions. 
+Despite this slight accuracy reduction, the quantized model 
+maintained low latency (3–5 milliseconds), making it well-
+suited for applications where real-time feedback is crucial. 
+Future improvements, such as hybrid quantization strategies 
+or adaptive model recalibration, could help mitigate this 
+trade-off between accuracy and efficiency. 
+TABLE VIII. REAL-TIME PERFORMANCE RESULTS. 
+Real-Time Accuracy 88.34%
+Latency 3–5 milliseconds
+IV. CONCLUSION
+This study presents a novel approach to gait phase detection 
+by optimizing IMU sensor placement and applying 
+quantization techniques. Among the tested configurations, 
+placing sensors on the shin and the bridge of the foot yielded 
+the highest accuracy, achi eving 97.4% in offline analysis. 
+This result can be attributed to the dynamic nature of these 
+areas, where significant motion patterns during walking are 
+captured, allowing the model to better distinguish between 
+gait phases. 
+In contrast, configurations with sensors placed on less 
+dynamic areas, such as the lower back or thigh, showed lower 
+accuracy due to insufficiently distinctive motion data. 
+Notably, the toe strike phase proved the most challenging to 
+detect accurately across all configurations. This can be 
+explained by the extended duration of ground contact and the 
+gradual transitions in foot positioning, which may lead to 
+reduced feature variability and make phase boundaries harder 
+to identify. Real-time tests confirmed t he practicality of the 
+system, demonstrating low latency (3 –5 milliseconds) and 
+maintaining performance without significant accuracy loss. 
+This showcases the effectiveness of quantization techniques 
+in reducing computational complexity and memory 
+requirements, enabling real-time applications. 
+These findings emphasize the critical role of sensor 
+placement in optimizing detection accuracy. Sensors 
+positioned in areas of high dynamic movement provide more 
+reliable data for gait phase detection. The study highlights the 
+need for further research to  improve the detection of phases 
+like toe strike and refine quantization techniques to enhance 
+real-time applicability. This work provides a strong 
+foundation for developing efficient gait analysis systems for 
+applications in medical diagnostics, rehabilit ation, and 
+athletic performance enhancement. 
+AI USAGE STATEMENT 
+The authors declare that they used artificial intelligence 
+algorithms in data analysis, but the principal idea of the 
+article, reasoning, and conclusions were not produced by 
+artificial intelligence. 
+REFERENCES 
+[1] J. Perry, Gait Analysis: Normal and Pathological Function.
+SLACK, 1992. 
+[2] S. Hochreiter, "Long Short-term Memory," Neural Computation 
+MIT-Press, 1997. 
+2025 33rd International Conference on Electrical Engineering (ICEE)
+1061
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:10:32 UTC from IEEE Xplore.  Restrictions apply. 
+
+[3] I. P. Pappas, M. R. Popovic, T. Keller, V. Dietz, and M. Morari, 
+"A reliable gait phase detection system," IEEE Transactions on
+neural systems and rehabilitation engineering, vol. 9, no. 2, pp. 
+113-125, 2001.Z. 
+[4] Z. Ding et al., "The real time gait phase detection based on long 
+short-term memory," in 2018 IEEE Third International 
+Conference on Data Science in Cyberspace (DSC), 2018: IEEE,
+pp. 33-38.
+[5] T. Gujarathi and K. Bhole, "Gait analysis using imu sensor," in 
+2019 10th International Conference on Computing, 
+Communication and Networking Technologies (ICCCNT), 2019: 
+IEEE, pp. 1-5.
+[6] J. Lee, W. Hong, and P. Hur, "Continuous gait phase estimation
+using LSTM for robotic transfemoral prosthesis across walking 
+speeds," IEEE Transactions on Neural Systems and 
+Rehabilitation Engineering, vol. 29, pp. 1470-1477, 2021. 
+[7] M. Sarshar, S. Polturi, and L. Schega, "Gait phase estimation by 
+using LSTM in IMU -based gait analysis —Proof of concept," 
+Sensors, vol. 21, no. 17, p. 5749, 2021.
+[8] M. W. Whittle, Gait analysis: an introduction. Butterworth -
+Heinemann, 2014. 
+[9] ChatGPT, OpenAI, "Generated image of gait phases," modified 
+by the author, 2024.
+[10] A. Agresti and C. Franklin, "The art and science of learning from 
+data," Upper Saddle River, New Jersey, vol. 88, 2007.
+[11] C. M. Bishop and N. M. Nasrabadi, Pattern recognition and
+machine learning (no. 4). Springer, 2006.
+[12] M. Kuhn and K. Johnson, Feature engineering and selection: A 
+practical approach for predictive models. Chapman and
+Hall/CRC, 2019. 
+[13] B. Jacob et al., "Quantization and training of neural networks for 
+efficient integer-arithmetic-only inference," in Proceedings of the 
+IEEE conference on computer vision and pattern recognition, 
+2018, pp. 2704-2713.
+[14] Q. He et al., "Effective quantization methods for recurrent neural 
+networks," arXiv preprint arXiv:1611.10176, 2016.
+ 
+2025 33rd International Conference on Electrical Engineering (ICEE)
+1062
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:10:32 UTC from IEEE Xplore.  Restrictions apply.

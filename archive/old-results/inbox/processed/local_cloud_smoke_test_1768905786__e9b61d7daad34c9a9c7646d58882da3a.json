@@ -1,0 +1,10 @@
+{
+  "job_id": "e9b61d7daad34c9a9c7646d58882da3a",
+  "intent": "Local cloud smoke test (local polling): no file edits; return brief status only.",
+  "job_type": "experiment",
+  "start_cloud": true,
+  "created_at": "2026-01-20T18:43:06",
+  "status": "cli_running",
+  "workspace": "/Users/jerry/Desktop/THThesis/results/jobs/e9b61d7daad34c9a9c7646d58882da3a",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/jobs/e9b61d7daad34c9a9c7646d58882da3a/manifest.json"
+}

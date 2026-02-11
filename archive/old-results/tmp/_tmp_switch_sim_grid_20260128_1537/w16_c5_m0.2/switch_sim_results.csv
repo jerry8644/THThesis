@@ -1,0 +1,19 @@
+speed,from,to,dataset_from,dataset_to,boundary_step,detected_step,false_positive_before_boundary,delay_steps,config_window_steps,config_confirm_steps,config_margin
+fast,handheld,left_pocket,iphone_walk_handheld_fast_60_sec/Data 3,iphone_walk_left_pocket_fast_60_sec/Data 3,80,100,False,20.0,16,5,0.2
+fast,handheld,right_pocket,iphone_walk_handheld_fast_60_sec/Data 3,iphone_walk_fast_60_sec/Data 3,80,91,False,11.0,16,5,0.2
+fast,left_pocket,handheld,iphone_walk_left_pocket_fast_60_sec/Data 3,iphone_walk_handheld_fast_60_sec/Data 3,80,-1,True,inf,16,5,0.2
+fast,left_pocket,right_pocket,iphone_walk_left_pocket_fast_60_sec/Data 3,iphone_walk_fast_60_sec/Data 3,80,91,True,11.0,16,5,0.2
+fast,right_pocket,handheld,iphone_walk_fast_60_sec/Data 3,iphone_walk_handheld_fast_60_sec/Data 3,80,-1,True,inf,16,5,0.2
+fast,right_pocket,left_pocket,iphone_walk_fast_60_sec/Data 3,iphone_walk_left_pocket_fast_60_sec/Data 3,80,100,True,20.0,16,5,0.2
+normal,handheld,left_pocket,iphone_walk_handheld_normal_60_sec/Data 3,iphone_walk_left_pocket_normal_60_sec/Data 3,80,95,False,15.0,16,5,0.2
+normal,handheld,right_pocket,iphone_walk_handheld_normal_60_sec/Data 3,iphone_walk_normal_60_sec/Data 3,80,86,False,6.0,16,5,0.2
+normal,left_pocket,handheld,iphone_walk_left_pocket_normal_60_sec/Data 3,iphone_walk_handheld_normal_60_sec/Data 3,80,-1,True,inf,16,5,0.2
+normal,left_pocket,right_pocket,iphone_walk_left_pocket_normal_60_sec/Data 3,iphone_walk_normal_60_sec/Data 3,80,86,True,6.0,16,5,0.2
+normal,right_pocket,handheld,iphone_walk_normal_60_sec/Data 3,iphone_walk_handheld_normal_60_sec/Data 3,80,-1,True,inf,16,5,0.2
+normal,right_pocket,left_pocket,iphone_walk_normal_60_sec/Data 3,iphone_walk_left_pocket_normal_60_sec/Data 3,80,95,True,15.0,16,5,0.2
+slow,handheld,left_pocket,iphone_walk_handheld_slow_60_sec/Data 3,iphone_walk_left_pocket_slow_60_sec/Data 3,80,95,False,15.0,16,5,0.2
+slow,handheld,right_pocket,iphone_walk_handheld_slow_60_sec/Data 3,iphone_walk_slow_60_sec/Data 3,80,86,False,6.0,16,5,0.2
+slow,left_pocket,handheld,iphone_walk_left_pocket_slow_60_sec/Data 3,iphone_walk_handheld_slow_60_sec/Data 3,80,-1,True,inf,16,5,0.2
+slow,left_pocket,right_pocket,iphone_walk_left_pocket_slow_60_sec/Data 3,iphone_walk_slow_60_sec/Data 3,80,86,True,6.0,16,5,0.2
+slow,right_pocket,handheld,iphone_walk_slow_60_sec/Data 3,iphone_walk_handheld_slow_60_sec/Data 3,80,-1,True,inf,16,5,0.2
+slow,right_pocket,left_pocket,iphone_walk_slow_60_sec/Data 3,iphone_walk_left_pocket_slow_60_sec/Data 3,80,95,True,15.0,16,5,0.2

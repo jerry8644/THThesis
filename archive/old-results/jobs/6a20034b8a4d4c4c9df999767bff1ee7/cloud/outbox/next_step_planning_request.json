@@ -1,0 +1,6 @@
+{
+  "job_id": "6a20034b8a4d4c4c9df999767bff1ee7",
+  "intent": "Draft Phase 2-A experiment protocol: representation rules for single-axis vs magnitude, axis selection policy, and controls. Keep aligned with Phase 1 assumptions.",
+  "subtask": "next_step_planning",
+  "callback_url": "https://dove-causal-reliably.ngrok-free.app/codex/callback"
+}

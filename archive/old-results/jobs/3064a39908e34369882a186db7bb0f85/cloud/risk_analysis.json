@@ -1,0 +1,10 @@
+{
+  "job_id": "3064a39908e34369882a186db7bb0f85",
+  "subtask": "risk_analysis",
+  "status": "success",
+  "content": {
+    "summary": "selftest",
+    "details": "selftest callback",
+    "artifacts": []
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "job_id": "e8965ff84c544b4c909435dc29191df5",
+  "intent": "kanban_selftest_parent_active",
+  "job_type": "mixed",
+  "status": "decision_payload_complete",
+  "created_at": "2026-01-20T11:58:55",
+  "finished_at": "2026-01-20T11:58:55",
+  "timestamps": {
+    "job_created": "2026-01-20T11:58:55",
+    "cli_running": "2026-01-20T11:58:55",
+    "decision_payload_complete": "2026-01-20T11:58:55"
+  },
+  "workspace": "/Users/jerry/Desktop/THThesis/results/jobs/e8965ff84c544b4c909435dc29191df5",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/jobs/e8965ff84c544b4c909435dc29191df5/manifest.json",
+  "source": "selftest"
+}

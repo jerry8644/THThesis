@@ -1,0 +1,6 @@
+{
+  "job_id": "e29c03be0f564ca18111b6e7ec997be6",
+  "intent": "Draft Phase 2-C experiment protocol: label-free stability metrics, success/kill criteria, and reporting checklist. Keep aligned with Phase 1 assumptions and note negative controls.",
+  "subtask": "risk_analysis",
+  "callback_url": "https://c4b8d8405e02.ngrok-free.app/codex/callback"
+}

@@ -28,7 +28,7 @@ THESIS_ROOT="/Users/jerry/Desktop/THThesis"
 SERVER_PY="$THESIS_ROOT/thesis_mcp_server.py"
 VENV_PY="$THESIS_ROOT/.venv/bin/python"
 
-export MCP_THESIS_DIR="$THESIS_ROOT/Thesis"
+export MCP_THESIS_DIR="$THESIS_ROOT"
 export MCP_THTHESIS_DIR="$THESIS_ROOT"
 export MCP_CODEX_ENV_ID="${MCP_CODEX_ENV_ID:-THThesis}"
 # Auto git commit & push after each job completes (opt-out: export MCP_AUTO_GIT_PUSH=0).
@@ -219,7 +219,7 @@ def start_server(callback_url: str) -> subprocess.Popen:
     env = os.environ.copy()
     env.update(
         {
-            "MCP_THESIS_DIR": str(THESIS_ROOT / "Thesis"),
+            "MCP_THESIS_DIR": str(THESIS_ROOT),
             "MCP_THTHESIS_DIR": str(THESIS_ROOT),
             "MCP_CALLBACK_URL": callback_url,
             "MCP_CODEX_ENV_ID": os.environ.get("MCP_CODEX_ENV_ID", "THThesis"),

@@ -1,0 +1,2 @@
+{"method": "hilbert_phase", "anchor": "magnitude", "preset_index": 0, "preset": {"bandpass_hz": [0.6, 3.0]}, "status": "done"}
+{"method": "hilbert_phase", "anchor": "magnitude", "preset_index": 1, "preset": {"bandpass_hz": [0.8, 2.5]}, "status": "done"}

@@ -1,0 +1,459 @@
+Academic Editors: Marios
+Hadjicharalambous and
+Nikolaos Zaras
+Received: 23 October 2025
+Revised: 9 November 2025
+Accepted: 10 November 2025
+Published: 11 November 2025
+Citation: Mănescu, A.M.; Mănescu,
+D.C. Self-Supervised Gait Event
+Detection from Smartphone IMUs for
+Human Performance and Sports
+Medicine. Appl. Sci. 2025, 15, 11974.
+https://doi.org/10.3390/
+app152211974
+Copyright: © 2025 by the authors.
+Licensee MDPI, Basel, Switzerland.
+This article is an open access article
+distributed under the terms and
+conditions of the Creative Commons
+Attribution (CC BY) license
+(https://creativecommons.org/
+licenses/by/4.0/).
+Article
+Self-Supervised Gait Event Detection from Smartphone IMUs
+for Human Performance and Sports Medicine
+Andreea Maria Mănescu 1
+ and Dan Cristian Mănescu 2, *
+1 Doctoral School, Bucharest University of Economic Studies, 010374 Bucharest, Romania;
+manescuandreea19@stud.ase.ro
+2 Department of Physical Education and Sport, Bucharest University of Economic Studies, 010374 Bucharest,
+Romania
+* Correspondence: dan.manescu@defs.ase.ro
+Abstract
+Background: Gait event detection from inertial sensors offers scalable insights into locomo-
+tor health, with applications in clinical monitoring and mobile health. However, supervised
+methods are limited by scarce annotations, device variability, and sensor placement shifts.
+This in silico study evaluates self-supervised learning (SSL) as a resource-efficient strategy
+to improve robustness and generalizability. Methods: Six public smartphone and wearable
+inertial measurements unit (IMU) datasets (WISDM, PAMAP2, KU-HAR, mHealth, OP-
+PORTUNITY, RWHAR) were harmonized within a unified deep learning pipeline. Models
+were pretrained on unlabeled windows using contrastive SSL with sensor-aware augmen-
+tations, then fine-tuned with varying label fractions. Experiments systematically assessed
+included (1) pretraining scale, (2) label efficiency, (3) augmentation contributions, (4) de-
+vice/placement shifts, (5) sampling-rate sensitivity, and (6) backbone comparisons (CNN,
+TCN, BiLSTM, Transformer). Results: SSL consistently outperformed supervised baselines.
+Pretraining yielded accuracy gains of ∆F1 +0.08–0.15 and reduced stride-time error by −8
+to −12 ms. SSL cut label needs by up to 95%, achieving competitive performance with only
+5–10% labeled data. Sensor-aware augmentations, particularly axis-swap and drift, drove
+the strongest transfer gains. Robustness was maintained across sampling rates (25–100 Hz)
+and device/placement shifts. CNNs and TCNs offered the best efficiency–accuracy trade-
+offs, while Transformers delivered the highest accuracy at greater cost. Conclusions: This
+computational analysis across six datasets shows SSL enhances gait event detection with
+improved accuracy, efficiency, and robustness under minimal supervision, establishing a
+scalable framework for human performance and sports medicine in clinical and mobile
+health applications.
+Keywords: gait event detection; self-supervised learning; smartphone IMU; heel-strike; toe-
+off; load management; cross-dataset; label efficiency; sports medicine; human performance
+1. Introduction
+Gait analysis provides essential markers of human health, reflecting neurological
+function, musculoskeletal integrity, and overall physical performance. Subtle deviations
+in gait parameters are associated with neurodegenerative disorders, frailty, and impaired
+mobility; therefore, it is critical for both clinical practice and sports science, and directly
+relevant to human performance and sports medicine.
+Appl. Sci. 2025, 15, 11974 https://doi.org/10.3390/app152211974
+
+Appl. Sci. 2025, 15, 11974 2 of 25
+The availability of inertial measurement units (IMUs) in smartphones offers an acces-
+sible and scalable means to perform gait analysis outside specialized laboratories. How-
+ever, models trained on a single dataset or device often degrade when applied to new
+sensing conditions. Differences in sampling rates, sensor placements, mounting orienta-
+tions, and participant populations introduce domain shifts that reduce accuracy and limit
+clinical utility.
+Self-supervised learning (SSL) has emerged as a promising strategy to address these
+challenges. By leveraging large pools of unlabelled sensor data, SSL can learn invariant
+representations that generalize across devices and contexts while requiring only limited
+annotation for downstream tasks. In other domains, SSL has been shown to improve cross-
+dataset generalization, reduce annotation costs, and capture low-level invariances essential
+for robust performance.
+Building on this foundation, the present study advances a sensor-aware SSL frame-
+work for gait event detection and temporal estimation. To ensure full reproducibility and
+generalizability, all analyses were conducted entirely in silico, leveraging six heterogeneous
+IMU datasets without additional data collection. This purely computational design elimi-
+nates sources of variability inherent to prospective trials while enabling rigorous control
+over preprocessing, augmentation, and evaluation protocols. The framework integrates
+contrastive pretraining strategies with augmentations grounded in sensor physics and es-
+tablishes reproducible cross-dataset transfer protocols. Within this context, we formulated
+the following working hypotheses:
+H1. Self-supervised pretraining on heterogeneous, unlabelled IMU windows will produce device-
+and placement-invariant representations that improve out-of-domain event detection compared to
+fully supervised baselines.
+H2. Minimal labelled data (≈5–10% of windows) will be sufficient to reach or exceed the perfor-
+mance of fully supervised training, demonstrating label efficiency.
+H3. Sensor-aware augmentations (axis-swap, drift, jitter, time-warp) will provide measurable gains
+in transferability, with axis-swap and drift expected to contribute most strongly.
+H4. Self-supervised pretraining will yield device- and placement-invariant representations, main-
+taining accuracy and timing precision across heterogeneous sensor placements and
+smartphone models.
+H5. Representations will remain robust across a wide range of sampling rates (25–100 Hz),
+ensuring portability to commodity smartphones with diverse hardware specifications.
+H6. Performance gains from self-supervised pretraining will generalize across distinct backbone
+architectures (CNN, TCN, BiLSTM, Transformer), with Transformers yielding the highest absolute
+accuracy, while CNNs and TCNs provide more efficient trade-offs between speed and memory.
+Literature review—Gait is widely recognized as a fundamental indicator of human
+health, providing insights into neurological integrity, musculoskeletal coordination, anover-
+all functional capacity. Subtle abnormalities in step timing, cadence, or symmetry are
+associated with a broad spectrum of conditions ranging from Parkinson’s disease to frailty
+in older adults. Consequently, robust gait monitoring is increasingly regarded as a corner-
+stone of preventive healthcare and rehabilitation [1,2].
+Traditional gait analysis relies on motion capture systems, instrumented walkways,
+or force plates—technologies that, while precise, are expensive and limited to laboratory
+
+Appl. Sci. 2025, 15, 11974 3 of 25
+settings. In contrast, inertial measurement units (IMUs), and particularly those embed-
+ded in smartphones, provide an affordable, scalable, and ubiquitous alternative. This
+accessibility has driven significant interest in developing algorithms capable of detecting
+gait events and deriving temporal parameters directly from accelerometer and gyroscope
+data [3–6]. In parallel, other wearable technologies have progressed beyond inertial sens-
+ing. Smart photonic wristbands for pulse-wave monitoring, optical fiber–based strain
+sensors, and hybrid bio-optoelectronic systems have been introduced for physiological
+and biomechanical assessment, further expanding the ecosystem of wearable health and
+performance analytics.
+Early methods for gait event detection relied on signal processing heuristics such
+as peak detection in vertical acceleration or thresholding of angular velocity. While con-
+ceptually simple and computationally efficient, these approaches are sensitive to device
+orientation, placement variability, and noise. Their limited robustness across populations
+and devices has restricted their use in real-world deployments [7–10].
+The rise of machine learning introduced supervised models—support vector machines,
+random forests, and later convolutional and recurrent neural networks—for gait event
+detection and parameter estimation. These methods improved accuracy within controlled
+datasets but required substantial volumes of labeled data. More importantly, they often
+showed dramatic performance drops when applied to unseen devices or populations,
+underscoring the challenge of domain shift [11–14].
+Recent work has adapted advanced architectures such as 1D convolutional neural
+networks and LSTMs to IMU sequences, reporting strong in-domain accuracy for event
+classification and step-time estimation. Transformer-based models have also begun to ap-
+pear, motivated by their ability to capture long-range dependencies. However, the reliance
+on supervised training and single-dataset evaluation limits their external validity [15–18].
+A recurring challenge across these studies is the lack of cross-dataset evaluation.
+Models that excel within a single dataset frequently fail when transferred to another, due to
+differences in sampling rates, sensor specifications, placements, and subject demographics.
+This phenomenon has been termed the “dataset trap,” and it severely constrains the
+translation of IMU-based gait analysis into clinical and field applications [19–23].
+Several studies have explored transfer learning, fine-tuning models trained on a
+source dataset to a new target dataset, or applying domain-adversarial strategies to reduce
+distribution shift. While these approaches offer modest improvements, they often still
+require significant labeled data from the target domain and lack consistent reproducibility.
+Moreover, their dependence on supervised adaptation prevents full scalability [24–28].
+Self-supervised learning (SSL) has emerged as a powerful paradigm for time-series rep-
+resentation learning. Methods such as contrastive learning, predictive coding, and masked
+reconstruction have shown success in domains like human activity recognition, physiolog-
+ical signal monitoring, and audio analysis. By exploiting pretext tasks or augmentation-
+based objectives, SSL can learn rich representations from unlabelled data, reducing annota-
+tion demands [29–32].
+Recent studies have applied SSL to IMU data, demonstrating improvements in down-
+stream classification of activities of daily living. Contrastive frameworks such as SimCLR
+and InfoNCE variants have proven effective in capturing invariances to orientation, noise,
+and temporal distortions. However, the majority of these works focus on coarse-grained
+activity recognition rather than fine-grained gait events, and evaluations are often limited
+to in-domain settings [33–36].
+The design of augmentations is central to SSL performance. In the context of IMU data,
+transformations such as axis permutation, sensor drift, time warping, jittering, and channel
+dropout can simulate the variability encountered across devices and placements. Prior
+
+Appl. Sci. 2025, 15, 11974 4 of 25
+work has highlighted the importance of augmentation choice but often without systematic
+ablation, leaving uncertainty about which transformations most directly enhance cross-
+dataset generalization [37–40].
+Despite growing interest in SSL for wearable sensing, no study to date has established a
+reproducible framework for gait event detection and temporal estimation that demonstrates
+clear cross-dataset generalization. Existing works rarely report strict pretrain-on-A, test-
+on-B protocols, and label efficiency analyses are often absent [41,42]. Moreover, the lack of
+transparent methodological specifications hinders replication and limits trust in reported
+gains [43,44]. This leaves a critical gap: the field still lacks a rigorously validated, cross-
+dataset SSL framework for fine-grained gait event detection, an essential step for ensuring
+reproducibility, external validity, and translational applicability.
+Against this backdrop, the present work addresses the unmet need for a generalizable,
+reproducible SSL approach to gait analysis. By harmonizing multiple public datasets,
+applying sensor-aware augmentations, and enforcing rigorous cross-dataset protocols, we
+test whether SSL can overcome the dataset trap, reduce annotation costs, and enable robust
+gait monitoring with commodity smartphones. In doing so, this study aims to advance
+both methodological clarity and translational potential in the field.
+2. Materials and Methods
+To rigorously evaluate the role of self-supervised learning in gait event detection, we
+established a unified experimental framework designed to ensure both reproducibility
+and generalizability. The overall methodological pipeline is illustrated in Figure 1, which
+clearly summarizes the sequential stages of data harmonization, self-supervised pretraining,
+downstream fine-tuning, evaluation protocol, and computing environment.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 1. Methodological pipeline for gait event detection.
+The study was conceived as a coherent whole, where the interdependence of compo-
+nents was a deliberate design choice to secure consistency, reproducibility, and generaliz-
+ability. By embedding these principles into the structure of the workflow, the approach
+moves beyond a sequence of technical steps and establishes a solid foundation for the
+subsequent empirical analyses.
+2.1. Data and Harmonization
+Datasets—we considered six public datasets representative of smartphone and wear-
+able IMU signals: WISDM, PAMAP2, KU-HAR, mHealth, OPPORTUNITY, and RWHAR.
+Inclusion criteria were: (1) availability of at least a tri-axial accelerometer; (2) identifiable
+or annotated walking segments; and (3) subject-level splits. Where gyroscope channels
+were available, we used 6 axes; otherwise, we retained only the 3 axis accelerometer and set
+gyroscope channels to zero during pretraining. We deliberately combined long-established
+benchmark datasets (WISDM, PAMAP2, OPPORTUNITY, mHealth) with more recent
+smartphone collections (KU-HAR, RWHAR) to ensure both comparability with prior work
+and coverage of newer sensing hardware, thus spanning nearly a decade of wearable
+technology and acquisition protocols.
+
+Appl. Sci. 2025, 15, 11974 5 of 25
+Detailed dataset characteristics are summarized in Table 1. Heel-strike (HS) and toe-off
+(TO) annotations were taken from the official dataset releases. In datasets where direct
+force-plate recordings were not available, event labels are proxy measures (e.g., vertical
+acceleration peaks or plantar pressure signals). We treat such annotations as noisy ground-
+truth and apply a ±50 ms matching tolerance during evaluation. All datasets are public and
+de-identified; no new data collection was performed, so IRB approval was not required.
+Table 1. Public datasets overview.
+Dataset Reference/DOI Subjects
+(n)
+Sensor
+Placement(s)
+Sampling
+(Hz)
+Event Labels
+Source Notes
+WISDM
+Kwapisz et al., 2011
+doi:10.1145/
+1964897.1964918
+36 smartphone at
+waist/hip 50 manual
+annotation
+scripted
+walking
+PAMAP2
+Reiss & Stricker, 2012
+doi:10.1109/
+ISWC.2012.13
+9 wrist, chest,
+ankle IMUs 100 proxy (IMU-
+derived)
+treadmill
++ daily
+activities
+KU-HAR
+Sikder & Nahid, 2021
+doi:10.1016/
+j.patrec.2021.02.024
+90 smartphone
+at waist 100 manual
+annotation
+scripted
+activities
+mHealth
+Banos et al.,
+2014 doi:10.24432/
+C5TW22
+10
+chest, ankle,
+wrist
+(Shimmer)
+50 footswitch
+sensors
+controlled
+lab
+OPPORTUNITY
+Chavarriaga et al.,
+2013 doi:10.1016/
+j.patrec.2012.12.014
+4 wrist, back,
+hip + others 30 annotated
+HS/TO
+daily
+activities
+scenario
+RWHAR
+Sztyler &
+Stuckenschmidt, 2016
+doi:10.1109/
+PERCOM.2016.7456521
+15 smartphone
+in pocket 50 manual
+annotation
+real-world
+free living
+Notes. All datasets include multiple recording sessions. Dataset references: [45–50].
+Preprocessing—to harmozine these heterogenous sources, all streams were resam-
+pled to 50 Hz using polyphase resampling (anti-alias FIR). Signals were clipped to the
+0.1–99.9 percentile to remove spikes, then z-scored per subject on the pretraining pool
+to reduce subject leakage. We estimate the gravity vector by a 1.5 s moving average on
+accelerometer and align the device frame to the body frame via a yaw-invariant rotation;
+remaining yaw is left free to preserve heading.
+Windows—data were segmented in windows of 3.2 s (160 samples at 50 Hz), cho-
+sen to cover approximately two gait cycles at typical adult walking speeds (stride
+duration ≈ 1.0–1.2 s). This window length balances temporal resolution with compu-
+tational efficiency. This choice is consistent with prior work reporting average stride times
+around 1.1 s in healthy adults.
+Leakage control—to prevent information leakage, subject IDs used for downstream
+testing were excluded from pretraining pools. A manifest containing dataset, subject,
+session, file hash identifiers was maintained to ensure auditability and reproducibility.
+2.2. SSL Encoder (Backbone)
+We implemented two compact backbones for self-supervised pretraining on IMU
+windows.
+• 1D-CNN (dilated): the first was a one-dimensional dilated convolutional neural net-
+work (1D-CNN), configured with 6→64→128→256 channels, kernel sizes of 7/7/5,
+
+Appl. Sci. 2025, 15, 11974 6 of 25
+dilations of 1/2/4, and a stride of 2 in the first block. GELU activations and residual
+connections were applied throughout, followed by global average pooling to obtain a
+256-dimensional embedding.
+• Tiny Transformer: the second backbone was a lightweight Transformer. Input windows
+were patchified with stride 2 (patch length 4) and processed through four encoder
+blocks with hidden dimension 256, 4 attention heads, and dropout of 0.1. A [CLS]
+token representation was pooled into a 256-dimensional embedding. A two-layer
+MLP (256→256→128) with batch normalization then projected embeddings into the
+contrastive space.
+Objective—pretraining followed a contrastive objective (NT-Xent) with temperature
+τ = 0.07 and cosine similarity. Mini-batches consisted of 256 windows, with gradient
+accumulation applied when required.
+Optimization—employed AdamW (β1 = 0.9, β2 = 0.999, weight decay = 0.01) with
+a cosine learning-rate schedule and a warm-up of 2 epochs. The base learning rate was
+1 × 10−3 for the CNN and 5 × 10−4 for the Transformer. Pretraining was run for 100 epochs
+over the pooled unlabelled windows.
+2.3. Sensor-Aware Augmentations
+Positive pairs were generated by composing two randomly sampled transformations
+from a family of sensor-aware augmentations, while negatives were defined as all other
+windows in the batch. Augmentations were designed to simulate realistic sources of
+variability across devices, placements, and sampling conditions.
+Piecewise linear Time-warping was applied with 2–4 control points and a maximum
+distortion of ±10%. Jitter consisted of Gaussian noise with σ ∈ {0.005, 0.01, 0.02} × channel
+standard deviation. Magnitude scaling randomly adjusted per-channel gain within a uni-
+form range g∈ U(0.8, 1.2). Axis-swap involved random permutation or flipping of axes with
+probability p = 0.5, applied independently to accelerometer and gyroscope channels. Sensor
+drift was simulated as an additive linear ramp b·t with slope b ∈ U(−0.02, 0.02) × channel
+standard deviation per second. Channel dropout masked one randomly selected chan-
+nel with probability p = 0.2. Finally, Time-masking zeroed out a contiguous span of
+5–20 samples with probability p = 0.3.
+For ablation analyses, each augmentation family was independently disabled and
+severity levels were systematically varied in order to quantify their contribution to trans-
+fer performance. Severity levels for all augmentations were determined empirically
+through pilot sensitivity analyses to ensure realistic signal variability without distorting
+gait dynamics.
+2.4. Downstream Heads and Labels
+Two downstream tasks were considered: gait event detection and temporal parame-
+ter estimation.
+Event detection—we implemented a temporal convolutional head consisting of three
+blocks with kernel size 5, dilations of 1/2/4, and 128 channels. The head predicted heel-
+strike and toe-off logits for each timestep. Training was performed using a combination
+of weighted binary cross-entropy, with class weights set as the inverse of class frequency,
+and focal loss ( γ = 1.5) for sensitivity analyses. Predictions were matched to reference
+events within ±50 ms, with unmatched predictions counted as false positives. Reference
+events were taken directly from each dataset’s official annotations (e.g., force-plate labels
+in PAMAP2, footswitch signals in OPPORTUNITY, or proxy segmentations in WISDM),
+without relabeling or post hoc adjustment. This ensured consistency with prior work and
+preserved comparability across datasets.
+
+Appl. Sci. 2025, 15, 11974 7 of 25
+Temporal parameter estimation—we employed a regression head based on a bidirec-
+tional LSTM (128 units × 1 layer) followed by a linear projection. The head estimated step,
+stride, stance, and swing times directly from backbone features. The loss combined an L1
+objective with an additional total variation penalty (0.1 × TV) to enforce smoothness across
+adjacent windows.
+2.5. Baselines
+We compared the proposed self-supervised approach against three baselines.
+Fully supervised model—the first was a fully supervised model trained from scratch,
+using the same backbones and loss functions as in the SSL setup. This baseline quantified
+the absolute benefit of pretraining by holding architecture and optimization constant.
+Autoregressive pretraining strategy—the second baseline implemented an autoregres-
+sive pretraining strategy, in which the model was trained to predict the next 16 samples of
+the sequence before fine-tuning for downstream tasks. This setup served as a weaker form
+of self-supervision, providing a comparison against a non-contrastive pretext task.
+Peak-based heuristic method—the third baseline was a peak-based heuristic method,
+widely used in traditional gait analysis. Vertical acceleration was band-pass filtered between
+0.5 and 5 Hz, and heel strikes were identified as local maxima followed by toe-off events
+defined as subsequent minima. Filter parameters and detection thresholds were tuned once
+on the validation split of the source dataset and then applied unchanged across all target
+datasets to maintain comparability.
+Together, these baselines allowed us to assess improvements attributable to contrastive
+pretraining, to compare with an alternative pretext task, and to benchmark against a simple
+non-learning heuristic. To ensure fair comparison, supervised baselines and autoregressive
+pretraining models used identical architectures, optimization schedules, and training
+protocols as the SSL setup, differing only in the presence or absence of pretraining.
+2.6. Evaluation Protocol and Statistics
+Evaluation was conducted under a strict cross-dataset transfer protocol. For each target
+dataset D, pretraining was performed on the union of all remaining datasets, ensuring that
+no subjects from D were included in the pretraining pool. In this context, in-domain evalu-
+ation refers to testing within the same dataset or distribution used for training, whereas
+out-of-domain evaluation denotes testing on a different dataset or domain characterized by
+distinct devices, placements, or sampling rates. Two regimes were reported:
+• a linear probe, in which the backbone was frozen and only a logistic or linear head
+was trained;
+• few-shot fine-tuning, where 1%, 5%, or 10% of labeled windows from D were used
+with subject-stratified sampling.
+Evaluation protocol—All datasets were split at the subject level to avoid identity
+leakage: 70% of subjects were used for training, 15% for validation, and 15% for testing.
+This ensured that no individual appeared in more than one split. Each experimental
+condition was repeated with three different random seeds controlling initialization, data
+splits, and augmentation draws. We report the mean and standard deviation across these
+runs. The same protocol was consistently applied to all six datasets.
+Performance was assessed across both event detection and temporal estimation tasks.
+For events, we reported F1-score, precision, and recall at the threshold maximizing F1 on a
+validation split of D, along with the area under the receiver operating characteristic curve
+(AUROC). For timing, we reported mean absolute error (MAE) and median absolute error
+(MedAE) in milliseconds relative to reference annotations. To account for variability across
+subjects, per-subject medians were summarized as median and interquartile range [IQR]. In
+
+Appl. Sci. 2025, 15, 11974 8 of 25
+addition, label-efficiency curves were generated to visualize performance as a function of
+annotation fraction, and transfer gaps were computed as the difference between in-domain
+and out-of-domain scores, ∆ = (in-domain score) − (out-of-domain score).
+Statistical analyses—all inferential procedures were specified a priori to ensure repro-
+ducibility and guard against spurious findings. Confidence intervals (95%) for all perfor-
+mance metrics were estimated by non-parametric bootstrap resampling (5000 iterations),
+thereby accommodating potential deviations from normality in distributional assumptions.
+The number of iterations was selected based on standard conventions in similar computa-
+tional studies and verified to yield stable confidence intervals under repeated runs. While
+bootstrap estimation provides robust uncertainty quantification, it remains dependent on
+the representativeness of the sample and may introduce mild bias under highly skewed
+or small-sample conditions. Paired Wilcoxon signed-rank tests were employed for within-
+dataset contrasts between self-supervised learning (SSL) and fully supervised baselines,
+chosen for their robustness to non-Gaussian error structures. To address multiplicity, the
+false discovery rate (FDR) was controlled atα = 0.05 via the Benjamini–Hochberg procedure,
+ensuring an appropriate balance between Type I error control and statistical power. Beyond
+null-hypothesis testing, standardized effect sizes were computed as Cohen’s d to quantify
+the magnitude of observed differences, complemented by absolute change indices ( ∆F1
+and ∆MAE) to anchor effect interpretation in practical performance gains. This multi-tiered
+inferential strategy—combining resampling-based confidence intervals, non-parametric
+hypothesis testing, multiplicity control, and dual effect-size reporting—provides a rigorous
+and transparent framework for evaluating the robustness, reproducibility, and translational
+significance of SSL-derived improvements.
+2.7. Computing Environment and Reproducibility
+To ensure reproducibility and comparability across all experimental conditions, all
+analyses were conducted in a standardized computational environment. The following
+specifications summarize the hardware, software, data processing pipeline, evaluation
+protocol, and statistical procedures used throughout the study.
+1. Hardware. Experiments were performed on high-performance workstations equipped
+with NVIDIA RTX 3090/4090 and A6000 GPUs (24–48 GB VRAM), 64–128 GB RAM,
+and ≥1 TB SSD storage.
+2. Software. The implementation used Python 3.10 and PyTorch 2.x with CUDA
+12.x/cuDNN. Core libraries included NumPy, Pandas, SciPy, Scikit-learn, and
+TorchMetrics. Configuration management was handled with Hydra; MLflow and
+Weights & Biases were used for experiment logging and tracking. The environment
+was version- controlled with Git and containerized with Docker/Conda for portability.
+3. Data pipeline. Raw IMU signals underwent axis harmonization, z-score normalization,
+resampling at 25, 50, or 100 Hz, and segmentation into 3.2 s windows. SSL pretraining
+was performed on unlabeled windows with sensor-aware augmentations (axis-swap,
+drift, jitter, time-warp). Fine-tuning added classification (gait events) and regression
+heads (stride-time error).
+4. Evaluation protocol. Performance was assessed with F1, precision, recall, AUROC,
+and mean absolute error (MAE). Model size (parameters in M), inference latency,
+and convergence speed (epochs to optimal validation) were also monitored. Each
+condition was repeated in triplicate with fixed random seeds.
+5. Statistical analysis. All evaluations employed non-parametric bootstrap confidence in-
+tervals (5000 iterations), paired Wilcoxon signed-rank tests with Benjamini–Hochberg
+FDR control (α = 0.05), and dual reporting of standardized effect sizes (Cohen’s d)

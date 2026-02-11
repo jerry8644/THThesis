@@ -1,0 +1,62 @@
+# Cloud Watchdog Progress
+
+- updated_at: `2026-01-30 03:06:45`
+- tracked_tasks: 11
+
+## Tasks
+- task_e_69734373432c8331a881065ac9ec4fb9 — [READY] Curate recent papers on IMU gait-event detection (applied_to_sandbox=yes)
+  - title: RW-01 Recent 2024–2026 curated scan
+  - source: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260123_174623.md`
+  - patch: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_patches/task_e_69734373432c8331a881065ac9ec4fb9.patch`
+  - applied_at: `2026-01-25 22:46:35`
+- task_e_69734378f710833189da1526f68417c6 — [READY] Perform novelty audit on Phase2D methods (applied_to_sandbox=yes)
+  - title: RW-02 Novelty overlap check
+  - source: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260123_174623.md`
+  - patch: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_patches/task_e_69734378f710833189da1526f68417c6.patch`
+  - applied_at: `2026-01-25 22:46:45`
+- task_e_6973437e9eb4833180a1ef7330ea4c3f — [READY] Create internal notes for research problem and contribution (applied_to_sandbox=yes)
+  - title: RW-03 Write problem solved + contributions
+  - source: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260123_174623.md`
+  - patch: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_patches/task_e_6973437e9eb4833180a1ef7330ea4c3f.patch`
+  - applied_at: `2026-01-25 22:46:54`
+- task_e_69734384daf48331ac0fb8d959051473 — [READY] Create Related Work section skeleton for thesis (applied_to_sandbox=yes)
+  - title: RW-04 Related-work section skeleton
+  - source: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260123_174623.md`
+  - patch: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_patches/task_e_69734384daf48331ac0fb8d959051473.patch`
+  - applied_at: `2026-01-25 22:47:04`
+- task_e_6973438a1c008331aaf3c6cfe28391e8 — [READY] Create Phase3 experiment plan for engineering research (applied_to_sandbox=yes)
+  - title: P3-01 Phase3 experiment plan
+  - source: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260123_174623.md`
+  - patch: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_patches/task_e_6973438a1c008331aaf3c6cfe28391e8.patch`
+  - applied_at: `2026-01-25 22:47:16`
+- task_e_6973438f1b18833189a860804697cf8e — [READY] Create fairness checklist for Phase3 comparisons (applied_to_sandbox=yes)
+  - title: P3-02 Phase3 baselines + fairness checklist
+  - source: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260123_174623.md`
+  - patch: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_patches/task_e_6973438f1b18833189a860804697cf8e.patch`
+  - applied_at: `2026-01-25 22:47:26`
+- task_e_6973442a201c8331971994f38c21ac13 — [READY] Justify decision thresholds for Phase2D proxy selection (applied_to_sandbox=yes)
+  - title: RW-05 Threshold justification (P99/P05 + corr)
+  - source: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260123_174926.md`
+  - patch: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_patches/task_e_6973442a201c8331971994f38c21ac13.patch`
+  - applied_at: `2026-01-25 22:47:36`
+- task_e_697344309f448331a4987b905134b828 — [READY] Strengthen RelatedWork with examples and citations (applied_to_sandbox=yes)
+  - title: RW-06 Related-work pitfalls update (with citations)
+  - source: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260123_174926.md`
+  - patch: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_patches/task_e_697344309f448331a4987b905134b828.patch`
+  - applied_at: `2026-01-25 22:47:47`
+- task_e_69734437d988833182b1e616317b9639 — [READY] Create thesis figures and tables plan (applied_to_sandbox=yes)
+  - title: RW-07 Figures & tables plan
+  - source: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260123_174926.md`
+  - patch: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_patches/task_e_69734437d988833182b1e616317b9639.patch`
+  - applied_at: `2026-01-25 22:47:58`
+- task_e_6973443e8684833195a8afadf4e8a3d4 — [READY] Create minimal external validation add-on experiment (applied_to_sandbox=yes)
+  - title: P3-03 Minimal external validation add-on
+  - source: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260123_174926.md`
+  - patch: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_patches/task_e_6973443e8684833195a8afadf4e8a3d4.patch`
+  - applied_at: `2026-01-25 22:48:10`
+- task_e_6976d2f23af883319daa0b0805c7a424 — [READY] Create Related Work section skeleton (applied_to_sandbox=yes)
+  - title: RW-05 Related-work section skeleton (DOI-whitelist only)
+  - source: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260126_103900.md`
+  - patch: `/Users/jerry/Desktop/THThesis/results/cloud/cloud_patches/task_e_6976d2f23af883319daa0b0805c7a424.patch`
+  - applied_at: `2026-01-26 10:39:32`
+

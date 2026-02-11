@@ -1,0 +1,6 @@
+{
+  "job_id": "c784e2e08eb14d43ad120eb233cad7e6",
+  "intent": "Draft Phase 2-A experiment protocol: representation rules for single-axis vs magnitude, axis selection policy, and controls. Keep aligned with Phase 1 assumptions.",
+  "subtask": "next_step_planning",
+  "callback_url": "https://93a5c2f79365.ngrok-free.app/codex/callback"
+}

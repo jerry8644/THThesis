@@ -1,0 +1,1065 @@
+diff --git a/configs/phase2c_stability_example.json b/configs/phase2c_stability_example.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..eda76424d136d2b044932960558af9f09c33bbc2
+--- /dev/null
++++ b/configs/phase2c_stability_example.json
+@@ -0,0 +1,17 @@
++{
++  "mode": "phase2c_stability",
++  "datasets": [
++    "iphone_walk_slow_60_sec",
++    "iphone_walk_normal_60_sec",
++    "iphone_walk_fast_60_sec"
++  ],
++  "signal.representations": ["magnitude", "axis:x", "axis:y", "axis:z"],
++  "event_proxy.polarity": "both",
++  "event_proxy.min_separation_sec": 0.15,
++  "segment_length_sec": 10.0,
++  "histogram.min_sec": 0.0,
++  "histogram.max_sec": 3.0,
++  "histogram.num_bins": 50,
++  "control.seed": 7,
++  "output_dir": "results/phase2C_stability"
++}
+diff --git a/results/phase1/last_run.json b/results/phase1/last_run.json
+index b59c1f444264599c2376d972b93e530d0cd908e1..b57a53c9b7f6504e7c1f0c1993f916dca1328652 100644
+--- a/results/phase1/last_run.json
++++ b/results/phase1/last_run.json
+@@ -1,5 +1,5 @@
+ {
+-  "task": "phase1_sweep",
+-  "timestamp": "2026-01-18 00:07:10",
+-  "elapsed_sec": 55.31
++  "task": "run_pipeline",
++  "timestamp": "2026-01-21 07:15:42",
++  "elapsed_sec": 0.378
+ }
+\ No newline at end of file
+diff --git a/results/phase2C_stability/phase2c_stability_decision.json b/results/phase2C_stability/phase2c_stability_decision.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f925dabb4922a293fbfbe0374f66e0c95dcdb21
+--- /dev/null
++++ b/results/phase2C_stability/phase2c_stability_decision.json
+@@ -0,0 +1,43 @@
++{
++  "overall_status": "kill",
++  "overall_reasons": [
++    "no representation met success criteria across all speeds"
++  ],
++  "representations": [
++    {
++      "representation": "axis:x",
++      "status": "kill",
++      "reasons": [
++        "m2_within_record_l1 not improved vs shuffle control at slow",
++        "cross_speed_ratio not improved vs magnitude",
++        "cross_speed_ratio not improved vs shuffle control"
++      ]
++    },
++    {
++      "representation": "axis:y",
++      "status": "kill",
++      "reasons": [
++        "m1_cv not improved vs magnitude at slow",
++        "m1_cv not improved vs magnitude at normal",
++        "m2_within_record_l1 not improved vs magnitude at normal",
++        "m2_within_record_l1 not improved vs shuffle control at normal",
++        "m2_within_record_l1 not improved vs magnitude at fast",
++        "m2_within_record_l1 not improved vs shuffle control at fast",
++        "cross_speed_ratio not improved vs magnitude",
++        "cross_speed_ratio not improved vs shuffle control"
++      ]
++    },
++    {
++      "representation": "axis:z",
++      "status": "kill",
++      "reasons": [
++        "m1_cv not improved vs magnitude at slow",
++        "m2_within_record_l1 not improved vs magnitude at slow",
++        "m2_within_record_l1 not improved vs magnitude at normal",
++        "m2_within_record_l1 not improved vs shuffle control at normal",
++        "cross_speed_ratio not improved vs magnitude",
++        "cross_speed_ratio not improved vs shuffle control"
++      ]
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/results/phase2C_stability/phase2c_stability_meta.json b/results/phase2C_stability/phase2c_stability_meta.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2036c279d99d6add06a0075ec76f147626385bc8
+--- /dev/null
++++ b/results/phase2C_stability/phase2c_stability_meta.json
+@@ -0,0 +1,25 @@
++{
++  "datasets": [
++    "iphone_walk_slow_60_sec",
++    "iphone_walk_normal_60_sec",
++    "iphone_walk_fast_60_sec"
++  ],
++  "representations": [
++    "magnitude",
++    "axis:x",
++    "axis:y",
++    "axis:z"
++  ],
++  "event_polarity": "both",
++  "event_min_separation_sec": 0.15,
++  "segment_length_sec": 10.0,
++  "histogram": {
++    "min_sec": 0.0,
++    "max_sec": 3.0,
++    "num_bins": 50
++  },
++  "control": {
++    "type": "shuffle_time",
++    "seed": 7
++  }
++}
+\ No newline at end of file
+diff --git a/results/phase2C_stability/phase2c_stability_metrics.csv b/results/phase2C_stability/phase2c_stability_metrics.csv
+new file mode 100644
+index 0000000000000000000000000000000000000000..352f192186427049cb0fa84442817c1a740476d8
+--- /dev/null
++++ b/results/phase2C_stability/phase2c_stability_metrics.csv
+@@ -0,0 +1,33 @@
++representation,speed,dataset,control,m1_cv,m1_iqr_over_median,m2_within_record_l1,num_peaks,segment_length_sec,cross_speed_ratio
++magnitude,slow,iphone_walk_slow_60_sec,real,0.4639246715145497,0.8181785296629902,0.22284757409652658,537,10.0,
++axis:x,slow,iphone_walk_slow_60_sec,real,0.42048151924865124,0.6363553943789756,0.19947008131417338,525,10.0,
++axis:y,slow,iphone_walk_slow_60_sec,real,0.4881756937056843,0.899996115604631,0.16280190537041125,515,10.0,
++axis:z,slow,iphone_walk_slow_60_sec,real,0.4813738605934046,0.727282617564639,0.2295969765497931,522,10.0,
++magnitude,normal,iphone_walk_normal_60_sec,real,0.543690734936274,0.9544994333892515,0.17339998391237474,532,10.0,
++axis:x,normal,iphone_walk_normal_60_sec,real,0.36142997422991574,0.5454438309716362,0.16227173315489848,531,10.0,
++axis:y,normal,iphone_walk_normal_60_sec,real,0.5440448832874625,0.9999864009102506,0.2313102038523279,503,10.0,
++axis:z,normal,iphone_walk_normal_60_sec,real,0.48717034744977605,0.7273333881832332,0.27789465436524263,527,10.0,
++magnitude,fast,iphone_walk_fast_60_sec,real,0.5812550853964661,0.9090907607365588,0.21718010458144488,522,10.0,
++axis:x,fast,iphone_walk_fast_60_sec,real,0.3864590855197284,0.5999930191624009,0.1566221088092436,536,10.0,
++axis:y,fast,iphone_walk_fast_60_sec,real,0.5107386898266711,0.9090942058548742,0.33473967527319104,513,10.0,
++axis:z,fast,iphone_walk_fast_60_sec,real,0.48211048325468414,0.7272644853628009,0.1770052428852167,531,10.0,
++magnitude,all,aggregate,real,nan,nan,nan,0,10.0,nan
++axis:x,all,aggregate,real,nan,nan,nan,0,10.0,nan
++axis:y,all,aggregate,real,nan,nan,nan,0,10.0,nan
++axis:z,all,aggregate,real,nan,nan,nan,0,10.0,nan
++magnitude,slow,iphone_walk_slow_60_sec,shuffle_time,0.5789258757739907,1.0000000000000155,0.26862102143179906,591,10.0,
++axis:x,slow,iphone_walk_slow_60_sec,shuffle_time,0.5820213508404203,0.9999900273251543,0.17915478989570144,592,10.0,
++axis:y,slow,iphone_walk_slow_60_sec,shuffle_time,0.5702676425741946,1.0,0.20879197473011907,597,10.0,
++axis:z,slow,iphone_walk_slow_60_sec,shuffle_time,0.5767911778221816,0.9999897281448658,0.25612041517637985,593,10.0,
++magnitude,normal,iphone_walk_normal_60_sec,shuffle_time,0.5734951535610074,0.999971229149267,0.13517562175699452,580,10.0,
++axis:x,normal,iphone_walk_normal_60_sec,shuffle_time,0.5407414032730189,0.9000039890699394,0.17385237082605504,584,10.0,
++axis:y,normal,iphone_walk_normal_60_sec,shuffle_time,0.5566842569822488,0.9999999999999557,0.17934897556380386,585,10.0,
++axis:z,normal,iphone_walk_normal_60_sec,shuffle_time,0.5826087711516578,0.999999376707728,0.1688124817520946,587,10.0,
++magnitude,fast,iphone_walk_fast_60_sec,shuffle_time,0.5459772774647182,0.9999875341564207,0.22981928566358478,582,10.0,
++axis:x,fast,iphone_walk_fast_60_sec,shuffle_time,0.5512261165931664,0.9999999999999911,0.2125225007025712,598,10.0,
++axis:y,fast,iphone_walk_fast_60_sec,shuffle_time,0.5955842319752473,1.0000099730735046,0.13400360248090423,587,10.0,
++axis:z,fast,iphone_walk_fast_60_sec,shuffle_time,0.58983282393093,1.0000099705304424,0.1836398531921359,593,10.0,
++magnitude,all,aggregate,shuffle_time,nan,nan,nan,0,10.0,nan
++axis:x,all,aggregate,shuffle_time,nan,nan,nan,0,10.0,nan
++axis:y,all,aggregate,shuffle_time,nan,nan,nan,0,10.0,nan
++axis:z,all,aggregate,shuffle_time,nan,nan,nan,0,10.0,nan
+diff --git a/results/phase2C_stability/phase2c_stability_metrics.json b/results/phase2C_stability/phase2c_stability_metrics.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..38cdc1bc3c42b653e87f335af66d4bda2af10f22
+--- /dev/null
++++ b/results/phase2C_stability/phase2c_stability_metrics.json
+@@ -0,0 +1,386 @@
++[
++  {
++    "representation": "magnitude",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "control": "real",
++    "m1_cv": 0.4639246715145497,
++    "m1_iqr_over_median": 0.8181785296629902,
++    "m2_within_record_l1": 0.22284757409652658,
++    "num_peaks": 537,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:x",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "control": "real",
++    "m1_cv": 0.42048151924865124,
++    "m1_iqr_over_median": 0.6363553943789756,
++    "m2_within_record_l1": 0.19947008131417338,
++    "num_peaks": 525,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:y",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "control": "real",
++    "m1_cv": 0.4881756937056843,
++    "m1_iqr_over_median": 0.899996115604631,
++    "m2_within_record_l1": 0.16280190537041125,
++    "num_peaks": 515,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:z",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "control": "real",
++    "m1_cv": 0.4813738605934046,
++    "m1_iqr_over_median": 0.727282617564639,
++    "m2_within_record_l1": 0.2295969765497931,
++    "num_peaks": 522,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "magnitude",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "control": "real",
++    "m1_cv": 0.543690734936274,
++    "m1_iqr_over_median": 0.9544994333892515,
++    "m2_within_record_l1": 0.17339998391237474,
++    "num_peaks": 532,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:x",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "control": "real",
++    "m1_cv": 0.36142997422991574,
++    "m1_iqr_over_median": 0.5454438309716362,
++    "m2_within_record_l1": 0.16227173315489848,
++    "num_peaks": 531,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:y",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "control": "real",
++    "m1_cv": 0.5440448832874625,
++    "m1_iqr_over_median": 0.9999864009102506,
++    "m2_within_record_l1": 0.2313102038523279,
++    "num_peaks": 503,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:z",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "control": "real",
++    "m1_cv": 0.48717034744977605,
++    "m1_iqr_over_median": 0.7273333881832332,
++    "m2_within_record_l1": 0.27789465436524263,
++    "num_peaks": 527,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "magnitude",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "control": "real",
++    "m1_cv": 0.5812550853964661,
++    "m1_iqr_over_median": 0.9090907607365588,
++    "m2_within_record_l1": 0.21718010458144488,
++    "num_peaks": 522,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:x",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "control": "real",
++    "m1_cv": 0.3864590855197284,
++    "m1_iqr_over_median": 0.5999930191624009,
++    "m2_within_record_l1": 0.1566221088092436,
++    "num_peaks": 536,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:y",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "control": "real",
++    "m1_cv": 0.5107386898266711,
++    "m1_iqr_over_median": 0.9090942058548742,
++    "m2_within_record_l1": 0.33473967527319104,
++    "num_peaks": 513,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:z",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "control": "real",
++    "m1_cv": 0.48211048325468414,
++    "m1_iqr_over_median": 0.7272644853628009,
++    "m2_within_record_l1": 0.1770052428852167,
++    "num_peaks": 531,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "magnitude",
++    "speed": "all",
++    "dataset": "aggregate",
++    "control": "real",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "num_peaks": 0,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": NaN
++  },
++  {
++    "representation": "axis:x",
++    "speed": "all",
++    "dataset": "aggregate",
++    "control": "real",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "num_peaks": 0,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": NaN
++  },
++  {
++    "representation": "axis:y",
++    "speed": "all",
++    "dataset": "aggregate",
++    "control": "real",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "num_peaks": 0,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": NaN
++  },
++  {
++    "representation": "axis:z",
++    "speed": "all",
++    "dataset": "aggregate",
++    "control": "real",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "num_peaks": 0,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": NaN
++  },
++  {
++    "representation": "magnitude",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "control": "shuffle_time",
++    "m1_cv": 0.5789258757739907,
++    "m1_iqr_over_median": 1.0000000000000155,
++    "m2_within_record_l1": 0.26862102143179906,
++    "num_peaks": 591,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:x",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "control": "shuffle_time",
++    "m1_cv": 0.5820213508404203,
++    "m1_iqr_over_median": 0.9999900273251543,
++    "m2_within_record_l1": 0.17915478989570144,
++    "num_peaks": 592,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:y",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "control": "shuffle_time",
++    "m1_cv": 0.5702676425741946,
++    "m1_iqr_over_median": 1.0,
++    "m2_within_record_l1": 0.20879197473011907,
++    "num_peaks": 597,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:z",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "control": "shuffle_time",
++    "m1_cv": 0.5767911778221816,
++    "m1_iqr_over_median": 0.9999897281448658,
++    "m2_within_record_l1": 0.25612041517637985,
++    "num_peaks": 593,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "magnitude",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "control": "shuffle_time",
++    "m1_cv": 0.5734951535610074,
++    "m1_iqr_over_median": 0.999971229149267,
++    "m2_within_record_l1": 0.13517562175699452,
++    "num_peaks": 580,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:x",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "control": "shuffle_time",
++    "m1_cv": 0.5407414032730189,
++    "m1_iqr_over_median": 0.9000039890699394,
++    "m2_within_record_l1": 0.17385237082605504,
++    "num_peaks": 584,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:y",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "control": "shuffle_time",
++    "m1_cv": 0.5566842569822488,
++    "m1_iqr_over_median": 0.9999999999999557,
++    "m2_within_record_l1": 0.17934897556380386,
++    "num_peaks": 585,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:z",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "control": "shuffle_time",
++    "m1_cv": 0.5826087711516578,
++    "m1_iqr_over_median": 0.999999376707728,
++    "m2_within_record_l1": 0.1688124817520946,
++    "num_peaks": 587,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "magnitude",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "control": "shuffle_time",
++    "m1_cv": 0.5459772774647182,
++    "m1_iqr_over_median": 0.9999875341564207,
++    "m2_within_record_l1": 0.22981928566358478,
++    "num_peaks": 582,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:x",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "control": "shuffle_time",
++    "m1_cv": 0.5512261165931664,
++    "m1_iqr_over_median": 0.9999999999999911,
++    "m2_within_record_l1": 0.2125225007025712,
++    "num_peaks": 598,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:y",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "control": "shuffle_time",
++    "m1_cv": 0.5955842319752473,
++    "m1_iqr_over_median": 1.0000099730735046,
++    "m2_within_record_l1": 0.13400360248090423,
++    "num_peaks": 587,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "axis:z",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "control": "shuffle_time",
++    "m1_cv": 0.58983282393093,
++    "m1_iqr_over_median": 1.0000099705304424,
++    "m2_within_record_l1": 0.1836398531921359,
++    "num_peaks": 593,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": null
++  },
++  {
++    "representation": "magnitude",
++    "speed": "all",
++    "dataset": "aggregate",
++    "control": "shuffle_time",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "num_peaks": 0,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": NaN
++  },
++  {
++    "representation": "axis:x",
++    "speed": "all",
++    "dataset": "aggregate",
++    "control": "shuffle_time",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "num_peaks": 0,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": NaN
++  },
++  {
++    "representation": "axis:y",
++    "speed": "all",
++    "dataset": "aggregate",
++    "control": "shuffle_time",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "num_peaks": 0,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": NaN
++  },
++  {
++    "representation": "axis:z",
++    "speed": "all",
++    "dataset": "aggregate",
++    "control": "shuffle_time",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "num_peaks": 0,
++    "segment_length_sec": 10.0,
++    "cross_speed_ratio": NaN
++  }
++]
+\ No newline at end of file
+diff --git a/scripts/run_pipeline.py b/scripts/run_pipeline.py
+index e8a62052b2f1d351a6370ceb58c7eba00260e3ad..52eaaa804fd939cf44d774a1bf8ddacb6c17643b 100644
+--- a/scripts/run_pipeline.py
++++ b/scripts/run_pipeline.py
+@@ -4,50 +4,51 @@
+ This script is intentionally thin: keep the real implementation in `src/`.
+ """
+ from pathlib import Path
+ import json
+ import time
+ import sys
+ import os
+ from typing import Dict, List, Set
+ 
+ # Ensure repo root is on sys.path when run via MCP task runner.
+ REPO_ROOT = Path(__file__).resolve().parents[1]
+ if str(REPO_ROOT) not in sys.path:
+     sys.path.insert(0, str(REPO_ROOT))
+ 
+ # Always prefer venv Python when available.
+ VENV_PY = REPO_ROOT / "venv" / "bin" / "python"
+ if VENV_PY.exists() and os.environ.get("THESIS_VENV_REEXEC") != "1":
+     os.environ["THESIS_VENV_REEXEC"] = "1"
+     os.execv(str(VENV_PY), [str(VENV_PY), __file__, *sys.argv[1:]])
+ 
+ from src.heuristic_pipeline import main as pipeline_main  # type: ignore
+ from src.phase1_recurrence import run_phase1_recurrence
+ from src.phase1_event_proxy import run_phase1_event_proxy
+ from src.phase1_frequency import run_phase1_frequency
+ from src.phase2_axis_stability import run_phase2_axis_stability
++from src.phase2c_stability import run_phase2c_stability
+ 
+ 
+ def _parse_args(argv: List[str]) -> Dict[str, object]:
+     parsed: Dict[str, object] = {}
+     for item in argv:
+         if "=" not in item:
+             continue
+         key, value = item.split("=", 1)
+         if "," in value:
+             value_out: object = [v for v in value.split(",") if v]
+         else:
+             value_out = value
+         parsed[key.strip()] = value_out
+     return parsed
+ 
+ 
+ def _parse_bool(value: object) -> bool:
+     if isinstance(value, bool):
+         return value
+     if value is None:
+         return False
+     return str(value).strip().lower() in {"1", "true", "yes", "y", "on"}
+ 
+ 
+ def _float_tag(value: float) -> str:
+@@ -398,50 +399,101 @@ def main():
+         segment_length_sec = float(_get(parsed, "segment_length_sec", 10.0))
+ 
+         hist_min_sec = float(_get(parsed, "histogram.min_sec", 0.0))
+         hist_max_sec = float(_get(parsed, "histogram.max_sec", 3.0))
+         hist_num_bins = int(_get(parsed, "histogram.num_bins", 50))
+ 
+         output_dir = str(_get(parsed, "output_dir", "results/phase2A_axis_stability"))
+         plots = _get(parsed, "plots", [])
+         if isinstance(plots, str):
+             plots = [plots]
+ 
+         run_phase2_axis_stability(
+             {
+                 "datasets": datasets,
+                 "representations": representations,
+                 "event_polarity": polarity,
+                 "event_min_separation_sec": min_separation_sec,
+                 "segment_length_sec": segment_length_sec,
+                 "hist_min_sec": hist_min_sec,
+                 "hist_max_sec": hist_max_sec,
+                 "hist_num_bins": hist_num_bins,
+                 "output_dir": output_dir,
+                 "plots": plots,
+             }
+         )
++    elif mode == "phase2c_stability":
++        allowed_keys = {
++            "datasets",
++            "mode",
++            "signal.representations",
++            "event_proxy.polarity",
++            "event_proxy.min_separation_sec",
++            "segment_length_sec",
++            "histogram.min_sec",
++            "histogram.max_sec",
++            "histogram.num_bins",
++            "control.seed",
++            "output_dir",
++        }
++        unknown = sorted(set(parsed.keys()) - allowed_keys)
++        if unknown:
++            raise ValueError(f"Unknown args for phase2c_stability: {unknown}")
++
++        datasets = _get(parsed, "datasets", [])
++        if isinstance(datasets, str):
++            datasets = [datasets]
++
++        representations = _get(parsed, "signal.representations", [])
++        if isinstance(representations, str):
++            representations = [representations]
++
++        polarity = str(_get(parsed, "event_proxy.polarity", "both"))
++        min_separation_sec = float(_get(parsed, "event_proxy.min_separation_sec", 0.15))
++        segment_length_sec = float(_get(parsed, "segment_length_sec", 10.0))
++
++        hist_min_sec = float(_get(parsed, "histogram.min_sec", 0.0))
++        hist_max_sec = float(_get(parsed, "histogram.max_sec", 3.0))
++        hist_num_bins = int(_get(parsed, "histogram.num_bins", 50))
++
++        control_seed = int(_get(parsed, "control.seed", 7))
++        output_dir = str(_get(parsed, "output_dir", "results/phase2C_stability"))
++
++        run_phase2c_stability(
++            {
++                "datasets": datasets,
++                "representations": representations,
++                "event_polarity": polarity,
++                "event_min_separation_sec": min_separation_sec,
++                "segment_length_sec": segment_length_sec,
++                "hist_min_sec": hist_min_sec,
++                "hist_max_sec": hist_max_sec,
++                "hist_num_bins": hist_num_bins,
++                "control_seed": control_seed,
++                "output_dir": output_dir,
++            }
++        )
+     elif mode == "phase1_event_proxy":
+         allowed_keys = {
+             "data_path",
+             "shuffle_time",
+             "mode",
+             "output_root",
+             "signal.type",
+             "signal.use_magnitude",
+             "event_proxy.type",
+             "event_proxy.polarity",
+             "event_proxy.min_separation_sec",
+             "event_proxy.reuse_events",
+             "shuffle.target",
+             "shuffle.mode",
+             "null_model.type",
+             "null_model.rebuild_times",
+             "null_model.seed",
+             "analysis.compute_intervals",
+             "outputs",
+         }
+         unknown = sorted(set(parsed.keys()) - allowed_keys)
+         if unknown:
+             raise ValueError(f"Unknown args for phase1_event_proxy: {unknown}")
+ 
+         data_path = str(_get(parsed, "data_path", "data/raw/iphone_walk_normal_60_sec"))
+diff --git a/src/phase2c_stability.py b/src/phase2c_stability.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..7246e9bcfc7b5e2983ceed5dec695e5c9c888618
+--- /dev/null
++++ b/src/phase2c_stability.py
+@@ -0,0 +1,350 @@
++import csv
++import json
++from dataclasses import dataclass
++from pathlib import Path
++from typing import Dict, Iterable, List, Optional, Sequence, Tuple
++
++import numpy as np
++
++from src.phase2_axis_stability import (
++    HistogramSpec,
++    _find_extrema_indices,
++    _load_signal,
++    _metric_m1_intervals,
++    _metric_m2_within_record,
++    _metric_m3_cross_speed_ratio,
++    _normalize_dataset_list,
++    _sampling_rate,
++    _speed_from_dataset,
++)
++
++
++@dataclass(frozen=True)
++class MetricRow:
++    representation: str
++    speed: str
++    dataset: str
++    control: str
++    m1_cv: float
++    m1_iqr_over_median: float
++    m2_within_record_l1: float
++    num_peaks: int
++    segment_length_sec: float
++    cross_speed_ratio: Optional[float] = None
++
++    def to_dict(self) -> Dict[str, object]:
++        return {
++            "representation": self.representation,
++            "speed": self.speed,
++            "dataset": self.dataset,
++            "control": self.control,
++            "m1_cv": self.m1_cv,
++            "m1_iqr_over_median": self.m1_iqr_over_median,
++            "m2_within_record_l1": self.m2_within_record_l1,
++            "num_peaks": self.num_peaks,
++            "segment_length_sec": self.segment_length_sec,
++            "cross_speed_ratio": self.cross_speed_ratio,
++        }
++
++
++@dataclass(frozen=True)
++class DecisionSummary:
++    representation: str
++    status: str
++    reasons: List[str]
++
++    def to_dict(self) -> Dict[str, object]:
++        return {
++            "representation": self.representation,
++            "status": self.status,
++            "reasons": self.reasons,
++        }
++
++
++def _shuffle_signal(signal: np.ndarray, seed: int) -> np.ndarray:
++    rng = np.random.default_rng(seed)
++    return rng.permutation(signal)
++
++
++def _collect_metrics(
++    datasets: Sequence[str],
++    representations: Sequence[str],
++    polarity: str,
++    min_separation_sec: float,
++    segment_length_sec: float,
++    hist_spec: HistogramSpec,
++    control_label: str,
++    control_seed: int,
++) -> Tuple[List[MetricRow], Dict[Tuple[str, str, str], MetricRow]]:
++    rows: List[MetricRow] = []
++    lookup: Dict[Tuple[str, str, str], MetricRow] = {}
++
++    for dataset in datasets:
++        data_path = Path("data/raw") / dataset
++        csv_path = data_path / "Raw Data.csv"
++        if not csv_path.exists():
++            raise FileNotFoundError(f"CSV not found: {csv_path}")
++
++        speed = _speed_from_dataset(dataset)
++        for rep in representations:
++            t, signal = _load_signal(csv_path, rep)
++            if control_label != "real":
++                signal = _shuffle_signal(signal, seed=control_seed)
++
++            fs = _sampling_rate(t)
++            peaks = _find_extrema_indices(
++                signal, fs=fs, polarity=polarity, min_separation_sec=min_separation_sec
++            )
++            t_peaks = t[peaks] if len(peaks) else np.array([])
++            m1_cv, m1_iqr_over_med = _metric_m1_intervals(t_peaks)
++            m2_within = _metric_m2_within_record(
++                t_peaks,
++                t_total=float(t[-1]),
++                segment_length_sec=segment_length_sec,
++                hist_spec=hist_spec,
++            )
++
++            row = MetricRow(
++                representation=rep,
++                speed=speed,
++                dataset=dataset,
++                control=control_label,
++                m1_cv=m1_cv,
++                m1_iqr_over_median=m1_iqr_over_med,
++                m2_within_record_l1=m2_within,
++                num_peaks=int(len(peaks)),
++                segment_length_sec=segment_length_sec,
++            )
++            rows.append(row)
++            lookup[(rep, speed, control_label)] = row
++
++    return rows, lookup
++
++
++def _append_cross_speed_ratios(
++    rows: List[MetricRow],
++    representations: Sequence[str],
++    control_label: str,
++) -> List[MetricRow]:
++    m1_cv_by_rep_speed: Dict[str, Dict[str, List[float]]] = {rep: {} for rep in representations}
++    for row in rows:
++        if row.control != control_label or row.speed == "all":
++            continue
++        m1_cv_by_rep_speed.setdefault(row.representation, {}).setdefault(row.speed, []).append(
++            row.m1_cv
++        )
++
++    ratio_rows: List[MetricRow] = []
++    for rep in representations:
++        ratio = _metric_m3_cross_speed_ratio(m1_cv_by_rep_speed.get(rep, {}))
++        ratio_row = MetricRow(
++            representation=rep,
++            speed="all",
++            dataset="aggregate",
++            control=control_label,
++            m1_cv=float("nan"),
++            m1_iqr_over_median=float("nan"),
++            m2_within_record_l1=float("nan"),
++            num_peaks=0,
++            segment_length_sec=rows[0].segment_length_sec if rows else 0.0,
++            cross_speed_ratio=ratio,
++        )
++        rows.append(ratio_row)
++        ratio_rows.append(ratio_row)
++    return ratio_rows
++
++
++def _is_better(value: float, baseline: float) -> bool:
++    if np.isnan(value) or np.isnan(baseline):
++        return False
++    return value < baseline
++
++
++def _evaluate_representations(
++    representations: Sequence[str],
++    speeds: Iterable[str],
++    real_lookup: Dict[Tuple[str, str, str], MetricRow],
++    control_lookup: Dict[Tuple[str, str, str], MetricRow],
++) -> Tuple[List[DecisionSummary], str, List[str]]:
++    decisions: List[DecisionSummary] = []
++    overall_reasons: List[str] = []
++    baseline_rep = "magnitude"
++
++    for rep in representations:
++        if rep == baseline_rep:
++            continue
++
++        reasons: List[str] = []
++        success = True
++
++        for speed in speeds:
++            baseline_row = real_lookup.get((baseline_rep, speed, "real"))
++            rep_row = real_lookup.get((rep, speed, "real"))
++            control_row = control_lookup.get((rep, speed, "shuffle_time"))
++            if not baseline_row or not rep_row or not control_row:
++                success = False
++                reasons.append(f"missing metrics for {speed}")
++                continue
++
++            if not _is_better(rep_row.m1_cv, baseline_row.m1_cv):
++                success = False
++                reasons.append(f"m1_cv not improved vs magnitude at {speed}")
++            if not _is_better(rep_row.m2_within_record_l1, baseline_row.m2_within_record_l1):
++                success = False
++                reasons.append(f"m2_within_record_l1 not improved vs magnitude at {speed}")
++
++            if not _is_better(rep_row.m1_cv, control_row.m1_cv):
++                success = False
++                reasons.append(f"m1_cv not improved vs shuffle control at {speed}")
++            if not _is_better(rep_row.m2_within_record_l1, control_row.m2_within_record_l1):
++                success = False
++                reasons.append(f"m2_within_record_l1 not improved vs shuffle control at {speed}")
++
++        baseline_ratio = real_lookup.get((baseline_rep, "all", "real"))
++        rep_ratio = real_lookup.get((rep, "all", "real"))
++        control_ratio = control_lookup.get((rep, "all", "shuffle_time"))
++        if not baseline_ratio or not rep_ratio or not control_ratio:
++            success = False
++            reasons.append("missing cross-speed ratio")
++        else:
++            if not _is_better(rep_ratio.cross_speed_ratio, baseline_ratio.cross_speed_ratio):
++                success = False
++                reasons.append("cross_speed_ratio not improved vs magnitude")
++            if not _is_better(rep_ratio.cross_speed_ratio, control_ratio.cross_speed_ratio):
++                success = False
++                reasons.append("cross_speed_ratio not improved vs shuffle control")
++
++        status = "go" if success else "kill"
++        decisions.append(DecisionSummary(representation=rep, status=status, reasons=reasons))
++
++    overall_status = "go" if any(d.status == "go" for d in decisions) else "kill"
++    if overall_status == "kill":
++        overall_reasons.append("no representation met success criteria across all speeds")
++    return decisions, overall_status, overall_reasons
++
++
++def run_phase2c_stability(config: Dict[str, object]) -> Dict[str, Path]:
++    datasets_in = config.get("datasets", [])
++    if isinstance(datasets_in, str):
++        datasets = [datasets_in]
++    else:
++        datasets = list(datasets_in)
++    if not datasets:
++        datasets = [
++            "iphone_walk_slow_60_sec",
++            "iphone_walk_normal_60_sec",
++            "iphone_walk_fast_60_sec",
++        ]
++    datasets = _normalize_dataset_list(datasets)
++
++    representations_in = config.get("representations", [])
++    if isinstance(representations_in, str):
++        representations = [representations_in]
++    else:
++        representations = list(representations_in)
++    if not representations:
++        representations = ["magnitude", "axis:x", "axis:y", "axis:z"]
++
++    polarity = str(config.get("event_polarity", "both"))
++    min_separation_sec = float(config.get("event_min_separation_sec", 0.15))
++    segment_length_sec = float(config.get("segment_length_sec", 10.0))
++    control_seed = int(config.get("control_seed", 7))
++
++    hist_spec = HistogramSpec(
++        min_sec=float(config.get("hist_min_sec", 0.0)),
++        max_sec=float(config.get("hist_max_sec", 3.0)),
++        num_bins=int(config.get("hist_num_bins", 50)),
++    )
++
++    output_dir = Path(str(config["output_dir"]))
++    output_dir.mkdir(parents=True, exist_ok=True)
++
++    real_rows, real_lookup = _collect_metrics(
++        datasets,
++        representations,
++        polarity,
++        min_separation_sec,
++        segment_length_sec,
++        hist_spec,
++        control_label="real",
++        control_seed=control_seed,
++    )
++    control_rows, control_lookup = _collect_metrics(
++        datasets,
++        representations,
++        polarity,
++        min_separation_sec,
++        segment_length_sec,
++        hist_spec,
++        control_label="shuffle_time",
++        control_seed=control_seed,
++    )
++
++    real_ratio_rows = _append_cross_speed_ratios(
++        real_rows, representations, control_label="real"
++    )
++    control_ratio_rows = _append_cross_speed_ratios(
++        control_rows, representations, control_label="shuffle_time"
++    )
++
++    for row in real_ratio_rows:
++        real_lookup[(row.representation, row.speed, row.control)] = row
++    for row in control_ratio_rows:
++        control_lookup[(row.representation, row.speed, row.control)] = row
++
++    all_rows = real_rows + control_rows
++    metrics_csv = output_dir / "phase2c_stability_metrics.csv"
++    metrics_json = output_dir / "phase2c_stability_metrics.json"
++
++    fieldnames = list(all_rows[0].to_dict().keys()) if all_rows else []
++    with metrics_csv.open("w", newline="", encoding="utf-8") as f:
++        writer = csv.DictWriter(f, fieldnames=fieldnames)
++        writer.writeheader()
++        for row in all_rows:
++            writer.writerow(row.to_dict())
++
++    metrics_json.write_text(
++        json.dumps([row.to_dict() for row in all_rows], ensure_ascii=True, indent=2),
++        encoding="utf-8",
++    )
++
++    speeds = ["slow", "normal", "fast"]
++    decisions, overall_status, overall_reasons = _evaluate_representations(
++        representations, speeds, real_lookup, control_lookup
++    )
++
++    decision_payload = {
++        "overall_status": overall_status,
++        "overall_reasons": overall_reasons,
++        "representations": [d.to_dict() for d in decisions],
++    }
++    decision_path = output_dir / "phase2c_stability_decision.json"
++    decision_path.write_text(
++        json.dumps(decision_payload, ensure_ascii=True, indent=2), encoding="utf-8"
++    )
++
++    meta = {
++        "datasets": datasets,
++        "representations": representations,
++        "event_polarity": polarity,
++        "event_min_separation_sec": min_separation_sec,
++        "segment_length_sec": segment_length_sec,
++        "histogram": {
++            "min_sec": hist_spec.min_sec,
++            "max_sec": hist_spec.max_sec,
++            "num_bins": hist_spec.num_bins,
++        },
++        "control": {
++            "type": "shuffle_time",
++            "seed": control_seed,
++        },
++    }
++    meta_path = output_dir / "phase2c_stability_meta.json"
++    meta_path.write_text(json.dumps(meta, ensure_ascii=True, indent=2), encoding="utf-8")
++
++    return {
++        "metrics_csv": metrics_csv,
++        "metrics_json": metrics_json,
++        "decision": decision_path,
++        "meta": meta_path,
++    }

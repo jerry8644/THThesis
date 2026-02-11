@@ -1,0 +1,10 @@
+{
+  "job_id": "9328df6f58044b7f8c11620428f6a7a5",
+  "intent": "Phase2D null-strengthening: for top candidates from results/phase2D_random_only_fullscan_20260122_1/refine_summary_controls.md, rerun random_events control with expanded seeds (e.g., 20–50) and report the null distribution of corr_mean + rms_ratio; output a table and plots under results/phase2D_null_strengthening/ and a short markdown summary explaining whether any candidate still looks like chance alignment.",
+  "job_type": "experiment",
+  "start_cloud": false,
+  "created_at": "2026-01-22T15:20:04",
+  "status": "cli_running",
+  "workspace": "/Users/jerry/Desktop/THThesis/results/jobs/9328df6f58044b7f8c11620428f6a7a5",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/jobs/9328df6f58044b7f8c11620428f6a7a5/manifest.json"
+}

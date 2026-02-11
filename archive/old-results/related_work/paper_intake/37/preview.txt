@@ -1,0 +1,498 @@
+. 
+. 
+ Latest updates: hps://dl.acm.org/doi/10.1145/3633598.3633620
+. 
+. 
+ RESEARCH-ARTICLE
+Gait Recognition and Phase Detection Using WearableIMUSensorsand
+Neural Network Algorithms
+FURKAN EVCI, Middle East Technical University (METU), Ankara, Ankara, Turkey
+. 
+ YAVUZ SAROGLU
+. 
+ ERHAN İLHAN KONUKSEVEN, Middle East Technical University (METU), Ankara, Ankara,
+Turkey
+. 
+. 
+. 
+ Open Access Support provided by:
+. 
+ Middle East Technical University (METU)
+. 
+ PDF Download
+3633598.3633620.pdf
+22 January 2026
+Total Citations: 4
+Total Downloads: 829
+. 
+. 
+ Published: 13 October 2023
+. 
+. 
+ Citation in BibTeX format
+. 
+. 
+ICAAI 2023: 2023 the 7th International
+Conference on Advances in Artificial
+Intelligence
+October 13 - 15, 2023
+Istanbul, Turkiye
+. 
+. 
+ ICAAI '23: Proceedings of the 2023 7th International Conference on Advances in Artiﬁcial Intelligence (October 2023)
+hps://doi.org/10.1145/3633598.3633620
+ISBN: 9798400708985
+.
+
+
+Gait Recognition and Phase Detection Using Wearable IMU
+Sensors and Neural Network Algorithms
+Furkan, Evci
+Proted Prosthetics & Orthotics,
+Middle East Technical University
+Yavuz, Saroglu
+Proted Prosthetics & Orthotics
+Erhan Ilhan, Konukseven*
+Middle East Technical University
+ABSTRACT
+This study investigates the application of neural network algo-
+rithms in the domain of gait recognition, with a specific emphasis
+on their effectiveness. Using data acquired from wearable Inertial
+Measurement Units (IMUs) during controlled walking trials, we
+have designed and implemented neural network models for the
+precise identification of sub-phases within the gait cycle. Our re-
+search serves as a comprehensive exploration of the capabilities of
+neural networks in gait analysis. We discussed the details of model
+development, training, and evaluation, highlighting the achieved
+accuracy and reliability in sub-phase detection. The outcomes of
+this study contribute significantly to the assessment of neural net-
+work efficacy in gait recognition, highlighting the effectiveness of
+machine learning algorithms in improving walking performance
+for prosthetic knee joints, and showing their potential for transfor-
+mative applications in the field.
+CCS CONCEPTS
+• Neural Networks; • Gait Recognition; • Wearable IMUs;
+KEYWORDS
+Machine Learning, Biomechanics, Prosthetic Knee Analysis
+ACM Reference Format:
+Furkan, Evci, Yavuz, Saroglu, and Erhan Ilhan, Konukseven*. 2023. Gait
+Recognition and Phase Detection Using Wearable IMU Sensors and Neural
+Network Algorithms. In 2023 The 7th International Conference on Advances
+in Artificial Intelligence (ICAAI) (ICAAI 2023), October 13–15, 2023, Istanbul,
+Turkiye. ACM, New York, NY, USA, 6 pages. https://doi.org/10.1145/3633598.
+3633620
+1 INTRODUCTION
+Human gait recognition, a fundamental aspect of biomechanics and
+human mobility, has gained significant attention in recent years
+due to its multifaceted applications in biomechanics, and assistive
+technologies. The convergence of Artificial Intelligence (AI) and
+Machine Learning (ML) methods with gait analysis has advance-
+ments in understanding and utilizing human gait patterns. The
+primary objective of this study is to employ AI and ML techniques,
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for profit or commercial advantage and that copies bear this notice and the full citation
+on the first page. Copyrights for components of this work owned by others than the
+author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or
+republish, to post on servers or to redistribute to lists, requires prior specific permission
+and/or a fee. Request permissions from permissions@acm.org.
+ICAAI 2023, October 13–15, 2023, Istanbul, Turkiye
+© 2023 Copyright held by the owner/author(s). Publication rights licensed to ACM.
+ACM ISBN 979-8-4007-0898-5/23/10. . . $15.00
+https://doi.org/10.1145/3633598.3633620
+particularly neural network algorithms, to improve gait recogni-
+tion. Furthermore, we aim to highlight the potential transformative
+applications of these technologies, particularly in enhancing the
+functionality of prosthetic knee joints to improve walking perfor-
+mance.
+Gait recognition, in its essence, encompasses the ability to iden-
+tify and analyze the distinct patterns inherent in human motion.
+This field has traditionally relied on conventional biomechanical
+methods and motion analysis techniques. However, the advent of
+wearable Inertial Measurement Units (IMUs) and the unprecedented
+growth of computational power provide advantages. Our research
+capitalizes on these developments, employing IMUs to collect data
+during controlled walking activities.
+Our approach lies in the application of neural network algo-
+rithms, a subset of deep learning techniques, which have demon-
+strated remarkable capabilities in pattern recognition and complex
+data analysis. With their ability to identify subtle nuances within
+large datasets, neural networks are ideally suited for the complex
+task of sub-phase detection within the gait cycle. Additionally, this
+research extends beyond conventional gait recognition boundaries
+by emphasizing the potential of AI and ML to enhance prosthetic
+knee joint functionality. We can optimize the mobility and walking
+performance of individuals with prosthetic knee joints by using
+machine learning algorithms. The integration of AI-driven assistive
+technologies has the potential to provide a significant advancement
+in prosthetic limb functionality, and thus improve the quality of
+life for a wider range of individuals.
+In the following sections, we present our methodology, exper-
+imental results, and discussions, highlighting the effective inte-
+gration of AI and ML in gait recognition and the transformative
+possibilities it brings for prosthetic knee joint applications. This
+study contributes to AI-supported prosthetic technologies while un-
+derlining the crucial role of neural network algorithms in achieving
+these advancements.
+2 RELATED WORK
+The human gait cycle primarily consists of two main phases: the
+stance phase and the swing phase, which can be further subdivided
+into 8 distinct sub-phases [1].
+In related works, the gait cycle has been segmented into sub-
+groups using different approaches. Some studies have evaluated
+the gait cycle in 4 phases as well [ 1]. In line with the literature,
+within the scope of this study, an evaluation method was employed
+by dividing the walking phase into 4 phases.
+Our study aims to detect these four phases with wearable IMU
+data, and then divides them into sub-phases using neural networks.
+During walking, the stance phase begins when the heel touches
+the ground, and the swing phase starts when the toes lose contact
+138
+
+ICAAI 2023, October 13–15, 2023, Istanbul, Turkiye Furkan Evci et al.
+Figure 1: Gait Cycle Divided into 8 Separate Sub-Phases [2].
+Figure 2: Gait Cycle Divided into 4 Separate Sub-Phases [1].
+with the ground [3]. In this study, it is aimed to calculate the yaw,
+pitch, and roll angles from the data obtained with the integrated
+accelerometer and gyroscope within the IMU sensor. These angles
+are used to derive a periodic cycle, which in turn enables the identi-
+fication of the initial heel strike and toe-off moments. This approach
+allows for the differentiation between the stance and swing phases,
+facilitating walking analysis and comparisons.
+The placement of IMU sensors for data analysis and the calcula-
+tion of yaw, pitch, and roll angles are referenced according to the
+coordinate system shown in Figure 3. When wearable sensors are
+placed, IMU sensors are positioned in accordance with the reference
+coordinate system to calculate relative angles with respect to the
+reference system accurately.
+In recent years, the majority of gait recognition techniques have
+been designed based on deep neural networks [5]. This study aims
+to detect sub-phases of the gait cycle using deep neural networks
+within a percentage scale, achieving a high level of accuracy.
+3 METHODOLOGY
+3.1 Data acquisition
+3.1.1 Protocol. The acquisition of gait data is one of the significant
+components of the study, as it forms the foundation for gait analysis.
+Different data collection methods can be preferred for gait analysis.
+Figure 3: Three-Dimensional Coordinate System for Data
+Analysis [4].
+Among these, wearable IMU (Inertial Measurement Unit) sensors
+and force-sensitive resistive (FSR) sensors placed on the foot sole
+139
+
+Gait Recognition and Phase Detection Using Wearable IMU Sensors and Neural Network Algorithms ICAAI 2023, October 13–15, 2023, Istanbul, Turkiye
+Figure 4: Wearable IMU Prototypes
+can be utilized [1]. Depth-sensing cameras and RGB cameras can
+also be used for data collection purposes [6].
+Wearable IMU (Inertial Measurement Unit) sensors are used to
+collect motion data through small devices attached to the partici-
+pant’s body. This method offers advantages in terms of portability
+and ease of use. While the accuracy rate may be lower than camera-
+based systems, it is suitable for cost-effective applications [6].
+In this study, wearable IMU sensors were preferred due to their
+low cost and ease of application. Furthermore, using wearable IMU
+sensors removes the frame limitation of camera usage. Circuitry as
+shown in the figures has been developed for the implementation
+(Fig. 4).
+In the prototype circuits used, Raspberry Pi Pico was employed
+as the microcontroller. The IMU sensor of choice was the 6-Axis
+MPU6050, which includes a 3-axis accelerometer and a 3-axis gyro-
+scope.
+There are five different types of data which is collected from the
+microprocessor through Wi-Fi. Microprocessor sends acceleration
+data on three axes directly. Additionally, it calculates and sends roll
+and pitch angles applying Kalman filter using gyroscope data with
+acceleration data.
+The data was recorded at a sampling rate of 65Hz. The participant
+was instructed to walk at a constant speed along a straight path of
+18 meters. Data acquisition was stopped immediately after the 18-
+meter mark without slowing down. The stages of the data collection
+experiment were conducted in accordance with the related studies.
+3.1.2 Implementation. In our research, we employed a total of
+three wearable Inertial Measurement Units (IMUs) strategically
+placed on the hip, knee, and ankle joints (Fig. 5). This placement was
+designed to capture the crucial kinematic information required for
+gait analysis and to facilitate a comprehensive comparison between
+prosthetic knee data and data from healthy individuals.
+Hip Joint IMU: The IMU positioned at the hip joint recorded
+data to monitor the overall movement and orientation of the body’s
+upper segment, providing critical information about the body’s
+posture and orientation during the gait cycle.
+Knee Joint IMU: Placed on the semi-active micro-controlled pros-
+thetic knee prototype, the IMU at the knee joint collected data
+directly related to the performance and dynamics of the prosthetic
+Figure 5: Semi-Active Micro-Controlled Prosthetic Knee Pro-
+totype on an Amputee
+knee. This enabled us to analyze the behavior of the prosthetic knee
+during walking and compare it to data from a healthy knee joint.
+Ankle Joint IMU: Positioned at the ankle joint, this IMU gathered
+data to assess the movement and orientation of the lower segment
+of the body. This data was crucial for understanding ankle flexion
+and extension, which are essential components of the gait cycle.
+3.2 Data processing and Filtering
+The data collected from each microprocessor includes five primary
+parameters: acceleration values along the x, y, and z axes, as well
+as roll and pitch values. Specifically, roll and pitch values were
+computed within the microprocessor using a Kalman filter, which
+integrated data from both the gyroscope and accelerometer sensors.
+The Kalman filter is used to make the best predictions between
+estimates and observations. It provides accurate results even dur-
+ing long-term dynamic movements but is mathematically complex
+and requires computational power [7]. These parameters played a
+crucial role in characterizing the motion dynamics during the gait
+cycle.
+To enhance the accuracy and reliability of the data for subse-
+quent analysis, several data preprocessing and filtering steps were
+employed.
+3.2.1 Accelerometer Data Preprocessing: The first step in data pre-
+processing involved the application of a Butterworth filter with a
+cutoff frequency of 5Hz to the accelerometer data. The Butterworth
+filter is a commonly used method for low-pass filtering. This low-
+pass filter effectively takes an average of acceleration values and
+allows the removal of short-term accelerations and decelerations
+[8]. This filtering process served to attenuate high-frequency noise
+and minimize artifacts present in the raw accelerometer readings.
+The result was a cleaner and more reliable representation of the
+participant’s acceleration patterns during walking.
+3.2.2 Savitzky-Golay Filtering: Following the initial preprocessing
+step, the preprocessed data underwent a second filtering stage uti-
+lizing the Savitzky-Golay filter. The Savitzky-Golay filter is used
+for signal smoothing and reduces noise in the data. This algorithm,
+140
+
+ICAAI 2023, October 13–15, 2023, Istanbul, Turkiye Furkan Evci et al.
+Figure 6: Roll Angle Values at Hip
+which can provide effective noise removal performance, is advanta-
+geous in terms of computation [9]. By applying the Savitzky-Golay
+filter to the accelerometer data, we achieved a smoother and less
+noisy representation of the gait-related accelerations.
+3.2.3 Yaw Angle Calculation: The yaw angle, a crucial parameter
+for comprehensive gait analysis, was computed using the roll and
+pitch values obtained from the microprocessor. A MATLAB-based
+algorithm was employed to derive the yaw angles, providing a
+holistic perspective on the participant’s orientation during the gait
+cycle.
+These data processing and filtering steps collectively ensured
+that the dataset used for subsequent analysis was of high quality,
+free from undesirable artifacts to accurate gait recognition and
+sub-phase detection using neural network algorithms. The com-
+prehensive approach to data processing and filtering contributed
+significantly to the reliability of the study’s results and findings.
+3.3 Gait Recognition
+First, the onset and completion points of the gait cycle are deter-
+mined. When determining the onset and completion cycles of walk-
+ing, the goal was to extract a periodic behavior from the collected
+data. The extracted periodic behavior led to the identification of
+local minimum and local maximum points in the data, from which
+the indices corresponding to the beginning and end phases of the
+walking cycle were obtained.
+In the graph illustrated in Figure 6, we observe local minimum
+and maximum points within the roll angle data at the hip joint
+of the healthy leg in an amputee individual. These points play a
+pivotal role in indicating specific phases within the gait cycle. Pre-
+cisely, the interval between a local minimum and a local maximum
+point signifies the ’stance’ phase, during which the foot maintains
+contact with the ground. Conversely, the duration between a local
+maximum and a local minimum point corresponds to the ’swing’
+phase, signifying the period when the foot is in motion. Notably,
+the occurrence of two consecutive local minima or two consecu-
+tive local maxima aligns perfectly with a complete walking cycle,
+enabling accurate cycle detection.
+To ensure precise identification and differentiation of subtle vari-
+ations between intermediate points and the significant maximum
+and minimum points, we employed a ’zero-crossing’ algorithm. This
+algorithm serves the essential function of verifying the presence
+of a 0-degree value between local minimum and local maximum
+points, thereby enhancing the accuracy of phase detection. Given
+that the roll angle at the hip exhibits periodic motion around 0 de-
+grees, the crossing at this reference point was utilized. An iterative
+approach was employed for these calculations, further reinforcing
+the robustness and reliability of the phase detection process. This
+comprehensive methodology forms the cornerstone of our gait
+analysis and sub-phase detection, allowing for a more profound
+comprehension of the gait dynamics in individuals with prosthetic
+knees.
+In the process of gait cycle detection based on roll angle data
+at the hip joint, it’s important to acknowledge that IMU (Inertial
+Measurement Unit) measurement errors can occasionally lead to
+inaccuracies in detecting certain phases of the gait cycle. To address
+this challenge, we implemented thorough quality control measures.
+Specifically, one of the gait cycles that was detected with high preci-
+sion was selected for in-depth analysis in this study. This carefully
+chosen gait cycle served as the central point for neural network
+training. By concentrating our efforts on a gait cycle known to
+be detected accurately, we aimed to ensure the reliability of the
+subsequent sub-phase recognition model. This selective approach
+allowed us to enable the full potential of neural network algorithms
+in gait recognition, establishing a robust and dependable framework
+for future applications in prosthetic knee research and mobility
+assistance.
+3.4 Neural Network Algorithm for Gait Cycle
+Recognition
+To facilitate the training and deployment of our neural network
+models, we employed the Deep Learning Toolbox of MATLAB, a
+powerful platform for developing and implementing deep learning
+algorithms. This toolbox provided us with the necessary tools and
+functionalities to design, train, and evaluate our neural network
+models effectively.
+Although there are widely used alternative machine learning
+algorithms in related works such as, k-Nearest Neighbor (k-NN)
+[10]. The reason behind of choosing Neural Networks, this can
+detect patterns or templates from measured data. It works very
+similarly to human brain with the help of several layers of neuron
+bounds. It allows us to build a solid connection between input and
+output to define a meaningful and repeatable model of human gait
+cycle. In addition, with the capability of processing of computers, a
+neural network can solve a particular problem by processing the
+enormous number of parallel interconnected neurons or network
+pieces [11].
+Model Architecture and Data Split: The neural network models
+were structured with a layer size of 25 neurons. To ensure robust
+model performance, we divided our dataset into two subsets which
+are training data and testing data. Approximately 70% of the dataset
+was designated for training, enabling the neural network to learn
+the underlying patterns and relationships within the data. The
+remaining 30% was reserved for testing, serving as an independent
+evaluation set to assess the model’s generalization and predictive
+capabilities. The algorithm uses random data division. The training
+algorithm uses Bayesian regularization as a regularization method.
+We measured error during the training in terms of mean squared
+error.
+141
+
+Gait Recognition and Phase Detection Using Wearable IMU Sensors and Neural Network Algorithms ICAAI 2023, October 13–15, 2023, Istanbul, Turkiye
+Figure 7: Neural Network Algorithm Inputs
+Figure 8: Linear Regression o Neural Network Output
+4 RESULTS AND DISCUSSION
+4.1 Neural Network Algorithm for Gait Cycle
+Recognition
+In our study, we successfully detected some gait cycles. From these
+correctly detected gait cycles, we extracted essential data for input
+into a neural network algorithm. Specifically, we focused on two
+key parameters: the acceleration in the x-axis at the ankle and the
+roll values at the knee joint (Fig. 7). This data was processed and
+utilized for training our neural network model.
+The neural network algorithm for gait cycle recognition demon-
+strated exceptional performance, achieving an impressive accuracy
+rate of 99.376% (Fig. 8). This remarkable accuracy underscores the
+effectiveness of our approach in accurately identifying gait cycles
+based on the selected parameters.
+Figure 9: Linear Regression of Neural Network Output from
+Winter’s Book [4].
+4.2 Comparison with Truth Data
+To further validate our findings and provide a basis for compari-
+son, we turned to established biomechanical data. Specifically, we
+referred to David Winter’s seminal work, "Biomechanics of Hu-
+man Movement, " to extract ground truth data related to walking
+dynamics.
+From Winter’s book, we obtained valuable information, includ-
+ing ground reaction force data and knee angle data. These datasets
+were employed to develop a separate neural network algorithm for
+gait cycle recognition, primarily for comparative purposes.
+4.3 Accuracy and Comparative Analysis
+The neural network model trained using the ground reaction force
+and knee angle data achieved a commendable accuracy rate of
+99.48% (Fig. 9). This outcome, while slightly lower than the model
+utilizing ankle acceleration and knee roll values, provides an essen-
+tial point of comparison.
+The exceptionally high accuracy of our primary neural network
+model, which utilized acceleration and roll data from correctly
+detected gait cycles, demonstrates the effectiveness of our approach
+in gait recognition. This method exhibits great promise for real-
+world applications, particularly in the analysis of prosthetic knee
+performance during walking.
+Furthermore, the comparative analysis with ground truth data
+from Winter’s book serves to validate the robustness of our ap-
+proach. It highlights the potential for utilizing neural network al-
+gorithms as a reliable tool for gait analysis and recognition, not
+only in the context of prosthetic knee research but also in broader
+biomechanics studies.
+142
+
+ICAAI 2023, October 13–15, 2023, Istanbul, Turkiye Furkan Evci et al.
+4.4 Factors Contributing to Exceptional Gait
+Recognition Results
+Achieving successful results in gait cycle recognition and sub-phase
+detection can be attributed to several critical factors. Firstly, data
+collection procedures, including the precise placement of wear-
+able IMUs and the use of a robust 65Hz sampling rate, ensured
+the acquisition of high-quality data. Secondly, thoughtful feature
+engineering, focusing on parameters such as acceleration in the
+x-axis at the ankle and roll values at the knee joint, provided the
+neural network with meaningful input variables. Thirdly, data pre-
+processing techniques, including Butterworth and Savitzky-Golay
+filters, were applied to enhance data quality by reducing noise and
+improving signal clarity. Then, the well-designed neural network
+architecture, featuring a layer size of 25 neurons, played a pivotal
+role in capturing complex relationships within the data. Moreover,
+the appropriate division of data into training (70%) and testing
+(30%) sets prevented overfitting, enabling the model to generalize
+effectively. In addition, the utilization of the MATLAB Deep Learn-
+ing Toolbox streamlined the development, training, and evaluation
+of neural network models. Lastly, the validation and benchmark-
+ing of results against truth data from established biomechanical
+sources enhanced the credibility of the findings, ensuring the neural
+network’s accuracy and reliability in gait analysis.
+4.5 Implications and Future Directions
+The results of our study underscore the effectiveness of neural
+network algorithms in gait recognition, especially in the context of
+prosthetic knee analysis. The high accuracy rates achieved in both
+our primary model and the comparative model based on established
+biomechanical data suggest the transformative potential of machine
+learning techniques in advancing our understanding of human
+movement.
+Future research in this domain could explore the integration of
+additional sensor data and the development of more sophisticated
+neural network architectures to further enhance accuracy and re-
+liability. Additionally, the application of these techniques could
+extend to personalized prosthetic knee adjustments, optimizing the
+walking experience for individuals with limb loss.
+Our work represents a significant step forward in the intersection
+of biomechanics and machine learning, offering new avenues for
+improving mobility and enhancing the quality of life for individuals
+with lower limb prostheses.
+ACKNOWLEDGMENTS
+All studies and research in this paper were supported by the Sci-
+entific and Technological Research Council of Türkiye (TUBİTAK)
+within the scope of 1501- Industrial R&D Projects Grant Program as
+a project of Proted Prosthetics & Orthotics named “Micro-controlled
+Prosthetic Knee Joint” with the number of 3210795
+REFERENCES
+[1] Y. C. Han, K. I. Wong and I. Murray.2019. Gait Phase Detection for Normal and
+Abnormal Gaits Using IMU. In IEEE Sensors Journal, vol. 19, no. 9, pp. 3439-3448,
+1 May1, 2019. doi: 10.1109/JSEN.2019.2894143.
+[2] J. Perry and J. Burnfield. 2010. Gait Analysis: Normal and Pathological Function.
+SLACK Incorporated.
+[3] S. Piriyakulkit, Y. Hirata and H. Ozawa. 2017. Real-time gait event recognition
+for wearable assistive device using an IMU on thigh. 2017 IEEE International
+Conference on Cyborg and Bionic Systems (CBS), Beijing, China, 2017, pp. 314-
+318. doi: 10.1109/CBS.2017.8266123.
+[4] Winter, D.A., 2005. Biomechanics and Motor Control of Human Movement, 3rd
+ed ed. Wiley, Hoboken, New Jersey.
+[5] A. Sepas-Moghaddam and A. Etemad. 2023. Deep Gait Recognition: A Survey. In
+IEEE Transactions on Pattern Analysis and Machine Intelligence, vol. 45, no. 1,
+pp. 264-284, 1 Jan. 2023. doi: 10.1109/TPAMI.2022.3151865.
+[6] A. W. Setiawan, F. Muhammad, Vincent and A. Hidayat. 2020. Development
+of an Web-based Wearable Gait Recognition System using Gyroscope and Ac-
+celerometer Sensors. 2020 International Seminar on Application for Technology
+of Information and Communication (iSemantic), Semarang, Indonesia, 2020, pp.
+370-373. doi: 10.1109/iSemantic50169.2020.9234236.
+[7] Daniel Laidig, Thomas Seel. 2023. Highly accurate IMU orientation estimation
+with bias estimation and magnetic disturbance rejection, Information Fusion,
+Volume 91, 2023, Pages 187-204, ISSN 1566-2535. https://doi.org/10.1016/j.inffus.
+2022.10.014.
+[8] M. Karaim, A. Noureldin and T. B. Karamat. 2019. Low-cost IMU Data Denoising
+using Savitzky-Golay Filters. 2019 International Conference on Communica-
+tions, Signal Processing, and their Applications (ICCSPA), Sharjah, United Arab
+Emirates, 2019, pp. 1-5. doi: 10.1109/ICCSPA.2019.8713728.
+[9] R. V. Vitali, R. S. McGinnis and N. C. Perkins. 2021. Robust Error-State Kalman
+Filter for Estimating IMU Orientation. In IEEE Sensors Journal, vol. 21, no. 3, pp.
+3561-3569, 1 Feb.1, 2021. doi: 10.1109/JSEN.2020.3026895.
+[10] Raúl Martín-Félez, Vicente García, and J. Salvador Sánchez. 2013. Gait-based
+Gender Classification Considering Resampling and Feature Selection. Journal of
+Image and Graphics, Vol. 1, No. 2, pp. 85-89, June 2013. doi: 10.12720/joig.1.2.85-89
+[11] P. Nithyakani, A. Shanthini and G. Ponsam. 2019. Human Gait Recognition using
+Deep Convolutional Neural Network. 2019 3rd International Conference on
+Computing and Communications Technologies (ICCCT), Chennai, India, 2019,
+pp. 208-211. doi: 10.1109/ICCCT2.2019.8824836.
+143

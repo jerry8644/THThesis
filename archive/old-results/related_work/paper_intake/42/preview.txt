@@ -1,0 +1,340 @@
+Citation: Arshad, M.Z.; Jamsrandorj,
+A.; Kim, J.; Mun, K.-R. Gait Events
+Prediction Using Hybrid
+CNN-RNN-Based Deep Learning
+Models through a Single Waist-Worn
+Wearable Sensor. Sensors 2022, 22,
+8226. https://doi.org/10.3390/
+s22218226
+Academic Editor: Marco Iosa
+Received: 22 August 2022
+Accepted: 7 October 2022
+Published: 27 October 2022
+Publisher’s Note:MDPI stays neutral
+with regard to jurisdictional claims in
+published maps and institutional afﬁl-
+iations.
+Copyright: © 2022 by the authors.
+Licensee MDPI, Basel, Switzerland.
+This article is an open access article
+distributed under the terms and
+conditions of the Creative Commons
+Attribution (CC BY) license (https://
+creativecommons.org/licenses/by/
+4.0/).
+sensors
+Article
+Gait Events Prediction Using Hybrid CNN-RNN-Based Deep
+Learning Models through a Single Waist-Worn Wearable Sensor
+Muhammad Zeeshan Arshad 1, Ankhzaya Jamsrandorj 2, Jinwook Kim 1 and Kyung-Ryoul Mun 1,3,*
+1 Center for Artiﬁcial Intelligence, Korea Institute of Science and Technology, Seoul 02792, Korea
+2 Department of Human-Computer Interface & Robotics Engineering, University of Science & Technology,
+Daejon 34113, Korea
+3 KHU-KIST Department of Converging Science and Technology, Kyung Hee University, Seoul 02447, Korea
+* Correspondence: krmoon02@kist.re.kr
+Abstract: Elderly gait is a source of rich information about their physical and mental health condition.
+As an alternative to the multiple sensors on the lower body parts, a single sensor on the pelvis has a
+positional advantage and an abundance of information acquirable. This study aimed to improve the
+accuracy of gait event detection in the elderly using a single sensor on the waist and deep learning
+models. Data were gathered from elderly subjects equipped with three IMU sensors while they
+walked. The input taken only from the waist sensor was used to train 16 deep-learning models
+including a CNN, RNN, and CNN-RNN hybrid with or without the Bidirectional and Attention
+mechanism. The groundtruth was extracted from foot IMU sensors. A fairly high accuracy of 99.73%
+and 93.89% was achieved by the CNN-BiGRU-Att model at the tolerance window of ±6 TS (±6 ms)
+and ±1 TS (±1 ms), respectively. Advancing from the previous studies exploring gait event detection,
+the model demonstrated a great improvement in terms of its prediction error having an MAE of
+6.239 ms and 5.24 ms for HS and TO events, respectively, at the tolerance window of ±1 TS. The
+results demonstrated that the use of CNN-RNN hybrid models with Attention and Bidirectional
+mechanisms is promising for accurate gait event detection using a single waist sensor. The study can
+contribute to reducing the burden of gait detection and increase its applicability in future wearable
+devices that can be used for remote health monitoring (RHM) or diagnosis based thereon.
+Keywords: gait event detection; deep learning; wearable sensors; hybrid models; attention
+1. Introduction
+The gait of the elderly is abundant with health information on not only their current
+status but also the potential health risk they are at [ 1]. On top of physical conditions,
+even mental conditions such as cognitive impairment and dementia can be found in
+their gait [ 2–5]. In general, several medical conditions can directly or indirectly affect
+gait including neurologic disorders (such as Parkinson’s disease, stroke, dementia, and
+multiple sclerosis), musculoskeletal disorders (such as sarcopenia, frailty, osteoarthritis, and
+lumbar spinal stenosis), cardiovascular diseases (such as arrhythmias, congestive artery
+disease, and orthostatic hypotension), affective disorders/psychiatric conditions (such as
+depression, fear of falling, and sleep disorders), infections/metabolic diseases (such as
+diabetes mellitus, hepatic encephalopathy, vitamin B12 deﬁciency, and obesity), sensory
+abnormalities (such as hearing impairment, peripheral neuropathy, and visual impairment)
+and post-hospitalization or post-surgery effects [6–10]. Nonetheless, precise measurement
+of the gait among the elderly allows us to predict and detect their medical crisis at an early
+stage and to establish an active strategy to prevent unnecessary disease progression.
+The challenging work of measuring human gait evolved greatly from the traditional
+visual observation [11] to the current methods of using threshold, peak detection, hand-
+crafted features, and rule-based methods [12–14]. The introduction of smaller, lighter, and
+cheaper sensors such as the inertial measurement unit (IMU) sensors made it possible
+Sensors 2022, 22, 8226. https://doi.org/10.3390/s22218226 https://www.mdpi.com/journal/sensors
+
+Sensors 2022, 22, 8226 2 of 17
+to break free from the laborsome and costly ways of using motion capture systems and
+force-plates, which were limited to a strict clinical setting [15,16]. The advent of machine
+learning-based methods such as Hidden Markov Models (HMM) [ 17–19], and Support
+Vector Machines (SVM) [20], Deep CNN [21], and Recurrent Neural Networks (RNN) [22]
+eased the burden of gait measurement further and opened a new horizon of accurate gait
+assessments.
+When measuring gait, it can be quantiﬁed through temporal characteristics in which
+the precise detection of the heel-strike (HS) and toe-off (TO) for each foot matters. From
+HS and TO detected, a gait phase gets computed. Although the existing methods have
+achieved fairly good performance in detecting, the use of multiple sensors, especially the
+placement of the sensors on the lower body parts, interferes with natural walking and
+limits its application to the daily life of individuals.
+As an alternative to the multiple sensors on the lower body parts, a single sensor on
+the pelvis can be suggested for its positional advantage and the abundance of information
+acquirable. The pelvis might be an ideal place for any wearable sensors, for it is a common
+site for wearing a belt, and the site hinders common daily activities the least. Moreover,
+the pelvis is a valuable source of information, since a single sensor detection of the right
+and left feet is possible; it is linked to three of the six determinants of gait, namely pelvis
+rotation, pelvic tilt, and lateral displacement of the pelvis [ 23]. It is also aligned to the
+vertical midline of the body at the center of mass (COM) and essentially links the lower
+limb to the upper body, which enables it to transmit force between the two and control
+whole-body balance. Using the signals from the pelvis, activities can be recognized, and
+even estimating the postures such as sitting and lying is possible. The signals from the
+pelvis are rich with information about daily activity patterns and carry comprehensive
+information on gait and motion. Yet, little attempt has been made in employing the pelvis
+signals, for the accuracy of using them was not comparable to that of using lower body
+part signals [24,25].
+Thus, this study aimed to explore a way of improving the accuracy of gait event
+detection in the elderly using a single sensor on the pelvis and deep learning models. The
+elderly with or without health issues were recruited and their gait was measured. Various
+deep learning models learned the interrelationship of the gait event information that exists
+in the pelvis signal and predicted gait events. Then, the prediction was compared with the
+groundtruth from the sensors on the feet. Suggesting a reliable way of using a single sensor
+on the pelvis in gait detection, the study is expected to contribute to reducing the burden of
+gait detection and increase its applicability in future wearable devices that can be used for
+remote health monitoring (RHM) or diagnosis based thereon.
+The main contributions of this study are as follows:
+• We use a single IMU sensor attached to the waist to accurately detect both legs’ HS
+and TO time;
+• We evaluate and compare the performance of different DL models including classical
+DL models, RNN models, and CNN-RNN hybrid models;
+• We investigate the IMU sensor signals to ﬁnd the ones that are most relevant to gait
+events and achieved higher accuracy than using all six axis information;
+• We evaluate the best proposed model on healthy as well as patient data.
+2. Methods
+2.1. Data-Collection
+The subjects of 169 community-dwelling elderly aged between 60 and 80 years were
+recruited for the study. This study was approved by the Institutional Review Board of
+Kyung Hee University Medical Center (IRB No. 2017-04-001). Written informed consent
+was obtained from all the participants before participation in the study. The subjects were
+divided into healthy and patient groups depending on their health conditions. The patient
+group included subjects with frailty ( n = 47), cognitive impairment ( n = 8), fall history
+(n = 11), and a combination of them(n = 9). Frailty was deﬁned as the 5-item FRAIL scale
+
+Sensors 2022, 22, 8226 3 of 17
+test result of 1 or higher [26] and cognitive impairment was deﬁned as the mini-mental state
+examination (MMSE) [27] scores less than 24. Subjects who answered in the questionnaire
+that they had a history of falling within the last year and received hospital treatment for it
+were included in the patient group. With these criteria, 75 subjects were included in the
+patient group while the rest of the 94 were in the healthy group. All subjects were capable
+of walking without any help from others or aid from devices at the time of data collection.
+Table 1 summarizes the demographic details of the subjects.
+Table 1. Demographic information of the subjects.
+Characteristic All Subjects n = 169 Healthy Subjects n = 94 Patients n = 75
+Age (years), Mean ± SD(Range) 74.89 ± 5.08 (60–87) 74.66 ± 4.75 (64–87) 75.17 ± 5.48 (60–87)
+Height (cm), Mean ± SD(Range) 159.67 ± 7.23 (141.9–171) 160.5 ± 7.01 (141.9–171) 155.65 ± 7.55 (151.3–170.4)
+Weight (kg), Mean ± SD(Range) 61.1 ± 9.34 (42.3–91) 62.01 ± 9.69 (42.3–91) 59.92 ± 8.79 (42.5–80)
+Gender
+- Male n (%) 68 (40.24%) 42 (44.68%) 26 (34.67%)
+- Female n (%) 101 (59.77%) 52 (55.32%) 49 (65.34%)
+Temporal gait pars.
+- DLS1 (s), Mean (SD) 0.096 (0.027) 0.093 (0.025) 0.101 (0.028)
+- SLS_R (s), Mean (SD) 0.408 (0.027) 0.405 (0.024) 0.41 (0.031)
+- DLS2 (s), Mean (SD) 0.101 (0.026) 0.095 (0.021) 0.108 (0.029)
+- SLS_L (s), Mean (SD) 0.402 (0.025) 0.401 (0.023) 0.404 (0.028)
+- STEP (s), Mean (SD) 0.504 (0.045) 0.498 (0.042) 0.511 (0.049)
+- STANCE (s), Mean (SD) 0.605 (0.062) 0.593 (0.054) 0.62 (0.069)
+- STRIDE (s), Mean (SD) 1.007 (0.08) 0.994 (0.071) 1.023 (0.089)
+Three commercial IMU sensors were used for this study: one on the pelvis and two on
+the feet (Xsens MVN, Enschede, The Netherlands). An IMU sensor was attached to a belt
+that the subjects wore around their waist, while the other two sensors were tied around
+the feet, one for each foot, as depicted in Figure 1. Wearing the sensors, the subjects were
+asked to walk a 10-m path three times at their preferred speed and faster than their usual
+speed, which made each subject walk the path a total of six times. The three translational
+and three rotational inertial data were collected at a sampling rate of 100 Hz and passed
+through a 0.5–6 Hz band-pass ﬁlter to remove high-frequency noise.
+Figure 1. Overview of the proposed phase detection method and the experiment used for data
+acquisition. Images on the right show the actual sensors and the experiment being carried out.
+
+Sensors 2022, 22, 8226 4 of 17
+Although foot switches or foot pressure insoles are generally considered the gold stan-
+dard among wearable sensors, the IMU sensors can allow detailed kinematic information
+of the gait [28]. Furthermore, since gait event detection through angular velocity from the
+IMU sensor placed on the foot has been demonstrated to be as accurate as foot switches in
+estimating times of IC and EC for normal and abnormal gait patterns [29], this study uses
+this method and algorithm to obtain the ground truth gait events.
+Figure 2a,b show the acceleration and angular velocity signals from the pelvis of
+a healthy subject. The acceleration signals included anteroposterior (AP), mediolateral
+(ML), vertical (V), while the angular velocity signals included tilt (TIL), obliquity (obl), and
+rotation (rot). To detect the actual HS and TO, the angular velocity signals for the ﬂexion
+and extension of the right and left foot in the sagittal plane were used (Figure 2c). The
+toe-off events were detected as inverted high-amplitude peaks marked with squares, and
+the heel-strike events were detected as the zero-crossing before the inverted low-amplitude
+peaks marked with triangles in the same ﬁgure [29]. Using the four events of HS and TO
+of each foot, the groundtruth data was generated (Figure 2d). The period of the gait cycle
+with the foot on the ground (HS to TO) was called the stance phase, while that with the
+foot in the air (TO to HS) was called the swing phase [30]. Figure 2d shows the right foot
+phase signal represented as a dashed red line and the left foot signals as a solid black line.
+A value of 1 was assigned for the stance phase and −1 for the swing phase.
+Figure 2. Input signals consist of (a) acceleration signals; (b) angular-velocity signals from the pelvis.
+(c) Groundtruth is extracted by identifying events from the angular-velocity signals from the feet.
+(d) The stance and swing phase signals were generated for the right and left foot as two continuous
+groundtruth signals for the regression-based models.
+Figure 3 illustrates how the input–output data pairs were generated for training the
+one-step-ahead prediction, where the input x refers to the pelvis IMU data in the sliding
+window and the output y refers to the right and left phase signal values for the timestep
+next to the sliding window. The ﬁrst pair started with the input of x1, x2, . . ., xw, where
+w is the window length and with the output of yw+1. The window was then shifted by
+one timestep. Hence for each pair at timestep t, the input was xt−w, xt−w+1, . . ., Xt−1 with
+
+Sensors 2022, 22, 8226 5 of 17
+the output of yt. For the input data of timestep n, a total of n − w input-output pairs were
+generated.
+Figure 3. The training data is prepared as input–output pairs where the input consist of previous
+values (yellow) of the pelvis IMU signals in a moving window and the output is the next value (green)
+of groundtruth phase signal after the window.
+2.2. Deep Learning Models
+A CNN consists of a convolutional layer, an activation function, and a pooling layer,
+which can be deﬁned as
+ai,j = f
+(
+M
+∑
+m=1
+N
+∑
+n=1
+wm,n.xi+m,j+n + b
+)
+(1)
+where ai,j is the respective activation, f is the non-linear activation function, Wm,n is
+the weight matrix of convolution kernel m × n, Xi+m,j+n is the upper neuron activation
+connected to the neuron (i, j), and b is the bias term. The pooling layer is used to reduce
+network parameters and simplify the operations.
+Among the RNNs, LSTMs and GRUs have become the most commonly used sequential
+models. LSTMs were originally proposed to overcome short-term dependency in classical
+RNN models [31]. Each LSTM unit is controlled by three gates, a forget gate, an input gate,
+and an output gate. For each time step t, the LSTM layer takes as input xt, previous cell
+state ct−1 and previous output ht−1, all real-valued vectors, and computes the new cell
+state, ct, by:
+ˆxt = [xt; ht−1]
+it = σ(Wi ˆxt + bi)
+ft = σ(Wf ˆxt + bf )
+ct = ft · ct−1 + yt · tanh(Wc ˆxt + bc)
+where it and ft are called the input and forget gates. Finally, the output ht is generated by
+passing ct through a tanh and multiplying with an output gate, ot.
+ot = σ(Wo ˆxt + bo)
+ht = ot · tanh(ct)
+GRUs were introduced to reduce the computational burden in LSTM by integrating
+the forget gate and input gate into an update gate [32]. The mathematical expressions of
+GRU cell are as follows:
+ˆxt = [xt; ht−1]
+zt = σ(Wz ˆxt + bz)
+rt = σ(Wr ˆxt + br)
+˜ht = tanh(Whrt · ˆxt)
+
+Sensors 2022, 22, 8226 6 of 17
+ht = (1 − zt) · ht−1 + zt · tanh(Whrt · ˜ht)
+Self-attention mechanism [ 33] enables the information from all the hidden states
+corresponding to the whole sequence input in RNN by learning the weights for each
+hidden state through the following equations where zt is the update gate and rt is the
+reset gate.
+aij = exp (eij )
+∑k=1
+Tx exp (eik))
+where
+eij = a(si−1, hj)
+ci =
+j=1
+∑
+Tx
+aij hj
+A total of 16 deep learning models were trained and tested. The models included
+classical, convolutional neural network (CNN), Recurrent Neural Networks (RNN) models
+with or without the Bidirectional or Attention mechanisms, along with some hybrid ones
+that combined CNN with RNN models with or without the Bidirectional or Attention
+mechanisms. The classical models included Convolutional Neural Networks (CNN) and
+Multi-Layer Perceptron (MLP) model, while the RNN models included Long Short-term
+Memory (LSTM), Gated Recurrent Unit (GRU), Bidirectional LSTM (BiLSTM), Bidirectional
+GRU (BiGRU), Stacked LSTM, Stacked GRU, Stacked LSTM with the Attention mechanism
+(stacked-LSTM-Att), and stacked-GRU with the Attention mechanism (stacked-GRU-Att).
+The hybrid models included CNN combined with LSTM (CNN-LSTM), CNN combined
+with GRU (CNN-GRU), CNN combined with Bidirectional LSTM (CNN-BiLSTM), CNN
+combined with Bidirectional GRU (CNN-BiGRU), CNN combined with Bidirectional LSTM
+and the Attention mechanism (CNN-BiLSTM-Att), and CNN combined with Bidirectional
+GRU and the Attention mechanism (CNN-BiGRU-Att).
+For all models, the raw data for training consisted of six IMU signals from the pelvis
+as inputs and the stance and swing phase signals from both feet as outputs. The models
+used the generated input and output data samples and made a one-step-ahead prediction.
+The hyper-parameters for all models were optimized to obtain the best accuracy for each.
+A Dense layer followed by a Linear activation function (AF) was used for the ﬁnal output.
+The architecture adopted for the deep learning models is presented in Figure 4.
+Figure 4a shows the architecture for MLP . The model included a Dense layer of 100 neurons
+for each of the six input signals and a concatenate layer for combining them before connect-
+ing to a Dense layer. As for the CNN model, the input was ﬁrst reshaped to the dimensions
+[samples, timesteps, features] for making it compatible with the one-dimensional convolu-
+tional layer, Conv1D (Figure 4b). The Conv1D layer was followed by a one-dimensional
+pooling layer, MaxPool1D. After ﬂattening, the outputs went into a Dense layer of 50 neu-
+rons, and the last Dense layer connected this sequence to the ﬁnal output after a Linear AF.
+As for the RNN models with a single or stacked LSTM or GRU with or without attention,
+the single-layer vanilla LSTM and GRU networks had 100 hidden units and a Dense layer
+and a Linear AF followed (Figure 4c). The stacked LSTM and GRU included two layers
+stacked together with 100 hidden units for each. The ﬁrst layer fed its hidden state to the
+second one, which was used for the output prediction.
+For the hybrid models combining CNN and RNN models, the input with dimen-
+sions [samples, window–length, features] was reshaped by splitting the window-length
+dimension into two segments. With a window length of 80 timesteps, the input dimen-
+sions [samples , 80, 6] were transformed to [samples , 2, 40, 6]. The reshaped input was fed to
+Conv1D. MaxPooling1D followed the convolutional layer, which was then ﬂattened at the
+end (Figure 4d). The time-distributed layer that wrapped the convolutional blocks enabled
+applying the same instance of blocks to all the temporal slices of the input [34]. The output
+
+Sensors 2022, 22, 8226 7 of 17
+from this CNN went into the single layer of LSTM or GRU with 600 hidden units. The
+Dense layer followed with Linear AF as in other models.
+Figure 4. Brief architectural details for models, (a) MLP; (b) CNN; (c) LSTM and GRU-based models;
+(d) CNN-RNNhybrid models; (e) CNN-RNN hybrid models with bidirectional and Attention mecha-
+nisms.
+As for the models with the Bidirectional and Attention mechanisms, the Bidirectional
+mechanism provided the forward and backward sequence of the input to the two different
+RNN layers, allowing the network to make use of the past and future context for each
+point in the input to make predictions [ 35]. The Self-attention mechanism enabled the
+model to give more weightage to a speciﬁc part of the input sequence [36]. In this context,
+the Attention allowed the models to ﬁnd temporal dependencies in certain periods in the
+sliding window instead of relying on all to make more accurate predictions. Figure 4e
+shows the CNN-RNN hybrid with the Bidirectional mechanism incorporated into the
+RNN, and the Attention mechanism that is connected to the output of RNN networks. For
+the ﬁnal output, the Attention layer was followed by the Dense layer and Linear AF as
+the others.
+All models were trained using the Adam optimizer and mean squared error as the
+loss metric. An early stopping criterion was used to retrieve the best model by minimizing
+the validation loss with the patience of 10 epochs.
+The parameters and data dimensions for each layer of the CNN-RNN hybrid model
+with Attention have been given in Figure 5.
+
+Sensors 2022, 22, 8226 8 of 17
+Figure 5. The parameters and data dimensions for each layer of CNN-GRU/LSTM Attention model.
+2.3. Output Post-Processing
+Post-processing of the output signals was performed to remove the noisy spikes in the
+raw outputs and improve the prediction accuracy (Figure 6). As the ﬁrst step, all transitions
+across the zero-line were extracted from the output signals. Then, these transitions were
+ﬁltered to remove the disturbances, which could be mistaken as phase transitions. Since
+the output signal is essentially a pulse train, the valid phase transitions were identiﬁed
+by distinguishing between noisy spikes and real pulses. For a pulse to be identiﬁed as
+valid, three conditions were used: (1) the maximum value of the pulse must be higher
+than 0.5, (2) the mean value of the pulse must be higher than 0.6, and (3) the pulse-width
+must be higher than three timesteps. The processed output matched the groundtruth better
+(Figure 6b).
+Figure 6. Groundtruth compared to ( a) pre-processed output signal and ( b) post-processed out-
+put signal.
+2.4. Accuracy Measurement
+The accuracy was measured by different tolerance windows to verify the precision of
+the detection. An event was deﬁned as successfully detected when the output transition
+occurred within W, the tolerance window of size (Figure 7). The performance of each model
+was measured with the tolerance windows ±1 TS, ±2 TS, . . . ,±6 TS where 1 TS refers
+to one timestep of 1 ms. The overall accuracy was deﬁned as the percentage of correctly
+detected events to the total number of events.

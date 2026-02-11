@@ -1,0 +1,1136 @@
+[
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/tmp/_smoke_phase2d",
+    "dst": "/Users/jerry/Desktop/THThesis/results/tmp/_smoke_phase2d",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_hsto_packets",
+    "dst": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_hsto_packets",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_hsto_segments.csv",
+    "dst": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_hsto_segments.csv",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_phase2d_controls_test_1",
+    "dst": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_phase2d_controls_test_1",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_phase2d_jitter_control_test",
+    "dst": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_phase2d_jitter_control_test",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_phase2d_random_control_test",
+    "dst": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_phase2d_random_control_test",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_phase2d_random_control_test_energy_ratio_seed4",
+    "dst": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_phase2d_random_control_test_energy_ratio_seed4",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_phase3_20260123_002123",
+    "dst": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_phase3_20260123_002123",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_routeA_fda_parse",
+    "dst": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_routeA_fda_parse",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_routeA_fda_proxy_eval",
+    "dst": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_routeA_fda_proxy_eval",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_routeA_fda_proxy_eval_minsep0.40",
+    "dst": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_routeA_fda_proxy_eval_minsep0.40",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_switch_fp_grid",
+    "dst": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_switch_fp_grid",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_switch_sim_grid_20260128_1537",
+    "dst": "/Users/jerry/Desktop/THThesis/results/tmp/_tmp_switch_sim_grid_20260128_1537",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/aip_63.html",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/aip_63.html",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260123_174623.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260123_174623.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260123_174926.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260123_174926.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260126_103900.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/cloud/cloud_batch_20260126_103900.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/cloud/cloud_patches",
+    "dst": "/Users/jerry/Desktop/THThesis/results/cloud/cloud_patches",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/cloud/cloud_watchdog",
+    "dst": "/Users/jerry/Desktop/THThesis/results/cloud/cloud_watchdog",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/elsevier_test.cookies",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/elsevier_test.cookies",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/elsevier_test.html",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/elsevier_test.html",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/ieee_stamp_10547697.html",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/ieee_stamp_10547697.html",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/ieee_test_10547697.cookies",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/ieee_test_10547697.cookies",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/ieee_test_10547697.html",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/ieee_test_10547697.html",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/ieee_test_10547697.stamp.html",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/ieee_test_10547697.stamp.html",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/dataset_cache/iphone_walk_fast_60_sec",
+    "dst": "/Users/jerry/Desktop/THThesis/results/dataset_cache/iphone_walk_fast_60_sec",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/dataset_cache/iphone_walk_normal_60_sec",
+    "dst": "/Users/jerry/Desktop/THThesis/results/dataset_cache/iphone_walk_normal_60_sec",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/dataset_cache/iphone_walk_slow_60_sec",
+    "dst": "/Users/jerry/Desktop/THThesis/results/dataset_cache/iphone_walk_slow_60_sec",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/dataset_cache/iphone_walk_static_10_sec",
+    "dst": "/Users/jerry/Desktop/THThesis/results/dataset_cache/iphone_walk_static_10_sec",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/mdpi_30.cookies",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/mdpi_30.cookies",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/mdpi_30.landing.html",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/mdpi_30.landing.html",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/paper_10.1177_20552076241257054_extracted.txt",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/paper_10.1177_20552076241257054_extracted.txt",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/paper_intake",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/paper_intake",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase1/phase1/phase1",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase1/phase1/phase1/phase1",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_axis_multimetric_sweep",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_axis_multimetric_sweep",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_axis_stability",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_axis_stability",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_axis_stability_xyz_plus",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_axis_stability_xyz_plus",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_axis_xy_sweep",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_axis_xy_sweep",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_biomech_validation",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_biomech_validation",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_gaitscale_controls",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_gaitscale_controls",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_gaitscale_rerun",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_gaitscale_rerun",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_phase_locking",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_phase_locking",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_phase_locking_anchor_axisx_target_magnitude",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_phase_locking_anchor_axisx_target_magnitude",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_phase_locking_anchor_axisx_target_magnitude_full_controls",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_phase_locking_anchor_axisx_target_magnitude_full_controls",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_phase_locking_anchor_axisx_target_magnitude_shuffled_control",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_phase_locking_anchor_axisx_target_magnitude_shuffled_control",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_phase_locking_anchor_magnitude_target_axisx",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_phase_locking_anchor_magnitude_target_axisx",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_phase_locking_anchor_magnitude_target_axisx_full_controls",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_phase_locking_anchor_magnitude_target_axisx_full_controls",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_phase_locking_anchor_magnitude_target_axisx_shuffled_control",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2A_phase_locking_anchor_magnitude_target_axisx_shuffled_control",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2B_completeness",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2B_completeness",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2B_control_gap.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2B_control_gap.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2B_cross_speed_consistency.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2B_cross_speed_consistency.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2B_local_extrema",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2B_local_extrema",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2B_outlier_report.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2B_outlier_report.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2B_param_sensitivity.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2B_param_sensitivity.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2C_completeness",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2C_completeness",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2C_stability",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2C_stability",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_autopilot",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_autopilot",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_controls_supplement_20260122_1",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_controls_supplement_20260122_1",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_controls_supplement_20260122_2",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_controls_supplement_20260122_2",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_controls_supplement_20260122_3",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_controls_supplement_20260122_3",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_discussion_index.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_discussion_index.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_emd_imf_select_upgrade_20260126_152846",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_emd_imf_select_upgrade_20260126_152846",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_energy_null_calibration_20260126_171405",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_energy_null_calibration_20260126_171405",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_energy_ratio_highonly_compare_20260126_165553",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_energy_ratio_highonly_compare_20260126_165553",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_event_proxy_benchmark_run_20260121_233617",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_event_proxy_benchmark_run_20260121_233617",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_event_proxy_refine_20260121_234328",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_event_proxy_refine_20260121_234328",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_followups",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_followups",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_null_calibration_bpzc_20260123_013847",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_null_calibration_bpzc_20260123_013847",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_null_calibration_run_20260122_1",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_null_calibration_run_20260122_1",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_proxy_benchmark_handheld_20260127_203426",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_proxy_benchmark_handheld_20260127_203426",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_proxy_benchmark_left_pocket_20260127_203342",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_proxy_benchmark_left_pocket_20260127_203342",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_proxy_benchmark_left_pocket_20260127_203426",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_proxy_benchmark_left_pocket_20260127_203426",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_random_only_fullscan_20260122_1",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_random_only_fullscan_20260122_1",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_random_only_supplement_20260122_1",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_random_only_supplement_20260122_1",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_random_only_supplement_failed_20260122_1",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_random_only_supplement_failed_20260122_1",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_refine_bpzc2_20260123_013745",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_refine_bpzc2_20260123_013745",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_refine_bpzc_20260123_013556",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase2/phase2D_refine_bpzc_20260123_013556",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_ablation_bpzc_20260123_005626",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_ablation_bpzc_20260123_005626",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_ablation_bpzc_20260127_145544",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_ablation_bpzc_20260127_145544",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_ablation_bpzc_20260127_145625",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_ablation_bpzc_20260127_145625",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_bag_detection_20260131",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_bag_detection_20260131",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_bag_feature_scan_20260131",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_bag_feature_scan_20260131",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_bag_gate_scan_20260131",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_bag_gate_scan_20260131",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_bag_recognition_discovery_20260131.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_bag_recognition_discovery_20260131.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_bag_signature_features_20260131.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_bag_signature_features_20260131.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_batch_report_20260126.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_batch_report_20260126.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_cloud_critique_next_steps.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_cloud_critique_next_steps.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_20260131_212023",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_20260131_212023",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_20260131_212103",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_20260131_212103",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_20260131_212115",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_20260131_212115",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_20260131_212329",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_20260131_212329",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_20260131_212428",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_20260131_212428",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_bag_generalization_20260131_2125",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_bag_generalization_20260131_2125",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_bag_summary.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_bag_summary.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_generalization_20260128_090559",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_generalization_20260128_090559",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_generalization_grid_20260128_091017",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_generalization_grid_20260128_091017",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_generalization_summary.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_generalization_summary.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_learnability_20260127_203533",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_learnability_20260127_203533",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_left_handheld_summary.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_left_handheld_summary.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_refined_20260127_203644",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_crossplacement_refined_20260127_203644",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_energy_proxy_20260126_201530",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_energy_proxy_20260126_201530",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_energy_proxy_compare2_20260126_201245",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_energy_proxy_compare2_20260126_201245",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_energy_proxy_compare_20260126_171433",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_energy_proxy_compare_20260126_171433",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_event_labels_crossplacement_20260127_203512",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_event_labels_crossplacement_20260127_203512",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_event_labels_crossplacement_20260127_203512_run.log",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_event_labels_crossplacement_20260127_203512_run.log",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_full_ablation_20260126_210214",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_full_ablation_20260126_210214",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_full_ablation_20260126_210538",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_full_ablation_20260126_210538",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_full_ablation_20260126_210945",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_full_ablation_20260126_210945",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_full_ablation_20260126_211459",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_full_ablation_20260126_211459",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_hsto_label_packets_20260127_145330",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_hsto_label_packets_20260127_145330",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_hsto_sparse_eval_20260127_144947",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_hsto_sparse_eval_20260127_144947",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_hsto_sparse_eval_20260127_145002",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_hsto_sparse_eval_20260127_145002",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_hsto_sparse_gold_20260127_145330",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_hsto_sparse_gold_20260127_145330",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_mvp_20260126_203108",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_mvp_20260126_203108",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_mvp_combo_20260126_203947",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_mvp_combo_20260126_203947",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_mvp_combo_20260126_204114",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_mvp_combo_20260126_204114",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_mvp_combo_20260127_145401",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_mvp_combo_20260127_145401",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_mvp_combo_20260127_145451",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_mvp_combo_20260127_145451",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_mvp_fixed2_20260126_211416",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_mvp_fixed2_20260126_211416",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_mvp_fixed_20260126_210446",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_mvp_fixed_20260126_210446",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_next_steps_local_memo.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_next_steps_local_memo.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_next_steps_queue.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_next_steps_queue.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_overnight_20260123_002154",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_overnight_20260123_002154",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_overnight_launch_20260126_235955",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_overnight_launch_20260126_235955",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_overnight_nohup.log",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_overnight_nohup.log",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_overnight_supergrid_20260126_235955",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_overnight_supergrid_20260126_235955",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_placement_classifier_20260128_153517",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_placement_classifier_20260128_153517",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_placement_classifier_20260128_153631_xyz",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_placement_classifier_20260128_153631_xyz",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_placement_classifier_20260131_2129_xyz4",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_placement_classifier_20260131_2129_xyz4",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_placement_classifier_20260131_2135_xyz_eng_w0p6",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_placement_classifier_20260131_2135_xyz_eng_w0p6",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_placement_classifier_20260131_2135_xyz_eng_w1p0",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_placement_classifier_20260131_2135_xyz_eng_w1p0",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_placement_switch_expert_story_20260128.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_placement_switch_expert_story_20260128.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_placement_switch_expert_story_bag_20260131.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_placement_switch_expert_story_bag_20260131.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refine_eval_derivative_main_latest",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refine_eval_derivative_main_latest",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refine_eval_derivative_main_latest_v2",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refine_eval_derivative_main_latest_v2",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refine_grid_20260126_213227",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refine_grid_20260126_213227",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refine_logreg_20260126_211913",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refine_logreg_20260126_211913",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refine_or_teacher_20260126_213352",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refine_or_teacher_20260126_213352",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refined_derivative_main_latest",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refined_derivative_main_latest",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refined_global_20260128_091322__derivative_phase_magnitude",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refined_global_20260128_091322__derivative_phase_magnitude",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refined_global_20260128_091322__emd_zero_crossing_magnitude",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refined_global_20260128_091322__emd_zero_crossing_magnitude",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refined_global_20260131_2128__derivative_phase_magnitude",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_refined_global_20260131_2128__derivative_phase_magnitude",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_routeA_fda_phase_mapping_report.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_routeA_fda_phase_mapping_report.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_routeA_fda_pilot_report.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_routeA_fda_pilot_report.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_feature_report_20260128_091322__derivative",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_feature_report_20260128_091322__derivative",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_feature_report_20260128_091322__emd",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_feature_report_20260128_091322__emd",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_feature_report_20260128_091322_v2__derivative",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_feature_report_20260128_091322_v2__derivative",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_feature_report_20260128_091322_v2__emd",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_feature_report_20260128_091322_v2__emd",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_fp_20260131_162633",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_fp_20260131_162633",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_fp_20260131_162633_v2",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_fp_20260131_162633_v2",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_fp_20260131_2130_xyz4",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_fp_20260131_2130_xyz4",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_fp_20260131_2138_xyz_eng_w1p0",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_fp_20260131_2138_xyz_eng_w1p0",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_monitoring_takeaways_20260128.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_monitoring_takeaways_20260128.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_sim_20260131_2130_xyz4",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_sim_20260131_2130_xyz4",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_sim_20260131_2138_xyz_eng_w1p0",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_sim_20260131_2138_xyz_eng_w1p0",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_sim_v4",
+    "dst": "/Users/jerry/Desktop/THThesis/results/phase3/phase3_switch_sim_v4",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_chrome_autoname_run_20260123_133931",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_chrome_autoname_run_20260123_133931",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_cloud_scan_20260123_085817.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_cloud_scan_20260123_085817.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_deep_snippets",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_deep_snippets",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_deep_snippets_full",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_deep_snippets_full",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_deep_snippets_full_clean",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_deep_snippets_full_clean",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_deep_snippets_targeted",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_deep_snippets_targeted",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_deep_snippets_targeted2",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_deep_snippets_targeted2",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_doi_oa_probe.json",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_doi_oa_probe.json",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_download_run_20260123_122209",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_download_run_20260123_122209",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_download_status.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_download_status.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_downloadability_report.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_downloadability_report.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_fast_digest.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_fast_digest.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_keyword_triage.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_keyword_triage.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_manual_download_queue.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_manual_download_queue.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_organize_run_20260123_140232",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_organize_run_20260123_140232",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_organize_run_20260123_140245",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_organize_run_20260123_140245",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_overnight_runner",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_overnight_runner",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_paper_intake_index.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_paper_intake_index.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_pdf_audit.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_pdf_audit.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_pdf_head_checks.json",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_pdf_head_checks.json",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_playwright_download_run_20260123_130637",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_playwright_download_run_20260123_130637",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_playwright_download_run_20260123_130805",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_playwright_download_run_20260123_130805",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_playwright_download_run_20260123_132929",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_playwright_download_run_20260123_132929",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_playwright_download_run_20260123_133030",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_playwright_download_run_20260123_133030",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_playwright_download_run_20260123_133437",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_playwright_download_run_20260123_133437",
+    "is_dir": true,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_priority_reading_list.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_priority_reading_list.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_recent_candidate_pool.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_recent_candidate_pool.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_recent_candidate_pool_top250.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_recent_candidate_pool_top250.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_recent_candidate_pool_top600.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_recent_candidate_pool_top600.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_recent_candidate_pool_v2_top700.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_recent_candidate_pool_v2_top700.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_recent_curated_shortlist.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_recent_curated_shortlist.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_recent_curated_shortlist_title_only.md",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/related_work_recent_curated_shortlist_title_only.md",
+    "is_dir": false,
+    "exists": true
+  },
+  {
+    "src": "/Users/jerry/Desktop/THThesis/results/related_work/sciencedirect_S0966636224002595.html",
+    "dst": "/Users/jerry/Desktop/THThesis/results/related_work/sciencedirect_S0966636224002595.html",
+    "is_dir": false,
+    "exists": true
+  }
+]

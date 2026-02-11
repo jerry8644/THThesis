@@ -1,0 +1,19 @@
+{
+  "job_id": "5dadb2e1d6714abb8997bd39f7e694c2",
+  "intent": "Local cloud smoke test (local polling): no file edits; brief status only.",
+  "job_type": "experiment",
+  "status": "decision_payload_complete",
+  "created_at": "2026-01-20T20:03:58",
+  "finished_at": "2026-01-20T20:04:58",
+  "timestamps": {
+    "job_created": "2026-01-20T20:03:58",
+    "cli_running": "2026-01-20T20:03:58",
+    "artifacts_ready": "2026-01-20T20:03:58",
+    "cloud_planning_partial": "2026-01-20T20:04:54",
+    "cloud_analysis_partial": "2026-01-20T20:04:58",
+    "decision_payload_complete": "2026-01-20T20:04:58"
+  },
+  "workspace": "/Users/jerry/Desktop/THThesis/results/jobs/5dadb2e1d6714abb8997bd39f7e694c2",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/jobs/5dadb2e1d6714abb8997bd39f7e694c2/manifest.json",
+  "source": "inbox"
+}

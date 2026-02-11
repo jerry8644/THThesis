@@ -1,0 +1,28 @@
+{
+  "job_id": "9d9fe504a5d042c8bf7fad74c3dd6ce4",
+  "intent": "SSE status test: verify logging notifications from proxy after restart.",
+  "job_type": "mixed",
+  "created_at": "2026-01-20T14:12:35",
+  "finished_at": "2026-01-20T14:12:35",
+  "status": "decision_payload_complete",
+  "execution": {
+    "tasks": [
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": 0
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/jobs/9d9fe504a5d042c8bf7fad74c3dd6ce4/cli_stdout.log"
+    ],
+    "code_diffs": []
+  },
+  "cloud_tasks": {}
+}

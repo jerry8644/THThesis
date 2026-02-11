@@ -1,0 +1,14 @@
+Search timestamp: 2026-01-21T07:34:01Z
+
+# rg search for Phase 2-A job id
+NO_MATCHES
+
+# rg search for Phase 2-C job id
+NO_MATCHES
+
+# rg search for Phase 2-C/Phase 2-A labels
+./results/2166dd8105f7438987d89fddddb4184f/job.json:3:  "intent": "Phase 2-A kickoff: design and implement label-free comparison of acceleration magnitude vs single-axis (ax/ay/az) for trunk-mounted IMU walking (slow/normal/fast). Steps: inspect repo for data schema and existing utilities; implement scripts/phase2a_axis_compare.py (minimal peak-proxy + label-free metrics + plots) writing to results/phase2a_axis_compare; run on pilot data; summarize go/kill evidence; draft Phase 2-A research note proposal for Thesis/20_Research_Phase/.",
+./results/2166dd8105f7438987d89fddddb4184f/manifest.json:3:  "intent": "Phase 2-A kickoff: design and implement label-free comparison of acceleration magnitude vs single-axis (ax/ay/az) for trunk-mounted IMU walking (slow/normal/fast). Steps: inspect repo for data schema and existing utilities; implement scripts/phase2a_axis_compare.py (minimal peak-proxy + label-free metrics + plots) writing to results/phase2a_axis_compare; run on pilot data; summarize go/kill evidence; draft Phase 2-A research note proposal for Thesis/20_Research_Phase/.",
+./Thesis/00_State/state.md:122:Phase 2-A: Directional Information as a Minimal Assumption
+./Thesis/00_State/state.md:125:Following Phase 1 findings that magnitude-based representations suppress observable temporal structure, Phase 2-A evaluates whether introducing a single minimal assumption—preserving directional information via single-axis representations—leads to improved structural stability without defining events or using ground truth.
+./Thesis/DailyNotes.md:69:Phase 2-A kickoff (chosen): test whether preserving directional info (single-axis) improves label-free structural stability vs acceleration magnitude.

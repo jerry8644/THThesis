@@ -1,0 +1,77 @@
+{
+  "job_id": "e43689bb4eea4facac4238eb27beadd0",
+  "intent": "Draft Phase 2-A experiment protocol: representation rules for single-axis vs magnitude, axis selection policy, and controls. Keep aligned with Phase 1 assumptions.",
+  "job_type": "experiment",
+  "created_at": "2026-01-20T20:24:39",
+  "finished_at": "2026-01-20T20:24:59",
+  "status": "decision_payload_complete",
+  "execution": {
+    "tasks": [
+      {
+        "type": "codex_cloud",
+        "name": "risk_deception_analysis",
+        "command": "codex cloud exec",
+        "args": [
+          "--env",
+          "THThesis",
+          "ROLE: Codex Cloud subtask\nJOB_ID: e43689bb4eea4facac4238eb27beadd0\nSUBTASK: risk_analysis\nINTENT: Draft Phase 2-A experiment protocol: representation rules for single-axis vs magnitude, axis selection policy, and controls. Keep aligned with Phase 1 assumptions.\n\nTASK:\nComplete the subtask.\n\nRESULT DELIVERY:\nDo not send a callback. Results will be retrieved locally via codex cloud.\n"
+        ],
+        "returncode": 1,
+        "task_url": "https://chatgpt.com/codex/tasks/task_e_696f7410715083319d13b74497f1024d"
+      },
+      {
+        "type": "codex_cloud",
+        "name": "next_step_planning",
+        "command": "codex cloud exec",
+        "args": [
+          "--env",
+          "THThesis",
+          "ROLE: Codex Cloud subtask\nJOB_ID: e43689bb4eea4facac4238eb27beadd0\nSUBTASK: next_step_planning\nINTENT: Draft Phase 2-A experiment protocol: representation rules for single-axis vs magnitude, axis selection policy, and controls. Keep aligned with Phase 1 assumptions.\n\nTASK:\nComplete the subtask.\n\nRESULT DELIVERY:\nDo not send a callback. Results will be retrieved locally via codex cloud.\n"
+        ],
+        "returncode": 1,
+        "task_url": "https://chatgpt.com/codex/tasks/task_e_696f740e96cc8331bcb0dd98be5ea13a"
+      },
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": 0
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/jobs/e43689bb4eea4facac4238eb27beadd0/cloud/outbox/next_step_planning_request.json",
+      "/Users/jerry/Desktop/THThesis/results/jobs/e43689bb4eea4facac4238eb27beadd0/cli_stdout.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/e43689bb4eea4facac4238eb27beadd0/cloud/outbox/risk_analysis_request.json",
+      "/Users/jerry/Desktop/THThesis/results/jobs/e43689bb4eea4facac4238eb27beadd0/cloud/next_step_planning_stdout.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/e43689bb4eea4facac4238eb27beadd0/cloud/next_step_planning_stderr.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/e43689bb4eea4facac4238eb27beadd0/cloud/next_step_planning_task_url.txt",
+      "/Users/jerry/Desktop/THThesis/results/jobs/e43689bb4eea4facac4238eb27beadd0/cloud/risk_analysis_stdout.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/e43689bb4eea4facac4238eb27beadd0/cloud/risk_analysis_stderr.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/e43689bb4eea4facac4238eb27beadd0/cloud/risk_analysis_task_url.txt",
+      "/Users/jerry/Desktop/THThesis/results/jobs/e43689bb4eea4facac4238eb27beadd0/cloud/next_step_planning_status.log",
+      "/Users/jerry/Desktop/THThesis/results/jobs/e43689bb4eea4facac4238eb27beadd0/cloud/risk_analysis_status.log"
+    ],
+    "code_diffs": []
+  },
+  "cloud_tasks": {
+    "next_step_planning": {
+      "task_url": "https://chatgpt.com/codex/tasks/task_e_696f740e96cc8331bcb0dd98be5ea13a",
+      "task_id": "task_e_696f740e96cc8331bcb0dd98be5ea13a",
+      "status": "submitted",
+      "applied": false,
+      "updated_at": "2026-01-20T20:24:48"
+    },
+    "risk_analysis": {
+      "task_url": "https://chatgpt.com/codex/tasks/task_e_696f7410715083319d13b74497f1024d",
+      "task_id": "task_e_696f7410715083319d13b74497f1024d",
+      "status": "submitted",
+      "applied": false,
+      "updated_at": "2026-01-20T20:24:50"
+    }
+  }
+}

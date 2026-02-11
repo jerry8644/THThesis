@@ -1,0 +1,15 @@
+{
+  "job_id": "c50ebf7d415a422f83b69ea3935ab281",
+  "intent": "kanban_selftest_codex_cli",
+  "job_type": "experiment",
+  "status": "cli_running",
+  "created_at": "2026-01-20T11:44:10",
+  "finished_at": "",
+  "timestamps": {
+    "job_created": "2026-01-20T11:44:10",
+    "cli_running": "2026-01-20T11:44:10"
+  },
+  "workspace": "/Users/jerry/Desktop/THThesis/results/jobs/c50ebf7d415a422f83b69ea3935ab281",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/jobs/c50ebf7d415a422f83b69ea3935ab281/manifest.json",
+  "source": "selftest"
+}

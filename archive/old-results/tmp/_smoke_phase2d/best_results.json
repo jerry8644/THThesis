@@ -1,0 +1,216 @@
+[
+  {
+    "method": "hilbert_phase",
+    "anchor": "axis:x",
+    "target": "magnitude",
+    "best_params": {
+      "bandpass_hz": [
+        0.6,
+        3.0
+      ]
+    },
+    "score": 2.0721733707109142,
+    "real": {
+      "method": "hilbert_phase",
+      "anchor": "axis:x",
+      "target": "magnitude",
+      "params": {
+        "bandpass_hz": [
+          0.6,
+          3.0
+        ]
+      },
+      "condition": "real",
+      "min_sep_sec": 0.4,
+      "corr_mean": 0.6973572863266945,
+      "corr_slow_normal": 0.7452462874497913,
+      "corr_slow_fast": 0.5761340952027624,
+      "corr_normal_fast": 0.7706914763275295,
+      "peak_time_std_sec": 0.2262741699796952,
+      "peak_time_slow_sec": -0.5,
+      "peak_time_normal_sec": -0.020000000000000018,
+      "peak_time_fast_sec": -0.5,
+      "template_rms_mean": 1.0470732644331247,
+      "ipi_slow_mean": 0.6574497707937057,
+      "ipi_normal_mean": 0.5878193850884323,
+      "ipi_fast_mean": 0.6097215568679281,
+      "ipi_monotonic_ok": false,
+      "peaks_slow": 271,
+      "peaks_normal": 302,
+      "peaks_fast": 295
+    },
+    "shuffled_anchor": {
+      "method": "hilbert_phase",
+      "anchor": "axis:x",
+      "target": "magnitude",
+      "params": {
+        "bandpass_hz": [
+          0.6,
+          3.0
+        ]
+      },
+      "condition": "shuffled_anchor",
+      "min_sep_sec": 0.4,
+      "corr_mean": 0.12932074847512853,
+      "corr_slow_normal": 0.10652873249285325,
+      "corr_slow_fast": 0.08526944687082362,
+      "corr_normal_fast": 0.19616406606170872,
+      "peak_time_std_sec": 0.3196873472629156,
+      "peak_time_slow_sec": 0.09999999999999998,
+      "peak_time_normal_sec": 0.28,
+      "peak_time_fast_sec": -0.47,
+      "template_rms_mean": 0.17983688195042713,
+      "ipi_slow_mean": 0.6957815413198212,
+      "ipi_normal_mean": 0.6763482247341478,
+      "ipi_fast_mean": 0.682080801158391,
+      "ipi_monotonic_ok": false,
+      "peaks_slow": 258,
+      "peaks_normal": 263,
+      "peaks_fast": 264
+    },
+    "shuffled_target": {
+      "method": "hilbert_phase",
+      "anchor": "axis:x",
+      "target": "magnitude",
+      "params": {
+        "bandpass_hz": [
+          0.6,
+          3.0
+        ]
+      },
+      "condition": "shuffled_target",
+      "min_sep_sec": 0.4,
+      "corr_mean": -0.11694628348765103,
+      "corr_slow_normal": -0.0577832328992047,
+      "corr_slow_fast": -0.18417752998118467,
+      "corr_normal_fast": -0.10887808758256373,
+      "peak_time_std_sec": 0.34315529364349834,
+      "peak_time_slow_sec": 0.19000000000000006,
+      "peak_time_normal_sec": -0.38,
+      "peak_time_fast_sec": 0.44000000000000006,
+      "template_rms_mean": 0.1751649213416471,
+      "ipi_slow_mean": 0.6574497707937057,
+      "ipi_normal_mean": 0.5878193850884323,
+      "ipi_fast_mean": 0.6097215568679281,
+      "ipi_monotonic_ok": false,
+      "peaks_slow": 271,
+      "peaks_normal": 302,
+      "peaks_fast": 295
+    }
+  },
+  {
+    "method": "hmm_rhythm_states",
+    "anchor": "axis:x",
+    "target": "magnitude",
+    "best_params": {
+      "bandpass_hz": [
+        0.8,
+        2.5
+      ],
+      "downsample_hz": 25.0,
+      "n_iter": 12,
+      "n_states": 3,
+      "seed": 0
+    },
+    "score": 1.0878059834050997,
+    "real": {
+      "method": "hmm_rhythm_states",
+      "anchor": "axis:x",
+      "target": "magnitude",
+      "params": {
+        "bandpass_hz": [
+          0.8,
+          2.5
+        ],
+        "n_states": 3,
+        "n_iter": 12,
+        "downsample_hz": 25.0,
+        "seed": 0
+      },
+      "condition": "real",
+      "min_sep_sec": 0.4,
+      "corr_mean": 0.04094457608097372,
+      "corr_slow_normal": -0.24176158486758384,
+      "corr_slow_fast": -0.2168669006495007,
+      "corr_normal_fast": 0.5814622137600057,
+      "peak_time_std_sec": 0.0659966329107444,
+      "peak_time_slow_sec": 0.47,
+      "peak_time_normal_sec": 0.37,
+      "peak_time_fast_sec": 0.31000000000000005,
+      "template_rms_mean": 0.44358030426683553,
+      "ipi_slow_mean": 0.5049933387027293,
+      "ipi_normal_mean": 0.5101365287394622,
+      "ipi_fast_mean": 0.5187745811775465,
+      "ipi_monotonic_ok": false,
+      "peaks_slow": 355,
+      "peaks_normal": 346,
+      "peaks_fast": 337
+    },
+    "shuffled_anchor": {
+      "method": "hmm_rhythm_states",
+      "anchor": "axis:x",
+      "target": "magnitude",
+      "params": {
+        "bandpass_hz": [
+          0.8,
+          2.5
+        ],
+        "n_states": 3,
+        "n_iter": 12,
+        "downsample_hz": 25.0,
+        "seed": 0
+      },
+      "condition": "shuffled_anchor",
+      "min_sep_sec": 0.4,
+      "corr_mean": 0.06269622075069485,
+      "corr_slow_normal": -0.021019665809167466,
+      "corr_slow_fast": -0.021835640462503907,
+      "corr_normal_fast": 0.23094396852375593,
+      "peak_time_std_sec": 0.18372685039360898,
+      "peak_time_slow_sec": 0.07999999999999996,
+      "peak_time_normal_sec": -0.020000000000000018,
+      "peak_time_fast_sec": 0.41000000000000003,
+      "template_rms_mean": 0.14645582876167534,
+      "ipi_slow_mean": 0.4946896443485319,
+      "ipi_normal_mean": 0.5046980548685964,
+      "ipi_fast_mean": 0.54302406399607,
+      "ipi_monotonic_ok": false,
+      "peaks_slow": 364,
+      "peaks_normal": 355,
+      "peaks_fast": 327
+    },
+    "shuffled_target": {
+      "method": "hmm_rhythm_states",
+      "anchor": "axis:x",
+      "target": "magnitude",
+      "params": {
+        "bandpass_hz": [
+          0.8,
+          2.5
+        ],
+        "n_states": 3,
+        "n_iter": 12,
+        "downsample_hz": 25.0,
+        "seed": 0
+      },
+      "condition": "shuffled_target",
+      "min_sep_sec": 0.4,
+      "corr_mean": 0.015390315095408573,
+      "corr_slow_normal": -0.01580817157797761,
+      "corr_slow_fast": 0.07886303563943725,
+      "corr_normal_fast": -0.016883918775233923,
+      "peak_time_std_sec": 0.08524474568362946,
+      "peak_time_slow_sec": 0.33999999999999997,
+      "peak_time_normal_sec": 0.17000000000000004,
+      "peak_time_fast_sec": 0.36,
+      "template_rms_mean": 0.14938599631217667,
+      "ipi_slow_mean": 0.5049933387027293,
+      "ipi_normal_mean": 0.5101365287394622,
+      "ipi_fast_mean": 0.5187745811775465,
+      "ipi_monotonic_ok": false,
+      "peaks_slow": 355,
+      "peaks_normal": 346,
+      "peaks_fast": 337
+    }
+  }
+]

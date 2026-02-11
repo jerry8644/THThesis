@@ -1,0 +1,256 @@
+diff --git a/Thesis/20_Research_Phase/Phase2A-Experiment-Protocol.md b/Thesis/20_Research_Phase/Phase2A-Experiment-Protocol.md
+index eee1c81887181291c5a04d4bc0abaf4ab50dc830..85c540de351bf47d52f555d00dc757da4010a559 100644
+--- a/Thesis/20_Research_Phase/Phase2A-Experiment-Protocol.md
++++ b/Thesis/20_Research_Phase/Phase2A-Experiment-Protocol.md
+@@ -52,25 +52,34 @@ If a single-axis summary is needed for narrative simplicity:
+ 
+ ## Evaluation Criteria (Label-Free)
+ 1. **Temporal regularity**
+    - Compute inter-peak intervals (Δt) using the fixed minimal peak proxy.
+    - Compare variability (e.g., CV or IQR/median) between single-axis and magnitude.
+ 2. **Within-record consistency**
+    - Compare Δt distributions or autocorrelation summaries across equal-length segments.
+    - Single-axis should exhibit lower inter-segment divergence than magnitude.
+ 3. **Cross-speed consistency**
+    - Compare variability between slow/normal/fast relative to within-speed variability.
+    - Single-axis should show reduced between-speed dispersion relative to magnitude.
+ 
+ ## Success vs Failure Conditions
+ **Success** requires consistent, parameter-insensitive improvement of at least one axis across all three criteria and all walking conditions.
+ 
+ **Failure (kill) conditions:**
+ - No axis improves over magnitude across all criteria.
+ - Improvements occur only in a single speed condition.
+ - Improvement depends on parameter tuning or selective segmentation.
+ - Axis selection is unstable across sessions/conditions.
+ 
+ ## Outputs
+ - A structured comparison table/summary across axes and magnitude for each criterion.
+ - Plots for Δt distributions and consistency metrics with identical formatting across representations.
+ - A brief decision statement: **Go** (directional information justified) or **Kill** (insufficient evidence).
++
++## Latest completeness sweep (phase2A_multimetric_summary.json)
++Using the latest multimetric sweep across all min-separation and window settings, the directional signal is mixed and metric-dependent:
++
++- **Temporal regularity (m1_cv_mean):** Axis **Y** shows the strongest average improvement vs magnitude (Δ ≈ -0.0263), while Axis X and Z are slightly worse on average. Axis Y is the lowest m1_cv in 6/9 settings. 
++- **Dispersion proxy (m1_iqr_over_median_mean):** Axis **X** provides the largest average improvement vs magnitude (Δ ≈ -0.0728), winning 6/9 settings. Axis Y also improves on average (Δ ≈ -0.0389), while Axis Z is slightly worse.
++- **Within-record consistency (m2_within_record_l1_mean):** Magnitude remains the most stable overall (wins 5/9 settings). Axis Y is close but slightly worse on average (Δ ≈ +0.0046), with Axis X and Z worse.
++
++**Interpretation:** The current sweep suggests directional information can improve **specific** regularity metrics (Axis Y for m1_cv, Axis X for m1_iqr/median), but the stability gains are not uniform across all criteria. Treat the outcome as **mixed** and continue to report magnitude as the most stable for within-record consistency unless additional evidence shifts the balance.
+diff --git a/Thesis/20_Research_Phase/Phase2B-Local-Extrema-Protocol.md b/Thesis/20_Research_Phase/Phase2B-Local-Extrema-Protocol.md
+index 384de2bfdfcb1addae0d5f440bbfd7bace8b8f24..c90cd0d58cf8c893f54c730f2a607a45a9379bd8 100644
+--- a/Thesis/20_Research_Phase/Phase2B-Local-Extrema-Protocol.md
++++ b/Thesis/20_Research_Phase/Phase2B-Local-Extrema-Protocol.md
+@@ -57,25 +57,48 @@ Use the Phase 2 allowed criteria:
+ - **Cross-condition consistency:** relative variability of CV across slow/normal/fast conditions.
+ 
+ ## Procedure (Execution Plan)
+ 1. **Select datasets** used in Phase 1 (slow/normal/fast walking; static as null).
+ 2. **Extract candidate extrema** using baseline definition.
+ 3. **Apply Δt_min filtering** (quantile-based per record).
+ 4. **Compute stability metrics** for each record and condition.
+ 5. **Run sensitivity checks** (extrema type, Δt_min quantile, optional smoothing).
+ 6. **Compare against Phase 1 baseline** (Phase 1 event-proxy metrics) to determine whether this minimal assumption improves stability without introducing ground truth.
+ 
+ ## Outputs / Artifacts
+ For each dataset + condition + variant:
+ - Interval distribution plot.
+ - Interval time series plot.
+ - Summary table of metrics (CV, segment divergence, cross-condition variability).
+ 
+ Store under: `THThesis/results/phase2b_local_extrema/...`
+ 
+ ## Success / Stop Criteria
+ - **Proceed** if stability metrics improve relative to Phase 1 baseline *and* improvements are robust to sensitivity checks.
+ - **Stop** if improvements are inconsistent across conditions or highly sensitive to small parameter changes.
+ 
+ ## Risk Notes
+ - Local extrema may overfit noise without smoothing; this is why smoothing is *optional* and only used for sensitivity.
+ - Quantile-based Δt_min could mask true multimodality; report full interval distributions alongside summary metrics.
++
++## Latest completeness run (magnitude-only; phase2B_completeness_summary.json)
++The latest completeness sweep used **magnitude-only** extrema with polarity and min-separation variations, plus segment-length sensitivity. Key observations:
++
++- **Baseline reference:** `both_sep0.15_seg10` yields m1 CV = **0.5027**, m1 IQR/median = **0.8032**, m2 L1 = **0.2029**, m2 JSD mean = **0.0119**, and cross-speed ratio = **1.115**.  
++- **Overall ranges across settings:** m1 CV spans **0.240–0.515**, m1 IQR/median spans **0.373–0.834**, m2 L1 spans **0.119–0.485**, m2 JSD mean spans **0.0055–0.062**, and cross-speed ratio spans **0.523–4.309**.  
++
++These results confirm that **parameter sensitivity remains material** (metric ranges are wide across min separation and segment lengths), so Phase 2-B conclusions should remain conservative until a single stable operating point is justified.
++
++## Negative-control check (phase2B_completeness_controls.json)
++Using `both_sep0.15_seg10`, the control averages show degraded regularity relative to real data:
++- **Shuffled:** mean m1 CV ≈ **0.562**, m1 IQR/median ≈ **0.975**, m2 L1 ≈ **0.236**, m2 JSD mean ≈ **0.0144**.
++- **Random:** mean m1 CV ≈ **1.069**, m1 IQR/median ≈ **1.567**, m2 L1 ≈ **0.278**, m2 JSD mean ≈ **0.0277**.
++
++Randomized ordering substantially worsens temporal regularity and consistency, supporting the validity of the label-free metrics used in Phase 2-B, but it does **not** resolve the parameter sensitivity noted above.
++
++## Prior local-extrema stability summary (legacy runs)
++Earlier local-extrema runs (polarity + min-separation sweeps) produced mixed outcomes:
++
++- Magnitude-only, 0.15 s baseline with sensitivity checks reported **Kill** decisions across polarity modes, driven by >20% swings in m2 stability and undefined cross-speed ratios (single dataset per speed).  
++- A later multi-representation sweep (magnitude + axes) found **Axis X** to be the most consistent representation, with average deltas vs magnitude: Δm1_cv = **-0.0362**, Δm1_iqr/median = **-0.1140**, Δm2 L1 = **-0.0260**, supporting a **conditional Go** for Axis X with min separation = **0.15**.
++
++These legacy results should be treated as **context**, while the canonical Phase 2-B decision should be anchored on the latest completeness runs and repeated cross-speed data coverage.
+diff --git a/Thesis/20_Research_Phase/Phase2B-Local-Extrema-Stability.md b/Thesis/20_Research_Phase/Phase2B-Local-Extrema-Stability.md
+deleted file mode 100644
+index 3d23b502190f7c36dd4bdd2b7774eb86ee5068e1..0000000000000000000000000000000000000000
+--- a/Thesis/20_Research_Phase/Phase2B-Local-Extrema-Stability.md
++++ /dev/null
+@@ -1,54 +0,0 @@
+-# Phase 2-B — Local-Extrema Candidate Stability (Label-Free)
+-
+-## Goal
+-Evaluate the local-extrema candidate definition using minimal parameters and sensitivity checks, then aggregate a Go/Kill decision using label-free stability metrics only.
+-
+-## Experimental Setup
+-- **Datasets:** iphone walking slow/normal/fast (3 datasets per run).
+-- **Modes (event polarity):** `both`, `positive`, `negative`.
+-- **Sensitivity checks:** `event_min_separation_sec` ∈ {0.10, 0.15, 0.20}.
+-- **Representations:** `magnitude`, `axis:x`, `axis:y`, `axis:z`.
+-- **Metrics (label-free):**
+-  - Temporal regularity: `m1_cv`, `m1_iqr_over_median`.
+-  - Within-record consistency: `m2_within_record_l1`.
+-  - Cross-speed consistency: **cross-speed CV** computed from per-speed means (std/mean across slow/normal/fast).
+-
+-All run summaries are aggregated in `results/phase2B_local_extrema/phase2B_local_extrema_summary.csv` and deltas versus magnitude are in `results/phase2B_local_extrema/phase2B_local_extrema_deltas.csv`.
+-
+-## Aggregate Findings
+-### Mean deltas vs magnitude (negative = better)
+-Across all polarity + min-separation combinations (9 runs):
+-- **Axis X:**
+-  - `Δ m1_cv` = **-0.0362**
+-  - `Δ m1_iqr_over_median` = **-0.1140**
+-  - `Δ m2_within_record_l1` = **-0.0260**
+-- **Axis Y:**
+-  - `Δ m1_cv` = **-0.0007**
+-  - `Δ m1_iqr_over_median` = **-0.0255**
+-  - `Δ m2_within_record_l1` = **+0.0088**
+-- **Axis Z:**
+-  - `Δ m1_cv` = **-0.0132**
+-  - `Δ m1_iqr_over_median` = **-0.0571**
+-  - `Δ m2_within_record_l1` = **+0.0083**
+-
+-Axis X is the only representation that is **consistently better than magnitude on average across all three core metrics**. Axis Y/Z show mixed or negative results on within-record consistency.
+-
+-### Robustness across sensitivity checks
+-- **Axis X** achieves **all-3-metric wins in 5 / 9 runs** (notably for `minsep0p15` and `minsep0p20` in both/positive modes). In the remaining runs it still improves 2/3 metrics.
+-- **Axis Y/Z** improvements are inconsistent and often degrade `m2_within_record_l1`.
+-
+-### Cross-speed stability (CV across speed means)
+-- **Axis X** shows improved cross-speed CV for `m1_cv` and `m2_within_record_l1`, but slightly worse cross-speed CV for `m1_iqr_over_median`.
+-- **Axis Y/Z** show no consistent cross-speed gains and often degrade `m2_within_record_l1` CV.
+-
+-## Go/Kill Decision
+-**Decision: GO (conditional).**
+-
+-**Rationale:**
+-- Axis X demonstrates a **systematic, parameter-robust improvement** over magnitude on all primary label-free metrics, with wins across most polarity/min-separation settings.
+-- Axis Y/Z do not show stable gains and should not be advanced without stronger evidence.
+-
+-**Conditions / Next Steps:**
+-- Proceed using **axis X** as the primary candidate representation for subsequent phases.
+-- Keep **min separation at 0.15** as a stable baseline (best overall trade-off across modes).
+-- Continue to monitor cross-speed regularity (`m1_iqr_over_median`) since the cross-speed CV is less consistently improved.
+diff --git a/Thesis/20_Research_Phase/Phase2B-Local-Extrema.md b/Thesis/20_Research_Phase/Phase2B-Local-Extrema.md
+deleted file mode 100644
+index 07e4df09604dd825926effa793e088ff8e621d4a..0000000000000000000000000000000000000000
+--- a/Thesis/20_Research_Phase/Phase2B-Local-Extrema.md
++++ /dev/null
+@@ -1,51 +0,0 @@
+-# Phase 2-B — Local-Extrema Candidate Definition (Label-Free Stability)
+-
+-## Objective
+-
+-Evaluate whether a minimal local-extrema candidate definition yields stable, label-free structure across walking modes, and whether the behavior is robust to small changes in the single tuning parameter (minimum separation between extrema).
+-
+-## Experiment Design
+-
+-**Datasets (3 walking modes, 1 dataset each):**
+-- `iphone_walk_slow_60_sec`
+-- `iphone_walk_normal_60_sec`
+-- `iphone_walk_fast_60_sec`
+-
+-**Signal representation:** acceleration magnitude only (no axis selection).
+-
+-**Candidate definition (modes):**
+-- Local extrema polarity: **positive**, **negative**, **both**.
+-
+-**Minimal parameter:**
+-- Minimum separation between extrema (seconds): **0.15** (baseline).
+-
+-**Sensitivity checks:**
+-- Minimum separation (seconds): **0.10**, **0.20**.
+-
+-**Label-free metrics (computed via `phase2_axis_stability`):**
+-- **M1**: CV of inter-peak intervals (Δt).
+-- **M1 (IQR/median)**: dispersion proxy for Δt.
+-- **M2**: within-record L1 distance between Δt histograms across 10s segments.
+-- **Cross-speed ratio** (between-speed variance / within-speed variance): *undefined here because there is only one dataset per speed*.
+-
+-## Results (baseline min separation = 0.15 s)
+-
+-| Polarity | Mean M1 CV | Mean M1 IQR/Median | Mean M2 (L1) | Mean # Peaks | Sensitivity max Δ M1 CV | Sensitivity max Δ M2 | Decision |
+-| --- | --- | --- | --- | --- | --- | --- | --- |
+-| Positive | 0.270 | 0.408 | 0.354 | 262.7 | 18.3% | 27.2% | Kill |
+-| Negative | 0.271 | 0.460 | 0.362 | 267.7 | 22.3% | 35.3% | Kill |
+-| Both | 0.530 | 0.894 | 0.204 | 530.3 | 3.5% | 43.8% | Kill |
+-
+-**Notes:**
+-- Sensitivity deltas are max relative changes (vs baseline) across 0.10 and 0.20 s.
+-- Cross-speed ratio cannot be computed with one dataset per speed, so the cross-speed stability condition is unmet by default.
+-
+-## Go/Kill Decision
+-
+-**Kill** for all polarity modes under current data availability:
+-- M2 stability is not robust to min-separation changes (relative changes > 20% for all modes).
+-- Cross-speed ratio is undefined due to the single dataset per speed, preventing between/within-speed stability evaluation.
+-
+-## Next Steps
+-
+-If Phase 2-B is revisited, the minimal requirement to re-run is **multiple datasets per speed** (to compute cross-speed variance), after which the same sensitivity analysis can be repeated without changing the candidate definition.
+diff --git a/Thesis/20_Research_Phase/Phase2C-Label-Free-Stability-Protocol.md b/Thesis/20_Research_Phase/Phase2C-Label-Free-Stability-Protocol.md
+index 5d0bf158184a3dd3a65587424cc49327f1496017..56716b5990b761dbe0782db2c21e211f9453d05c 100644
+--- a/Thesis/20_Research_Phase/Phase2C-Label-Free-Stability-Protocol.md
++++ b/Thesis/20_Research_Phase/Phase2C-Label-Free-Stability-Protocol.md
+@@ -61,28 +61,42 @@ These must be run to confirm that improvements are not artifacts.
+    - Randomize event times while preserving event count per window.
+    - Expectation: divergence metrics should worsen relative to true ordering.
+ 
+ ## Success Criteria (Go)
+ Phase 2-C is **successful** if, relative to Phase 1 baseline and negative controls:
+ - **Temporal regularity** improves consistently (lower CV/IQR/median spread) across all speeds.
+ - **Within-record consistency** improves (lower median JSD/EMD) without window-specific tuning.
+ - **Cross-speed stability** improves (lower between-speed variance ratio) while within-speed stability remains acceptable.
+ - Improvements are **parameter-insensitive** within reasonable ranges.
+ 
+ ## Kill Criteria (Stop)
+ Phase 2-C should be **abandoned** if any of the following hold:
+ - No systematic improvement over Phase 1 baseline.
+ - Improvements appear only at a single walking speed.
+ - Stability gains appear only after aggressive parameter tuning or manual window selection.
+ - Negative controls show comparable “improvements,” indicating metric artifacts.
+ 
+ ## Reporting Checklist
+ - [ ] Confirm preprocessing and assumptions (explicitly list deviations from Phase 1).
+ - [ ] Document candidate-generation parameters and window lengths.
+ - [ ] Report all metrics (CV, IQR/median, JSD/EMD, variance ratios) per condition.
+ - [ ] Include negative control results side-by-side with primary results.
+ - [ ] Provide per-record plots (Δt histograms, divergence matrices) and summary tables.
+ - [ ] Explicitly state whether success criteria are met; if not, cite which kill criteria triggered.
+ 
++## Latest completeness summary (phase2C_completeness_summary.json)
++The most recent completeness sweep (baseline `sep0.15_seg10`) shows expected degradation under negative controls and mixed axis-level gains:
++
++- **Real (magnitude baseline):** m1 CV = **0.5027**, m1 IQR/median = **0.8032**, m2 L1 = **0.2029**, m2 JSD mean = **0.0119**, cross-speed ratio = **1.115**.
++- **Shuffled control (magnitude):** m1 CV rises to **0.5756** and m1 IQR/median rises to **0.9778**, with autocorr lag variance increasing to **2.13**.
++- **Random control (magnitude):** m1 CV rises to **1.1668** and m1 IQR/median rises to **1.5578**, with m2 L1 = **0.2474** and m2 JSD mean = **0.0260**.
++
++Axis comparison under the real condition at `sep0.15_seg10`:
++- **Axis X** slightly reduces m1 CV (0.4922) but worsens within-record L1 (0.2229) while producing the lowest cross-speed ratio (0.0574).
++- **Axis Y** is close to magnitude on m1 CV (0.4982) and m2 L1 (0.2037), with cross-speed ratio similar to magnitude (1.128).
++- **Axis Z** is worse on both m1 CV (0.5107) and m2 L1 (0.2264).
++
++These results validate the negative controls and reinforce that axis-level gains are **metric-specific**, so reporting should keep magnitude as the default baseline while noting axis-specific improvements where they occur.
++
+ ## Notes
+ - Phase 2-C does **not** claim physiological validity or event identity.
+ - Phase 2-C is strictly a **stability** protocol; any downstream modeling remains Phase 3.

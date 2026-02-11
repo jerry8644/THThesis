@@ -1,0 +1,38 @@
+[
+  {
+    "doi": "10.1016/j.gaitpost.2005.12.017",
+    "pdf_url": "https://linkinghub.elsevier.com/science/article/pii/S0966636206000129",
+    "status": "HTTP/2 403 ",
+    "returncode": 0
+  },
+  {
+    "doi": "10.1371/journal.pone.0073152",
+    "pdf_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0073152&type=printable",
+    "status": "HTTP/2 200 ",
+    "returncode": 0
+  },
+  {
+    "doi": "10.3390/s140305470",
+    "pdf_url": "https://www.mdpi.com/1424-8220/14/3/5470/pdf?version=1403350801",
+    "status": "HTTP/2 403 ",
+    "returncode": 0
+  },
+  {
+    "doi": "10.3390/s140916212",
+    "pdf_url": "https://www.mdpi.com/1424-8220/14/9/16212/pdf?version=1409647959",
+    "status": "HTTP/2 403 ",
+    "returncode": 0
+  },
+  {
+    "doi": "10.3390/s150924514",
+    "pdf_url": "https://www.mdpi.com/1424-8220/15/9/24514/pdf?version=1443003867",
+    "status": "HTTP/2 403 ",
+    "returncode": 0
+  },
+  {
+    "doi": "10.3390/s16010066",
+    "pdf_url": "https://www.mdpi.com/1424-8220/16/1/66/pdf?version=1452085021",
+    "status": "HTTP/2 403 ",
+    "returncode": 0
+  }
+]

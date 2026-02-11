@@ -1,0 +1,13 @@
+{
+  "job_id": "3f372fc2e2ba41adad9c99708cf74485",
+  "intent": "mcp_callback_selftest",
+  "job_type": "experiment",
+  "status": "job_created",
+  "created_at": "2026-01-19T20:08:38",
+  "finished_at": "",
+  "timestamps": {
+    "job_created": "2026-01-19T20:08:38"
+  },
+  "workspace": "/Users/jerry/Desktop/THThesis/results/3f372fc2e2ba41adad9c99708cf74485",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/3f372fc2e2ba41adad9c99708cf74485/manifest.json"
+}

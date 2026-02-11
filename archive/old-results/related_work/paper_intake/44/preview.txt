@@ -1,0 +1,780 @@
+Journal of Biomechanics 130 (2022) 110880
+Available online 27 November 2021
+0021-9290/© 2021 Elsevier Ltd. All rights reserved.
+Foot angular kinematics measured with inertial measurement units: A 
+reliable criterion for real-time gait event detection 
+Milad Nazarahari, Aminreza Khandan, Atif Khan, Hossein Rouhani
+* 
+Department of Mechanical Engineering, University of Alberta, Donadeo Innovation Centre for Engineering, Edmonton, Alberta, T6G-1H9, Canada   
+ARTICLE INFO  
+Keywords: 
+Gait analysis 
+Temporal gait events 
+Wearable sensors 
+Inertial measurement units 
+Pressure insoles 
+ABSTRACT  
+Accurate and reliable real-time detection of gait events using inertial measurement units (IMUs) is crucial for (1) 
+developing clinically meaningful gait parameters to differentiate normal and impaired gait or (2) creating 
+patient-tailored gait rehabilitation strategies or control of prosthetic devices using feedback from gait phases. 
+However, most previous studies focused only on algorithms with high temporal accuracy and neglected the 
+importance of (1) high reliability, i.e., detecting only and all true gait events, and (2) real-time implementation. 
+Thus, in this study, we presented a novel approach for initial contact (IC) and terminal contact (TC) detection in 
+real-time based on the measurement of the foot orientation. Unlike foot/shank angular velocity and acceleration, 
+foot orientation provides physiologically meaningful kinematic features corresponding to our observational 
+recognition of IC and TC, regardless of the walking modality. We conducted an experimental study to validate 
+our algorithm, including seven participants performing four walking/running activities. By analyzing 5,555 ICs/ 
+TCs recorded during the tests, only our algorithm achieved a sensitivity and precision of 100%. Our obtained 
+temporal accuracy (mean ± standard deviation of errors ranging from 0 ± 3 to 6 ± 5 time samples; sampling 
+frequency: 100 Hz) was better than or comparable to those reported in the literature. Our algorithm ’ s perfor -
+mance does not depend on thresholds and gait speed/modality, and it can be used for feedback-based therapeutic 
+gait training or real-time control of assistive or prosthetic technologies. Nevertheless, its performance for 
+pathological gait must be validated in the future. Finally, we shared the codes and sample data on https://www. 
+ncbl.ualberta.ca/codes .   
+1. Introduction 
+Independent walking is the major challenge for more than 85% of 
+stroke survivors ( Salbach et al., 1999 ), and thus, improving functional 
+capacity is a top priority for the affected individuals ( Pollock et al., 
+2014 ). Recently, it was shown that providing biofeedback on an in -
+dividual ’ s gait using an external source (e.g., a visual or auditory 
+display) could improve motor learning ( Stanton et al., 2017 ). Addi -
+tionally, closed-loop controlled Functional Electrical Stimulation 
+applied during rehabilitative gait training could improve the activity- 
+dependent plasticity of the Central Nervous System and enhance 
+motor learning ( Sabut et al., 2010 ). Nevertheless, to fully exploit the 
+benefits of such systems, temporal gait events, including initial contact 
+(IC, i.e., heel-strike) and terminal contact (TC, i.e., toe-off) of the foot 
+with the ground, must be detected with high accuracy and reliability in 
+real-time. 
+Traditionally, gait events were detected via motion-capture cameras, 
+force platforms, or instrumented treadmills that have limited availabil -
+ity in rehabilitation clinics ( Maranesi et al., 2020; Schliessmann et al., 
+2014; Wheeler et al., 2011 ) and may also alter the natural walking 
+pattern of patients or increase the risk of falls ( Morrison et al., 2016 ). 
+Thus, wearable inertial measurement units (IMUs) have been used to 
+detect gait events, especially during long-distance gait trials ( Caldas 
+et al., 2017; Taborri et al., 2016 ). 
+Usually, the algorithms developed for gait detection using IMU 
+implement heuristic rules to identify prominent morphological features 
+in acceleration and/or angular velocity time-series recorded by the 
+shank- or foot-worn IMU. For example, morphological features such as 
+zero-crossing and local minima/maxima of the angular velocity, the 
+norm of the 3D acceleration, and first-derivative of the norm of the 3D 
+* Corresponding author at: Department of Mechanical Engineering, University of Alberta, 10-368 Donadeo Innovation Centre for Engineering, 9211-116 Street NW, 
+Edmonton, AB T6G 1H9, Canada. 
+E-mail addresses: nazaraha@ualberta.ca (M. Nazarahari), khandan@ualberta.ca (A. Khandan), askhan2@ualberta.ca (A. Khan), hrouhani@ualberta.ca 
+(H. Rouhani).  
+Contents lists available at ScienceDirect 
+Journal of Biomechanics 
+journal homepag e: www.else vier.com/loc ate/jbiomech 
+https://doi.org/10.1016/j.jbiomech.2021.110880 
+Accepted 23 November 2021   
+
+Journal of Biomechanics 130 (2022) 110880
+2
+angular velocity of the foot or the shank ( ω
+F
+or ω
+S
+) were investigated to 
+identify the most accurate indicators of IC and TC ( Mariani et al., 2013 ). 
+In ( Bejarano et al., 2015 ), IC and TC were identified as the minima of the 
+shank flexion/extension angle and the minima of its angular velocity 
+( ω
+S
+) , respectively. 
+Heuristic constraints (e.g., thresholds) were also added to gait 
+detection algorithms to improve their reliability. For example, in 
+( Gouwanda and Gopalai, 2015 ), the true TC was detected as local 
+minima of ω
+S 
+which was at least 100 ms farther from the last detected IC. 
+Similarly, in ( Catalfamo et al., 2010 ), a TC was detected when a set of 
+heuristic rules were satisfied and the ω
+S 
+magnitude was smaller than a 
+predefined threshold. Recently, eight heuristic algorithms for gait event 
+detection (GED) were compared in ( Perez-Ibarra et al., 2020 ). The re -
+sults show that none of the previous algorithms could simultaneously 
+achieve the highest accuracy and reliability for IC and TC. Thus, ( Perez- 
+Ibarra et al., 2020 ) proposed the combination of two previously intro -
+duced algorithms that used ω
+S 
+morphological features and heuristic 
+constraints for GED. 
+Despite the successful implementation of such heuristic algorithms 
+for normal and impaired gaits, a literature review shows that previous 
+works have at least one of the following limitations. First, the main goal 
+of the previous works was to maximize the temporal accuracy of the 
+detected events with respect to (w.r.t.) events obtained by a gold- 
+standard reference system. Thus, the reliability of the algorithms 
+defined in terms of sensitivity and precision was neglected. Second, in 
+some algorithms, the construct of heuristic rules or constraints requires 
+offline data processing, making the algorithm unsuitable for real-time 
+implementation. These limitations were because the heuristic rules 
+were mainly focused on the morphology of the time-series and not the 
+reconstructed motion of the foot during gait (e.g., foot contact with and 
+rolling on the ground). We hypothesize that IC and TC detection based 
+on kinematic features of the foot motion measured by the IMU can result 
+in a reliable GED in various experimental conditions or for altered gait. 
+Here, we present a novel algorithm for reliable real-time gait event 
+(IC and TC) detection based on foot kinematics, which minimally de -
+pends on the morphology of the IMU readout time-series. Our goal was 
+to detect IC and TC with the highest sensitivity and precision using an 
+algorithm with minimum delay (1 sample) while achieving a high 
+temporal accuracy was the second priority. Unlike offline quantitative 
+gait assessment, where temporal accuracy is the primary concern and 
+offline pre-/post-processing steps can be implemented to identify the 
+missed events or reject false events, achieving high sensitivity and pre -
+cision is particularly important for providing biofeedback in real-time to 
+the user in rehabilitative gait training or for control of neural prostheses 
+or exoskeletons. For instance, a false IC detected during the swing phase 
+of the gait can trigger the actuators of an exoskeleton and reduce the 
+patient ’ s stability. 
+2. Materials and methods 
+2.1. Measurement setup 
+Four IMUs (MTws, Xsens Technologies, The Netherlands) were 
+attached to rigid plastic plates and fixed over both feet and shanks using 
+double-sided medical tape ( Fig. 1 ). The IMU included a tri-axial accel -
+erometer (range: ± 16 g), a tri-axial gyroscope (range: ± 2000 deg/s), 
+and a tri-axial magnetometer (range: ± 1.9 Gauss). Also, wearable 
+pressure insoles (Pedar-X, Novel, DE) were employed as the reference 
+system to detect IC and TC during gait ( Fig. 1 ). Previous studies showed 
+high accuracy and reliability of pressure insoles measurements 
+compared with the gold-standard force platform measurements ( Barnett 
+et al., 2001 ). Thus, they have been successfully used for gait analysis in 
+the past ( Godi et al., 2014; Rouhani et al., 2012 ). Both IMU and pressure 
+insole recorded data synchronously with a sampling frequency of 100 
+Hz. Raw IMU data (no pre-/post-processing) were used to detect gait 
+events to minimize the delay in event detection caused by real-time low 
+pass filtering the data (representative waveforms of the raw data can be 
+found in Supplementary Material A). 
+2.2. Gait event detection 
+Reference temporal events: Following previous studies ( Smith et al., 
+2015; Zeni et al., 2008 ), a threshold of 20 N was applied to the resultant 
+vertical ground reaction force measured by the pressure insoles to detect 
+IC (the force profile passed above the threshold) and TC (the force 
+profile passed below the threshold), as shown in Fig. 2 (b). Recently, 
+( Gouwanda et al., 2016 ) compared the temporal accuracy of their gait 
+event detection for force thresholds of 5 N, 10 N, and 50 N and 
+concluded that the change in force threshold did not significantly in -
+fluence their GED. Thus, we selected 20 N as it was high enough to avoid 
+erroneous identification of IC/TC due to noise/artifacts and low enough 
+not to cause a delay in event detection (see Supplementary Material B for 
+more details). 
+Proposed heuristic algorithm for GED using IMU data: Previous works 
+used local minima/maxima of the acceleration or angular velocity time- 
+series or their time derivates. However, these acceleration and angular 
+velocity time-series contain several local minima/maxima depending on 
+the sensor hardware, individual ’ s gait characteristics, or footwear- 
+ground conditions, making the detection of IC and TC sensitive to 
+these factors (see Supplementary Material A for representative time- 
+series and more details). Instead of looking for features in the IMU 
+readout time-series, we suggest detecting IC and TC based on how IC and 
+TC are visually identified when looking at the foot ’ s recorded motion. 
+Thus, we identified IC and TC based on the foot inclination angle in the 
+sagittal plane (pitch angle or β in Fig. 1 ). To this end, we obtained the 
+rotation matrix that quantifies the foot orientation w.r.t. a global 
+reference frame,
+GF
+F
+R : 
+GF
+F
+R =
+GF
+F
+R
+z
+( γ ) ×
+GF
+F
+R
+y
+( β ) ×
+GF
+F
+R
+x
+( α ) =
+⎡
+⎣
+( 1 , 1 ) ( 1 , 2 ) ( 1 , 3 )
+( 2 , 1 ) ( 2 , 2 ) ( 2 , 3 )
+  sin ( β ) ( 3 , 2 ) ( 3 , 3 )
+⎤
+⎦
+(1) 
+where α , β , and γ are the foot angle in the coronal plane (roll angle), 
+sagittal plane (pitch angle), and transverse plane (yaw angle), respec -
+tively. We used only   sin ( β ) corresponding to the element (3,1) of 
+GF
+F
+R 
+to detect its local minima and maxima, corresponding to IC and TC, 
+respectively, as shown in Fig. 2 (c). By using   sin ( β ) , we avoided the 
+calculation of Euler angles which might show singularity. To ensure that 
+Fig. 1. Experimental setup including foot- and shank-worn IMUs and pressure 
+insoles (underneath the foot) to detect the reference gait events (i.e., IC 
+and TC). 
+M. Nazarahari et al.                                                                                                                                                                                                                           
+
+Journal of Biomechanics 130 (2022) 110880
+3
+foot pitch angle is recorded properly, similar to Fig. 1 , the user should 
+align the IMU ’ s x -axis (anterior-posterior direction) with the virtual 
+vector that connects the heel to the second metatarsal visually, and 
+IMU ’ s y -axis (lateral direction) should point to the right (IMU is attached 
+over talus, navicular, and cuneiform bones). Then, a heading calibra -
+tion, as discussed in ( Nazarahari and Rouhani, 2019 ), must be applied to 
+ensure that the IMU ’ s x - and y -axis point in the directions mentioned 
+above. Before using   sin ( β ) , two corrections must be applied to
+GF
+F
+R :  
+1. 
+GF
+F
+R depends on the definition of the global reference frame and IMU 
+attachment over the foot (IMU local frame). Thus, to make similar 
+pitch angle measurements among participants, we multiplied the 
+calculated 
+GF
+F
+R
+k 
+by
+GF
+F
+R
+k = 1
+. Thus, the pitch angle at k = 1 (corre -
+sponding to quiet standing at the beginning of the trial) became zero, 
+regardless of global reference frame definition or IMU attachment, 
+and we only tracked pitch angle changes w.r.t. this initial 
+orientation.  
+2. For a fixed global reference frame, pitch angle depends on the motion 
+direction. Thus, at each time sample, we multiplied 
+GF
+F
+R by 
+GF
+F
+R
+z
+( γ ) where γ is the yaw angle in Eq. (1) to ensure that pitch angle 
+has the same pattern, regardless of motion direction. 
+Thus, we used the following heuristic algorithm (see Algorithm 1 for 
+the pseudocode) to detect IC and TC:  
+• TC: The following conditions must be satisfied:  
+(1) the current sample is at least 150 ms after the previous TC,  
+(2)   sin ( β ) < -0.2 (corresponding to foot angle of ≈ 11
+◦
+w.r.t. the 
+initial angle, i.e., 0
+◦
+),  
+(3) the previous sample was a local minimum.  
+• IC: The following conditions must be satisfied:  
+(1) at least one TC is detected before the last IC,  
+(2) the current sample is at least 150 ms after the previous IC,  
+(3)   sin ( β ) >   0.2,  
+(4) the previous sample was a local maximum. 
+To detect local minima and maxima in real-time in a reliable manner, 
+we used the following customized algorithm: Sample k is a local mini -
+mum if and only if,  
+(1)   sin ( β )
+k 
+<   sin ( β )
+k   1 tok   15
+and   sin ( β )
+k 
+<   sin ( β )
+k + 1
+and  
+(2) at least 80 % of   sin ( β )
+k   i
+( i = 1 ⋯ 15) show a decreasing trend w.r. 
+t.   sin ( β )
+k   i   1
+. 
+The local maximum was found similarly. This method ensured that 
+the delay in detection of the local minima/maxima was only 1 sample. 
+Heuristic algorithms from literature for GED using IMU data: we 
+implemented five algorithms from the literature (adopted from ( Mariani 
+et al., 2013 ), ( Perez-Ibarra et al., 2020 ), ( Gouwanda and Gopalai, 2015 ), 
+Fig. 2. (a) Temporal events during a gait cycle: MSt: 
+mid-stance, TC: terminal contact, MSw: mid-swing, 
+IC: initial contact; (b) the resultant ground reac -
+tion force profile measured with pressure insoles; 
+and (c) the sine of foot pitch angle measured by an 
+IMU. True events are identified in the figure: initial 
+contact or IC: , terminal contact or TC:The foot angle 
+threshold, which determines what event is to be 
+detected, is shown with a dashed line. The yellow 
+shades identify the time constraint that prohibits 
+detecting new gait events for a period of time after 
+one event has been detected.   
+M. Nazarahari et al.                                                                                                                                                                                                                           
+
+Journal of Biomechanics 130 (2022) 110880
+4
+( Catalfamo et al., 2010 ), and ( Maqbool et al., 2017 )) and compared their 
+accuracy and reliability with our proposed algorithm. Please refer to 
+Supplementary Material C for details of these algorithms and the reason 
+for their preference for comparison over other algorithms. 
+2.3. Experimental study 
+To validate the accuracy and reliability of the proposed algorithm, an 
+experimental study was conducted with seven able-bodied male par -
+ticipants (26 ± 3 years old, 72 ± 13 kg, 177 ± 6 cm). Research Ethics 
+Board Committee of the University of Alberta approved the study pro -
+tocol, and written consent was obtained from all participants. The par -
+ticipants wore sandals embedding pressure insoles, and IMUs were 
+attached to their feet and shanks using medical tapes. They were asked 
+to perform the following activities: (1) walk over the ground in an oval- 
+shaped path (large and small diameters: ≈ 3 m and 1 m) for 2 min with 
+self-selected speed (mean ± standard deviation: 0.9 ± 0.1 m/s), (2) walk 
+over the treadmill for 2 min with self-selected speed (1.0 ± 0.2 m/s), (3) 
+run over the treadmill for 1.5 min with self-selected speed (1.9 ± 0.4 m/ 
+s), and (4) walk over an inclined treadmill (slope: 10%) for 1.5 min with 
+self-selected speed (1.0 ± 0.2 m/s). Each trial included 10 s of quiet 
+standing at the beginning and the end. Also, the first and last two/three 
+gait cycles were deleted to remove transient patterns in the gait data. 
+The third participant ’ s data of over-ground walking were discarded as 
+the pressure insoles data were not recorded correctly. 
+2.4. Data analysis 
+In this work, we used foot orientation (
+GF
+F
+R ) obtained by a Kalman 
+Filter that we previously proposed in ( Nazarahari and Rouhani, 2021a ) 
+using IMU ’ s raw data. However, 
+GF
+F
+R can be tracked with other sensor 
+fusion algorithms with a root-mean-square-error of less than 4
+◦
+for β . 
+The interested reader can find the implementation and comparison of 
+more than 30 algorithms in our previous work ( Nazarahari and Rouhani, 
+2021a ). 
+To measure the temporal accuracy of the proposed algorithm and 
+those from the literature, we calculated the mean and standard deviation 
+of the differences (measured in number of samples) between detected 
+events using implemented algorithms and reference events obtained 
+from pressure insoles. To assess the reliability of heuristic algorithms, 
+we calculated the sensitivity, Se , and precision, Pr , as, 
+Se =
+TP
+TP + FN
+× 100 and Pr =
+TP
+TP + FP
+× 100 (2) 
+Where TP , FN and FP are true positives, false negatives, and false 
+positives, respectively. TP s are the reference events detected by the 
+heuristic algorithms, FN s are the reference events missed by the heu -
+ristic algorithms, and FP s are the extra false events detected by the 
+heuristic algorithms. We considered a tolerance window of ± 500 ms (50 
+samples) around each reference event to identify TP , FN , and FP ( Perez- 
+Ibarra et al., 2020 ). Finally, the agreement of the proposed algorithm 
+with pressure insoles in detecting gait events was assessed using Bland- 
+Altman analysis ( Bland and Altman, 1999 ). 
+3. Results 
+A total of 1039, 1491, 1848, and 1177 reference ICs/TCs were 
+recorded from all participants for the four performed activities. Fig. 3 
+shows a representative sample of   sin ( β ) recorded during these four 
+activities as well as the detected (using the proposed algorithm) and 
+reference (using the pressure insoles) IC and TC. 
+For over-ground walking, algorithms proposed in ( Gouwanda and 
+Gopalai, 2015 ), ( Catalfamo et al., 2010 ), and ( Maqbool et al., 2017 ) 
+obtained the highest temporal accuracy (mean ± standard deviation: 1 ± 1 
+samples, Table 1 (a)) in detecting IC, while TC detected by our algorithm 
+had the highest accuracy (4 ± 3 samples, Table 1 (a)). For over-level- 
+treadmill walking, all algorithms showed similar temporal accuracy in 
+detecting IC, while our algorithm had the highest accuracy in detecting 
+TC (4 ± 3 samples, Table 1 (b)). For over-level-treadmill running, our 
+algorithm showed to be the most accurate in detecting IC (0 ± 3 samples, 
+Table 1 (c)), while ( Mariani et al., 2013 ) had the highest accuracy for TC 
+(-3 ± 3 samples, Table 1 (c)). Finally, for over-inclined-treadmill walking, 
+our algorithm showed the highest temporal accuracy (IC: 0 ± 4 samples 
+and TC: 4 ± 3 samples, Table 1 (d)) compared to the literature. In addi -
+tion, the Bland-Altman plots in Fig. 4 show that the detected events had 
+a high temporal agreement with the reference events. Notably, in the 
+worst-case scenario, the percentage of detected events with temporal 
+error beyond the limits of agreement (mean ± 1.96 × standard devia -
+tion) was less than 8.4% (TC during over-inclined-treadmill walking). 
+According to Table 1 , our proposed algorithm achieved a sensitivity, 
+Se , and precision, Pr , of 100 ± 0%, meaning all reference events were 
+correctly detected, and no extra event was detected. ( Catalfamo et al., 
+2010 ) and ( Maqbool et al., 2017 ) showed the second-highest Se and Pr 
+during over-level/inclined-treadmill walking ( Table 1 (b) and (d)), while 
+for over-ground walking and over-level-treadmill running, ( Maqbool 
+et al., 2017 ) and ( Mariani et al., 2013 ), respectively, had the second- 
+highest Se and Pr ( Table 1 (a) and (c)). 
+Fig. 3. Representative patterns of sine of foot pitch angle for (a) over-ground 
+walking; (b) over-level-treadmill walking; (c) over-level-treadmill running; 
+and (d) over-inclined-treadmill walking. True and detected events are identified 
+in the figure: reference IC:reference TC: , detected IC: , detected TC: . 
+M. Nazarahari et al.                                                                                                                                                                                                                           
+
+Journal of Biomechanics 130 (2022) 110880
+5
+4. Discussion 
+In this study, we presented a heuristic algorithm for reliable real- 
+time detection of IC and TC based on the reconstruction of foot mo -
+tion during various walking modalities rather than morphological fea -
+tures of the IMU readouts. In contrast to previous studies where the 
+temporal accuracy of the detected events was the main target, the goal of 
+the current study was to develop an algorithm with high sensitivity and 
+precision to only detect true ICs/TCs. This is the first step toward 
+creating a GED algorithm for providing real-time feedback on gait 
+phases for control of neural prostheses that use the functional electrical 
+stimulation technology or exoskeletons since false detection of gait 
+phases can result in harmful actuation of the neural prostheses or 
+exoskeleton. Also, feedback-based gait rehabilitation strategies require 
+reliable feedback since false detection of gait phases can affect the 
+compliance and adherence of the user. 
+4.1. A reliable signal for event detection 
+Various time-series measured/derived from foot- or shank-worn 
+IMUs were used in the literature for GED. Noisy time-series such as ac -
+celeration, jerk, or angular acceleration naturally have several consec -
+utive local minima/maxima that are sensitive to gait characteristics, 
+sensor technology, and footwear-ground interaction, and thus GED 
+based on these time-series would inherently lack sensitivity and preci -
+sion. Also, choosing one local minima/maxima among several ones in a 
+narrow window requires comparing it with other neighbouring minima/ 
+maxima. This requires analyzing the time-series after the targeted 
+minima/maxima that is not allowed in real-time GED. Therefore, 
+smooth time-series derived from IMUs are expected to obtain more 
+reliable GED. It is not surprising that the shank and foot angular ve -
+locities have been more popular in the literature for GED ( Allseits et al., 
+2017; Bejarano et al., 2015 ; Gouwanda and Gopalai, 2015; Mariani 
+et al., 2013; Perez-Ibarra et al., 2020; Sahoo et al., 2020 ). Yet, as shown 
+in Supplementary Material A, raw angular velocity time-series have 
+multiple local minima/maxima, which can be detected as gait events 
+incorrectly. 
+To achieve the highest reliability in detecting IC and TC, the vertical 
+positions of the heel and toe might be the most meaningful kinematic 
+features, i.e., the minimum of heel/toe vertical position happens at IC/ 
+TC. Indeed, when measured by a camera motion-capture system, heel 
+and toe vertical positions showed accurate and reliable results ( Leitch 
+et al., 2011; Smith et al., 2015 ). Nevertheless, heel and toe position 
+tracking using IMUs is not straightforward. First, a corrective mecha -
+nism must be used to remove the integration drift due to the numerical 
+integration of the acceleration ( Ahmadian et al., 2020 ). Second, pre -
+liminary measurements are required to determine the relative position 
+of the heel and toe w.r.t. mid-foot ( Fig. 1 ), where IMUs can be attached 
+Table 1 
+Temporal accuracy (in terms of the number of samples, Fs = 100 Hz), sensitivity, Se , and precision, Pr , of the implemented algorithms for IC and TC detection during 
+various walking modalities, presented as mean ± standard deviation among participants. Positive mean errors correspond to delays in the event detection with respect 
+to the reference pressure insoles.  
+(a) Over-ground Walking 
+Algorithm Initial Contact (IC)  Terminal Contact (TC)  
+Accuracy Se %  Pr %   Accuracy Se %  Pr %  
+( Mariani et al., 2013 )   2 ± 4  100 ± 0  69 ± 12     6 ± 12  100 ± 0  85 ± 10  
+( Gouwanda and Gopalai, 2015 ) 1 ± 1  100 ± 1  100 ± 1   N/A N/A N/A 
+( Catalfamo et al., 2010 ) 1 ± 1  100 ± 0  100 ± 0     5 ± 10  88 ± 10  88 ± 10  
+( Perez-Ibarra et al., 2020 )   4 ± 4  96 ± 4  94 ± 6     11 ± 8  94 ± 4  92 ± 10  
+( Maqbool et al., 2017 ) 1 ± 1  100 ± 1  100 ± 0     7 ± 5  85 ± 10  100 ± 1  
+Proposed   4 ± 2  100 ± 0  100 ± 0   4 ± 3  100 ± 0  100 ± 0  
+(b) Over-level-treadmill Walking 
+Algorithm Initial Contact (IC)  Terminal Contact (TC)  
+Accuracy Se %  Pr %   Accuracy Se %  Pr %  
+( Mariani et al., 2013 ) 2 ± 4  100 ± 0  92 ± 14     4 ± 10  100 ± 0  94 ± 9  
+( Gouwanda and Gopalai, 2015 ) 2 ± 1  100 ± 1  100 ± 0   N/A N/A N/A 
+( Catalfamo et al., 2010 ) 2 ± 1  100 ± 0  100 ± 0     7 ± 4  100 ± 0  100 ± 0  
+( Perez-Ibarra et al., 2020 )   2 ± 2  94 ± 16  95 ± 9   10 ± 4  93 ± 15  94 ± 11  
+( Maqbool et al., 2017 ) 2 ± 1  100 ± 0  100 ± 0     7 ± 4  100 ± 0  100 ± 0  
+Proposed   1 ± 4  100 ± 0  100 ± 0   4 ± 3  100 ± 0  100 ± 0  
+(c) Over-level-treadmill Running 
+Algorithm Initial Contact (IC)  Terminal Contact (TC)  
+Accuracy Se %  Pr %   Accuracy Se %  Pr %  
+( Mariani et al., 2013 ) 3 ± 4  100 ± 0  100 ± 0     3 ± 3  94 ± 15  100 ± 0  
+( Gouwanda and Gopalai, 2015 ) 4 ± 1  100 ± 0  97 ± 9   N/A N/A N/A 
+( Catalfamo et al., 2010 ) 4 ± 1  100 ± 0  100 ± 0   4 ± 3  100 ± 0  100 ± 0  
+( Perez-Ibarra et al., 2020 ) 0 ± 4  80 ± 23  99 ± 1   12 ± 5  81 ± 24  100 ± 0  
+( Maqbool et al., 2017 ) 4 ± 1  100 ± 0  100 ± 0   4 ± 2  88 ± 32  100 ± 0  
+Proposed 0 ± 3  100 ± 0  100 ± 0   6 ± 5  100 ± 0  100 ± 0  
+(d) Over-inclined-treadmill Walking 
+Algorithm Initial Contact (IC)  Terminal Contact (TC)  
+Accuracy Se %  Pr %   Accuracy Se %  Pr %  
+( Mariani et al., 2013 ) 2 ± 5  100 ± 0  90 ± 14     4 ± 10  100 ± 0  96 ± 8  
+( Gouwanda and Gopalai, 2015 ) 3 ± 2  100 ± 0  100 ± 0   N/A N/A N/A 
+( Catalfamo et al., 2010 ) 3 ± 2  100 ± 0  100 ± 0     7 ± 4  100 ± 0  100 ± 0  
+( Perez-Ibarra et al., 2020 )   1 ± 3  99 ± 1  87 ± 16   10 ± 7  99 ± 1  87 ± 16  
+( Maqbool et al., 2017 ) 3 ± 2  100 ± 0  100 ± 0     7 ± 4  100 ± 0  100 ± 0  
+Proposed 0 ± 4  100 ± 0  100 ± 0   4 ± 3  100 ± 0  100 ± 0   
+M. Nazarahari et al.                                                                                                                                                                                                                           
+
+Journal of Biomechanics 130 (2022) 110880
+6
+reliably. One may wonder if IC/TC can be detected based on the mid- 
+foot vertical position (to avoid the preliminary measurements). Fig. 5 
+shows that for a representative over-level-treadmill trial, the mid-foot 
+vertical position calculated with IMUs does not contain any prominent 
+feature associated with the reference TC. 
+To address these limitations, we introduced the sine of the foot angle 
+in the sagittal plane,   sin ( β ) , for IC/TC detection. Fig. 3 shows that 
+  sin ( β ) has a clear pattern with prominent kinematic features associ -
+ated with IC/TC in different walking modalities. Also, our previous 
+works showed that foot orientation could be tracked with IMUs with 
+sufficient accuracy in long-duration trials ( Nazarahari and Rouhani, 
+2021b, 2021a ). To this end, sensor fusion algorithms such as Kalman 
+Filters with adaptive gain regulation are suggested ( Nazarahari and 
+Rouhani, 2020 ). 
+4.2. Heuristic algorithms for event detection 
+Heuristic GED algorithms contain two parts: rules and constraints. 
+Rules are used to identify prominent features, e.g., local minima/max -
+ima, in a time-series, while constraints (thresholds) are used to remove 
+false events. Time constraints prohibit the search for a new event for a 
+period of time after detecting an event of the same type or another type. 
+Magnitude constraints limit the search for features to specific areas of 
+the signal that are smaller/larger than a threshold. In this work, rules 
+and constraints (threshold values) were determined based on foot 
+biomechanics during gait and validated among all participants. For al -
+gorithms from the literature, we either used the suggested values by 
+their authors or tested several values to improve their performance. 
+Thresholds used in a time constraint depend on the gait speed. Thus, 
+in contrast to ( Maqbool et al., 2017 ) and ( Gouwanda and Gopalai, 
+2015 ), where large thresholds (300 ms and 350 ms, respectively) were 
+used, we used a small threshold (150 ms as shown in yellow shades in 
+Fig. 2 (b) and (c)) to ensure both very slow and very fast motions (e.g., 
+running) can be analyzed reliably. Also, in contrast to ( Perez-Ibarra 
+et al., 2020 ), where a tight magnitude constraint was used to differen -
+tiate stance and swing phases, we used a biomechanically meaningful 
+threshold (   sin ( β ) greater/smaller than   0.2 corresponding to the foot 
+angle of ≈ 11
+◦
+w.r.t. the initial angle) to identify the periods when the 
+heel-to-toe vector has a positive (corresponding to IC) or negative 
+(corresponding to TC) angle with the horizontal plane. Fig. 2 (c) shows 
+that this threshold is nearly 0.4 ( ≈ 23
+◦
+) farther than the foot angle 
+associated with IC/TC, which simultaneously ensures high sensitivity 
+and precision. Also, magnitude constraints applied to acceleration or 
+angular velocity signals are inherently sensitive to motion intensity. 
+Therefore, acceleration/deceleration or turning during gait might result 
+in incorrectly identified or missed events. Nevertheless, the foot pitch 
+Fig. 4. Bland-Altman plots of initial contact (IC) and terminal contact (TC) for four different walking modalities. Errors were calculated based on the number of 
+samples (Fs = 100 Hz). Positive errors correspond to delays in detecting events using our real-time algorithm with respect to the reference pressure insoles. Mean 
+error and limits of agreement (mean ± 1.96 × standard deviation) are identified with green line and red lines, respectively. 
+M. Nazarahari et al.                                                                                                                                                                                                                           
+
+Journal of Biomechanics 130 (2022) 110880
+7
+angle (similar to foot height) pattern will not be affected by motion 
+intensity and always shows a similar pattern. We confirmed this by 
+including both over-treadmill walking and running. Also, the over- 
+ground trial contained multiple turns, which would be preceded/fol -
+lowed by deceleration/acceleration. The final constraint in our algo -
+rithm ensures that IC and TC are detected in order, and not multiple 
+events of the same type are detected consecutively, similar to ( Maqbool 
+et al., 2017; Perez-Ibarra et al., 2020 ). 
+Real-time implementation is another challenge in designing a reli -
+able algorithm. Offline local minima/maxima detection can be done by 
+comparing the value of a time-series in an instant with that of other 
+instants in the past and the future. However, to minimize the delay in 
+event detection for real-time applications, we only used the value of 
+  sin ( β ) in only a single sample of datum from the future. For previously 
+published algorithms, this resulted in the detection of multiple false 
+local minima/maxima where the value of time-series decreased or 
+increased only even for 1 sample in the opposite direction of its trend; 
+see Supplementary Material A . To fix this issue, we designed an addi -
+tional rule that not only evaluated the value of   sin ( β ) for local minima/ 
+maxima detection but also looks for a decreasing/increasing trend 
+among previous samples to ensure that a true event is detected. 
+The implemented heuristic algorithms are fast because they are 
+comprised of a set of IF-Then-Else rules which compare one (current) 
+datum with a few neighbouring data points at each time sample. For the 
+proposed algorithm, the time required to run the Kalman Filter and es -
+timate foot orientation for each datum was ~ 0.3 ms (Laptop, CPU: i7- 
+3610QM, 2.3 GHz, RAM: 8 GB). Also, it took ~ 0.003 ms to process 
+the data using Algorithm 1 and detect IC/TC. One could expect to see a 
+similar computational effort for other heuristic algorithms. 
+The inclusion of all the mentioned considerations differentiated our 
+proposed algorithm from those in the literature and ensured its high 
+reliability, Se and Pr of 100%, in GED, at least for the unimpaired gait. In 
+addition, the Bland-Altman plots in Fig. 4 show that the detected events 
+had a high temporal agreement with the reference events. Notably, the 
+percentage of detected events with temporal error beyond the limits of 
+agreement (mean ± 1.96 × standard deviation) was (2.3%, 3.6%), (7.1%, 
+2.3%), (8.4%, 6.5%), (5.8%, 2.8%) for (IC, TC) and for over-ground 
+walking, over-level-treadmill walking, over-level-treadmill running, 
+and over-inclined-treadmill walking, respectively. In conclusion, 
+Table 1 shows that our proposed kinematically meaningful rules and 
+constraints resulted in not only Se and Pr of 100%, but also a temporal 
+accuracy higher than or comparable to the literature. 
+4.3. Control of external device with gait events 
+( Grimmer and Seyfarth, 2014 ) showed that for human gait with 
+speeds of 1.6 m/s and lower (walking speed for many patients), peak 
+knee and ankle torque must be generated at 10% – 20% of the gait cycle 
+(~100 ms to 200 ms after IC) and 50% – 60% of the gait cycle, respec -
+tively. Therefore, both knee and ankle joints can be actuated using the 
+detected IC with our algorithm as the highest error for IC was 0 ± 4 
+samples or ~ 40 ms (note that TC happens at 60% – 70% of the gait cycle, 
+and thus cannot be used for knee and ankle torque generation, even if 
+detected with high temporal accuracy). 
+4.4. Limitations and future works 
+Our dataset was limited in terms of the number of participants, 
+participants ’ sex, gait cycles, and walking modalities. Also, we only 
+validated our algorithm for unimpaired gait. In the future, the accuracy 
+and reliability of our proposed algorithm must be evaluated for the 
+impaired gait of patients with neurological or orthopedic conditions. 
+Moreover, a sensitivity analysis is required to see whether the pitch 
+angle waveform ( Fig. 2 (c)), hence, the performance of gait event 
+detection, depends on the location of the IMU over the foot. Also, in the 
+future, the applicability of our proposed algorithm for GED must be 
+investigated in closed-loop control of a neural prosthesis for walking 
+based on functional electrical stimulation or control of lower limb 
+exoskeletons. 
+Algorithm 1 . ( Pseudocode of the proposed heuristic algorithm for gait event 
+detection )  
+Input:   sin ( β )
+1: Initialization: IC is empty, TC is empty, flag = 0 
+2: for k = 16 to N do ( N is the number of samples)  
+3: if flag == 0 
+4: if k – TC(end) > 15 (150 ms, Fs = 100 Hz)  
+5: if   sin ( β )
+k 
+< -0.2  
+6: if k   1 is a local minimum  
+7: TC(end + 1) = k  
+8: flag = 1 
+9: end if 
+10: end if 
+11: end if 
+12: end if 
+13: if flag == 1 
+14: if k – IC(end) > 15 (150 ms, Fs = 100 Hz)  
+15: if   sin ( β )
+k 
+> -0.2  
+16: if k   1 is a local maximum  
+17: IC(end + 1) = k  
+18: flag = 0 
+19: end if 
+20: end if 
+21: end if 
+22: end if 
+23: end for 
+Output: IC and TC 
+Fig. 5. Representative patterns of the resultant ground reaction force profile 
+measured with pressure insoles and mid-foot vertical position measured with 
+IMU. Reference events are identified in the figure: initial contact or IC: , ter -
+minal contact or TC. 
+M. Nazarahari et al.                                                                                                                                                                                                                           
+
+Journal of Biomechanics 130 (2022) 110880
+8
+Declaration of Competing Interest 
+The authors declare that they have no known competing financial 
+interests or personal relationships that could have appeared to influence 
+the work reported in this paper. 
+Acknowledgment 
+The authors sincerely thank the Neuromuscular Control and 
+Biomechanics Laboratory members at the University of Alberta for their 
+kind dedication during data collection. This work was financially sup -
+ported by Vanier Canada Graduate Scholarship, Alberta Innovates 
+Graduate Student Scholarship, and Izaak Walton Killam Memorial 
+Scholarship. 
+Appendix A. Supplementary material 
+Supplementary data to this article can be found online at https://doi. 
+org/10.1016/j.jbiomech.2021.110880 . 
+References 
+Ahmadian, N., Nazarahari, M., Whittaker, J.L., Rouhani, H., 2020. Quantification of 
+triple dingle-leg hop test temporospatial parameters: a validated method using body- 
+worn sensors for functional evaluation after knee injury. Sensors 20, 3464 . 
+Allseits, E., Lu ˇcarevi ´c, J., Gailey, R., Agrawal, V., Gaunaurd, I., Bennett, C., 2017. The 
+development and concurrent validity of a real-time algorithm for temporal gait 
+analysis using inertial measurement units. J. Biomech. 55, 27 – 33 . 
+Barnett, S., Cunningham, J.L., West, S., 2001. A comparison of vertical force and 
+temporal parameters produced by an in-shoe pressure measuring system and a force 
+platform. Clin. Biomech. 16 (4), 353 – 357 . 
+Bejarano, N.C., Ambrosini, E., Pedrocchi, A., Ferrigno, G., Monticone, M., Ferrante, S., 
+2015. A novel adaptive, real-time algorithm to detect gait events from wearable 
+sensors. IEEE Trans. Neural Syst. Rehabil. Eng. 23 (3), 413 – 422 . 
+Bland, J.M., Altman, D.G., 1999. Measuring agreement in method comparison studies. 
+Stat. Methods Med. Res. 8 (2), 135 – 160 . 
+Caldas, R., Mundt, M., Potthast, W., de Lima, B., Neto, F., Markert, B., 2017. A systematic 
+review of gait analysis methods based on inertial sensors and adaptive algorithms. 
+Gait Posture 57, 204 – 210 . 
+Catalfamo, P., Ghoussayni, S., Ewins, D., 2010. Gait event detection on level ground and 
+incline walking using a rate gyroscope. Sensors (Switzerland) 10 (6), 5683 – 5702 . 
+Godi, M., Turcato, A., Schieppati, M., Nardone, A., 2014. Test-retest reliability of an 
+insole plantar pressure system to assess gait along linear and curved trajectories. 
+J. Neuroeng. Rehabil. 11 (1), 95. https://doi.org/10.1186/1743-0003-11-95 . 
+Gouwanda, D., Gopalai, A.A., 2015. A robust real-time gait event detection using wireless 
+gyroscope and its application on normal and altered gaits. Med. Eng. Phys. 37 (2), 
+219 – 225 . 
+Gouwanda, D., Gopalai, A.A., Khoo, B.H., 2016. A Low Cost Alternative to Monitor 
+Human Gait Temporal Parameters-Wearable Wireless Gyroscope. IEEE Sens. J. 16 
+(24), 9029 – 9035 . 
+Grimmer, M., Seyfarth, A., 2014. Manuscript I: Mimicking Human-like Leg Function in 
+Prosthetic Limbs, in: Neuro-Robotics, From Brain Machine Interfaces to 
+Rehabilitation Robotics. 
+Leitch, J., Stebbins, J., Paolini, G., Zavatsky, A.B., 2011. Identifying gait events without a 
+force plate during running: A comparison of methods. Gait Posture 33 (1), 130 – 132 . 
+Maqbool, H.F., Husman, M.A.B., Awad, M.I., Abouhossein, A., Iqbal, N., Dehghani- 
+Sanij, A.A., 2017. A Real-Time Gait Event Detection for Lower Limb Prosthesis 
+Control and Evaluation. IEEE Trans. Neural Syst. Rehabil. Eng. 25 (9), 1500 – 1509 . 
+Maranesi, E., Riccardi, G.R., Lattanzio, F., Di Rosa, M., Luzi, R., Casoni, E., Rinaldi, N., 
+Baldoni, R., Di Donna, V., Bevilacqua, R., 2020. Randomised controlled trial 
+assessing the effect of a technology-assisted gait and balance training on mobility in 
+older people after hip fracture: study protocol. BMJ Open 10 (6), e035508. https:// 
+doi.org/10.1136/bmjopen-2019-035508 . 
+Mariani, B., Rouhani, H., Crevoisier, X., Aminian, K., 2013. Quantitative estimation of 
+foot-flat and stance phase of gait using foot-worn inertial sensors. Gait Posture 37 
+(2), 229 – 234 . 
+Morrison, S., Colberg, S.R., Parson, H.K., Neumann, S., Handel, R., Vinik, E.J., 
+Paulson, J., Vinik, A.I., 2016. Walking-induced fatigue leads to increased falls risk in 
+older adults. J. Am. Med. Dir. Assoc. 17 (5), 402 – 409 . 
+Nazarahari, M., Rouhani, H., 2021a. Sensor Fusion Algorithms for Orientation Tracking 
+via Magnetic and Inertial Measurement Units: An Experimental Comparison Survey. 
+Inf. Fusion. 
+Nazarahari, M., Rouhani, H., 2021b. 40 Years of Sensor Fusion for Orientation Tracking 
+via Magnetic and Inertial Measurement Units: Methods, Lessons Learned, and Future 
+Challenges. Inf. Fusion 68, 67 – 84 . 
+Nazarahari, M., Rouhani, H., 2020. Adaptive Gain Regulation of Sensor Fusion 
+Algorithms for Orientation Estimation with Magnetic and Inertial Measurement 
+Units. IEEE Trans. Instrum. Meas. 70. 
+Nazarahari, M., Rouhani, H., 2019. Semi-automatic Sensor-to-Body Calibration of 
+Inertial Sensors on Lower Limb Using Gait Recording. IEEE Sens. J. 19 (24), 
+12465 – 12474 . 
+Perez-Ibarra, J.C., Siqueira, A.A.G., Krebs, H.I., 2020. Real-Time Identification of Gait 
+Events in Impaired Subjects Using a Single-IMU Foot-Mounted Device. IEEE Sens. J. 
+20 (5), 2616 – 2624 . 
+Pollock, A., St George, B., Fenton, M., Firkins, L., 2014. Top 10 research priorities 
+relating to life after stroke – consensus from stroke survivors, caregivers, and health 
+professionals. Int. J. Stroke 9 (3), 313 – 320 . 
+Rouhani, H., Favre, J., Crevoisier, X., Jolles, B.M., Aminian, K., 2012. A comparison 
+between joint coordinate system and attitude vector for multi-segment foot 
+kinematics. J. Biomech. 45 (11), 2041 – 2045 . 
+Sabut, S.K., Sikdar, C., Mondal, R., Kumar, R., Mahadevappa, M., 2010. Restoration of 
+gait and motor recovery by functional electrical stimulation therapy in persons with 
+stroke. Disabil. Rehabil. 32 (19), 1594 – 1603 . 
+Sahoo, S., Saboo, M., Pratihar, D.K., Mukhopadhyay, S., 2020. Real-Time Detection of 
+Actual and Early Gait Events during Level-Ground and Ramp Walking. IEEE Sens. J. 
+20 (14), 8128 – 8136 . 
+Salbach, N., Ahmed, S., Carron, G., Wood-Dauphinee, S., Higgins, J., Mcewen, S., E. 
+Mayo, N., 1999. Disablement following stroke. Disabil. Rehabil. 21, 258 – 268. 
+Schliessmann, D., Schuld, C., Schneiders, M., Derlien, S., Glockner, M., Gladow, T., 
+Weidner, N., Rupp, R., 2014. Feasibility of visual instrumented movement feedback 
+therapy in individuals with motor incomplete spinal cord injury walking on a 
+treadmill. Front. Hum. Neurosci. 8, 416 . 
+Smith, Laura, Preece, Stephen, Mason, Duncan, Bramah, Christopher, 2015. 
+A comparison of kinematic algorithms to estimate gait events during overground 
+running. Gait Posture 41 (1), 39 – 43 . 
+Stanton, Rosalyn, Ada, Louise, Dean, Catherine M, Preston, Elisabeth, 2017. Biofeedback 
+improves performance in lower limb activities more than usual therapy in people 
+following stroke: a systematic review. J. Physiother. 63 (1), 11 – 16 . 
+Taborri, J., Palermo, E., Rossi, S., Cappa, P., 2016. Gait partitioning methods: A 
+systematic review. Sensors (Switzerland) 16, 40 – 42 . 
+Wheeler, J.W., Shull, P.B., Besier, T.F., 2011. Real-time knee adduction moment 
+feedback for gait retraining through visual and tactile displays. J. Biomech, Eng, 
+p. 133 . 
+Zeni, J.A., Richards, J.G., Higginson, J.S., 2008. Two simple methods for determining 
+gait events during treadmill and overground walking using kinematic data. Gait 
+Posture 27 (4), 710 – 714 . 
+M. Nazarahari et al.

@@ -1,0 +1,6 @@
+{
+  "job_id": "a6d8cf74127149e1a3897a40acbfa264",
+  "intent": "Expand the catalog of alternative event-proxy mechanisms (beyond Phase2A peak/template) for unlabeled gait IMU signals, with diversity across signal processing, dynamical systems, probabilistic models, and self-supervised learning. Deliver: 10-15 candidates; for each: (a) what the proxy outputs (phase/event/confidence), (b) why it is distinct vs common gait-event-detection literature, (c) 1-2 minimal falsifiable tests using our existing controls (shuffled anchor/target, IPI monotonicity, cross-speed invariance), (d) expected failure signatures, (e) recommend top 2 to implement locally first given our constraints.",
+  "subtask": "risk_analysis",
+  "callback_url": "http://127.0.0.1:3334/codex/callback"
+}

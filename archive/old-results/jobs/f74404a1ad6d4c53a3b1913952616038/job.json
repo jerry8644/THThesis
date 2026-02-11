@@ -1,0 +1,17 @@
+{
+  "job_id": "f74404a1ad6d4c53a3b1913952616038",
+  "intent": "Error lane test: callback status error should move to Error.",
+  "job_type": "mixed",
+  "status": "decision_payload_complete",
+  "created_at": "2026-01-20T15:32:05",
+  "finished_at": "2026-01-20T15:32:05",
+  "timestamps": {
+    "job_created": "2026-01-20T15:32:05",
+    "cli_running": "2026-01-20T15:32:05",
+    "artifacts_ready": "2026-01-20T15:32:05",
+    "decision_payload_complete": "2026-01-20T15:32:05"
+  },
+  "workspace": "/Users/jerry/Desktop/THThesis/results/jobs/f74404a1ad6d4c53a3b1913952616038",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/jobs/f74404a1ad6d4c53a3b1913952616038/manifest.json",
+  "source": "run_intent"
+}

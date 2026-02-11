@@ -1,0 +1,38 @@
+diff --git a/results/risk_analysis_phase2_apply.md b/results/risk_analysis_phase2_apply.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d87751ed10f1aa678906009ef0f63f99d59f3259
+--- /dev/null
++++ b/results/risk_analysis_phase2_apply.md
+@@ -0,0 +1,12 @@
++# Risk analysis: Phase 2-A / Phase 2-C apply results
++
++## Summary
++No apply-result artifacts for the requested Phase 2-A job (`ad3d28d0a214458984943d7b1035de1e`) or Phase 2-C job (`d441ab1d58994db6ab74d019709c857e`) were found in the repository. The repository search log (below) shows no matches for either job ID or Phase 2-A/2-C labels, so skipped-file lists cannot be derived from existing apply outputs. Re-run is recommended from the apply step with explicit output capture to record skipped files and reasons.
++
++## Evidence
++* Repository-wide search for job IDs and labels: `results/risk_analysis_phase2_apply_search.log`.
++
++## Recommendations (minimal rerun scope)
++1. Re-run the apply step for Phase 2-A with logging that captures skipped files and reasons; scope can be limited to the apply/merge stage if preprocessing and generation already completed.
++2. Re-run the apply step for Phase 2-C with the same skipped-file logging enabled; avoid recomputing upstream data unless the apply stage depends on regenerated artifacts.
++
+diff --git a/results/risk_analysis_phase2_apply_search.log b/results/risk_analysis_phase2_apply_search.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..e9ba60998a9ba9bcd03b43ffe61ce956eb31950c
+--- /dev/null
++++ b/results/risk_analysis_phase2_apply_search.log
+@@ -0,0 +1,14 @@
++Search timestamp: 2026-01-21T07:34:01Z
++
++# rg search for Phase 2-A job id
++NO_MATCHES
++
++# rg search for Phase 2-C job id
++NO_MATCHES
++
++# rg search for Phase 2-C/Phase 2-A labels
++./results/2166dd8105f7438987d89fddddb4184f/job.json:3:  "intent": "Phase 2-A kickoff: design and implement label-free comparison of acceleration magnitude vs single-axis (ax/ay/az) for trunk-mounted IMU walking (slow/normal/fast). Steps: inspect repo for data schema and existing utilities; implement scripts/phase2a_axis_compare.py (minimal peak-proxy + label-free metrics + plots) writing to results/phase2a_axis_compare; run on pilot data; summarize go/kill evidence; draft Phase 2-A research note proposal for Thesis/20_Research_Phase/.",
++./results/2166dd8105f7438987d89fddddb4184f/manifest.json:3:  "intent": "Phase 2-A kickoff: design and implement label-free comparison of acceleration magnitude vs single-axis (ax/ay/az) for trunk-mounted IMU walking (slow/normal/fast). Steps: inspect repo for data schema and existing utilities; implement scripts/phase2a_axis_compare.py (minimal peak-proxy + label-free metrics + plots) writing to results/phase2a_axis_compare; run on pilot data; summarize go/kill evidence; draft Phase 2-A research note proposal for Thesis/20_Research_Phase/.",
++./Thesis/00_State/state.md:122:Phase 2-A: Directional Information as a Minimal Assumption
++./Thesis/00_State/state.md:125:Following Phase 1 findings that magnitude-based representations suppress observable temporal structure, Phase 2-A evaluates whether introducing a single minimal assumption—preserving directional information via single-axis representations—leads to improved structural stability without defining events or using ground truth.
++./Thesis/DailyNotes.md:69:Phase 2-A kickoff (chosen): test whether preserving directional info (single-axis) improves label-free structural stability vs acceleration magnitude.

@@ -1,0 +1,39 @@
+{
+  "pdf": "/Users/jerry/Desktop/THThesis/papers/manual/11.pdf",
+  "doi": "10.1519/jsc.00000000000038285-bishop",
+  "year": "2007",
+  "keyword_snippets": [
+    "https ://doi.org/10.1016/j.gaitpost.2025.07.039 / Test-Retest Reliability of Gait Event Detection Methods / Using Optical Motion Capture and a Single Sacral / Inertial Measurement Unit / Morten Bilde Simonsen *",
+    "S ã o Paulo, Brazil / Introduction / Gait events, such as heel strikes and toe-offs, are critical for / deriving spatiotemporal parameters and segmenting biological sig- / nals. Although force platforms and optical motion capture (OMC)",
+    "Gait events, such as heel strikes and toe-offs, are critical for / deriving spatiotemporal parameters and segmenting biological sig- / nals. Although force platforms and optical motion capture (OMC) / systems are gold standards for detecting these events, inertial / measurement units (IMUs) offer a cost-effective and portable alter-",
+    "deriving spatiotemporal parameters and segmenting biological sig- / nals. Although force platforms and optical motion capture (OMC) / systems are gold standards for detecting these events, inertial / measurement units (IMUs) offer a cost-effective and portable alter- / native, making them particularly valuable for use beyond traditional",
+    "Research Question / What is the test-retest reliability of gait event detection methods / using optical motion capture or a single sacral IMU? / Methods / Nine adults participated in two walking sessions, spaced at least",
+    "Nine adults participated in two walking sessions, spaced at least / seven days apart, during which they walked along a walkway and / stepped on two embedded force plates. Foot kinematics were / captured using an inertial measurement unit (IMU) placed on the / sacrum and retro-reflective markers on the calcaneus and fifth",
+    "sacrum and retro-reflective markers on the calcaneus and fifth / metatarsus. Gait events were identified using two different methods: / one based on optical motion capture (OMC) and one based on IMU / data (IMU). OMC detected gait events via shifts in vertical marker / velocity [2], while IMU employed wavelet-based signal differentia-",
+    "data (IMU). OMC detected gait events via shifts in vertical marker / velocity [2], while IMU employed wavelet-based signal differentia- / tion [3]. Heel strikes and toe-offs identified by each method were / compared to force plate data, which served as the reference / standard. Intraclass correlation coefficients (ICCs) were calculated",
+    "velocity [2], while IMU employed wavelet-based signal differentia- / tion [3]. Heel strikes and toe-offs identified by each method were / compared to force plate data, which served as the reference / standard. Intraclass correlation coefficients (ICCs) were calculated / between the two testing sessions. Moreover, we calculated the",
+    "standard. Intraclass correlation coefficients (ICCs) were calculated / between the two testing sessions. Moreover, we calculated the / absolute difference and mean absolute error (MAE) between ses- / sions. The difference between each method on MAE and the absolute / difference was assessed using one-way ANOVA (significance level at",
+    "between the two testing sessions. Moreover, we calculated the / absolute difference and mean absolute error (MAE) between ses- / sions. The difference between each method on MAE and the absolute / difference was assessed using one-way ANOVA (significance level at / p<0.05).",
+    "Results / The OMC method showed significantly lower error in detecting / heel strikes (12.5±6.6 ms) and toe-offs (42.5±64.0 ms) compared to / the IMU method (heel strikes: 147.5±4.4 ms; p<0.001; toe-offs: / 185.0±22.7 ms; p<0.001), Figure 1. No significant differences were",
+    "The OMC method showed significantly lower error in detecting / heel strikes (12.5±6.6 ms) and toe-offs (42.5±64.0 ms) compared to / the IMU method (heel strikes: 147.5±4.4 ms; p<0.001; toe-offs: / 185.0±22.7 ms; p<0.001), Figure 1. No significant differences were / found between methods for absolute differences in heel strike",
+    "the IMU method (heel strikes: 147.5±4.4 ms; p<0.001; toe-offs: / 185.0±22.7 ms; p<0.001), Figure 1. No significant differences were / found between methods for absolute differences in heel strike / (p=0.342) or toe-off detection (p=0.317), Figure 1. Test-retest / reliability was high for OMC heel strikes (ICC=0.80) but low for",
+    "found between methods for absolute differences in heel strike / (p=0.342) or toe-off detection (p=0.317), Figure 1. Test-retest / reliability was high for OMC heel strikes (ICC=0.80) but low for / toe-offs (ICC=0.22). IMU reliability was low for both events (heel / strikes: ICC=0.28; toe-offs: ICC=0.48).",
+    "toe-offs (ICC=0.22). IMU reliability was low for both events (heel / strikes: ICC=0.28; toe-offs: ICC=0.48). / Figure 1. Absolute differences of heel strikes (A) and toe-offs (B) / and mean absolute error between heel strikes (C) and toe-offs (D) / between sessions.",
+    "strikes: ICC=0.28; toe-offs: ICC=0.48). / Figure 1. Absolute differences of heel strikes (A) and toe-offs (B) / and mean absolute error between heel strikes (C) and toe-offs (D) / between sessions. / Discussion",
+    "Discussion / The results showed that the OMC method had lower errors and / greater reliability for heel strike detection than the IMU, consistent / with its status as a more precise method. In contrast, both methods / demonstrated limited reliability for toe-off detection, with particu-",
+    "more subtle nature of toe-off and inconsistent foot trajectories across / sessions. While IMUs are advantageous for their portability and / practicality, their reduced temporal accuracy, especially for heel / strikes, suggests data analyses and/or acquisition setup improve- / ments. Enhancing IMU-based methods could support their broader",
+    "References / [1] Zampier, V. C., Simonsen, M. B., Barbieri, F. A., & Oliveira, A. / S. (2025). On the accuracy of methods identifying gait events / using optical motion capture and a single inertial measurement / unit on the sacrum. bioRxiv, 2025-03.",
+    "[1] Zampier, V. C., Simonsen, M. B., Barbieri, F. A., & Oliveira, A. / S. (2025). On the accuracy of methods identifying gait events / using optical motion capture and a single inertial measurement / unit on the sacrum. bioRxiv, 2025-03. / [2] Zeni Jr, J. A., Richards, J. G., & Higginson, J. (2008). Two",
+    "[3] Del Din, S., Hickey, A., Ladha, C., Stuart, S., Bourke, A. K., / Esser, P.,. & Godfrey, A. (2016). Instrumented gait assessment / with a single wearable: an introductory tutorial. F1000Research, 5 / (2323), 2323. / https ://doi.org/10.1016/j.gaitpost.2025.07.040",
+    "knee osteoarthritis). Meta-analyses were performed on 21 out- / come measures. Depressed populations had significantly poorer / walking speed, stride length and stride time (p<0.001; p=0.01; / p=0.007 respectively; Fig.1) compared to non-depressed. No / other differences in spatio-temporal parameters were found for",
+    "Discussion / We show that depression impacts our movement by decreasing / walk speed through stride length reduction and stride time increase. / Reducing walk speed is likely a protective response, as seen in older / adults and neurodegenerative conditions e.g.4,5. There is a scarcity"
+  ],
+  "number_snippets": [
+    "2S … deriving spatiotemporal parameters a",
+    "6.6ms … found between methods",
+    "64.0ms … found between methods for absolute differences in",
+    "4.4ms … (p=0.342) or toe-off detection (p=0.317), Fi",
+    "22.7ms … reliability w"
+  ],
+  "count_snippets": []
+}

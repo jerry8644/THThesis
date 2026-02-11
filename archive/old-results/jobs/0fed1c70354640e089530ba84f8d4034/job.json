@@ -1,0 +1,16 @@
+{
+  "job_id": "0fed1c70354640e089530ba84f8d4034",
+  "intent": "codex cloud smoke test",
+  "job_type": "experiment",
+  "status": "cloud_analysis_partial",
+  "created_at": "2026-01-19T21:48:21",
+  "finished_at": "",
+  "timestamps": {
+    "job_created": "2026-01-19T21:48:21",
+    "cli_running": "2026-01-19T21:48:21",
+    "artifacts_ready": "2026-01-19T21:48:21",
+    "cloud_analysis_partial": "2026-01-19T21:49:24"
+  },
+  "workspace": "/Users/jerry/Desktop/THThesis/results/0fed1c70354640e089530ba84f8d4034",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/0fed1c70354640e089530ba84f8d4034/manifest.json"
+}

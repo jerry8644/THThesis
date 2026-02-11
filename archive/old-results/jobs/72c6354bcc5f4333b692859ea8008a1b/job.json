@@ -1,0 +1,17 @@
+{
+  "job_id": "72c6354bcc5f4333b692859ea8008a1b",
+  "intent": "SSE status test: ensure server log mirrors status updates.",
+  "job_type": "mixed",
+  "status": "decision_payload_complete",
+  "created_at": "2026-01-20T14:21:23",
+  "finished_at": "2026-01-20T14:21:23",
+  "timestamps": {
+    "job_created": "2026-01-20T14:21:23",
+    "cli_running": "2026-01-20T14:21:23",
+    "artifacts_ready": "2026-01-20T14:21:23",
+    "decision_payload_complete": "2026-01-20T14:21:23"
+  },
+  "workspace": "/Users/jerry/Desktop/THThesis/results/jobs/72c6354bcc5f4333b692859ea8008a1b",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/jobs/72c6354bcc5f4333b692859ea8008a1b/manifest.json",
+  "source": "run_intent"
+}

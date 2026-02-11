@@ -1,0 +1,35 @@
+{
+  "job_id": "3ad093f593c14900b1765cedf3233cec",
+  "intent": "kanban_selftest_parent_active",
+  "job_type": "mixed",
+  "created_at": "2026-01-20T11:56:18",
+  "finished_at": "",
+  "status": "cli_running",
+  "execution": {
+    "tasks": [
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": null
+      },
+      {
+        "type": "codex_cloud",
+        "name": "risk_deception_analysis",
+        "command": "codex_cloud",
+        "args": [
+          "kanban_selftest_parent_active"
+        ],
+        "returncode": null
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [],
+    "code_diffs": []
+  },
+  "cloud_tasks": {}
+}

@@ -1,0 +1,28 @@
+{
+  "job_id": "f4638e8951ea4273963c8aa66b64f717",
+  "intent": "mcp_callback_selftest",
+  "job_type": "experiment",
+  "created_at": "2026-01-19T20:43:49",
+  "finished_at": "2026-01-19T20:43:49",
+  "status": "decision_payload_complete",
+  "execution": {
+    "tasks": [
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": 0
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/f4638e8951ea4273963c8aa66b64f717/cli_stdout.log",
+      "/Users/jerry/Desktop/THThesis/results/f4638e8951ea4273963c8aa66b64f717/cloud/risk_analysis.json"
+    ],
+    "code_diffs": []
+  }
+}

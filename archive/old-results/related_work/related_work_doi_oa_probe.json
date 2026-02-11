@@ -1,0 +1,209 @@
+[
+  {
+    "doi": "10.1016/j.gaitpost.2003.10.001",
+    "title": "Assessment and validation of a simple automated method for the detection of gait events and intervals",
+    "year": 2003,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1016/j.gaitpost.2003.10.001"
+  },
+  {
+    "doi": "10.1016/j.gaitpost.2005.12.017",
+    "title": "Gait event detection using linear accelerometers or angular velocity transducers in able-bodied and spinal-cord injured individuals",
+    "year": 2006,
+    "oa_status": "bronze",
+    "is_oa": true,
+    "pdf_url": "https://linkinghub.elsevier.com/science/article/pii/S0966636206000129",
+    "landing": "https://doi.org/10.1016/j.gaitpost.2005.12.017"
+  },
+  {
+    "doi": "10.1016/j.gaitpost.2006.11.088",
+    "title": "Real-time gait event detection using wearable sensors",
+    "year": 2006,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1016/j.gaitpost.2006.11.088"
+  },
+  {
+    "doi": "10.1016/j.gaitpost.2007.03.018",
+    "title": "The reliability of using accelerometer and gyroscope for gait event identification on persons with dropped foot",
+    "year": 2007,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1016/j.gaitpost.2007.03.018"
+  },
+  {
+    "doi": "10.1016/j.gaitpost.2012.06.017",
+    "title": "Gait phase detection and discrimination between walking\u2013jogging activities using hidden Markov models applied to foot motion data from a gyroscope",
+    "year": 2012,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1016/j.gaitpost.2012.06.017"
+  },
+  {
+    "doi": "10.1016/j.mechatronics.2011.03.003",
+    "title": "Gait phase analysis based on a Hidden Markov Model",
+    "year": 2011,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1016/j.mechatronics.2011.03.003"
+  },
+  {
+    "doi": "10.1016/j.medengphy.2009.10.014",
+    "title": "Inertial Gait Phase Detection for control of a drop foot stimulator",
+    "year": 2010,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1016/j.medengphy.2009.10.014"
+  },
+  {
+    "doi": "10.1016/j.medengphy.2014.12.004",
+    "title": "A robust real-time gait event detection using wireless gyroscope and its application on normal and altered gaits",
+    "year": 2015,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1016/j.medengphy.2014.12.004"
+  },
+  {
+    "doi": "10.1016/s0966-6362(02)00190-x",
+    "title": "Assessment of spatio-temporal gait parameters from trunk accelerations during human walking",
+    "year": 2003,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1016/s0966-6362(02)00190-x"
+  },
+  {
+    "doi": "10.1109/7333.918277",
+    "title": "Real-time gait event detection for paraplegic FES walking",
+    "year": 2001,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1109/7333.918277"
+  },
+  {
+    "doi": "10.1109/86.867873",
+    "title": "Gait event detection for FES using accelerometers and supervised machine learning",
+    "year": 2000,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1109/86.867873"
+  },
+  {
+    "doi": "10.1109/icra.2014.6907102",
+    "title": "A precise gait phase detection based on high-frequency vibration on lower limbs",
+    "year": 2014,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1109/icra.2014.6907102"
+  },
+  {
+    "doi": "10.1109/iembs.2007.4353438",
+    "title": "Accelerometry Based Classification of Walking Patterns Using Time-frequency Analysis",
+    "year": 2007,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1109/iembs.2007.4353438"
+  },
+  {
+    "doi": "10.1109/iembs.2011.6091084",
+    "title": "A hidden Markov model-based technique for gait segmentation using a foot-mounted gyroscope",
+    "year": 2011,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1109/iembs.2011.6091084"
+  },
+  {
+    "doi": "10.1109/jsen.2004.823671",
+    "title": "A Reliable Gyroscope-Based Gait-Phase Detection Sensor Embedded in a Shoe Insole",
+    "year": 2004,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1109/jsen.2004.823671"
+  },
+  {
+    "doi": "10.1109/tnsre.2004.843176",
+    "title": "Automated estimation of initial and terminal contact timing using accelerometers; development and validation in transtibial amputees and controls",
+    "year": 2005,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1109/tnsre.2004.843176"
+  },
+  {
+    "doi": "10.1109/tnsre.2013.2291907",
+    "title": "Segmentation and Classification of Gait Cycles",
+    "year": 2014,
+    "oa_status": "closed",
+    "is_oa": false,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.1109/tnsre.2013.2291907"
+  },
+  {
+    "doi": "10.1371/journal.pone.0073152",
+    "title": "Gait Detection in Children with and without Hemiplegia Using Single-Axis Wearable Gyroscopes",
+    "year": 2013,
+    "oa_status": "gold",
+    "is_oa": true,
+    "pdf_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0073152&type=printable",
+    "landing": "https://doi.org/10.1371/journal.pone.0073152"
+  },
+  {
+    "doi": "10.3390/s140305470",
+    "title": "Gait Event Detection during Stair Walking Using a Rate Gyroscope",
+    "year": 2014,
+    "oa_status": "gold",
+    "is_oa": true,
+    "pdf_url": "https://www.mdpi.com/1424-8220/14/3/5470/pdf?version=1403350801",
+    "landing": "https://doi.org/10.3390/s140305470"
+  },
+  {
+    "doi": "10.3390/s140916212",
+    "title": "A Novel HMM Distributed Classifier for the Detection of Gait Phases by Means of a Wearable Inertial Sensor Network",
+    "year": 2014,
+    "oa_status": "gold",
+    "is_oa": true,
+    "pdf_url": "https://www.mdpi.com/1424-8220/14/9/16212/pdf?version=1409647959",
+    "landing": "https://doi.org/10.3390/s140916212"
+  },
+  {
+    "doi": "10.3390/s150924514",
+    "title": "Validation of Inter-Subject Training for Hidden Markov Models Applied to Gait Phase Detection in Children with Cerebral Palsy",
+    "year": 2015,
+    "oa_status": "gold",
+    "is_oa": true,
+    "pdf_url": "https://www.mdpi.com/1424-8220/15/9/24514/pdf?version=1443003867",
+    "landing": "https://doi.org/10.3390/s150924514"
+  },
+  {
+    "doi": "10.3390/s16010066",
+    "title": "Gait Partitioning Methods: A Systematic Review",
+    "year": 2016,
+    "oa_status": "gold",
+    "is_oa": true,
+    "pdf_url": "https://www.mdpi.com/1424-8220/16/1/66/pdf?version=1452085021",
+    "landing": "https://doi.org/10.3390/s16010066"
+  },
+  {
+    "doi": "10.5220/0005117507880793",
+    "title": "Detection of Gait Events and Assessment of Fall Risk Using Accelerometers in Assisted Gait",
+    "year": 2014,
+    "oa_status": "gold",
+    "is_oa": true,
+    "pdf_url": null,
+    "landing": "https://doi.org/10.5220/0005117507880793"
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "job_id": "206dffe42e084ec2a038aeb658d7adfa",
+  "intent": "SSE status test: ASCII prefix visibility.",
+  "job_type": "mixed",
+  "created_at": "2026-01-20T14:28:32",
+  "finished_at": "2026-01-20T14:28:32",
+  "status": "decision_payload_complete",
+  "execution": {
+    "tasks": [
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": 0
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/jobs/206dffe42e084ec2a038aeb658d7adfa/cli_stdout.log"
+    ],
+    "code_diffs": []
+  },
+  "cloud_tasks": {}
+}

@@ -1,0 +1,28 @@
+{
+  "job_id": "815503d876e94563a338c10295f50ae4",
+  "intent": "kanban_selftest_codex_cloud",
+  "job_type": "mixed",
+  "created_at": "2026-01-20T11:50:44",
+  "finished_at": "",
+  "status": "cloud_analysis_partial",
+  "execution": {
+    "tasks": [
+      {
+        "type": "codex_cloud",
+        "name": "risk_deception_analysis",
+        "command": "codex_cloud",
+        "args": [
+          "kanban_selftest_codex_cloud"
+        ],
+        "returncode": null
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [],
+    "code_diffs": []
+  },
+  "cloud_tasks": {}
+}

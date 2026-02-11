@@ -1,0 +1,17 @@
+{
+  "job_id": "9d9fe504a5d042c8bf7fad74c3dd6ce4",
+  "intent": "SSE status test: verify logging notifications from proxy after restart.",
+  "job_type": "mixed",
+  "status": "decision_payload_complete",
+  "created_at": "2026-01-20T14:12:35",
+  "finished_at": "2026-01-20T14:12:35",
+  "timestamps": {
+    "job_created": "2026-01-20T14:12:35",
+    "cli_running": "2026-01-20T14:12:35",
+    "artifacts_ready": "2026-01-20T14:12:35",
+    "decision_payload_complete": "2026-01-20T14:12:35"
+  },
+  "workspace": "/Users/jerry/Desktop/THThesis/results/jobs/9d9fe504a5d042c8bf7fad74c3dd6ce4",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/jobs/9d9fe504a5d042c8bf7fad74c3dd6ce4/manifest.json",
+  "source": "run_intent"
+}

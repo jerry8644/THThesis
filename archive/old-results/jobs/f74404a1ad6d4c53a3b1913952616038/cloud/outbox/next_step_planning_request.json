@@ -1,0 +1,6 @@
+{
+  "job_id": "f74404a1ad6d4c53a3b1913952616038",
+  "intent": "Error lane test: callback status error should move to Error.",
+  "subtask": "next_step_planning",
+  "callback_url": "https://dove-causal-reliably.ngrok-free.app/codex/callback"
+}

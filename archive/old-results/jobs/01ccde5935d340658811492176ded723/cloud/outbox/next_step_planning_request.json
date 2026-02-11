@@ -1,0 +1,6 @@
+{
+  "job_id": "01ccde5935d340658811492176ded723",
+  "intent": "Review Phase 2-B and Phase 2-C experiment results for completeness and credibility. Identify missing analyses/controls, note any weak points, and provide recommendations to strengthen the discussion. Treat outputs in results/phase2B_local_extrema and results/phase2C_stability as the primary evidence.",
+  "subtask": "next_step_planning",
+  "callback_url": "http://127.0.0.1:3334/codex/callback"
+}

@@ -1,0 +1,629 @@
+Citation: Liu, K.; Liu, Y.; Ji, S.; Gao,
+C.; Zhang, S.; Fu, J. A Novel Gait
+Phase Recognition Method Based on
+DPF-LSTM-CNN Using Wearable
+Inertial Sensors. Sensors 2023, 23,
+5905. https://doi.org/10.3390/
+s23135905
+Academic Editor: Albert Vette
+Received: 27 May 2023
+Revised: 14 June 2023
+Accepted: 23 June 2023
+Published: 26 June 2023
+Copyright: © 2023 by the authors.
+Licensee MDPI, Basel, Switzerland.
+This article is an open access article
+distributed under the terms and
+conditions of the Creative Commons
+Attribution (CC BY) license (https://
+creativecommons.org/licenses/by/
+4.0/).
+sensors
+Article
+A Novel Gait Phase Recognition Method Based on
+DPF-LSTM-CNN Using Wearable Inertial Sensors
+Kun Liu *
+ , Yong Liu, Shuo Ji, Chi Gao, Shizhong Zhang and Jun Fu
+School of Mechanical and Aerospace Engineering, Jilin University, Changchun 130025, China;
+gaochi21@mails.jlu.edu.cn (C.G.)
+* Correspondence: kunliu@jlu.edu.cn
+Abstract: Gait phase recognition is of great importance in the development of rehabilitation devices.
+The advantages of Long Short-Term Memory (LSTM) and Convolutional Neural Network (CNN) are
+combined (LSTM-CNN) in this paper, then a gait phase recognition method based on LSTM-CNN
+neural network model is proposed. In the LSTM-CNN model, the LSTM layer is used to process
+temporal sequences and the CNN layer is used to extract features A wireless sensor system including
+six inertial measurement units (IMU) ﬁxed on the six positions of the lower limbs was developed.
+The difference in the gait recognition performance of the LSTM-CNN model was estimated using
+different groups of input data collected by seven different IMU grouping methods. Four phases in a
+complete gait were considered in this paper including the supporting phase with the right hill strike
+(SU-RHS), left leg swimming phase (SW-L), the supporting phase with the left hill strike (SU-LHS),
+and right leg swimming phase (SW-R). The results show that the best performance of the model in
+gait recognition appeared based on the group of data from all the six IMUs, with the recognition
+precision and macro-F1 unto 95.03% and 95.29%, respectively. At the same time, the best phase
+recognition accuracy for SU-RHS and SW-R appeared and up to 96.49% and 95.64%, respectively. The
+results also showed the best phase recognition accuracy (97.22%) for SW-L was acquired based on the
+group of data from four IMUs located at the left and right thighs and shanks. Comparably, the best
+phase recognition accuracy (97.86%) for SU-LHS was acquired based on the group of data from four
+IMUs located at left and right shanks and feet. Ulteriorly, a novel gait recognition method based on
+Data Pre-Filtering Long Short-Term Memory and Convolutional Neural Network (DPF-LSTM-CNN)
+model was proposed and its performance for gait phase recognition was evaluated. The experiment
+results showed that the recognition accuracy reached 97.21%, which was the highest compared to
+Deep convolutional neural networks (DCNN) and CNN-LSTM.
+Keywords: gait phase recognition; wearable inertial sensors; LSTM-CNN; data pre-ﬁltering
+1. Introduction
+In recent years, the number of stroke patients with hemiplegia has increased rapidly
+due to the aging of the population. Such patients are unable to live independently due to
+the impairment of lower limb functions, which has brought a heavy burden to families
+and society [ 1]. Intelligent lower limb rehabilitation equipment can provide effective
+rehabilitation training and motion assistance for patients [2,3]. Gait recognition, as one of
+the key technologies in the control part of rehabilitation equipment, plays an important role
+in the motion assistance process [4–6]. Gait, or walking, is a cyclic movement exhibiting
+reoccurring patterns while maintaining static and dynamic balance. A complete gait cycle
+can be divided into the supporting phase and swinging phase. Both feet contact the ground
+in the supporting phase consuming about 60% of the whole gait cycle and only one foot
+contacts the ground in the swinging phase consuming about 40% of the whole gait cycle [7].
+The gait recognition results with high accuracy can not only improve the control effect of
+the rehabilitation equipment developed based on the human–computer cooperative control
+Sensors 2023, 23, 5905. https://doi.org/10.3390/s23135905 https://www.mdpi.com/journal/sensors
+
+Sensors 2023, 23, 5905 2 of 17
+strategy but also be applied to the clinical treatment plan formulation of stroke or other
+lower limb dysfunction diseases [8].
+The threshold method was generally used to complete gait recognition in most previ-
+ous studies [9], but the threshold value is an empirical value which could be affected by
+the subjective factors of the designer. With the rapid development of artiﬁcial intelligence
+technology, various types of neural network models have been applied to gait recogni-
+tion such as the image-based method and wearable inertial sensor-based method. The
+image-based gait recognition method generally obtains a series of human motion images
+from a high-speed camera system and then uses the neural network model to extract the
+feature information for gait recognition [10–12]. Although the accuracy of the image-based
+gait recognition method is high, it is difﬁcult to apply this method to real-time control
+of rehabilitation equipment due to the high cost and inconvenient installation. The ap-
+plication of inertial sensors in gait recognition has attracted more and more researchers’
+attention due to its advantages of small size, low cost, and high accuracy [ 13,14]. Based
+on the kinematic parameters of lower limb joints collected by inertial sensors, the neural
+network model for gait recognition with high accuracy can be realized. An integrated
+network model SBLSTM was proposed and recognized the gait phases effectively [15]. A
+Deep Convolutional Neural Networks (DCNN) recognition method based on IMU was
+published, the method performed best in the recognition of the swing phase and worst
+in the recognition of the terminal stance [16]. A new multi-model LSTM network for gait
+recognition was proposed in [17], the model performed better than other LSTM models.
+A graph convolutional network model (GCNM) for gait phase classiﬁcation to control a
+lower limb exoskeleton system was presented [18], the model could recognize four gait
+phases of one leg with high accuracy. A novel gait pattern recognition method combined
+with LSTM and CNN was proposed and the recognition accuracy unto 97.78% [19]. How-
+ever, the purpose of all the aforementioned methods mainly focused on improving the
+accuracy of gait recognition without attention to the numbers and locations of used sensors.
+The accuracy of gait recognition using neural network models with two IMUs attached
+to thighs, shanks, and feet, respectively was compared [ 20]; however, only two IMUs
+were used.
+The LSTM model is good at processing time-series data, and the CNN is an expert in
+processing data with spatial structure characteristics. Therefore, this paper combined the
+advantages of the two models, and a gait recognition method based on LSTM-CNN neural
+network model was proposed. The self-developed wireless sensor system including the
+wearable inertial sensor sub-system and force platform sub-system could simultaneously
+capture six joint angles and ground reaction force, then the collected data could be used to
+make training and veriﬁcation data sets. The difference in the gait recognition performance
+of the LSTM-CNN model was estimated using different groups of input data collected by
+seven different IMU grouping methods. Based on the results of the ﬁrst part of the exper-
+iment, this paper proposes a novel gait recognition method based on DPF-LSTM-CNN
+and veriﬁes its performance in the second part of the experiment. Ulteriorly, a novel gait
+recognition method based on Data Pre-Filtering Long Short-Term Memory and Convolu-
+tional Neural Network (DPF-LSTM-CNN) model was proposed and its performance for
+gait phase recognition was evaluated.
+2. Methods
+2.1. Data Collection
+In order to meet the data set requirements for neural network model training in this
+paper, our team has developed a wireless sensor system including a wearable inertial sensor
+sub-system (IMU) and force platform sub-system. The system could simultaneously collect
+the angle signals of six joints of lower limbs and real-time plantar force signals during
+human gait. JY901 was selected as the inertial sensor to collect joint angles. The force
+platform sub-system consisted of six independent force measuring plates to measure the
+foot force when the human is walking. The Arduino Nano (Shenzhen Mingjiatai Electronics
+
+Sensors 2023, 23, 5905 3 of 17
+Co., Ltd., Shenzhen, China) was selected as the master control unit and collected joint
+angles and plantar force signals at a frequency of 100 Hz during human walking, and
+simultaneously transmits real-time data with the host computer. The nrf24l01 (Shenzhen
+Mingjiatai Electronics Co., Ltd.) wireless sensor was selected to realize wireless data
+transmission of the sensor system, as shown in Figure 1.
+Sensors 2023, 23, x FOR PEER REVIEW 3 of 17 
+ 
+ 
+the foot force when the human is walking. The Arduino Nano ((Shenzhen Mingjiatai Elec-
+tronics Co., Ltd., Shenzhen, China)) was selected as the master control unit and collected 
+joint angles and plantar force signals at a frequency of 100 Hz during human walking, and 
+simultaneously transmits real-time data with the host computer. The nrf24l01 ((Shenzhen 
+Mingjiatai Electronics Co., Ltd.)) wireless sensor was selected to realize wireless data 
+transmission of the sensor system, as shown in Figure 1. 
+Step 
+length
+No.1 force  
+platform
+Step width
+No.2 force  
+platform
+No.3 force  
+platform
+No.4 force  
+platform
+No.5 force  
+platform
+ 
+Figure 1. The actual application scenario of the sensor system. 
+2.2. Data Preprocessing 
+In order to make the collected data have the same dimensions and improve the recog-
+nition accuracy of the neural network model, it is necessary to preprocess the original data 
+collected by the IMUs. Linear interpolation and data normalization are common methods 
+for data preprocessing include. Linear interpolation can solve the packet loss problem of 
+sensor data during transmission, while data normalization can limit the collected data 
+with diﬀerent amplitudes and dimensions to the speci ﬁed range through certain mathe-
+matical operations to obtain standardized dimensionless data. After the above data pro-
+cessing, the training complexity of the neural network can be reduced and the accuracy of 
+gait recognition can be improved. In this  paper, the raw data was divided with di ﬀerent 
+gait phase information using the sliding window segmentation method and each sliding 
+window contains 20 samples. 
+The mathematical expression of linear interpolation is as follows: 
+0
+10 0
+10
+()xxyy y yxx
+−=− +−
+, (1)
+where (x0, y0) and (x1, y1) represent the known sampling point information, and (x, y) is the 
+unknown sampling point information at the x sampling point. 
+The mathematical expression of data normalization is as follows: 
+min
+max min min
+max min
+()i
+i
+xxx yy yxx
+−=− + −
+ , (2)
+where xi is the element i in the input vector before being normalized, and xmax and xmin are 
+the maximum and minimum values of xi, respectively. ymax and ymin are the upper and 
+lower limits of the normalized data, the values are set to 1 and −1, respectively. 
+The whole gait process was divided into the following four di ﬀerent gait phases in 
+this paper: supporting phase with right hill strike (SU-RHS), left leg swing phase (SW-L), 
+supporting phase with left hill strike (SU- LHS), and right leg swing phase (SW-R). Since 
+Figure 1. The actual application scenario of the sensor system.
+2.2. Data Preprocessing
+In order to make the collected data have the same dimensions and improve the
+recognition accuracy of the neural network model, it is necessary to preprocess the original
+data collected by the IMUs. Linear interpolation and data normalization are common
+methods for data preprocessing include. Linear interpolation can solve the packet loss
+problem of sensor data during transmission, while data normalization can limit the collected
+data with different amplitudes and dimensions to the speciﬁed range through certain
+mathematical operations to obtain standardized dimensionless data. After the above data
+processing, the training complexity of the neural network can be reduced and the accuracy
+of gait recognition can be improved. In this paper, the raw data was divided with different
+gait phase information using the sliding window segmentation method and each sliding
+window contains 20 samples.
+The mathematical expression of linear interpolation is as follows:
+y = x − x0
+x1 − x0
+(y1 − y0) +y0, (1)
+where (x0, y0) and (x1, y1) represent the known sampling point information, and (x, y) is the
+unknown sampling point information at the x sampling point.
+The mathematical expression of data normalization is as follows:
+˜xi = xi − xmin
+xmax − xmin
+(ymax − ymin) +ymin, (2)
+where xi is the element i in the input vector before being normalized, and xmax and xmin are
+the maximum and minimum values of xi, respectively. ymax and ymin are the upper and
+lower limits of the normalized data, the values are set to 1 and −1, respectively.
+The whole gait process was divided into the following four different gait phases in
+this paper: supporting phase with right hill strike (SU-RHS), left leg swing phase (SW-L),
+supporting phase with left hill strike (SU-LHS), and right leg swing phase (SW-R). Since
+the category of gait phase is discrete feature, this paper used one hot vector to represent
+
+Sensors 2023, 23, 5905 4 of 17
+the real distribution for the output of gait phase recognition model, all gait sub-phases are
+denoted as follows: 
+
+
+SU − RHS [1 0 0 0]
+SW − L [0 1 0 0]
+SU − LHS [0 0 1 0]
+SW − R [0 0 0 1]
+. (3)
+In order to record and calculate the label of IMUs training data, the plantar force data
+measured by the self-made force platform system was used as the reference standard [21,22].
+The research work in [23] showed that when the threshold value of foot force was selected as
+20 N, the contact between the foot and the force platform could be accurately judged. When
+the measured foot force was less than 20 N, the foot was considered to have completely
+disengaged from the force platform; when the measured foot force was greater than 20 N,
+the foot was considered to have completely contacted with the force platform.
+2.3. Structure of LSTM-CNN Neural Network
+2.3.1. Structure of LSTM
+As an improved neural network model based on recurrent neural network (RNN),
+LSTM neural network is mainly used to solve the problem of gradient disappearance and
+gradient explosion during long sequence training. In short, LSTM can perform better in
+longer time series than ordinary RNN. The reason why LSTM can solve the long-term
+dependency problem of RNN is that it introduces a gate mechanism to control the ﬂow
+and loss of features. The storage unit of LSTM contains three gate structures: forgetting
+gate, input gate, and output gate. The forgetting gate determines the information that
+needs to be retained and discarded from the previous storage unit, the input gate parses the
+information that needs to be updated to the storage unit, and the output gate determines
+the output information according to the input and storage unit [24,25]. It is precise because
+LSTM has a unique internal structure that it can process time series signals well. The
+internal structure of LSTM unit is shown in Figure 2.
+
+
+
+it = σ(Wiht−1 + WiXt + bi)
+ft = σ
+(
+Wf ht−1 + Wf Xt + bf
+)
+Ot = σ(WOht−1 + WOXt + bO)
+. (4)
+Sensors 2023, 23, x FOR PEER REVIEW 5 of 17 
+ 
+ 
+tC~
+ti
+tf
+σ σ
+tanh
+tanh σ
+th1−th
+1−tC tC
+tO
+tx
+th
+ 
+Figure 2. Internal structure of LSTM unit. 
+2.3.2. Structure of CNN 
+The structure of CNN neural network model is shown in Figure 3. CNN network 
+mainly includes three parts: convolution layer, pooling layer, and full connection layer. 
+Among them, the convolution layer is mainly used to extract the characteristics of the 
+input data, the pooling layer is mainly used to compress the amount of data and parame-
+ters, reduce over ﬁtting, and the full connection layer is used for classiﬁcation. As the most 
+important part of the CNN network, the conv olution layer mainly uses the convolution 
+kernel to extract features. The output of th e convolution layer can be expressed by the 
+following formula: 
+()
+1
+1
+M
+ll l l
+j ij j
+i
+x fx W b −
+=
+=× + , (6)
+where xjl is the output feature of the l-layer, Wjl is the convolution kernel weight of the l-
+layer, xil−1 is the input data feature of the l-layer, bjl is the corresponding oﬀset, and f is the 
+activation function. ReLU is used as activation function in this paper. 
+Pooling layer is connected behind convolution layer to reduce over ﬁtting during net-
+work training. There are mainly two pooling methods: maximum pooling and average 
+pooling. When the maximum pooling method is adopted, the point with the largest eigen-
+value in the pooled area is taken as the new feature point. When the average pooling 
+method is adopted, the average eigenvalue in the pooled area is taken as the new feature 
+point. In this paper, the maximum pooling me thod is adopted. The input data is trans-
+formed into the ﬁnal feature samples after being processed by multi-layer convolution 
+layer and pooling layer, and the full connection layer maps these features to the sample 
+label space to enable the CNN network to realize gait recognition. 
+t
+t-T
+Input layerConvolutional 
+layer 1
+Pooling
+ layer 1
+Convolutional 
+layer 2
+Pooling
+ layer 2
+Gait 
+recognition
+Fully 
+connected 
+layer
+
+ 
+Figure 3. Structure of CNN. 
+Figure 2. Internal structure of LSTM unit.
+Ct Update formula and output of the whole unit ht are as follows:
+{ ht = Ot × tanh(Ct)
+Ct = ft × Ct−1 + it × tanh(Wcht−1 + WcXt + bc) , (5)
+
+Sensors 2023, 23, 5905 5 of 17
+where xt represents input, ht represents the hidden layer state at time t, and [W] and [b]
+represent the weight matrix and deviation term of LSTM unit, respectively.
+2.3.2. Structure of CNN
+The structure of CNN neural network model is shown in Figure 3. CNN network
+mainly includes three parts: convolution layer, pooling layer, and full connection layer.
+Among them, the convolution layer is mainly used to extract the characteristics of the input
+data, the pooling layer is mainly used to compress the amount of data and parameters,
+reduce over ﬁtting, and the full connection layer is used for classiﬁcation. As the most
+important part of the CNN network, the convolution layer mainly uses the convolution
+kernel to extract features. The output of the convolution layer can be expressed by the
+following formula:
+xl
+j = f
+(
+M
+∑
+i=1
+(
+xl−1
+i × Wl
+j
+)
++ bl
+j
+)
+, (6)
+where xjl is the output feature of the l-layer, Wjl is the convolution kernel weight of the
+l-layer, xil−1 is the input data feature of the l-layer, bjl is the corresponding offset, and f is
+the activation function. ReLU is used as activation function in this paper.
+Sensors 2023, 23, x FOR PEER REVIEW 5 of 17 
+ 
+ 
+tC~
+ti
+tf
+σ σ
+tanh
+tanh σ
+th1−th
+1−tC tC
+tO
+tx
+th
+ 
+Figure 2. Internal structure of LSTM unit. 
+2.3.2. Structure of CNN 
+The structure of CNN neural network model is shown in Figure 3. CNN network 
+mainly includes three parts: convolution layer, pooling layer, and full connection layer. 
+Among them, the convolution layer is mainly used to extract the characteristics of the 
+input data, the pooling layer is mainly used to compress the amount of data and parame-
+ters, reduce over ﬁtting, and the full connection layer is used for classiﬁcation. As the most 
+important part of the CNN network, the conv olution layer mainly uses the convolution 
+kernel to extract features. The output of th e convolution layer can be expressed by the 
+following formula: 
+()
+1
+1
+M
+ll l l
+j ij j
+i
+x fx W b −
+=
+=× + , (6)
+where xjl is the output feature of the l-layer, Wjl is the convolution kernel weight of the l-
+layer, xil−1 is the input data feature of the l-layer, bjl is the corresponding oﬀset, and f is the 
+activation function. ReLU is used as activation function in this paper. 
+Pooling layer is connected behind convolution layer to reduce over ﬁtting during net-
+work training. There are mainly two pooling methods: maximum pooling and average 
+pooling. When the maximum pooling method is adopted, the point with the largest eigen-
+value in the pooled area is taken as the new feature point. When the average pooling 
+method is adopted, the average eigenvalue in the pooled area is taken as the new feature 
+point. In this paper, the maximum pooling me thod is adopted. The input data is trans-
+formed into the ﬁnal feature samples after being processed by multi-layer convolution 
+layer and pooling layer, and the full connection layer maps these features to the sample 
+label space to enable the CNN network to realize gait recognition. 
+t
+t-T
+Input layerConvolutional 
+layer 1
+Pooling
+ layer 1
+Convolutional 
+layer 2
+Pooling
+ layer 2
+Gait 
+recognition
+Fully 
+connected 
+layer
+
+ 
+Figure 3. Structure of CNN. 
+Figure 3. Structure of CNN.
+Pooling layer is connected behind convolution layer to reduce over ﬁtting during
+network training. There are mainly two pooling methods: maximum pooling and aver-
+age pooling. When the maximum pooling method is adopted, the point with the largest
+eigenvalue in the pooled area is taken as the new feature point. When the average pooling
+method is adopted, the average eigenvalue in the pooled area is taken as the new feature
+point. In this paper, the maximum pooling method is adopted. The input data is trans-
+formed into the ﬁnal feature samples after being processed by multi-layer convolution
+layer and pooling layer, and the full connection layer maps these features to the sample
+label space to enable the CNN network to realize gait recognition.
+2.3.3. Structure of LSTM-CNN
+Figure 4 shows the LSTM-CNN neural network model structure used for gait recog-
+nition in this paper including a double-layer LSTM network and a double-layer CNN
+network. In LSTM, the two hidden layers contain 128 units, and the activation function
+used by the hidden layer is the tanh function. In CNN, the two convolution layers have 64
+and 128 convolution kernels, respectively, the size of the convolution kernels is 1 × 3, and
+the convolution step is 1. The size of the pool group in the two layers of pooling layer is
+2 × 2, the step size of the ﬁrst layer of pooling layer is 2, and the step size of the second
+layer of pooling layer is 1. The size of the pool group in the two layers of pooling layer is
+2 × 2, the step size of the ﬁrst layer of pooling layer is 2, and the step size of the second
+layer of pooling layer is 1. In this paper, cross entropy is used as the loss function of neural
+
+Sensors 2023, 23, 5905 6 of 17
+network model, and Adam optimizer algorithm is used to optimize the parameters of
+LSTM-CNN network.
+Sensors 2023, 23, x FOR PEER REVIEW 6 of 17 
+ 
+ 
+2.3.3. Structure of LSTM-CNN 
+Figure 4 shows the LSTM-CNN neural network model structure used for gait recog-
+nition in this paper including a double-layer LSTM network and a double-layer CNN net-
+work. In LSTM, the two hidden layers contain 128 units, and the activation function used 
+by the hidden layer is the tanh function. In CNN, the two convolution layers have 64 and 
+128 convolution kernels, respectively, the size of the convolution kernels is 1 × 3, and the 
+convolution step is 1. The size of the pool group in the two layers of pooling layer is 2 × 2, 
+the step size of the ﬁrst layer of pooling layer is 2, and the step size of the second layer of 
+pooling layer is 1. The size of the pool group in the two layers of pooling layer is 2 × 2, the 
+step size of the ﬁrst layer of pooling layer is 2, and th e step size of the second layer of 
+pooling layer is 1. In this paper, cross entrop y is used as the loss function of neural net-
+work model, and Adam optimizer algorithm is used to optimize the parameters of LSTM-
+CNN network. 
+
+
+LSTM 
+
+
+
+
+1x 2x 3x nx
+LSTM LSTM LSTM LSTM LSTM
+LSTM LSTM LSTM LSTM
+RHSSU − LSW − LHSSU − RSW −
+1c 2c 3c 1−mc mc
+
+kernal kernal kernal kernal
+Pooling Layer 1
+Convolutional Layer 2
+Pooling Layer 2
+CNN
+LSTM
+Input Layer
+1y 2y 3y 4y
+mh1−mh3h2h1h
+ 
+Figure 4. Structure of LSTM-CNN. 
+2.4. Evaluation Method 
+In order to evaluate the performance of the neural network model used in this paper 
+in gait recognition, accuracy (Acc), and F1-score are used as performance evaluation indi-
+cators. 
+The formula of Acc is as follows: 
+TP TNAcc TP TN FP FN
++= ++ +
+, (7)
+where TP, TN, FP, and FN represent true positi ve, true negative, false positive, and false 
+negative, respectively. 
+The F1-score is calculated based on two evaluation indicators: precision (Pre) and 
+recall (Rec). Due to the interaction between precision and recall, it is sometimes di ﬃcult 
+Figure 4. Structure of LSTM-CNN.
+2.4. Evaluation Method
+In order to evaluate the performance of the neural network model used in this paper
+in gait recognition, accuracy (Acc), and F1-score are used as performance evaluation
+indicators.
+The formula of Acc is as follows:
+Acc = TP + TN
+TP + TN + FP + FN, (7)
+where TP , TN, FP , and FN represent true positive, true negative, false positive, and false
+negative, respectively.
+The F1-score is calculated based on two evaluation indicators: precision (Pre) and
+recall (Rec). Due to the interaction between precision and recall, it is sometimes difﬁcult
+to compare the performance differences between different methods through these two
+indicators. The F1-score combines the results of precision and recall, which can represent
+the performance of the model in terms of precision and recall. When the F1-score is high,
+both accuracy and recall are high. However, F1-score, precision, and recall are generally
+used for the evaluation of binary tasks, which is not applicable to gait recognition, a typical
+multi classiﬁcation task studied in this paper. Macro-F1, macro-precision, and macro-recall
+proposed in [26] are usually used to evaluate the model performance of multi category
+tasks. The macro-precision, macro-recall, and macro-F1 score are calculated as follows:
+
+Sensors 2023, 23, 5905 7 of 17
+
+
+
+Premacro = 1
+n
+n
+∑
+i=1
+(
+TP
+TP+FP × 100%
+)
+Rcemacro = 1
+n
+n
+∑
+i=1
+(
+TP
+TP+FN × 100%
+)
+F1macro = 2×Premacro ×Rcemacro
+Premacro +Rcemacro × 100%
+. (8)
+In addition to accuracy and macro-F1 score, confusion matrix is often used to evaluate
+the performance of neural network models [ 27]. The mathematical expression of the
+confusion matrix is as follows:
+C =
+
+
+c11 c12 c13 c14
+c21 c22 c23 c24
+c31 c32 c33 c34
+c41 c42 c43 c44
+
+ (9)
+The formula of each element in the matrix is as follows:
+cij = nij
+ni
+, (10)
+where nij represents the amount of data that gait phase i is recognized as j; ni is the total
+number of testing data in gait phase i.
+3. Experiment and Results of Gait Recognition
+Ten healthy young adults (age = 26 ± 3 years, mass = 70 ± 7.3 kg, height = 175 ±
+5.5 cm) and ten healthy elderly adults (age = 64.5 ± 7.6 years, mass = 61.6 ± 10.8 kg,
+height = 167.3 ± 8.4 cm) without known lower limb musculoskeletal or neurological
+dysfunction participated in this study. Written and verbal instructions of testing procedures
+were provided, and written consent was obtained from each subject prior to the experiment.
+The experimental protocol was approved by the Human Ethical Review Committee of
+Jilin University (No. 2023-233). After getting familiar with the experimental process, the
+subjects wore the adjusted sensors to complete walking. In the experiment, walking data
+were collected at slow speed (about 1.2 m/s), medium speed (about 1.5 m/s), and fast
+speed (about 1.8 m/s) speeds, respectively. Due to the limited length of the self-developed
+force platform, each subject needs to complete ﬁfteen experiments. So, for each subject,
+the experiment collected walking data of 30 gait cycles (10 gait cycles for each walking
+speed × three walking speeds), and the experiment collected walking data of 600 gait cycles
+(30 gait cycles for each subject × 20 subjects) in total. Takea 500 gait cycle walking data
+including 25 gait cycle walking data for each subject for LSTM-CNN model training, and the
+remaining 100 gait cycle walking data for subsequent validation experiments. The walking
+data of subject 1 in one gait cycle are shown in Figure 5. In this paper, Matlab2021a was
+used as the training software for the neural network model. The hardware conﬁguration
+includes i9-11900k, GTX2070ti graphics card, and 32 GB memory.
+3.1. The Training of LSTM-CNN
+The joint angles collected by IMUs were processed according to the above data prepro-
+cessing method. The sensor system used in this paper can collect six joint angles of human
+lower limbs. When the data collected by sensors with different position combinations was
+used as the input of the neural network model, the model may have different performance
+in gait recognition. In this paper, the experiments were divided into seven groups according
+to different sensor position combinations, as shown in Table 1. The gait recognition ﬂow
+chart based on LSTM-CNN is shown in Figure 6, in which the training dataset accounts for
+70% of the total dataset, and the test dataset accounts for 30% of the total dataset. Through
+iterative training, when the loss value exceeds the threshold value, the model training is
+considered complete.
+
+Sensors 2023, 23, 5905 8 of 17
+Sensors 2023, 23, x FOR PEER REVIEW 8 of 17 
+ 
+ 
+used as the training software for the neural network model. The hardware con ﬁguration 
+includes i9-11900k, GTX2070ti graphics card, and 32 GB memory. 
+SU-RHS SW-L SU-LHS SW-R
+ 
+Figure 5. Gait phase division diagram. The Lgrf represen ts the left ground reaction force and Rgrf 
+represents the right ground reaction force. 
+3.1. The Training of LSTM-CNN 
+The joint angles collected by IMUs were processed according to the above data pre-
+processing method. The sensor system used in  this paper can collect six joint angles of 
+human lower limbs. When the data collected by sensors with diﬀerent position combina-
+tions was used as the input of the neur al network model, the model may have di ﬀerent 
+performance in gait recognition. In this paper, the experiments were divided into seven 
+groups according to diﬀerent sensor position combinations, as shown in Table 1. The gait 
+recognition ﬂow chart based on LSTM-CNN is shown in Figure 6, in which the training 
+dataset accounts for 70% of the total dataset, and the test dataset accounts for 30% of the 
+Figure 5. Gait phase division diagram. The Lgrf represents the left ground reaction force and Rgrf
+represents the right ground reaction force.
+Table 1. The groups of experiments depend on the IMU position combination.
+Groups Position Combination of IMU
+1 Left and right thighs
+2 Left and right shanks
+3 Left and right feet
+4 Left and right thighs and shanks
+5 Left and right thighs and feet
+6 Left and right shanks and feet
+7 Left and right thighs, shanks and feet

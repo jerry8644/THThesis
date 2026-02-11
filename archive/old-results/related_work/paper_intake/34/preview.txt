@@ -1,0 +1,242 @@
+ISSN  2303 -4521  
+Periodicals of Engineering and Natural Sciences   Original Research  
+Vol. 12, No. 3, December 2024 , pp.577-594 
+© The Author 2024 . This work is licensed under a Creative Commons Attribution License  (https://creativecommons.org/licenses/by/4.0/) that 
+allows others to share and adapt the material for any purpose (even commercially), in any medium with an acknowledgement of t he work's 
+authorship and initial publication in this journal.  
+ 577 
+ 
+ 
+ 
+Automated detection of gait events using inertial sensor signals and a 
+discrete wavelet transform approach  
+ 
+Humberto J. Navarro1, 2, Wilson J. Arenas2, Wilwer J. Jaimes2, Sergio A. Salinas2 
+1 Faculty of Natural Sciences and Engineering, Unidades Tecnológicas de Santander, Bucaramanga, Colombia  
+2 Faculty of Electrical and Electronics Engineering, Universidad Pontificia Bolivariana, Bucaramanga, Colombia  
+ABSTRACT    
+Detection of gait cycle events is a crucial step toward an effective evaluation and rehabilitation of pathologies 
+or injuries in human locomotion. Recently, methods based on the Discrete Wavelet Transform (DWT) have 
+been useful for this detection due to their robustness and the w ide variety of options for analyzing and 
+decomposing signals in time/frequency domains, as well as their ability to extract relevant features embedded 
+in the signals. In this study, a detection method of main gait cycle events, using the Wavelet Symlets an d 
+Daubechies families, was developed. These events are the heel -strike (HS) and the toe –off (TO). Inertial 
+signals were acquired by three different devices: a G –WALK (reference equipment), an Apple Watch (AW), 
+and a noncommercial device based on Inertial Measurement Units (IMUs). The dataset was obtained from 
+six–minute walking tests performed by 22 healthy subjects. First, the dataset was processed, and then the 
+signals were synchronized regarding the reference system. Subsequently, the signals were decomp osed into 
+6 levels using sym4 and db5 Wavelets to obtain multiple perspectives of the signals. Then, using automatic 
+threshold techniques and symmetric windows, it was possible to detect HS and TO events. Finally, the IMUs –
+based system obtained a 94.398  % of recall, 100  % of precision, and 97.117  % of F1–score , with absolute 
+values delays in the detection between 10 –20 𝑚𝑠. In contrast, the AW system performance was 90.168  %, 
+100  %, and 94.828  % for recall, precision, and F1–score , respectively, with absolute values delays in the 
+detection of 10 –28 𝑚𝑠. 
+Keywords :  Apple Watch, Discrete Wavelet Transform, Gait Cycle, Inertial Sensors  
+Corresponding Author:  
+Humberto José Navarro Nigrinis  
+Unidades Tecnológicas de Santander  
+Calle de los Estudiantes #9 -82, Bucaramanga  
+E-mail: hnavarro@correo.uts.edu.co  
+1. Introduction  
+Gait involves a sequence of movements that require a balance between neural and musculoskeletal systems  [1]. 
+The ability to walk is usually developed after the first year of human life. It is an action that involves almost all 
+the muscles of the human body, as well as different cortical and subcortical brain structures, which helps to 
+explain the extensive lear ning phase during childhood and the difficulty, or almost impossibility, of relearning 
+after an injury. The importance of the analysis in the clinical area lies in the fact that human gait disorders 
+account for approximately 55 % of all disabilities worldwide [2]. 
+In the past few years, technological advances have made it possible to study abnormalities related to gait deficits 
+associated with the aging of the population  [3], motor disabilities in patients with cerebrovascular disease  [4], 
+[5], [6], [7], [8], [9], [10] , and Parkinson's disease  [11], [12], [13], [14] . In this context, gait systems built with 
+inertial sensors are increasing their popularity in human gait analysis because 1) they allow quantitative 
+measurement of locomotion systems  [15], [16] , 2) they allow assessment of the effect of a cognitive  [17], [18]  
+or biomechanical  efforts  [19], [20], [21] , and 3) they are portable and low cost  [6], [22], [23], [24] . In addition, 
+
+ PEN  Vol. 12, No.  3, December 2024 , pp.577-594 
+578 these devices can be used for longer analysis time periods in larger workspaces and increase comfort during the 
+setup procedure  [25], [26], [27] , in comparison to controlled experimental environments, which use cramped 
+spaces, resulting in higher equipment investment and can generate an unnatural gait.  
+We propose a method to detect the main events of human gait: heel -strike (HS) and toe –off (TO). This detection 
+is based on processing angular velocity signals and a Discrete Wavelet Transform (DWT) approach. 
+Independent signals were recorded by three different devices: two commercial devices, a G -WALK and an 
+Apple Watch, and a non –commercial device based on inertial measurement units (IMU). The IMU –based gait 
+measurement system was developed at the BISEMIC laboratory at Universidad Pontificia Bolivariana, 
+Colombia. The accuracy of this non –commerc ial device was tested by Vargas [28], who obtained a n average 
+error of less than 15 % to measure five spatiotemporal parameters. On the other hand, the G –WALK was 
+considered the reference device because it is specifically designed for gait analysis. Data acquisition was 
+performed in a natural environment, where the subject was moving without speed restrictions, without markers 
+attached, and wearing the three devices in different parts of their body. We used the  processing of the signals 
+coming from the inertial sensors and the synchronization of the dataset concerning the reference system  
+presented in  [29]. Then, we utilized families of Symlets and Daubechies Discrete Wavelet Transforms (DWT) 
+to decompose the angular velocity signal into different frequency ranges. These levels of decomposition made 
+it possible to visualize the signals in greater detail and  under diverse perspectives, which led to a focus on 
+extracting relevant features at the inflection points where the gait events of interest occur. Subsequently, 
+automatic thresholding and symmetrical windowing techniques were applied to detect HS and TO e vents. 
+Finally, through performance metrics, the algorithm developed was contrasted with the reference system.  
+2. Gait Analysis  
+To understand specific asymmetries related to the way we move and to determine pathologies or injuries in 
+human locomotion, physicians and researchers often use gait analysis to evaluate and treat people with various 
+conditions, pathologies, or injuries [30], [31], [32] . A standard gait evaluation requires at least one complete 
+gait cycle, from when the heel makes contact with the ground to when it ends with the next contact of the heel 
+of the same foot with the ground. Naturally, the more heel contacts analyzed, the bet ter it will fit a constant set 
+of natural heel contacts due to their inherent variability.  
+2.1. Human Gait Cycle  
+A complete analysis of human gait requires an understanding of the complete gait cycle, as illustrated in Fig ure 
+1, which is composed of two phases. The support phase or stance contains five phases: heel –strike (HS), foot –
+flat (FF), mid –stance (MSt), heel –off (HO), and toe –off (TO), which is the transition phase between the stance 
+phase and the swing phase. The swing phase comprises three phases: initial swing, mid –swing (MSw), and 
+terminal swing. The full human gait cycle has an average velocity in healthy  adults of 1.20 𝑚/𝑠 to 1.40 𝑚/𝑠. 
+These variations will depend on a person's stride length and stride time [33], [34], [35] . The description of the 
+cycle and the phases of the human march vary from one author to another. In the study, it was used the 
+nomenclature defined in [36]. 
+ 
+Figure 1. Human gait cycle and its lower limb events, based on [37]. 
+2.2. Arm swing during the human gait cycle  
+The movement of the upper limbs is a typical characteristic of human gait. This balancing facilitates changes in 
+gait speed and reduces the energy consumption of the muscles of the lower limbs [38]. During a normal gait 
+cycle, the shoulde r moves in a range of 20° to 30°, of which, 70 % or 80 % is in the direction of extension, and 
+
+
+ PEN  Vol. 12, No.  3, December 2024 , pp.577-594 
+579 the remaining 20 % or 30 % in fle xion [36]. Figure  2 illustrates the gait cycle as seen from the arm swing and 
+depicts the extension and flexion movements, the ipsilateral leg events, and the heel –strike of the contralateral 
+leg (arrowhead).  
+ 
+Figure 2. Relation between arm –swing positions and lower limb events, based on  [39]. 
+The arm swing parameters are illustrated in Figure 3, where the anteroposterior amplitude of the arm swing arc 
+is measured from the coordinates of the wrist in the sagittal plane  [39]. This amplitude consists of two 
+movements: anterior and posterior, measured from the reference line (demarcated with the letter V) and labeled 
+with positive and negative values (maximum and minimum), respectively. Furthermore, the phases of stance 
+and swi ng (black and white bar, respectively) of the ipsilateral leg and the heel –strike of the contralateral leg 
+(arrowhead). For the gait cycle events seen from the arm swing, the following is presented: the HS event of the 
+right leg is characterized because th e wrist has a negative decreasing angle in the extension direction and the 
+TO event of the same leg occurs moments after reaching the maximum flexion of the wrist (HS event of the 
+contralateral leg).  
+ 
+Figure 3. Amplitude of arm –swing during the gait cycle, based on  [39]. 
+2.3. Morphology of the angular velocity signal in the z–axis 
+For this study, the angular velocity signal of the mediolateral leg axis ( z–axis) was considered when 
+measurements were  made with the IMU system located at the ankles since the morphology of the signal allows 
+easier identification and detection of stance and swing phases and events of the human gait cycle  [40], [41], 
+[42]. Figure 4 (a) shows that the beginning of the stance phase is associated with the first heel –floor contact 
+(marked in red). While the swing phase is associated with the contact of the toes with the floor, before the foot 
+lift–off (marked in green). It is emphasized that these positions correspond to instantaneous equilibrium states, 
+where the acceleration becomes zero, as evidenced by the tangent line in the respective HS and TO. In the case 
+of the Apple Watch, no literature was found on the signal morphol ogy, but based on the results reported in [38], 
+[39], and because of the similarity it shares with the IMU signal in the z–axis, similar characteristics were 
+identified. During the swing phase, a rebound was observed between the HS and TO events, due to the 
+movement of the wrist in the flexion direction, similar to the rebound generated by the foot using the IMU 
+system. While  for the TO event, there was a negative angular velocity peak after the rebound. For the stance 
+phase, it was found that the HS event presents a positive increasing angle because the wri st at that particular 
+
+
+ PEN  Vol. 12, No.  3, December 2024 , pp.577-594 
+580 instant of time reaches the maximum flexion, different from the IMU system, that occurs at a peak of negative 
+angular velocity. Likewise, the gap between the movement of the leg and the wrist was detected. Figure 4 (b) 
+illustrates the angular velocity sign al for AW. For the G –WALK, being a specialized device for the study of 
+human gait, the morphology was not described. The internal algorithms of this commercial system are part of 
+the privacy of the company that produces it.  
+ 
+(a) Angular velocity signal on the z–axis of the IMU –L. 
+ 
+(b) Angular velocity signal on the z–axis of the AW –R. 
+ 
+Figure 4. Angular velocity signals on the z–axis with the gait events (HS and TO).  
+3. Materials and Methods  
+This section presents the materials and methods used to data acquisition and processing, automated detection of 
+events, automatic thresholds and labeling HS and TO events.  
+3.1. Data acquisition and processing  
+The dataset was obtained from trials involving 22 healthy volunteers (16 men and 8 women), between the ages 
+of 18 and 25 years. Each subject naturally walked overground over a 30 –meter straight hallway at normal speed 
+for 6 minutes, the trials were done tw ice time with 10 –minute breaks. G –WALK sensor was placed on the spine 
+(L5), AW smartwatches on each wrist, and IMU sensors were placed on each ankle, as shown in Figure 5.  
+ 
+Figure 5. Location of the sensors in the subject.  
+
+
+ PEN  Vol. 12, No.  3, December 2024 , pp.577-594 
+581 The signals were obtained in an uncontrolled environment within the student community of the university, with 
+prior authorization from the participants, and accepted by the ethics committee of the Universidad Pontificia 
+Bolivariana –Campus Bucaramanga, Colombia. Figure 6 shows examples of these signals (accelerometer A and 
+gyroscope G) for each axis ( x, y, and z), G–WALK (marked in blue), AW (marked in red), and IMU (marked in 
+green). These signals were acquired in different parts of the body, resulting in natural changes in the morphology 
+of the signals. Each record of the dataset consists of six signals; corres ponding to three acceleration and three 
+gyroscope axes. The signal s collected by the IMUs were obtained only for the three axes of the gyroscope. The 
+beginning of the recording of the signals was different for the three systems. Therefore, the AW smartwatches 
+and IMUs signals were not synchronized with the reference equi pment. For this reason, the cross –correlation 
+between the z–axis of the G –WALK and each angular velocity signal of the IMU –L and AW –R on the z–axis 
+was used to estimate the delay and have all the signals aligned. In the case of large outliers generated by the 
+motion of the turns, the function findpeaks was used to remove these outliers from the dataset. To extract the 
+HS and TO events from the G –WALK angular velocity signals, the SMARTanalyzer® software was used. This 
+software made it possible to load the s ignal and automatically obtain the moments in time in seconds where 
+each event occurred. This process was performed for the 44 signals in the dataset. The procedure for signal 
+processing and synchronization stages are detailed in [29]. 
+ 
+Figure 6. Inertial sensor signals (accelerometers on the left and gyroscopes on the right).  
+3.2. Automated detection of events of the human gait cycle  
+Once the synchronized and labeled dataset was obtained, it was necessary to develop a method of detection 
+labeled, it was necessary to develop a DWT –based gait cycle event detection method, intending to compare it 
+with the G –WALK reference system. To perfo rm this task, two Wavelet families (Daubechies and Symlets) 
+were used to detect human gait events [43], [44], [45], [46], [47] . Then, DWT was performed using the 
+MATLAB® R2019a modwt function. The experiment setup parameters for the two families were as follows: 
+for the Daubechies and Symlets mother Wavelets, the Wavelets db5 and sym4 were selected, correspondingly; 
+both with 6 levels of decomposition, to extract the detail coeff icients from 𝑑4 to 𝑑6 for AW and the IMU –based 
+system. The first selection of the two families of mother Wavelets was made taking into account the similarity 
+in the morphology with the angular velocity gait signal in the z–axis. The second selection was made considering 
+the frequency ranges described in  [29]. Additionally, the main characteristics of the gait signal were identified 
+as the swing phase, which is characterized by a positive angular velocity and reaches its maximum value in the 
+medium swing phase (MSw event). This maximum peak contributes to the improvement of event detection 
+through windowing techniques for the IMU –based system. For the AW this peak was defined as an HS event, 
+based on what is described in subsection 2.3. A negative angular velocity peak before reaching its maximum 
+value (TO even t), is associated with the last ground contact before the swing phase, and a negative angular 
+velocity peak after reaching its maximum value (HS event, for the IMU –based system), occurs when the heel 
+touches the ground  [40], [41], [42] . The objective was based on preserving the aforementioned character istics 
+
+ PEN  Vol. 12, No.  3, December 2024 , pp.577-594 
+582 and the frequency bands ( 𝐵𝑓) described in Table  1, and eliminating the others, after applying DWT. The values  
+described in Table 1  were constru cted using Equation (1) . 
+ 𝐵𝑓=𝐹𝑠
+2𝑛  (1) 
+where 𝐹𝑠 corresponds to the sampling frequency of the system and 𝑛 corresponds to the decomposition levels.  
+Table 1. Frequency bands for each wavelet decomposition level.  
+ 
+Level  From (Hz)  To (Hz)  Coefficients  
+1 25.00  50.00  𝑑1 
+2 12.50  25.00  𝑑2 
+3 6.250  12.50  𝑑3 
+4 3.125  6.250  𝑑4 
+5 1.562  3.125  𝑑5 
+6 0.781  1.562  𝑑6 
+ 
+For the sub –bands coding phase, the transform is repeated several times to reduce the approximation coefficient 
+of the sample in sub –bands, increasing frequency resolution. Each of the sub –bands of the signal contains  
+information about different frequencies; such as abrupt changes in the higher frequency bands and minimal 
+changes in the lower frequency bands. This allows us to obtain a transform betw een a frequency range of 0.781 
+Hz up to 6.250 Hz  for AW and the IMU –based system. To extract the HS and TO events from the transformed 
+signal, the imodwt function of MATLAB® R2019a was used to obtain the inverse DWT from the detail 
+coefficients 𝑑4 to 𝑑6 and, finally, to obtain a reconstructed signal for the two acquisition systems between the 
+mentioned frequency ranges.  
+3.3. Automatic thresholds  
+Once the reconstructed signals for AW and the IMU –based system were obtained, it was necessary to define 
+automatic thresholds for the detection of the time instants where each event occurred. To perform this task, it 
+was necessary to obtain the absolute sq uare for each reconstructed signal, and from this, the median value and 
+the standard deviation were determined. The automatic threshold was defined as the sum of these two values. 
+To determine these thresholds were necessary to calculate the values within the interquartile range of each signal 
+before obtaining the standard deviation and with this to make them more robust to the large outliers, and these 
+thresholds could be adapted to the statistical characteristics of each of the signals. To facilitate the extraction of 
+the HS and TO events, the MATLAB® R2019a findpeaks function was used to locate the positions of the MSw 
+and HS events for the system based on IMUs and AW, respectively, taking into account the following 
+configuration parameters: the minimum p eak height was defined by the automatic threshold and the minimum 
+distance between peaks was set to 1 𝑠 (100 samples). This selection was made taking into account that the 
+angular velocity gait signal in the z–axis reaches its maximum value (MSw and HS event) approximately every 
+1.2 𝑠, given that healthy patients usually walk at an average speed between 1.20 𝑚/𝑠 to 1.40 𝑚/𝑠 (full human 
+gait cycle)  [33], [34], [35] . The identification of the MSw peak contributed to minimizing the error in the 
+detection of the HS and TO events for the IMU –based system. Likewise, detection of the HS event was achieved 
+for the AW system, regardless of the sensor location, since these d evices are located in different parts of the 
+body, which causes changes in the morphology of the angular velocity signals.  
+After the MSw and HS peaks were identified, a symmetrical window of 40 samples was defined from the 
+position obtained for both systems. The findpeaks function was then used to locate peaks only within the defined 
+window range and a minimum peak –to–peak dis tance of 15 samples was set in order to extract HS and TO 
+events for the IMU –based system, and TO for the AW, independently in an 𝑛×𝑚 matrix, where 𝑛 corresponds 
+to the number of rows and 𝑚 to the number of columns. This selection was performed taking into account that 
+approximately every 0.3 𝑠 an event of the human gait cycle occurs in healthy patients  [33], [34] . This process 
+was performed for the 44 signals obtained after DWT.

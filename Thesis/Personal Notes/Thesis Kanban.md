@@ -1,1 +1,0 @@
-/Users/jerry/Desktop/THThesis/results/Thesis Kanban.md

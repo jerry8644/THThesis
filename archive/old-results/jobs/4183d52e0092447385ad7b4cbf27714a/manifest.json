@@ -1,0 +1,28 @@
+{
+  "job_id": "4183d52e0092447385ad7b4cbf27714a",
+  "intent": "inbox_smoke_test",
+  "job_type": "mixed",
+  "created_at": "2026-01-20T10:32:51",
+  "finished_at": "2026-01-20T10:32:51",
+  "status": "decision_payload_complete",
+  "execution": {
+    "tasks": [
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": 0
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/4183d52e0092447385ad7b4cbf27714a/cli_stdout.log"
+    ],
+    "code_diffs": []
+  },
+  "cloud_tasks": {}
+}

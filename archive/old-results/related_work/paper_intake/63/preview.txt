@@ -1,0 +1,531 @@
+ViewOnline
+ExportCitation
+RESEARCH ARTICLE |  AUGUST 18 2021
+Gait phase detection based on inertial measurement unit
+and force-sensitive resistors embedded in a shoe
+Xianwen Liu; Shimin Zhang; Benchun Yao 
+  ; Yang Yu; Yusong Wang; Jinchao Fan
+Rev. Sci. Instrum. 92, 084708 (2021)
+https://doi.org/10.1063/5.0056893
+Articles You May Be Interested In
+Development of portable smart shoe for walking monitoring purpose
+AIP Conf. Proc. (October 2023)
+Development of in-shoe wearable pressure sensor using an Android application
+AIP Conf. Proc. (January 2022)
+Scavenging energy from human walking through a shoe-mounted piezoelectric harvester
+Appl. Phys. Lett. (April 2017)
+ 23 January 2026 05:45:42
+
+
+Review of
+Scientific Instruments ARTICLE scitation.org/journal/rsi
+Gait phase detection based on inertial
+measurement unit and force-sensitive resistors
+embedded in a shoe
+Cite as: Rev. Sci. Instrum.92, 084708 (2021); doi: 10.1063/5.0056893
+Submitted: 15 May 2021• Accepted: 3 August 2021•
+Published Online: 18 August 2021
+Xianwen Liu,1 Shimin Zhang,1 Benchun Yao,1,2,a)
+ Yang Yu,1 Yusong Wang,1 and Jinchao Fan1
+AFFILIATIONS
+1 College of Mechanical Engineering and Transportation, China University of Petroleum-Beijing, Changping, China
+2 Faculty of Engineering, China University of Petroleum-Beijing at Karamay, Xinjiang, China
+a)Author to whom correspondence should be addressed:yaobenchun@163.com
+ABSTRACT
+This study proposes a system to detect the phases of gait. It consists of an intelligent shoe equipped with an inertial measurement unit (IMU)
+and force-sensitive resistors (FSRs), and it uses a compound method to recognize gait. The continuous wavelet transform is applied according
+to accelerations obtained via the IMU to identify heel strike and toe-off events. These events are used to calculate the pressure threshold and
+proportional factor via the Lopez–Meyer (LM) method by using minimal leave-one-out for training and validation. The LM method can
+identify the entire sub-phase of the stance of the gait based on ground contact forces measured by using the FSRs and rules of gait event
+detection. The proposed system was tested on five healthy volunteers who used the intelligent shoe. The results show that it can detect all
+sub-phases of the gait with an overall accuracy (96%) higher than the LM method. The proportional factor was adaptable to variable body
+weights, and the reported average errors of competing systems in the literature significantly exceeded the average variation of the proposed
+system for all phases of gait. The range of errors in the swing phase and sub-phases of stance was also acceptable for application purposes.
+When the size of the subject’s foot was close to that of the intelligent shoe, the error between normative data and phases of gait identified
+by the detection system was minimal. Furthermore, the proposed system detected abnormalities in the gait circle, and thus, it can be used to
+monitor the walking activity and measure the motor recovery.
+Published under an exclusive license by AIP Publishing.https://doi.org/10.1063/5.0056893
+INTRODUCTION
+The gait cycle is characterized to determine the different stages
+of gait through signals captured from the human body while a per-
+son walks and to observe the kinematic characteristics of gait to
+identify abnormalities. This may serve several purposes, ranging
+from treating and evaluating different gait conditions in patients
+to applying a particular control strategy for a prosthetic device. 1
+This characterization can also be used to understand the biome-
+chanics of the muscles, for pre-disease diagnosis, and to design
+lower-limb exoskeletons. Research on gait analysis has shown that
+a complete gait cycle can be divided into the stance (60%) and
+swing (40%) phases (Fig. 1). 2 The stance can be further divided
+into loading response (LR), mid-stance (MSt), terminal stance (TSt),
+and pre-swing (PSw), while the swing can be divided into an ini-
+tial swing (ISw), mid-swing (MSw), and terminal swing (TSw),
+respectively.
+Modern mechatronic technologies and mathematical algo-
+rithms are used in a variety of ways to distinguish among the phases
+of gaits of elderly people and patients with mobility-related issues.
+Gait recognition technologies involve image processing, floor sen-
+sors, and body sensors. Of them, non-wearable detection systems
+account for 40% of the total and systems based on the inertial mea-
+surement unit (IMU) account for 37.5%.3 Wearable systems use sen-
+sors located on various parts of the human body to characterize the
+human gait and include accelerometers, extensometers, goniome-
+ters, active markers, electromyographic devices, gyroscopic sensors,
+force sensors, and force-sensitive resistors (FSRs). FSRs represent
+the most suitable means of assessing gait and have been extensively
+applied owing to their low cost, simple post-processing ability, and
+sensitivity.3–5 For example, force signals are used to identify the
+seven sub-phases of the gait cycle by setting a pressure threshold. 6–8
+Macleod et al.9 developed a low-cost, portable, and wireless tool
+for gait assessment that can record the spatiotemporal parameters
+Rev. Sci. Instrum. 92, 084708 (2021); doi: 10.1063/5.0056893 92, 084708-1
+Published under an exclusive license by AIP Publishing
+ 23 January 2026 05:45:42
+
+
+Review of
+Scientific Instruments ARTICLE scitation.org/journal/rsi
+FIG. 1.Typical gait events and phases of gait of normal walking. The black-colored sections indicate the phases of gait of the unilateral foot during one gait cycle.
+of gait. However, FSRs have several disadvantages: they are limited
+to estimating temporal parameters and may deliver incorrect results
+when the pressure signals cannot reach the given threshold.8,10
+Due to the advances in sensor technology, the IMU can now
+measure the velocity, acceleration, and posture of an object by com-
+bining accelerometers, gyroscopes, and magnetometers, and it is
+the most extensively used sensor in gait analysis. It is attached to
+the human body to capture motion-related features, thus allow-
+ing it to automatically recognize posture and identify abnormal
+gait.11–15 An IMU is frequently used to measure orientation dur-
+ing the swing phase or to identify the heel strike (HS) and toe-
+off (TO). 16–18 It can highly accurately and precisely detect the HS
+and TO, but is not as good at detecting the toe strike (TS) and
+heel-off (HO).19,20
+A combination of IMU and rule-based methods is recom-
+mended as an optimal solution for the clinical application of gait
+detection algorithms. 21 Several studies have combined IMU and
+force sensors to leverage the advantages of both types of sensors.
+Multi-sensor systems have been developed in which IMUs and force
+sensors are embedded in a shoe that can detect the HS and TO. 22–25
+However, such shoes cannot detect the sub-phases of the stance, and
+the thresholds of the force sensors are set after examining many gait
+trails.22 The HS and TO gait events are identified according to the
+downward and upward trends of the foot pressure sensors, and not
+their specific values.24 An IMU fixed on the forefoot has been used
+in a method for detecting the stance and the inner stance. 19 In the
+relevant study, the pressure insoles beneath the foot were used as
+a reference system. A 5% bodyweight threshold was used to detect
+when each segment was in contact with the ground. This method
+can be used to detect gait events such as the HS, TO, HO, and TS.
+Pappas et al.26–28 developed a simple phase detection algorithm in
+which three FSRs and a gyroscope are installed in a shoe to divide
+the walking stride into four parts: the HO, swing, HS, and stance
+phases. Chen et al.29 proposed a wireless wearable system for the
+real-time monitoring of the pressure distribution of the plantar and
+deriving acceleration-related information as the subject walks. Four
+gait events can be identified by this system: initial contact, flat foot,
+HO, and TO. Reducing the number of sensors significantly simpli-
+fies subject preparation, data acquisition, and the level of comfort.
+In addition, related studies have shown that the threshold settings
+are usually based on significant experimental data and cannot be
+adjusted according to specific subjects.
+An intelligent detection system (Fig. 2) is proposed here to
+obtain detailed data on the phases of gait and a robust pressure
+threshold by combining the advantages of the IMU and FSRs. The
+proposed system includes an intelligent shoe containing an IMU and
+FSRs, and it uses a compound method of gait recognition. Its objec-
+tive is to obtain accurate measurements and efficiently detect the
+phases of gait as a person walks. Experiments on five healthy sub-
+jects verified the accuracy of this intelligent system and its potential
+to identify abnormal gait.
+FIG. 2.Overall architecture of the proposed intelligent gait detection system.
+Rev. Sci. Instrum. 92, 084708 (2021); doi: 10.1063/5.0056893 92, 084708-2
+Published under an exclusive license by AIP Publishing
+ 23 January 2026 05:45:42
+
+
+Review of
+Scientific Instruments ARTICLE scitation.org/journal/rsi
+PROPOSED DEVICE AND METHOD
+Instrument
+Our intelligent system collects data on plantar pressure and foot
+acceleration through an intelligent shoe. The intelligent shoe con-
+tains a membrane pressure sensor and an inertial measurement unit
+(IMU), as shown in Fig. 3. The pressure sensor (ZNX-01, developed
+by LEANSTAR, Suzhou, China) consists of eight force-sensitive
+resistors (FSRs). The output resistance of an FSR decreases as the
+pressure on it increases. The ground contact forces (GCFs) between
+the sole of the foot and the ground can be measured according to
+the specific force–resistance relationship. Each FSR has a measuring
+range of 10 kg, a response time of less than 1 ms, a working temper-
+ature of −20 to 60 ○C, and a thickness of less than 0.45 mm, and it is
+insensitive to electromagnetic interference and static electricity. The
+sole is divided into the toe, mid-foot, and heel, while the positions
+of the FSRs and their corresponding numbers on the sole are shown
+in Fig. 3. The resultant GCFs measured by three FSRs are recorded
+as F1 at the toe, F2 at the mid-foot, and F3 at the heel. A stan-
+dard pressure gauge (SF-100, developed by SanLiang, Dongguan,
+China) is used to calibrate all the FSRs, and third-order polynomial
+exponential functions are used to fit the force–voltage curves.30
+Owing to its low current consumption, the IMU can be bat-
+tery powered and is therefore appropriate for ambulatory moni-
+toring. The IMU used in this study is CH110 (developed by HIP-
+NUC ELECTRONIC, Beijing, China). This product integrates an
+accelerometer, a gyroscope, and a microcontroller, and it has the
+advantages of low cost, high performance, small volume, and low
+latency. Its dimensions are 40 × 40 × 25 mm 3(W × L × H), and it
+can operate at temperatures of −20 to 85 ○C. The signal from each
+gyroscope is amplified and low-pass filtered to remove electronic
+noise. Each sensor in the IMU was calibrated and tested separately
+over a comprehensive range of measurement. The sampling rate of
+the gyroscope and accelerometer was 500 Hz. The signals collected
+by this IMU were transmitted to a computer via a USB port for
+analysis.
+Continuous wavelet transform (CWT)
+Due to its ability to simultaneously provide signal-related infor-
+mation in the time and frequency domains via a series of decompo-
+sition and reconstruction operations, the wavelet transform method
+is used in various fields, such as signal de-noising, speech/signal
+FIG. 3.The intelligent shoe with the IMU fixed on the side and FSRs beneath the
+foot.
+processing and evaluation, and the diagnosis of threatening ill-
+nesses.31,32 CWT is a form of wavelet analysis that provides a com-
+plete representation of a signal by allowing the translation- and
+scale-related parameters of the wavelets to vary continuously, ren-
+dering it appropriate for peak detection and pattern matching tasks.
+In research on gait, CWT-based methods offer a time–frequency
+representation that can capture and analyze acceleration signals of
+varying frequencies while adapting to irregular acceleration pat-
+terns even in the presence of such variations, thus reducing inherent
+noise and baseline drift. 32 The acceleration signals of the human
+foot change periodically during walking and are susceptible to CWT
+analysis owing to this dynamic characteristic. The CWT analysis of
+acceleration signals to recognize heel strike (HS) and toe-off (TO)
+events is a robust method because it is not affected by the weight of
+the subject.
+CWT has been used to analyze acceleration signals in the
+time–frequency domain to identify HS and TO events. 33,34 Because
+different mother wavelets correspond to different results, they
+should be closely correlated with the frequency of time and the
+period to clearly distinguish the components of these spectra over
+time. The Morlet wavelet is a highly symmetrical mother wavelet
+that is widely used in biological signal analysis and gait phase
+detection.34 It is defined as
+ψa,b(t) =exp(iω0
+(t − b)
+a )exp(−(t − b)2
+2a2 ), (1)
+where ψa,b(t) is the product of a complex trigonometric function
+and an exponential decay function. It must satisfy specific math-
+ematical criteria, such as finite energy and the absence of zero-
+frequency components, to be admissible.ω0 is the frequency, a is the
+time scale (a >0), and b is the time shift(b ∈R). In this study, CWT
+is applied to the acceleration data to extract additional features. The
+CWT of an acceleration signal, f (t), is expressed as
+CWT(a, b) = 1√a ∫
++∞
+−∞
+f (t)ψ∗
+a,b(t)dt, (2)
+where ψ∗
+a,b is the complex conjugate of the wavelet function ψa,b(t).
+The CWT of the acceleration signal [CWT(a, b), CWT coefficients]
+denotes the functions of both time scale and time shift. The coeffi-
+cients of CWT contain peak and trough patterns that can be used to
+identify the position and strength of the peaks in f (t) that are sim-
+ilar in size to those of ψa,b(t) (the higher the peak is, the higher the
+similarity is35). The time marginal energy E(t) of CWT is computed
+by
+E(t) =
+√
+∑
+a
+CWT(a, b)2. (3)
+E(t) indicates the distribution of the periodic wave energy at dif-
+ferent scales. 36 The peaks of E(t) highlight the dominant energy
+scales, while the event and cycle peaks contribute most significantly
+to signal energy in the spectral domain.
+Proposed method for gait event detection
+The Lopez–Meyer (LM) method is a highly precise technique
+for gait recognition that is based on the pressure threshold. 20 A
+Rev. Sci. Instrum. 92, 084708 (2021); doi: 10.1063/5.0056893 92, 084708-3
+Published under an exclusive license by AIP Publishing
+ 23 January 2026 05:45:42
+
+
+Review of
+Scientific Instruments ARTICLE scitation.org/journal/rsi
+threshold to detect heel strike (HS) and toe-off (TO) events is cal-
+culated according to the data extracted by the force-sensitive resis-
+tors (FSRs) by defining the average values of the maximum and
+minimum ground contact forces (GCFs) in the gait cycles,
+Tmax = 1
+k
+k
+∑
+i=1
+Tmax(i),
+Tmin = 1
+l
+l
+∑
+j=1
+Tmin(j),
+(4)
+where Tmax(i), i =1, 2,. . ., k are the identified data points of the
+local maxima and Tmin(j), j =1, 2,. . ., l are those of the local min-
+ima. The threshold, T, can be calculated as follows:
+T =Tmin + α(Tmax − Tmin), (5)
+where α refers to a proportional factor that adjusts the threshold
+as a fraction to compensate for inter-individual pressure variation.
+Because αvaries according to the subject, it is obtained via multiple
+and repeated applications of leave-one-out training and validation to
+yield the lowest relative error in the temporal parameters of gait in
+the dataset. The gait event obtained via the continuous wavelet trans-
+form (CWT) was used to deduceαfor each subject without repeated
+experiments. Over a specific sample duration, the total number of
+HS and TO events is n, and the average αcan be calculated by
+α= 1
+n
+n
+∑
+m=1
+T − Tmin
+Tmax − Tmin
+. (6)
+Because CWT cannot identify mid-foot gait events, these were
+obtained via the threshold method. By setting the threshold T,
+the measured GCFs can be divided into either one or zero. When
+the GCFs reach T, the loading point is considered on-ground and
+off-ground in other cases,
+R f (i) =
+⎧⎪⎪⎨⎪⎪⎩
+1, F(i) ≥T,
+0, F(i) <T,
+(7)
+where F(i) represents the GCFs of the toe (i =1), mid-foot (i =2),
+or heel (i =3), and Rf (i)denotes the input of the rule for the detec-
+tion of gait phases. Five stance events can be detected according to
+the rules listed in Table I.
+TABLE I.Rules of gait event detection.
+Rf (1) Rf (2) Rf (3) Gait event
+0 0 1 Heel strike
+1 1 1 Foot flat
+1 1 0 Heel-off
+1 0 0 Mid-foot-off
+0 0 0 Toe-off
+FIG. 4.The composite acceleration signal, Ac, for HS and TO events in the normal
+gait cycles obtained from the IMU attached to the smart shoe.
+EXPERIMENTAL SETUP AND RESULTS
+Experimental setup
+To verify the proposed system, five healthy volunteers aged
+20–26 years were recruited to test the intelligent shoe. After confirm-
+ing that the subjects were comfortable, we asked them to walk with
+normal and abnormal gaits on level ground at a comfortable speed.
+The normal walking trial was recorded for∼30 s, and the sensor data
+were collected to validate the overall system.
+The subjects walking with an abnormal gait had a pronounced
+clinical presentation of gait asymmetry compared with healthy peo-
+ple, and the weight-bearing capacity of their lower limbs was signifi-
+cantly reduced. They often displayed a decreased stance phase and a
+prolonged swing phase on the abnormal side. Initial contact during
+the abnormal gait was typically made with the foot flat, resulting in
+initial toe contact. Dragging the toes was a prominent characteristic
+and resulted in a stiff knee during the swing phase.
+Results of normal gaits
+The accelerometer signals, Ax, Ay, and Az, were obtained from
+the IMU. The composite acceleration signal, Ac, was calculated
+according to Eq. (8). A walking time of 6 s was selected for gait anal-
+ysis. Ac in the normal gaits is shown in Fig. 4 and represents the
+heel strike (HS) and toe-off (TO) events indicating two instances of
+collision with the ground,
+Ac =
+√
+A2x + A2y + A2z . (8)
+FIG. 5. A time–frequency representation of the composite acceleration signal of
+normal gait obtained by using CWT via the Morlet wavelet.
+Rev. Sci. Instrum. 92, 084708 (2021); doi: 10.1063/5.0056893 92, 084708-4
+Published under an exclusive license by AIP Publishing
+ 23 January 2026 05:45:42
+
+
+Review of
+Scientific Instruments ARTICLE scitation.org/journal/rsi
+FIG. 6.A temporal representation of the
+HS and TO gait events based on the
+time-marginal energy of the composite
+acceleration signal during normal gait.
+The CWT produced a time–frequency decomposition in which
+short-term high-frequency and long-term low-frequency informa-
+tion was captured simultaneously. Figure 5 shows the result of apply-
+ing CWT to the composite acceleration signals at varying scaling
+factors to detect the gait events. A smaller scale corresponded to
+a higher-frequency signal component. The high-frequency signals
+of the minimum duration were considered to be noise. Figure 6
+shows the calculated periodic wave energy, in which the two peri-
+odic, repeated peaks in the time series represent the HS and TO
+events, respectively.
+The GCFs of the heel and toe are shown in Fig. 7. Curves of
+these two events as detected by CWT were drawn based on their
+time series. The local maximum and minimum forces at each event
+point are shown in Table II. By substituting these points into the
+Lopez–Meyer (LM) method, the corresponding values of α were
+deduced and are shown in Table II. The average αwas 0.44 for the
+FIG. 7. A temporal representation of the HS and TO gait events based on the
+GCFs of heel and toe in normal gait. The HS (blue point) and TO (green point)
+events were identified via CWT.
+TABLE II.The local maximum and minimum forces and the proportional factor at each
+point.
+Point no. 1 2 3 4 5 6 7 8
+T (N) 26.95 42.58 29.66 45.36 29.58 30.29 25.17 36.98
+Tmax (N) 47.68 76.94 53.59 94.09 61.74 84.42 60.87 66.94
+Tmin (N) 5.9 6.8 5.9 6.8 5.9 6.8 5.9 6.8
+α 0.50 0.51 0.50 0.44 0.42 0.32 0.35 0.50
+relevant subject. The mid-foot GCFs at 6 s are also shown in Fig. 8.
+The LM method yielded values of Tmax and Tmin of the mid-foot
+of 6.23 and 5.03 N, respectively. Therefore, the threshold in this
+position was 5.56 N.
+Complete gait circles were deduced based on the GCFs and
+thresholds of the entire sole. One gait cycle (Fig. 9) was considered
+for analysis to improve our understanding of the sub-phases of the
+stance. The HS event was first identified via CWT, showing that the
+contact force in the heel had reached its threshold and the loading
+response (LR) stage was initiated. Contact forces in the mid-foot and
+toe then reached their thresholds, respectively. When the contact
+force in the toe area reached its threshold, the LR stage ended and
+the mid-stance (MSt) stage began. During the MSt stage, the con-
+tact forces in the toe, mid-foot, and heel exceeded their thresholds
+and lasted for an extended period. This stage ended after a gradual
+decrease in the contact force in the heel to reach its threshold, thus
+initiating the terminal stance (TSt). As the body leaned forward, the
+contact force in the mid-foot became increasingly smaller, eventu-
+ally declining below its threshold. This marked the end of this stage
+and the start of the pre-swing (PSw) stage, which ended when the
+TO was detected, indicating the beginning of the swing phase. Only
+one gait phase could be detected for the normal gait circle at any
+given time and followed the natural sequence of LR, MSt, TSt, PSw,
+and swing. If the detected phases of gait did not follow the natural
+sequence, it was safe to conclude that there were abnormalities in the
+gait.
+FIG. 8.A temporal representation of the HS and TO gait events based on the GCFs
+of the mid-foot in normal gait. The threshold was calculated via the Lopez–Meyer
+method.
+Rev. Sci. Instrum. 92, 084708 (2021); doi: 10.1063/5.0056893 92, 084708-5
+Published under an exclusive license by AIP Publishing
+ 23 January 2026 05:45:42
+
+
+Review of
+Scientific Instruments ARTICLE scitation.org/journal/rsi
+FIG. 9.One circle of the normal gait. The GCFs of the heel, mid-foot, and toe were measured via force-sensitive resistors (FSRs). The gait events (purple points) were
+identified using the rules listed in Table I: (a) loading response (LR) stage, (b) mid-stance (MSt) stage, (c) terminal stance (TSt) stage, (d) pre-swing (PSw) stage, (e) swing
+phase, and (f) one gait cycle.
+FIG. 10. The HS and TO events during abnormal gait cycles of the composite
+acceleration signal, Ac, obtained by the IMU attached to the smart shoe.
+FIG. 11. A time–frequency representation of the composite acceleration signal
+during abnormal gaits using CWT via the Morlet wavelet.
+Results of abnormal gaits
+The composite acceleration signals of abnormal gaits are shown
+in Fig. 10. Figures 11 and 12 show the time–frequency representa-
+tion and marginal temporal energy after CWT analysis. The results
+showed pronounced asymmetry compared with that of the normal
+gait. The gait events were difficult to identify in the time–frequency
+graph, whereas the interval between the heel strike (HS) and toe-off
+(TO) changed significantly. Figure 13 shows the results of detection
+of the abnormal gaits by using the Lopez–Meyer (LM) method and
+rules listed in Table I. Due to a reduction in vertical loading, the heel
+FIG. 12. A temporal representation of the HS and TO gait events based on the
+marginal time energy of the composite acceleration signal during abnormal gaits.
+Rev. Sci. Instrum. 92, 084708 (2021); doi: 10.1063/5.0056893 92, 084708-6
+Published under an exclusive license by AIP Publishing
+ 23 January 2026 05:45:42
+
+
+Review of
+Scientific Instruments ARTICLE scitation.org/journal/rsi
+FIG. 13.Sub-phase identification in abnormal gaits. The threshold was calculated
+using the Lopez–Meyer method.
+FIG. 14.The sagittal angle of the foot in normal and abnormal gaits. The dotted
+line indicates the initial angle when the foot was on the ground.
+and toe pressures decreased so drastically that they could not reach
+the threshold, causing the toes to drag when walking. A decrease
+in the sagittal angle during abnormal gaits was also detected by the
+IMU (Fig. 14) in comparison with normal gaits, suggesting that the
+joints could not bend normally.
+DISCUSSION AND CONCLUSION
+If errors in the identified time of the onset of each phase were
+within the 95% confidence interval of the mean (considered to
+be perfect agreement), the method of detection was considered. 37
+In our experiments, 146 of the 150 (30 steps × 5 subjects, 96%)
+detected phases were within the 95% confidence interval. The load-
+ing response (LR), mid-stance (MSt), terminal stance (TSt), pre-
+swing (PSw), initial swing (ISw), mid-swing (MSw), and terminal
+swing (TSw) phases of the gait represented 10%, 20%, 20%, 10%,
+13%, 14%, and 13% of the gait cycle, respectively. 38 These percent-
+ages were used to calculate the expected duration (reference dura-
+tions) of each detected gait phase for each gait cycle. The errors
+between the normative data and the phases of gait detected during
+each cycle were calculated according to this information. The error
+in the LR stage was calculated as follows:
+Error(ms) =[(GCtime × %LR
+100 )− LR_LMtime], (9)
+where GC time is the duration of the gait cycle, %LR denotes the
+accepted percentage of the LR stage in one gait cycle, and LR_LMtime
+represents the detection time of the LR phase using the LM method.
+The errors in the remaining phases of gait with the corresponding
+durations of the gait phase were similarly calculated. Consequently,
+the average error and standard deviations reported for the LR, MSt,
+TSt, PSw, and swing phases were 22 ± 32, 55 ± 102, −48 ± 58, 33
+± 40, and 18 ± 22 ms, respectively. The differences between the
+percentages of the phases of gait acquired from the system and the
+normative data were calculated to obtain the error as a percentage
+difference. Table III shows these average errors obtained for 30 steps
+for all subjects. The proportional factors for the subjects needed to
+adjust their thresholds are also shown in Table III.
+The results showed that the proposed method successfully iden-
+tified all the sub-phases of stance for all five subjects with normal
+gaits while identifying abnormal gaits as well. Its total reliability
+(96%) was higher than that of the LM method (89.18%), 39 which
+measured only the GCFs. The proportional factor α (Table III)
+was adaptable to varying body weights to compensate for inter-
+individual pressure variation. Therefore, it was not necessary to per-
+form multiple, repeated leave-one-out training and validation. Con-
+cerns about whether the shoe fitted too tightly on the volunteers’ feet
+was unnecessary because the FSR recorded large values, and the pro-
+portional factor was adaptable to the contact force as well. A compar-
+ative study was performed to determine the average errors based on
+related research on gait phase detection. The results obtained using
+FSRs or the IMU in the available literature40,41 had average variations
+of 85 and 100 ms, respectively, for all phases of gait. These variations
+are significantly higher than those of our intelligent detection sys-
+tem. It can be concluded that the IMU and FSRs compensated for
+their own shortcomings to improve the accuracy of detection. The
+range of errors in the swing phase and the sub-phases of stance are
+shown in Table III and were acceptable for application compared
+with the results for stance (3.6%) and swing (6.4%) reported in the
+literature.7 According to the absolute differences listed in Table III,
+most of the variations occurred during the stance phase, indicat-
+ing inaccuracies in the GCF measurements. This might have been
+caused by differences in the sizes of feet of the subjects and the mem-
+brane pressure sensor. The size of the insole of the intelligent shoe
+was 9, but the feet of the volunteers in this study ranged in size from
+7 to 11. Therefore, the FSRs might not have been accurately placed
+under the heel, mid-foot, and toe. Subject C had a foot size of 9,
+which was equal to the size of the insole of the intelligent shoe. The
+reported gait phase percentages of subject C were closest to the nor-
+mative data, exhibiting minimum error varying between −4% and
+3% during the stance phase (root mean-squared error=51 ms for 30
+steps). These differences show that errors in detection can be min-
+imized by matching the size of the intelligent shoe with that of the
+foot of the wearer. In addition, the pressure sensor was not fixed to
+the shoe and thus could move and cause errors in detection during
+walking.
+TABLE III.Differences between the phases of gait and proportional factors.
+Subject LR (%) MSt (%) TSt (%) PSw (%) Swing (%) αvalue
+A −3 7 −5 6 4 0.44
+B −4 6 −9 8 6 0.45
+C 3 −1 −4 1 1 0.38
+D 6 −4 −2 0 −1 0.36
+E 0 5 −5 3 4 0.42
+Rev. Sci. Instrum. 92, 084708 (2021); doi: 10.1063/5.0056893 92, 084708-7
+Published under an exclusive license by AIP Publishing
+ 23 January 2026 05:45:42

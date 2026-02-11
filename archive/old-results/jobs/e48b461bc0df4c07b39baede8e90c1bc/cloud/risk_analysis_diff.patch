@@ -1,0 +1,16 @@
+diff --git a/results/e48b461bc0df4c07b39baede8e90c1bc/cloud/risk_analysis.json b/results/e48b461bc0df4c07b39baede8e90c1bc/cloud/risk_analysis.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c35abbfac6482e36d7f2be4343d14b62a4efecc9
+--- /dev/null
++++ b/results/e48b461bc0df4c07b39baede8e90c1bc/cloud/risk_analysis.json
+@@ -0,0 +1,10 @@
++{
++  "job_id": "e48b461bc0df4c07b39baede8e90c1bc",
++  "subtask": "risk_analysis",
++  "status": "success",
++  "content": {
++    "summary": "Phase 2A favors axis:x for lower variability vs magnitude across speeds; Phase 2B local-extrema filtering yields dense pseudo labels for walking while fully rejecting static; no standalone Phase 2C stability summary artifact was found, so stability conclusions are limited to A/B outputs.",
++    "details": "Cross-phase comparison:\n- Phase 2A axis stability metrics show axis:x with consistently lower temporal variability (m1_cv, IQR/median) and lower within-record distribution distance (m2 L1) across slow/normal/fast compared with magnitude and other axes, indicating directional information improves stability relative to magnitude-only representations.\n- Phase 2B local-extrema pseudo-label outputs retain hundreds of gait-event candidates per ~60s walking record while producing zero pseudo labels in the static recording, suggesting the filtering pipeline is conservative against noise yet permissive for walking signal structure.\n- Phase 2C stability summary is not present among current artifacts; there is no standalone stability report beyond Phase 2A metrics and Phase 2B pseudo-label outputs.\n\nImplications / next steps:\n- Promote axis:x (or direction-preserving representations) as the default input for subsequent candidate refinement, since it provides the most stable label-free timing metrics in Phase 2A.\n- Use the Phase 2B pseudo-label outputs as a seed set for Phase 3 learning-based refinement, but validate that label density remains stable under parameter variation and across longer recordings.\n- Generate a dedicated Phase 2C stability report (if intended) to reconcile within-record stability with pseudo-label filtering outcomes.\n\nConflicting or weak signals:\n- Axis:y shows higher variability and within-record distance than axis:x (and sometimes magnitude), implying directional benefits are axis-dependent rather than uniform.\n- Without a Phase 2C summary artifact, it is unclear whether Phase 2B pseudo-label stability aligns with Phase 2A metrics beyond the observed static rejection.\n",
++    "artifacts": []
++  }
++}

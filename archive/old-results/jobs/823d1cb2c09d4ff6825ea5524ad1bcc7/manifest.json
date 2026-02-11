@@ -1,0 +1,19 @@
+{
+  "job_id": "823d1cb2c09d4ff6825ea5524ad1bcc7",
+  "intent": "mcp_callback_selftest",
+  "job_type": "experiment",
+  "created_at": "2026-01-19T20:29:07",
+  "finished_at": "",
+  "status": "cloud_analysis_partial",
+  "execution": {
+    "tasks": []
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/823d1cb2c09d4ff6825ea5524ad1bcc7/cloud/risk_analysis.json"
+    ],
+    "code_diffs": []
+  }
+}

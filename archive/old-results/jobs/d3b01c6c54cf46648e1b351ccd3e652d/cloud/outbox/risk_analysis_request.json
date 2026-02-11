@@ -1,0 +1,6 @@
+{
+  "job_id": "d3b01c6c54cf46648e1b351ccd3e652d",
+  "intent": "Validate Phase 2-A experiment design decisions (A: single-axis without axis commitment; B: local-extrema candidate points; C: stability metrics with IQR/median and trial-to-trial divergence). Ask Codex CLI/Cloud to sanity-check methodological soundness, hidden assumptions, and failure modes.",
+  "subtask": "risk_analysis",
+  "callback_url": "https://3c48fdca0278.ngrok-free.app/codex/callback"
+}

@@ -1,0 +1,35 @@
+{
+  "pdf": "/Users/jerry/Desktop/THThesis/papers/manual/22.pdf",
+  "doi": "10.46298/mbj.14470",
+  "year": "2025",
+  "keyword_snippets": [
+    "crossing where walking speed is investigated in different / environments, such as roads or railways stations (Grison / et al. 2022). Motion capture outside laboratories is / challenging, leading to the rise of  accelerometer-based / Inertial Measurement Units (IMUs) as a popular alter -",
+    "proprietary code and datasets for their training (Wade et / al. 2022). Pose2Sim represents a recent breakthrough in / markerless motion capture. This open source workflow / uses 2D pose estimation data from videos, leveraging / validated open source pose estimation models such as",
+    "IMU and kinematics for walking event estimation, / literature lacks a comparative analysis between open / source, markerless motion capture solutions and gold / standards. This study aims to evaluate the agreement / of  three open source algorithms for walking events",
+    "standards. This study aims to evaluate the agreement / of  three open source algorithms for walking events / detection from force plates, IMU and videos. / 2. Methods / 2.1 Protocol",
+    "2. Methods / 2.1 Protocol / Four Kistler Type 9286 force plates (500Hz), 4 Delsys / Trigno IMUs (370Hz) and 5 Miqus video cameras / (25 Hz), mounted on the wall, ensuring a full view of",
+    "2.1 Protocol / Four Kistler Type 9286 force plates (500Hz), 4 Delsys / Trigno IMUs (370Hz) and 5 Miqus video cameras / (25 Hz), mounted on the wall, ensuring a full view of / the entire walkway were used in this study . All devices",
+    "Four Kistler Type 9286 force plates (500Hz), 4 Delsys / Trigno IMUs (370Hz) and 5 Miqus video cameras / (25 Hz), mounted on the wall, ensuring a full view of / the entire walkway were used in this study . All devices / were synchronized by Qualisys software. IMUs were",
+    "walked on a 5-meters corridor equipped with the force / platforms, turned around, and returned. A valid trial / required a complete foot contact per force plate. The / participant kept a forward gaze, avoiding force plate / targeting. A total of  125 shoed and 125 barefoot walks",
+    "platforms, turned around, and returned. A valid trial / required a complete foot contact per force plate. The / participant kept a forward gaze, avoiding force plate / targeting. A total of  125 shoed and 125 barefoot walks / were completed. Rest periods were given every 15 trials,",
+    "2.2 Data analysis / For both conditions, reference events were identified / using force platform data on Matlab, with heel strikes / (HS) and toe-offs (TO) when the vertical force exceeded / or dropped below 20N, respectively (Blandeau et al.",
+    "or dropped below 20N, respectively (Blandeau et al. / 2023). For the IMU, a first-order low-pass Butterworth / filter with a 10Hz cutoff was applied to acceleration data, / while a first-order band-pass Butterworth filter, spanning / 0.001 to 5Hz was applied to gyroscope data. Then both",
+    "filter with a 10Hz cutoff was applied to acceleration data, / while a first-order band-pass Butterworth filter, spanning / 0.001 to 5Hz was applied to gyroscope data. Then both / Keywords: Spatiotemporal, IMU, Markerless, / Gait, Pose2Sim",
+    "A. Y. Lardjane, M. Blandeau, L. Wallard, C. Paglia, C. Gillet, S. Leteneur , E. Simoneau-Buessinger / 52 / acceleration and gyroscope data were smoothed using a / Savitzky-Golay filter on the flexion axes. Maximum and / minimum points of  these filtered signals were identified",
+    "Table 1. Mean error and SD (in seconds) between IMU / and video algorithms and force platforms. / Heel Strike Toe-Off / IMU Video IMU Video / Barefoot",
+    "attributed to a misdetection by the model and to the / low recording rate. Improving the recording rate might / enhance the model accuracy . / 4. Conclusions / This study aimed to evaluate the agreement among",
+    "4. Conclusions / This study aimed to evaluate the agreement among / open source algorithms using force plate data, video / analysis and IMU for gait event detection. All three / methods detected walking events (HS and TO). Although",
+    "Wade L, Needham L, McGuigan P , Bilzon J. 2022. / Applications and limitations of  current markerless / motion capture methods for clinical gait biome - / chanics. PeerJ. https://doi.org/10.7717/peerj.12995 / Zeni JA, Richards JG, Higginson Two simple methods"
+  ],
+  "number_snippets": [
+    "500Hz … were synchronized by Quali",
+    "370Hz … attach",
+    "25Hz … attached to the participants' first meta",
+    "10Hz … Keywords: Spatiotemporal, IMU, Markerless",
+    "5Hz … Accepted date: 28/06/2024"
+  ],
+  "count_snippets": [
+    "15 trials … (HS) and toe-offs (TO)",
+    "45 trials … or dro"
+  ]
+}

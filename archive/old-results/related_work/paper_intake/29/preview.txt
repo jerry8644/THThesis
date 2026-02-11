@@ -1,0 +1,525 @@
+Deep Learning-Based Gait Event Prediction through
+a Single Waist-worn Wearable Sensor
+Muhammad Zeeshan Arshad ∗, Daehyun Lee ∗, Dawoon Jung ∗, Ankhzaya Jamsrandorj †,
+Jinwook Kim∗ and Kyung-Ryoul Mun ‡
+∗Center for Artificial Engineering, Korea Institute of Science and Technology (KIST),
+Seoul, Republic of Korea
+zeeshan@kist.re.kr, daehyun lee@kist.re.kr, dwjung@kist.re.kr, jwkim@imrc.kist.re.kr
+†Depart. of Human Computer Interface & Robotics Engineering, University of Science & Technology,
+Daejeon, Republic of Korea
+ankhzaya@kist.re.kr
+‡Center for Artificial Intelligence, Korea Institute of Science and Technology (KIST),
+Seoul, Republic of Korea
+and KHU-KIST Department of Converging Science and Technology, KHU,
+Seoul, Republic of Korea
+krmoon02@kist.re.kr
+Abstract—As the population of the elderly in the world
+continues its rapid surge, more attention must be drawn towards
+remote health monitoring (RHM), early diagnosis, and preventive
+interventions to sustain health care and eldercare. Elderly gait is a
+sensitive marker for their health status which enables detection of
+physical and mental impairments. This study aimed to advance
+the performance of elderly gait event detection using a single
+waist-worn IMU sensor through deep learning models. Four deep
+learning models MLP, CNN, LSTM, and GRU were trained
+and tested on data from the community-dwelling elderly. The
+accuracy was measured for six detection delay tolerance ranges.
+The GRU model achieved the best accuracy of 99.47% at a
+detection delay tolerance range of ±6TS (±6ms) and 78.98% for
+a more precise range of ±1TS (±1ms). The proposed method
+showed significant improvement over previously reported event
+detection results by achieving an MAE of 8.9ms and 7.6ms for
+the HS and TO events respectively. The RNN models attained
+better accuracy for the TO events as compared to HS events.
+Furthermore, an ablation study was also performed to observe
+the contribution of the subsets of the six IMU signals from the
+pelvis to the overall performance of the best model. The study
+showed that deep learning-based methods are much superior to
+previously reported methods for gait event detection through
+the pelvis sensor and it is expected to bring new attention
+towards practical waist-worn wearable devices for the health and
+condition monitoring of the elderly.
+I. I NTRODUCTION
+As the population of the elderly in the world continues
+its rapid surge [1], more attention must be drawn towards
+remote health monitoring (RHM) [2], early diagnosis, and
+preventive interventions to sustain health care and eldercare.
+The most common causes of chronic disability in the elderly
+population originate from gait disturbances. Therefore, gait
+is considered a sensitive marker for overall health status [3].
+The information available in the gait is not only limited to
+physical conditions but it has also been linked with mental
+conditions like cognitive impairment and dementia [4]–[7].
+Precise measurement and prediction of gait enable understand-
+ing the health issues allowing timely intervention and avoiding
+further adverse conditions.
+The traditional analysis of the gait was initially based on
+visual observation [8] which was inaccurate and subjective.
+Later methods required strict clinical setting and expensive
+equipment like motion capture systems and force-plates [9].
+However, recent advancements in sensor technology especially
+with wearable sensors being smaller, lighter, and cheaper, have
+opened new possibilities in this domain [10]. The inertial mea-
+surement unit (IMU) sensors, the most widely used wearable
+sensors [11], are typically attached to various parts of the
+subject while he walks and movement trajectories are recorded
+and analyzed to detect gait events [12]–[14]. The two major
+events in the gait are usually the heel-strike (HS) and toe-
+off (TO) for each foot [14] whose recognition enables further
+analysis of the gait.
+Recently there is an increased interest in the use of a single
+sensor for gait segmentation [15]–[17]. According to a recent
+study, the most commonly used site for the sensor is the shank,
+followed by the foot [11]. However, not enough work has been
+done for the upper limb area including the pelvis (waist), trunk,
+and head considering the much clearer and more accurate
+event prediction available in the lower body sites. Among
+these unpopular sites, the pelvis holds more favorable aspects.
+Firstly, three of the six determinants of gait (pelvis rotation,
+pelvic tilt, and pelvic lateral displacement) are associated with
+the pelvis [18]. Secondly, being a common site for the belt, it is
+also more comfortable to wear location for the sensor and does
+not hinder in most common activities. Furthermore, it connects
+the lower limb to the upper body in a vertical midline at the
+centre of mass (COM), allowing it to transmit force between
+the two and regulate whole-body balance. The pelvis is also
+very crucial for controlling the vertical displacement of COM,
+step and stride length, and horizontal balance during a typical
+gait. [19]. Thus, all these reasons make the pelvis a unique
+978-1-6654-9130-3/23/$31.00 ©2023 IEEE
+2023 IEEE International Conference on Consumer Electronics (ICCE)
+2023 IEEE International Conference on Consumer Electronics (ICCE) | 978-1-6654-9130-3/23/$31.00 ©2023 IEEE | DOI: 10.1109/ICCE56470.2023.10043541
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:22:45 UTC from IEEE Xplore.  Restrictions apply. 
+
+Fig. 1: The suggested approach for gait event detection and experiment for data collection.
+site for the measurement of gait and balance using a single
+sensor.
+Despite all these merits, the variations (peaks, valleys, and
+zero-crossings) in the IMU signals from the pelvis and upper
+limbs do not synchronize well with the gait events as they
+do with those from the foot and shank. Therefore, threshold-
+based gait event detection methods cannot be utilized for a
+single sensor located at the pelvis to detect all events without
+problems [20]. In a validation study of a commercial IMU
+sensor built for the pelvis location, the poor sensor accuracy
+was reported for the gait metrics based on final foot contact
+(stance, swing, and double support time) due to higher errors
+in final foot contact events [21]. Previous studies about gait
+segmentation and event detection with a single sensor at the
+pelvis used heuristics [22], [23], unsupervised, non-parametric
+techniques [16], finite state machines [15], and continuous
+wavelet transform (CWT) [24]. In [25] pelvis IMU sensor
+was validated through an optoelectronic system. Although the
+emergence of AI with adaptive methods like Hidden Markov
+Models (HMM) [26], Support Vector Machines (SVM) [27],
+Artificial Neural Network (ANN) [28], and Recurrent Neural
+Networks (RNN) [29] have improved the performance in this
+domain, to the best of author’s knowledge, modern deep
+learning models like convolutional networks and recurrent
+models have not been thoroughly evaluated and compared for
+gait event prediction using a single sensor at the pelvis.
+This study was based on the hypothesis that the gait event
+information exists in the pelvis signals in complex interrela-
+tionships among IMU sensor signals and deep learning models
+could learn to predict the events more accurately and robustly
+without requiring an extensive feature extraction process.
+Therefore, the study aimed to improve the prediction of gait
+events for the elderly from waist-mounted IMU sensor through
+deep learning models. Four deep learning models MLP, CNN,
+TABLE I: Basic demographics for the subjects
+Characteristic Subjects n=94
+Age (years), Mean ± SD(Range) 74.66 ± 4.75 (64-87)
+Height (cm), Mean ± SD(Range) 160.5 ± 7.01 (141.9-171)
+Weight (kg), Mean ± SD(Range) 62.01 ± 9.69 (42.3-91)
+Gender
+- Male n (%) 42 (44.68%)
+- Female n (%) 52 (55.32%)
+LSTM, and GRU were trained with data from healthy elderly
+and the results were compared with groundtruth obtained
+from foot-mounted IMU sensors as depicted in Fig. 1. The
+accuracies of the models were examined with respect to dif-
+ferent detection delay tolerances. Furthermore, as an ablation
+study, various signal subsets of input signals were evaluated
+to understand their contribution towards prediction. The study
+could open new possibilities in the practical use of wearables
+for monitoring activities of daily living (ADL), remote health
+monitoring, rehabilitation, etc.
+II. M ETHODS
+A. Data-collection
+The sample consisted of 94 healthy, community-dwelling
+elderly (42 males and 52 females) aged between 64 and 87
+years. All subjects were able to walk unaided and indepen-
+dently at the time of data collection. Written, informed consent
+was provided by all subjects prior to inclusion in the study.
+The demographic details of the subjects are given in Table I.
+Three commercial IMU sensors (Xsens MVN, Enschede,
+Netherland) were attached to the subjects, one on the pelvis
+and one on each foot as shown in Fig. 1. The subjects
+were asked to walk at 20m twice, once at their preferred
+speed and then at a faster speed. The 3D inertial data were
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:22:45 UTC from IEEE Xplore.  Restrictions apply. 
+
+Fig. 2: Samples of signals (a) Acceleration and angular-velocity from IMU at the pelvis, (b) angular-velocity from the feet
+IMUs, and (c) generated groundtruth.
+sampled at 100Hz, and the high-frequency noise was filtered
+using a 0.5-6Hz band-pass filter. The IMU sensor signals
+included three acceleration signals, anterior-posterior (AP),
+medial-lateral (ML), vertical (V) and three angular velocity
+signals, tilt (TIL), obliquity (OBL), and rotation (ROT) as
+plotted in Fig. 2 (a).
+The groundtruth gait events were extracted from the angular
+velocity in the sagittal plane measuring flexion and extension
+in the right and left foot. The TO events were identified as
+the inverted, high-amplitude peaks, while the zero-crossing
+preceding the inverted, low-amplitude peaks were identified
+as HS events [30] as shown in Fig. 2 (b). Events from the
+right foot sensor signals (R
+F FE), referred to as the right-
+toe-off(RTO) and right-heel-strike (RHS) and those from the
+left signals (L
+F FE), referred to as the left-toe-off (LTO)
+and right-heel-strike (RHS) were used to generate the square-
+wave shaped groundtruth signals representing the stance and
+swing phase as 1 and -1 respectively. The HS and TO events
+occurred when the signals transitioned from -1 to 1 and 1 to
+-1 respectively as shown in Fig. 2 (c).
+Fig. 3: Block architecture of the evaluated deep learning
+models, (a) MLP, (b) CNN, (c) LSTM, and (d) GRU.
+B. Deep learning models
+Six pelvic IMU signals from the input and two (right and
+left) phase signals from the output made up the raw data. The
+generated input and output data samples were set up for one-
+step-ahead prediction for all models. To get the highest accu-
+racy possible for each model, the hyper-parameters were each
+improved. The input was changed to the dimensions [samples,
+timesteps,features] for each model. All models utilised a linear
+and dense activation function for the output (AF). As shown
+in Fig. A, the MLP model architecture includes a Concatenate
+layer to combine the six input signals before connecting to the
+Dense layer at the output and a Dense layer of 100 neurons
+for each of the six input signals. At the final output, all
+models used a Dense and a Linear activation function (AF).
+The MLP model architecture included a Dense layer of 100
+neurons for each of the 6 input signals and a Concatenate
+layer to combine them before connecting to the Dense layer
+at the output as shown in Fig. 3 (a). The architecture adopted
+for CNN is shown in 3 (b) where the Conv1D layer was
+followed by a MaxPool1D and after flattening, its output went
+into a Dense layer of 50 neurons. The last Dense layer then
+connected this sequence to the final output through a Linear
+AF. The LSTM and GRU models both used 100 hidden units
+connecting to the Dense layer at the output as shown in Fig.
+3 (c) and (d) respectively. Mean squared error served as the
+loss metric throughout the training of the models utilising the
+Adam optimizer. The best model was selected using an early
+stopping criterion that minimised the validation loss over the
+course of 10 epochs.
+C. Output post-processing
+The regression configuration enabled the output of the
+models to follow the groundtruth phase signals closely how-
+ever, overshoots and noisy spikes occurred. Therefore, we
+performed post-processing of the output signal to further
+improve the model’s accuracy. The right and left output signals
+were initially used to extract all transitions across the zero-
+line. Then, these transitions were filtered to eliminate any
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:22:45 UTC from IEEE Xplore.  Restrictions apply. 
+
+Fig. 4: Accuracy measurement methodology
+TABLE II: Accuracy results for all models at different delay
+tolerance ranges
+Model
++/-1TS +/-2TS +/-3TS +/-4TS +/-5TS +/-6TS
+GR
+U 78.98 92.70 96.72 98.32 99.13 99.47
+LSTM 76.83 91.61 96.21 98.18 98.89 99.24
+MLP 69.55 86.57 92.88 95.73 97.05 97.53
+CNN 68.58 87.23 94.25 96.76 98.01 98.56
+signal irregularities that might have been mistaken for actual
+transitions. Starting from a signal low value of -1, a valid
+transition to signal high value of 1 and back was considered a
+valid pulse if (1) the amplitude of the signal was higher than
+0.5, (2) the mean value of the signal was higher than 0.6, and
+(3) the width of the pulse was more than 3 timesteps. These
+thresholds were determined through heuristic methods.
+D. Accuracy measurement
+For gait event detection, detecting the occurrence of events
+is important but it is equally critical to detect them promptly.
+The precision of event times in this regard is a prerequisite for
+temporal features-based gait analysis. Therefore, the detection
+rate (or the accuracy) of the prediction was investigated with
+respect to a range of different detection delay tolerance ranges.
+With the minimum unit of 1 timestep (TS)=1ms, six tolerance
+ranges were set as±1TS, ±2TS, ..., ±6TS were measured
+from the observed event occurrence time as depicted in Fig.
+4. The accuracy of prediction at the delay tolerance range
+of ±nTS was computed as the percentage of events detected
+within ±n timesteps (ms) of the observed event occurrence to
+the total number of observed events.
+III. R ESULTS
+Table II shows the overall average accuracy of all events for
+the deep learning models with respect to different detection
+delay tolerance ranges. The results in the table are arranged
+in decreasing order of accuracies with a minimum tolerance
+range of±1TS. GRU attains the best performance among all
+models with 78.98% at ±1TS and 99.47% at ±6TS. LSTM
+achieved very close results with 76.83% at ±1TS and 99.24%
+at ±6TS. Among the MLP and CNN, the MLP with 69.55%
+accuracy at ±1TS and 97.53% at ±6TS was more accurate
+than CNN only at ±1TS, while CNN with 68.58% accuracy
+at ±1TS and 98.56% at ±6TS performed better at wider
+tolerances.
+With less stringent tolerance criteria (wider tolerance
+ranges), the detection rate for each model increased while
+the temporal precision fell, as can be seen by looking at the
+accuracy along the rows. Hence the highest accuracy for each
+model was achieved at ±6TS as listed in the last column of
+the table. Since all models give very close results at wider
+tolerances, the most precise detection (±1TS) results were
+used for comparison between models.
+Fig. 5: Accuracy plotted for the models for (a) all events, (b)
+heel-strike (HS) events, and (c) toe-off (TO) events.
+Fig. 5 (a) plots the average accuracy of all events for some
+of the models with tolerance range along the X-axis. The
+performance of individual HS and TO events are separately
+plotted in Fig. 5 (b) and (c) respectively for each model. For
+the three plots, the right and left foot events were averaged.
+The plots more clearly show the increasing trend of accuracy
+as the tolerance ranges increased. It can also be noted that for
+the LSTM and GRU models higher accuracies were achieved
+for TO events as compared to the HS events. For the best
+model of GRU, the mean absolute error (MAE) for HS and
+TO was computed as 8.9ms and 7.55ms respectively.
+To evaluate the contribution of different input signals to-
+wards the gait event detection performance, an ablation study
+was performed with subsets of the six input signals. The
+possible subsets ( 6C1 + 6C2 + ... + 6C6 = 63) of the input
+signals for the GRU model were trained for 100 epochs and the
+two-best performing inputs for each number of input signals
+are listed in Table III. When a single sensor signal was used,
+the accuracy dropped dramatically as expected especially at
+a narrow delay tolerance. For the subsets of 2 signals, [AP,
+ML] and [AP, ROT] achieved a high accuracy of 94.88%
+and 98.52% respectively, for the delay tolerance range ±6TS.
+The accuracies increased as more signals were used. The
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:22:45 UTC from IEEE Xplore.  Restrictions apply. 
+
+TABLE III: Results of the ablation study employing selected input signals.
+No of input signals Model +/-1TS +/-2TS +/-3TS +/-4TS +/-5TS +/-6TS
+1 [ML] 23.81 40.06 54.24 65.59 74.15 80.85
+[ROT] 23.00 35.28 44.35 50.48 55.18 58.74
+2 [AP, ML] 60.49 79.75 87.67 91.70 93.62 94.88
+[AP, ROT] 60.14 81.19 92.05 96.52 97.89 98.52
+3 [AP, ML, TIL] 67.02 85.75 94.07 96.95 98.44 99.06
+[AP, ML, ROT] 60.75 80.92 92.29 96.89 98.32 98.86
+4 [AP, ML, V , TIL] 71.19 88.78 94.95 97.62 98.70 99.15
+[AP, ML, V , ROT] 70.84 87.35 94.99 97.80 98.76 99.19
+5 [AP, ML, V , TIL, OBL] 72.58 89.29 95.30 98.00 98.82 99.32
+[AP, ML, V , TIL, ROT] 69.52 87.78 94.76 97.56 98.72 99.21
+6 [AP, ML, V , TIL, OBL, ROT] 73.93 90.13 95.69 97.74 98.82 99.30
+TABLE IV: Comparison with previously reported results
+Work Method Subjects MAE
+HS TO
+Gonzalez et al., 2010 Rule-based 11 15ms 9ms
+McCamley et al., 2012 Gaussian CWT 18 19ms 32ms
+Soax et al., 2015 Rule-based 31 20ms -
+(Proposed method) Deep learning94 8.9ms 7.6ms
+best accuracy was achieved when all six signals were used,
+however, very close performance was measured for the four
+signal subset, [AP, ML, V , TIL] and the five signal subset, [AP,
+ML, V , TIL, OBL] with the later even gaining a marginal lead
+over the accuracy of six signal subset at the widest tolerance
+range.
+IV. D ISCUSSION
+The goal of the study was to increase the precision of elderly
+gait event recognition from a single pelvic IMU sensor. Among
+the four deep learning models evaluated, GRU performed the
+best with a detection rate of 99.47% and 78.98% at detection
+delay tolerance ranges of±6TS (±6ms) and ±1TS (±1ms)
+respectively. The mean absolute error (MAE) for the detection
+was 8.9ms and 7.6ms for the HS and TO events respectively.
+This shows significant improvement as compared to previously
+reported [22]–[24] MAE values for HS and TO from a single
+sensor on the pelvis as summarized in Table IV.
+Due to their inability to take advantage of the temporal
+structure of prior information, the traditional approaches, MLP
+and CNN, were unable to reliably forecast the phase changes
+in the output signal. RNN based networks can process the
+input as a sequence and hence can predict the output more
+accurately based on signal patterns in the preceding values.
+GRUs and LSTMs are known to have comparable results
+for shorter sequences. In the current study, GRU achieved
+marginally better results than LSTM.
+For the two RNN models, TO events were more accurately
+detected than HS events. A possible explanation could be that
+TO events are more aligned with peaks in P
+LA and P obl
+signals as observable from Fig. 2. Furthermore, unlike HS,
+the TO events occur following the extrema in P V , P tilt,
+and P rot signals. These characteristics hence enable the RNN
+models to predict TO events more accurately. MLP and CNN
+on the other hand cannot take this advantage due to their
+inability to use temporal relationships between the input and
+the output.
+Since ML and ROT contained both right and left informa-
+tion owing to the natural movement of the human pelvis during
+the walking gait, they achieved comparatively better accuracy
+than other single-signal subsets. Though the AP signal is the
+most clearly shaped signal that precisely follows the forward
+and backward movement of the pelvis, it is symmetrical for
+right and left gait events. However, the information and clarity
+in the combination of AP with either ML or ROT signals lead
+to its highest accuracy among all two-signal subsets. The two
+best four-signal subsets contained all three acceleration signals
+which may be so because the output of an accelerometer is
+typically less sensitive to sensor placement errors than that
+of a gyroscope. The five-signal subset [AP, ML, V , TIL,
+OBL] included all acceleration signals and all angular velocity
+signals except ROT. Although compared to the complete set of
+all signals this subset achieved a slightly better accuracy for the
+tolerance range of±6TS , its detection rate was inferior for the
+more strict tolerance ranges which means the model required
+all six signals of the pelvis for a more precise prediction of
+the gait event.
+V. C ONCLUSION
+The study proposed a deep learning-based method to predict
+gait events from a single sensor on the waist. Four deep
+learning models MLP, CNN, LSTM, and GRU were trained
+and tested. The GRU model achieved the best accuracy of
+99.47% at detection delay tolerance range of ±6TS (±6ms)
+and an MAE of 8.9ms and 7.6ms for the HS and TO events re-
+spectively which is a significant improvement over previously
+reported delays. Through the RNN models, the TO events
+were more precisely detected than the HS events. The ablation
+study with subsets of the pelvis signals showed higher perfor-
+mance contribution of the acceleration signals. This research,
+however, is subject to certain limitations. Firstly, the study
+did not include elderly patients with impaired gait. Secondly,
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:22:45 UTC from IEEE Xplore.  Restrictions apply. 
+
+the proposed method was tested in strict clinical settings and
+must be evaluated in a more natural daily living environment.
+In this regard, the next steps will be the evaluation of the
+deep learning models for waist-worn sensor-based gait event
+detection in the activities of daily living (ADL). Furthermore,
+since RNN showed promising results, more advanced RNN
+models and CNN-RNN hybrid versions will be tested in the
+future. By demonstrating a fairly accurate gait event detection
+from a single sensor on the pelvis, the study is expected to
+open new possibilities for the applicability of gait monitoring
+in future wearable devices.
+ACKNOWLEDGMENT
+This research was supported by the Korea Medical Device
+Development Fund grant funded by the Korea government (the
+Ministry of Science and ICT, the Ministry of Trade, Industry
+and Energy, the Ministry of Health & Welfare, the Ministry
+of Food and Drug Safety) (Project No. 1711139131) and
+by Athletes’ training/matches data management and AI-based
+performance enhancement solution technology Development
+Project (No.1375027374).
+REFERENCES
+[1] D. of Economic and S. Affairs, “World population ageing 2020: High-
+lights,” United Nations, Tech. Rep., 2020.
+[2] S. Majumder, T. Mondal, and M. J. Deen, “Wearable sensors for remote
+health monitoring,” Sensors, vol. 17, no. 1, p. 130, 2017.
+[3] M. W. Whittle, Gait analysis: an introduction. Butterworth-Heinemann,
+2014.
+[4] M. Z. Arshad, D. Jung, M. Park, H. Shin, J. Kim, and K.-R. Mun, “Gait-
+based frailty assessment using image representation of imu signals and
+deep cnn,” in 2021 43rd Annual International Conference of the IEEE
+Engineering in Medicine & Biology Society (EMBC). IEEE, 2021, pp.
+1874–1879.
+[5] D. Jung, J. Kim, M. Kim, C. W. Won, and K.-R. Mun, “Classifying the
+risk of cognitive impairment using sequential gait characteristics and
+long short-term memory networks,”IEEE Journal of Biomedical and
+Health Informatics, 2021.
+[6] J. Verghese, M. Robbins, R. Holtzer, M. Zimmerman, C. Wang, X. Xue,
+and R. B. Lipton, “Gait dysfunction in mild cognitive impairment
+syndromes,”Journal of the American Geriatrics Society, vol. 56, no. 7,
+pp. 1244–1251, 2008.
+[7] M. M. Mielke, R. O. Roberts, R. Savica, R. Cha, D. I. Drubach,
+T. Christianson, V . S. Pankratz, Y . E. Geda, M. M. Machulda, R. J. Ivnik
+et al., “Assessing the temporal relationship between cognition and gait:
+slow gait predicts cognitive decline in the mayo clinic study of aging,”
+Journals of Gerontology Series A: Biomedical Sciences and Medical
+Sciences, vol. 68, no. 8, pp. 929–937, 2013.
+[8] D. E. Krebs, J. E. Edelstein, and S. Fishman, “Reliability of observa-
+tional kinematic gait analysis,” Physical Therapy, vol. 65, no. 7, pp.
+1027–1033, 1985.
+[9] S. Barker, R. Craik, W. Freedman, N. Herrmann, and H. Hillstrom,
+“Accuracy, reliability, and validity of a spatiotemporal gait analysis
+system,” Medical engineering & physics, vol. 28, no. 5, pp. 460–467,
+2006.
+[10] A. K. Yetisen, J. L. Martinez-Hurtado, B. ¨Unal, A. Khademhosseini, and
+H. Butt, “Wearables in medicine,” Advanced Materials, vol. 30, no. 33,
+p. 1706910, 2018.
+[11] H. Prasanth, M. Caban, U. Keller, G. Courtine, A. Ijspeert, H. Vallery,
+and J. V on Zitzewitz, “Wearable sensor-based real-time gait detection:
+a systematic review,”Sensors, vol. 21, no. 8, p. 2727, 2021.
+[12] A. M. Sabatini, C. Martelloni, S. Scapellato, and F. Cavallo, “Assessment
+of walking features from foot inertial sensing,” IEEE Transactions on
+biomedical engineering, vol. 52, no. 3, pp. 486–494, 2005.
+[13] N. Kitagawa and N. Ogihara, “Estimation of foot trajectory during
+human walking by a wearable inertial measurement unit mounted to
+the foot,”Gait & posture, vol. 45, pp. 110–114, 2016.
+[14] W. Tao, T. Liu, R. Zheng, and H. Feng, “Gait analysis using wearable
+sensors,” Sensors, vol. 12, no. 2, pp. 2255–2283, 2012.
+[15] H. R. Gonc ¸alves, R. Moreira, A. Rodrigues, G. Minas, L. P. Reis,
+and C. P. Santos, “Real-time tool for human gait detection from lower
+trunk acceleration,” in World Conference on Information Systems and
+Technologies. Springer, 2018, pp. 9–18.
+[16] M. Yuwono, S. W. Su, Y . Guo, B. D. Moulton, and H. T. Nguyen,
+“Unsupervised nonparametric method for gait analysis using a waist-
+worn inertial sensor,”Applied Soft Computing, vol. 14, pp. 72–80, 2014.
+[17] M. K. O’Brien, M. D. Hidalgo-Araya, C. K. Mummidisetty, H. Vallery,
+R. Ghaffari, J. A. Rogers, R. Lieber, and A. Jayaraman, “Augmenting
+clinical outcome measures of gait and balance with a single inertial
+sensor in age-ranged healthy adults,” Sensors, vol. 19, no. 20, p. 4537,
+2019.
+[18] V . T. Inman, H. D. Eberhart et al., “The major determinants in normal
+and pathological gait,” JBJS, vol. 35, no. 3, pp. 543–558, 1953.
+[19] T. Rantalainen, L. Karavirta, H. Pirkola, T. Rantanen, and V . Linnamo,
+“Gait variability using waist-and ankle-worn inertial measurement units
+in healthy older adults,” Sensors, vol. 20, no. 10, p. 2858, 2020.
+[20] W. Zijlstra and A. L. Hof, “Assessment of spatio-temporal gait param-
+eters from trunk accelerations during human walking,” Gait & posture,
+vol. 18, no. 2, pp. 1–10, 2003.
+[21] R. De Ridder, J. Lebleu, T. Willems, C. De Blaiser, C. Detrembleur, and
+P. Roosen, “Concurrent validity of a commercial wireless trunk triaxial
+accelerometer system for gait analysis,”Journal of sport rehabilitation,
+vol. 28, no. 6, 2019.
+[22] R. C. Gonz ´alez, A. M. L ´opez, J. Rodriguez-Ur ´ıa, D. Alvarez, and J. C.
+Alvarez, “Real-time gait event detection for normal subjects from lower
+trunk accelerations,” Gait & posture, vol. 31, no. 3, pp. 322–325, 2010.
+[23] C. Soaz and K. Diepold, “Step detection and parameterization for gait
+assessment using a single waist-worn accelerometer,” IEEE Transactions
+on Biomedical Engineering, vol. 63, no. 5, pp. 933–942, 2015.
+[24] J. McCamley, M. Donati, E. Grimpampi, and C. Mazza, “An enhanced
+estimate of initial contact and final contact instants of time using lower
+trunk inertial sensor data,” Gait & posture, vol. 36, no. 2, pp. 316–318,
+2012.
+[25] M. H. Pham, M. Elshehabi, L. Haertner, S. Del Din, K. Srulijes,
+T. Heger, M. Synofzik, M. A. Hobert, G. S. Faber, C. Hansen et al.,
+“Validation of a step detection algorithm during straight walking and
+turning in patients with parkinson’s disease and older adults using an
+inertial measurement unit at the lower back,” Frontiers in neurology,
+vol. 8, p. 457, 2017.
+[26] A. Mannini and A. M. Sabatini, “Gait phase detection and discrimination
+between walking–jogging activities using hidden markov models applied
+to foot motion data from a gyroscope,” Gait & posture, vol. 36, no. 4,
+pp. 657–661, 2012.
+[27] A. Mannini, D. Trojaniello, A. Cereatti, and A. M. Sabatini, “A machine
+learning framework for gait classification using inertial sensors: Appli-
+cation to elderly, post-stroke and huntington’s disease patients,” Sensors,
+vol. 16, no. 1, p. 134, 2016.
+[28] M. Mundt, A. Koeppe, S. David, T. Witter, F. Bamer, W. Potthast,
+and B. Markert, “Estimation of gait mechanics based on simulated
+and measured imu data using an artificial neural network,” Frontiers
+in bioengineering and biotechnology, vol. 8, p. 41, 2020.
+[29] T. Zhen, L. Yan, and P. Yuan, “Walking gait phase detection based
+on acceleration signals using lstm-dnn algorithm,” Algorithms, vol. 12,
+no. 12, p. 253, 2019.
+[30] J. M. Jasiewicz, J. H. Allum, J. W. Middleton, A. Barriskill, P. Condie,
+B. Purcell, and R. C. T. Li, “Gait event detection using linear accelerom-
+eters or angular velocity transducers in able-bodied and spinal-cord
+injured individuals,” Gait & posture, vol. 24, no. 4, pp. 502–509, 2006.
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:22:45 UTC from IEEE Xplore.  Restrictions apply.

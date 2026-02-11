@@ -1,0 +1,25 @@
+{
+  "job_id": "2166dd8105f7438987d89fddddb4184f",
+  "intent": "Phase 2-A kickoff: design and implement label-free comparison of acceleration magnitude vs single-axis (ax/ay/az) for trunk-mounted IMU walking (slow/normal/fast). Steps: inspect repo for data schema and existing utilities; implement scripts/phase2a_axis_compare.py (minimal peak-proxy + label-free metrics + plots) writing to results/phase2a_axis_compare; run on pilot data; summarize go/kill evidence; draft Phase 2-A research note proposal for Thesis/20_Research_Phase/.",
+  "job_type": "mixed",
+  "created_at": "2026-01-20T00:38:20",
+  "finished_at": "",
+  "status": "cli_running",
+  "execution": {
+    "tasks": [
+      {
+        "type": "cli",
+        "name": "phase2a_axis_compare",
+        "command": "run_task",
+        "args": [],
+        "returncode": null
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [],
+    "code_diffs": []
+  }
+}

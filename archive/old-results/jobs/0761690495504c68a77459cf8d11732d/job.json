@@ -1,0 +1,14 @@
+{
+  "job_id": "0761690495504c68a77459cf8d11732d",
+  "intent": "mcp_callback_selftest",
+  "job_type": "experiment",
+  "status": "cloud_analysis_partial",
+  "created_at": "2026-01-19T20:35:06",
+  "finished_at": "",
+  "timestamps": {
+    "job_created": "2026-01-19T20:35:06",
+    "cloud_analysis_partial": "2026-01-19T20:35:06"
+  },
+  "workspace": "/Users/jerry/Desktop/THThesis/results/0761690495504c68a77459cf8d11732d",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/0761690495504c68a77459cf8d11732d/manifest.json"
+}

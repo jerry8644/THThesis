@@ -1,0 +1,26 @@
+{
+  "job_id": "c7774a0c8d334efa96a86834c1f50004",
+  "intent": "kanban_selftest_codex_cli",
+  "job_type": "experiment",
+  "created_at": "2026-01-20T11:52:19",
+  "finished_at": "",
+  "status": "cli_running",
+  "execution": {
+    "tasks": [
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": null
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [],
+    "code_diffs": []
+  },
+  "cloud_tasks": {}
+}

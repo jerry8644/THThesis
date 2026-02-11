@@ -1,0 +1,131 @@
+{
+  "assigned": [
+    {
+      "file": "/Users/jerry/Downloads/biosensors-10-00109.pdf",
+      "target": "papers/manual/65.pdf",
+      "doi": "10.3390/bios10090109",
+      "mode": "dry-run"
+    },
+    {
+      "file": "/Users/jerry/Downloads/sensors-20-06331.pdf",
+      "target": "papers/manual/67.pdf",
+      "doi": "10.3390/s20216331",
+      "mode": "dry-run"
+    },
+    {
+      "file": "/Users/jerry/Downloads/sensors-21-03989-v2.pdf",
+      "target": "papers/manual/31.pdf",
+      "doi": "10.3390/s21123989",
+      "mode": "dry-run"
+    },
+    {
+      "file": "/Users/jerry/Downloads/sensors-22-08226.pdf",
+      "target": "papers/manual/42.pdf",
+      "doi": "10.3390/s22218226",
+      "mode": "dry-run"
+    },
+    {
+      "file": "/Users/jerry/Downloads/sensors-23-05905.pdf",
+      "target": "papers/manual/40.pdf",
+      "doi": "10.3390/s23135905",
+      "mode": "dry-run"
+    },
+    {
+      "file": "/Users/jerry/Downloads/sensors-23-08276-v2.pdf",
+      "target": "papers/manual/35.pdf",
+      "doi": "10.3390/s23198276",
+      "mode": "dry-run"
+    },
+    {
+      "file": "/Users/jerry/Downloads/sensors-24-01276-v2.pdf",
+      "target": "papers/manual/32.pdf",
+      "doi": "10.3390/s24041276",
+      "mode": "dry-run"
+    },
+    {
+      "file": "/Users/jerry/Downloads/sensors-24-02390.pdf",
+      "target": "papers/manual/59.pdf",
+      "doi": "10.3390/s24082390",
+      "mode": "dry-run"
+    },
+    {
+      "file": "/Users/jerry/Downloads/sensors-25-00368.pdf",
+      "target": "papers/manual/46.pdf",
+      "doi": "10.3390/s25020368",
+      "mode": "dry-run"
+    }
+  ],
+  "unmatched": [
+    {
+      "file": "/Users/jerry/Downloads/61147022S_在學證明.pdf",
+      "dois_found": []
+    }
+  ],
+  "ambiguous": [],
+  "skipped": [
+    {
+      "file": "/Users/jerry/Downloads/084708_1_online.pdf",
+      "reason": "target_exists:papers/manual/63.pdf"
+    },
+    {
+      "file": "/Users/jerry/Downloads/1-s2.0-S0021929021006369-main.pdf",
+      "reason": "target_exists:papers/manual/44.pdf"
+    },
+    {
+      "file": "/Users/jerry/Downloads/1-s2.0-S0921889021001275-main.pdf",
+      "reason": "target_exists:papers/manual/73.pdf"
+    },
+    {
+      "file": "/Users/jerry/Downloads/1-s2.0-S0966636220302046-main.pdf",
+      "reason": "target_exists:papers/manual/54.pdf"
+    },
+    {
+      "file": "/Users/jerry/Downloads/1-s2.0-S0966636220302216-main.pdf",
+      "reason": "target_exists:papers/manual/56.pdf"
+    },
+    {
+      "file": "/Users/jerry/Downloads/1-s2.0-S0966636224002595-main.pdf",
+      "reason": "target_exists:papers/manual/24.pdf"
+    },
+    {
+      "file": "/Users/jerry/Downloads/1-s2.0-S1746809421010260-main.pdf",
+      "reason": "target_exists:papers/manual/45.pdf"
+    },
+    {
+      "file": "/Users/jerry/Downloads/1-s2.0-S1746809425006652-main.pdf",
+      "reason": "target_exists:papers/manual/28.pdf"
+    },
+    {
+      "file": "/Users/jerry/Downloads/1-s2.0-S2405896320305656-main.pdf",
+      "reason": "target_exists:papers/manual/72.pdf"
+    },
+    {
+      "file": "/Users/jerry/Downloads/3633598.3633620.pdf",
+      "reason": "target_exists:papers/manual/37.pdf"
+    },
+    {
+      "file": "/Users/jerry/Downloads/engproc-58-00046.pdf",
+      "reason": "target_exists:papers/manual/36.pdf"
+    },
+    {
+      "file": "/Users/jerry/Downloads/fbioe-11-1104000.pdf",
+      "reason": "target_exists:papers/manual/39.pdf"
+    },
+    {
+      "file": "/Users/jerry/Downloads/sensors-20-03338-v2.pdf",
+      "reason": "target_exists:papers/manual/66.pdf"
+    },
+    {
+      "file": "/Users/jerry/Downloads/sensors-21-01347.pdf",
+      "reason": "target_exists:papers/manual/53.pdf"
+    },
+    {
+      "file": "/Users/jerry/Downloads/sensors-21-05749.pdf",
+      "reason": "target_exists:papers/manual/52.pdf"
+    },
+    {
+      "file": "/Users/jerry/Downloads/sensors-24-02413.pdf",
+      "reason": "target_exists:papers/manual/58.pdf"
+    }
+  ]
+}

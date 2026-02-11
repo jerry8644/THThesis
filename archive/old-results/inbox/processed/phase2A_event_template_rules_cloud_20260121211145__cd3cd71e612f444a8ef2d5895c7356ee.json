@@ -1,0 +1,10 @@
+{
+  "job_id": "cd3cd71e612f444a8ef2d5895c7356ee",
+  "intent": "Write the operational rules that map template shapes to gait events (heel-strike/toe-off) based on Phase 2-A results. Include assumptions, criteria (shape, slope, energy distribution), and how to use axis roles (timing vs intensity vs posture) in the mapping. Mark clearly as hypothesis/operational rules without ground truth.",
+  "job_type": "mixed",
+  "start_cloud": true,
+  "created_at": "2026-01-21T21:11:45",
+  "status": "cli_running",
+  "workspace": "/Users/jerry/Desktop/THThesis/results/jobs/cd3cd71e612f444a8ef2d5895c7356ee",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/jobs/cd3cd71e612f444a8ef2d5895c7356ee/manifest.json"
+}

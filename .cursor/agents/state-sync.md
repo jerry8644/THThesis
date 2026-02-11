@@ -85,5 +85,5 @@ confidence: 0.xx
 
 ## Workflow Compliance
 
-This agent's output MUST comply with `Thesis/00_State/workflow.md`.
+This agent's output MUST comply with `research/state/workflow.md`.
 If workflow.md prohibits an update in the current context, do NOT produce that psu block.

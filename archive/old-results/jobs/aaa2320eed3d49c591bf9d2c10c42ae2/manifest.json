@@ -1,0 +1,28 @@
+{
+  "job_id": "aaa2320eed3d49c591bf9d2c10c42ae2",
+  "intent": "SSE status test: remove job_id suffix.",
+  "job_type": "mixed",
+  "created_at": "2026-01-20T14:29:43",
+  "finished_at": "2026-01-20T14:29:43",
+  "status": "decision_payload_complete",
+  "execution": {
+    "tasks": [
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": 0
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/jobs/aaa2320eed3d49c591bf9d2c10c42ae2/cli_stdout.log"
+    ],
+    "code_diffs": []
+  },
+  "cloud_tasks": {}
+}

@@ -1,0 +1,188 @@
+[
+  {
+    "n": "24",
+    "url": "https://doi.org/10.1016/j.gaitpost.2024.07.047",
+    "title": "Assessing two IMU-based gait event detection methods and their effect on spatiotemporal gait parameters across young and elderly populations",
+    "error": "not_pdf:         <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"https://www.w3.org/TR/html4/loose.dtd\"> <html> "
+  },
+  {
+    "n": "25",
+    "url": "https://doi.org/10.1115/1.4064435",
+    "title": "A Novel Gait Event Detection Algorithm Using a Thigh-Worn Inertial Measurement Unit and Joint Angle Information",
+    "error": "not_pdf:<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/htm"
+  },
+  {
+    "n": "27",
+    "url": "https://doi.org/10.6084/m9.figshare.30743024",
+    "title": "MyoLeg: A Lower-Limb sEMG and IMU Dataset for Gait Phase Recognition Using a Low-Cost Wearable Armband Around The Shank",
+    "error": "not_pdf:"
+  },
+  {
+    "n": "28",
+    "url": "https://doi.org/10.1016/j.bspc.2025.108154",
+    "title": "Experimental validation of a finite state controlled functional electrical stimulation walking system with real-time gait phase detection using a single wearable IMU sensor",
+    "error": "not_pdf:         <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"https://www.w3.org/TR/html4/loose.dtd\"> <html> "
+  },
+  {
+    "n": "30",
+    "url": "https://doi.org/10.3390/s22103859",
+    "title": "A Deep Learning Approach for Gait Event Detection from a Single Shank-Worn IMU: Validation in Healthy and Neurological Cohorts",
+    "error": "not_pdf:<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access \"ht"
+  },
+  {
+    "n": "31",
+    "url": "https://doi.org/10.3390/s21123989",
+    "title": "Evaluating the Impact of IMU Sensor Location and Walking Task on Accuracy of Gait Event Detection Algorithms",
+    "error": "not_pdf:<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access \"ht"
+  },
+  {
+    "n": "32",
+    "url": "https://doi.org/10.3390/s24041276",
+    "title": "Bi-Directional Long Short-Term Memory-Based Gait Phase Recognition Method Robust to Directional Variations in Subject’s Gait Progression Using Wearable Inertial Sensor",
+    "error": "not_pdf:    <html>   <head>     <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">     <title>Preparing to d"
+  },
+  {
+    "n": "35",
+    "url": "https://doi.org/10.3390/s23198276",
+    "title": "Walking-Speed-Adaptive Gait Phase Estimation for Wearable Robots",
+    "error": "not_pdf:<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access \"ht"
+  },
+  {
+    "n": "36",
+    "url": "https://doi.org/10.3390/ecsa-10-16192",
+    "title": "Gait Segmentation and Grouping in Daily Data Collected from Wearable IMU Sensors",
+    "error": "not_pdf:<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access \"ht"
+  },
+  {
+    "n": "37",
+    "url": "https://doi.org/10.1145/3633598.3633620",
+    "title": "Gait Recognition and Phase Detection Using WearableIMUSensorsand Neural Network Algorithms",
+    "error": "not_pdf:<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/htm"
+  },
+  {
+    "n": "39",
+    "url": "https://doi.org/10.3389/fbioe.2023.1104000",
+    "title": "Co-simulation of human digital twins and wearable inertial sensors to analyse gait event estimation",
+    "error": "not_pdf:    <html>   <head>     <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">     <title>Preparing to d"
+  },
+  {
+    "n": "40",
+    "url": "https://doi.org/10.3390/s23135905",
+    "title": "A Novel Gait Phase Recognition Method Based on DPF-LSTM-CNN Using Wearable Inertial Sensors",
+    "error": "not_pdf:<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access \"ht"
+  },
+  {
+    "n": "42",
+    "url": "https://doi.org/10.3390/s22218226",
+    "title": "Gait Events Prediction Using Hybrid CNN-RNN-Based Deep Learning Models through a Single Waist-Worn Wearable Sensor",
+    "error": "not_pdf:<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access \"ht"
+  },
+  {
+    "n": "43",
+    "url": "https://doi.org/10.1108/sr-10-2020-0249",
+    "title": "FSR and IMU sensors-based human gait phase detection and its correlation with EMG signal for different terrain walk",
+    "error": "not_pdf:<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/htm"
+  },
+  {
+    "n": "44",
+    "url": "https://doi.org/10.1016/j.jbiomech.2021.110880",
+    "title": "Foot angular kinematics measured with inertial measurement units: A reliable criterion for real-time gait event detection",
+    "error": "not_pdf:         <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"https://www.w3.org/TR/html4/loose.dtd\"> <html> "
+  },
+  {
+    "n": "45",
+    "url": "https://doi.org/10.1016/j.bspc.2021.103429",
+    "title": "Adversarial vulnerability of deep neural network-based gait event detection: A comparative study using accelerometer-based data",
+    "error": "not_pdf:         <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"https://www.w3.org/TR/html4/loose.dtd\"> <html> "
+  },
+  {
+    "n": "46",
+    "url": "https://doi.org/10.3390/s25020368",
+    "title": "Motion Smoothness Analysis of the Gait Cycle, Segmented by Stride and Associated with the Inertial Sensors’ Locations",
+    "error": "not_pdf:<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access \"ht"
+  },
+  {
+    "n": "52",
+    "url": "https://doi.org/10.3390/s21175749",
+    "title": "Gait Phase Estimation by Using LSTM in IMU-Based Gait Analysis—Proof of Concept",
+    "error": "not_pdf:<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access \"ht"
+  },
+  {
+    "n": "53",
+    "url": "https://doi.org/10.3390/s21041347",
+    "title": "Ambulatory Human Gait Phase Detection Using Wearable Inertial Sensors and Hidden Markov Model",
+    "error": "not_pdf:<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access \"ht"
+  },
+  {
+    "n": "54",
+    "url": "https://doi.org/10.1016/j.gaitpost.2020.06.004",
+    "title": "Gait event detection using a thigh-worn accelerometer",
+    "error": "not_pdf:         <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"https://www.w3.org/TR/html4/loose.dtd\"> <html> "
+  },
+  {
+    "n": "56",
+    "url": "https://doi.org/10.1016/j.gaitpost.2020.06.019",
+    "title": "Automated gait event detection for a variety of locomotion tasks using a novel gyroscope-based algorithm",
+    "error": "not_pdf:         <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"https://www.w3.org/TR/html4/loose.dtd\"> <html> "
+  },
+  {
+    "n": "57",
+    "url": "https://openalex.org/W3162229785",
+    "title": "A Method of Gait Event Detection by Convolutional Neural Network using Inertial Measurement Unit-A Preliminary Test with Healthy Subjects-",
+    "error": "not_pdf:<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"><meta na"
+  },
+  {
+    "n": "58",
+    "url": "https://doi.org/10.3390/s24082413",
+    "title": "The Analytical Validity of Stride Detection and Gait Parameters Reconstruction Using the Ankle-Mounted Inertial Measurement Unit Syde®",
+    "error": "not_pdf:<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access \"ht"
+  },
+  {
+    "n": "59",
+    "url": "https://doi.org/10.3390/s24082390",
+    "title": "IMU-Based Real-Time Estimation of Gait Phase Using Multi-Resolution Neural Networks",
+    "error": "not_pdf:<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access \"ht"
+  },
+  {
+    "n": "62",
+    "url": "https://doi.org/10.1007/s12369-021-00794-6",
+    "title": "Online Gait Phase Detection in Complex Environment Based on Distance and Multi-Sensors Information Fusion Using Inertial Measurement Units",
+    "error": "not_pdf:<!DOCTYPE html> <html lang=\"en\" class=\"no-js\">     <head>         <meta charset=\"UTF-8\">         <meta http-equiv=\"X-UA-"
+  },
+  {
+    "n": "63",
+    "url": "https://doi.org/10.1063/5.0056893",
+    "title": "Gait phase detection based on inertial measurement unit and force-sensitive resistors embedded in a shoe",
+    "error": "not_pdf:<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/htm"
+  },
+  {
+    "n": "65",
+    "url": "https://doi.org/10.3390/bios10090109",
+    "title": "Gait Phase Recognition Using Deep Convolutional Neural Network with Inertial Measurement Units",
+    "error": "not_pdf:<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access \"ht"
+  },
+  {
+    "n": "66",
+    "url": "https://doi.org/10.3390/s20123338",
+    "title": "Gait Analysis in a Box: A System Based on Magnetometer-Free IMUs or Clusters of Optical Markers with Automatic Event Detection",
+    "error": "not_pdf:<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access \"ht"
+  },
+  {
+    "n": "67",
+    "url": "https://doi.org/10.3390/s20216331",
+    "title": "Agreement of Gait Events Detection during Treadmill Backward Walking by Kinematic Data and Inertial Motion Units",
+    "error": "not_pdf:<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1>   You don't have permission to access \"ht"
+  },
+  {
+    "n": "72",
+    "url": "https://doi.org/10.1016/j.ifacol.2020.12.287",
+    "title": "A Novel Approach for Gait Phase Estimation for different Locomotion Modes using Kinematic Shank Information",
+    "error": "not_pdf:         <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"https://www.w3.org/TR/html4/loose.dtd\"> <html> "
+  },
+  {
+    "n": "73",
+    "url": "https://doi.org/10.1016/j.robot.2021.103842",
+    "title": "An adaptive framework of real-time continuous gait phase variable estimation for lower-limb wearable robots",
+    "error": "not_pdf:         <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"https://www.w3.org/TR/html4/loose.dtd\"> <html> "
+  }
+]

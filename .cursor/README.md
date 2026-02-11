@@ -18,7 +18,7 @@ This repo uses **Cursor** as the primary IDE. Shared config (tasks, launch, sett
 | `research-mindset.mdc` | Research thinking > engineering shortcuts. Auto progress tracking. Auto risk checking. Plain language. |
 
 Key behaviors enforced by the rule:
-- **Auto-record**: Agent 自動把進度寫進 DailyNotes 和 ground truth，不需要使用者提醒
+- **Auto-record**: Agent 自動把進度寫進 daily-notes 和 ground truth，不需要使用者提醒
 - **Auto-risk-check**: Agent 在使用者承諾做法、解讀結果、準備推進時自動跑 risk check
 
 ## Skills (loaded on demand)
@@ -39,7 +39,7 @@ Key behaviors enforced by the rule:
 
 | Command | Usage | Purpose |
 |---------|-------|---------|
-| `/new-session` | Type in chat | Load all state + DailyNotes + recent results, summarize where we left off |
+| `/new-session` | Type in chat | Load all state + daily-notes + recent results, summarize where we left off |
 
 ## Design Rationale
 

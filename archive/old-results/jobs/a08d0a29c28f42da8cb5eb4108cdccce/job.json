@@ -1,0 +1,15 @@
+{
+  "job_id": "a08d0a29c28f42da8cb5eb4108cdccce",
+  "intent": "kanban_selftest_completed",
+  "job_type": "experiment",
+  "status": "decision_payload_complete",
+  "created_at": "2026-01-20T11:44:10",
+  "finished_at": "2026-01-20T11:44:10",
+  "timestamps": {
+    "job_created": "2026-01-20T11:44:10",
+    "decision_payload_complete": "2026-01-20T11:44:10"
+  },
+  "workspace": "/Users/jerry/Desktop/THThesis/results/jobs/a08d0a29c28f42da8cb5eb4108cdccce",
+  "manifest_path": "/Users/jerry/Desktop/THThesis/results/jobs/a08d0a29c28f42da8cb5eb4108cdccce/manifest.json",
+  "source": "selftest"
+}

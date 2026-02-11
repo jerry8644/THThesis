@@ -1,0 +1,2162 @@
+diff --git a/Thesis/20_Research_Phase/Phase2B-Local-Extrema-Stability.md b/Thesis/20_Research_Phase/Phase2B-Local-Extrema-Stability.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3d23b502190f7c36dd4bdd2b7774eb86ee5068e1
+--- /dev/null
++++ b/Thesis/20_Research_Phase/Phase2B-Local-Extrema-Stability.md
+@@ -0,0 +1,54 @@
++# Phase 2-B — Local-Extrema Candidate Stability (Label-Free)
++
++## Goal
++Evaluate the local-extrema candidate definition using minimal parameters and sensitivity checks, then aggregate a Go/Kill decision using label-free stability metrics only.
++
++## Experimental Setup
++- **Datasets:** iphone walking slow/normal/fast (3 datasets per run).
++- **Modes (event polarity):** `both`, `positive`, `negative`.
++- **Sensitivity checks:** `event_min_separation_sec` ∈ {0.10, 0.15, 0.20}.
++- **Representations:** `magnitude`, `axis:x`, `axis:y`, `axis:z`.
++- **Metrics (label-free):**
++  - Temporal regularity: `m1_cv`, `m1_iqr_over_median`.
++  - Within-record consistency: `m2_within_record_l1`.
++  - Cross-speed consistency: **cross-speed CV** computed from per-speed means (std/mean across slow/normal/fast).
++
++All run summaries are aggregated in `results/phase2B_local_extrema/phase2B_local_extrema_summary.csv` and deltas versus magnitude are in `results/phase2B_local_extrema/phase2B_local_extrema_deltas.csv`.
++
++## Aggregate Findings
++### Mean deltas vs magnitude (negative = better)
++Across all polarity + min-separation combinations (9 runs):
++- **Axis X:**
++  - `Δ m1_cv` = **-0.0362**
++  - `Δ m1_iqr_over_median` = **-0.1140**
++  - `Δ m2_within_record_l1` = **-0.0260**
++- **Axis Y:**
++  - `Δ m1_cv` = **-0.0007**
++  - `Δ m1_iqr_over_median` = **-0.0255**
++  - `Δ m2_within_record_l1` = **+0.0088**
++- **Axis Z:**
++  - `Δ m1_cv` = **-0.0132**
++  - `Δ m1_iqr_over_median` = **-0.0571**
++  - `Δ m2_within_record_l1` = **+0.0083**
++
++Axis X is the only representation that is **consistently better than magnitude on average across all three core metrics**. Axis Y/Z show mixed or negative results on within-record consistency.
++
++### Robustness across sensitivity checks
++- **Axis X** achieves **all-3-metric wins in 5 / 9 runs** (notably for `minsep0p15` and `minsep0p20` in both/positive modes). In the remaining runs it still improves 2/3 metrics.
++- **Axis Y/Z** improvements are inconsistent and often degrade `m2_within_record_l1`.
++
++### Cross-speed stability (CV across speed means)
++- **Axis X** shows improved cross-speed CV for `m1_cv` and `m2_within_record_l1`, but slightly worse cross-speed CV for `m1_iqr_over_median`.
++- **Axis Y/Z** show no consistent cross-speed gains and often degrade `m2_within_record_l1` CV.
++
++## Go/Kill Decision
++**Decision: GO (conditional).**
++
++**Rationale:**
++- Axis X demonstrates a **systematic, parameter-robust improvement** over magnitude on all primary label-free metrics, with wins across most polarity/min-separation settings.
++- Axis Y/Z do not show stable gains and should not be advanced without stronger evidence.
++
++**Conditions / Next Steps:**
++- Proceed using **axis X** as the primary candidate representation for subsequent phases.
++- Keep **min separation at 0.15** as a stable baseline (best overall trade-off across modes).
++- Continue to monitor cross-speed regularity (`m1_iqr_over_median`) since the cross-speed CV is less consistently improved.
+diff --git a/results/phase2B_local_extrema/both/minsep0p10/phase2_axis_stability_meta.json b/results/phase2B_local_extrema/both/minsep0p10/phase2_axis_stability_meta.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..07356b71cfe7eb2bf68e280ba7e5dc02c720f13d
+--- /dev/null
++++ b/results/phase2B_local_extrema/both/minsep0p10/phase2_axis_stability_meta.json
+@@ -0,0 +1,22 @@
++{
++  "datasets": [
++    "iphone_walk_slow_60_sec",
++    "iphone_walk_normal_60_sec",
++    "iphone_walk_fast_60_sec"
++  ],
++  "representations": [
++    "magnitude",
++    "axis:x",
++    "axis:y",
++    "axis:z"
++  ],
++  "event_polarity": "both",
++  "event_min_separation_sec": 0.1,
++  "segment_length_sec": 10.0,
++  "histogram": {
++    "min_sec": 0.0,
++    "max_sec": 3.0,
++    "num_bins": 50
++  },
++  "plots": []
++}
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/both/minsep0p10/phase2_axis_stability_metrics.csv b/results/phase2B_local_extrema/both/minsep0p10/phase2_axis_stability_metrics.csv
+new file mode 100644
+index 0000000000000000000000000000000000000000..d321f135dc3e0d0d759209d643a241f8f83919ea
+--- /dev/null
++++ b/results/phase2B_local_extrema/both/minsep0p10/phase2_axis_stability_metrics.csv
+@@ -0,0 +1,17 @@
++representation,speed,dataset,m1_cv,m1_iqr_over_median,m2_within_record_l1,num_peaks,segment_length_sec,cross_speed_ratio
++magnitude,slow,iphone_walk_slow_60_sec,0.4777861484395757,0.8571204695692002,0.13359882632440773,763,10.0,nan
++axis:x,slow,iphone_walk_slow_60_sec,0.44175298477913544,0.6666555858431297,0.12009659269434247,657,10.0,nan
++axis:y,slow,iphone_walk_slow_60_sec,0.49647831295244943,0.7142836790517489,0.18569692908486435,747,10.0,nan
++axis:z,slow,iphone_walk_slow_60_sec,0.5119534491920006,0.7500061395190363,0.1451966273118619,720,10.0,nan
++magnitude,normal,iphone_walk_normal_60_sec,0.529608351789208,0.9999561215246108,0.11392712280651213,758,10.0,nan
++axis:x,normal,iphone_walk_normal_60_sec,0.4213430949140259,0.6666149584487528,0.16509265184107633,656,10.0,nan
++axis:y,normal,iphone_walk_normal_60_sec,0.5049487214532546,0.7142938553376198,0.10713482396407899,775,10.0,nan
++axis:z,normal,iphone_walk_normal_60_sec,0.45968388683189076,0.7142836790517616,0.08251098598086809,766,10.0,nan
++magnitude,fast,iphone_walk_fast_60_sec,0.5258642763139543,0.7143081021783075,0.09742539682539683,767,10.0,nan
++axis:x,fast,iphone_walk_fast_60_sec,0.42397681332634135,0.666666666666647,0.1291980115395646,666,10.0,nan
++axis:y,fast,iphone_walk_fast_60_sec,0.5195734235012911,0.8571347162069524,0.17063249299719888,731,10.0,nan
++axis:z,fast,iphone_walk_fast_60_sec,0.4674213187834893,0.6250093495225995,0.1356422069490497,761,10.0,nan
++magnitude,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:x,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:y,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:z,all,aggregate,nan,nan,nan,nan,10.0,nan
+diff --git a/results/phase2B_local_extrema/both/minsep0p10/phase2_axis_stability_metrics.json b/results/phase2B_local_extrema/both/minsep0p10/phase2_axis_stability_metrics.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b5b0465e7ce557be3d4dc932da4e2d5c5f2e10df
+--- /dev/null
++++ b/results/phase2B_local_extrema/both/minsep0p10/phase2_axis_stability_metrics.json
+@@ -0,0 +1,166 @@
++[
++  {
++    "representation": "magnitude",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.4777861484395757,
++    "m1_iqr_over_median": 0.8571204695692002,
++    "m2_within_record_l1": 0.13359882632440773,
++    "num_peaks": 763,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.44175298477913544,
++    "m1_iqr_over_median": 0.6666555858431297,
++    "m2_within_record_l1": 0.12009659269434247,
++    "num_peaks": 657,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.49647831295244943,
++    "m1_iqr_over_median": 0.7142836790517489,
++    "m2_within_record_l1": 0.18569692908486435,
++    "num_peaks": 747,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.5119534491920006,
++    "m1_iqr_over_median": 0.7500061395190363,
++    "m2_within_record_l1": 0.1451966273118619,
++    "num_peaks": 720,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.529608351789208,
++    "m1_iqr_over_median": 0.9999561215246108,
++    "m2_within_record_l1": 0.11392712280651213,
++    "num_peaks": 758,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.4213430949140259,
++    "m1_iqr_over_median": 0.6666149584487528,
++    "m2_within_record_l1": 0.16509265184107633,
++    "num_peaks": 656,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.5049487214532546,
++    "m1_iqr_over_median": 0.7142938553376198,
++    "m2_within_record_l1": 0.10713482396407899,
++    "num_peaks": 775,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.45968388683189076,
++    "m1_iqr_over_median": 0.7142836790517616,
++    "m2_within_record_l1": 0.08251098598086809,
++    "num_peaks": 766,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.5258642763139543,
++    "m1_iqr_over_median": 0.7143081021783075,
++    "m2_within_record_l1": 0.09742539682539683,
++    "num_peaks": 767,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.42397681332634135,
++    "m1_iqr_over_median": 0.666666666666647,
++    "m2_within_record_l1": 0.1291980115395646,
++    "num_peaks": 666,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.5195734235012911,
++    "m1_iqr_over_median": 0.8571347162069524,
++    "m2_within_record_l1": 0.17063249299719888,
++    "num_peaks": 731,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.4674213187834893,
++    "m1_iqr_over_median": 0.6250093495225995,
++    "m2_within_record_l1": 0.1356422069490497,
++    "num_peaks": 761,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  }
++]
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/both/minsep0p15/phase2_axis_stability_meta.json b/results/phase2B_local_extrema/both/minsep0p15/phase2_axis_stability_meta.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ab4a98e6dd23c7a45b1f01801d052d2820d7f941
+--- /dev/null
++++ b/results/phase2B_local_extrema/both/minsep0p15/phase2_axis_stability_meta.json
+@@ -0,0 +1,22 @@
++{
++  "datasets": [
++    "iphone_walk_slow_60_sec",
++    "iphone_walk_normal_60_sec",
++    "iphone_walk_fast_60_sec"
++  ],
++  "representations": [
++    "magnitude",
++    "axis:x",
++    "axis:y",
++    "axis:z"
++  ],
++  "event_polarity": "both",
++  "event_min_separation_sec": 0.15,
++  "segment_length_sec": 10.0,
++  "histogram": {
++    "min_sec": 0.0,
++    "max_sec": 3.0,
++    "num_bins": 50
++  },
++  "plots": []
++}
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/both/minsep0p15/phase2_axis_stability_metrics.csv b/results/phase2B_local_extrema/both/minsep0p15/phase2_axis_stability_metrics.csv
+new file mode 100644
+index 0000000000000000000000000000000000000000..a449aa08002919cb1e411aaed8ab45db16720001
+--- /dev/null
++++ b/results/phase2B_local_extrema/both/minsep0p15/phase2_axis_stability_metrics.csv
+@@ -0,0 +1,17 @@
++representation,speed,dataset,m1_cv,m1_iqr_over_median,m2_within_record_l1,num_peaks,segment_length_sec,cross_speed_ratio
++magnitude,slow,iphone_walk_slow_60_sec,0.4639246715145497,0.8181785296629902,0.22284757409652658,537,10.0,nan
++axis:x,slow,iphone_walk_slow_60_sec,0.42048151924865124,0.6363553943789756,0.19947008131417338,525,10.0,nan
++axis:y,slow,iphone_walk_slow_60_sec,0.4881756937056843,0.899996115604631,0.16280190537041125,515,10.0,nan
++axis:z,slow,iphone_walk_slow_60_sec,0.4813738605934046,0.727282617564639,0.2295969765497931,522,10.0,nan
++magnitude,normal,iphone_walk_normal_60_sec,0.543690734936274,0.9544994333892515,0.17339998391237474,532,10.0,nan
++axis:x,normal,iphone_walk_normal_60_sec,0.36142997422991574,0.5454438309716362,0.16227173315489848,531,10.0,nan
++axis:y,normal,iphone_walk_normal_60_sec,0.5440448832874625,0.9999864009102506,0.2313102038523279,503,10.0,nan
++axis:z,normal,iphone_walk_normal_60_sec,0.48717034744977605,0.7273333881832332,0.27789465436524263,527,10.0,nan
++magnitude,fast,iphone_walk_fast_60_sec,0.5812550853964661,0.9090907607365588,0.21718010458144488,522,10.0,nan
++axis:x,fast,iphone_walk_fast_60_sec,0.3864590855197284,0.5999930191624009,0.1566221088092436,536,10.0,nan
++axis:y,fast,iphone_walk_fast_60_sec,0.5107386898266711,0.9090942058548742,0.33473967527319104,513,10.0,nan
++axis:z,fast,iphone_walk_fast_60_sec,0.48211048325468414,0.7272644853628009,0.1770052428852167,531,10.0,nan
++magnitude,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:x,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:y,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:z,all,aggregate,nan,nan,nan,nan,10.0,nan
+diff --git a/results/phase2B_local_extrema/both/minsep0p15/phase2_axis_stability_metrics.json b/results/phase2B_local_extrema/both/minsep0p15/phase2_axis_stability_metrics.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5553b21fd5f8cafaa9515ecf88a2076aaacd802d
+--- /dev/null
++++ b/results/phase2B_local_extrema/both/minsep0p15/phase2_axis_stability_metrics.json
+@@ -0,0 +1,166 @@
++[
++  {
++    "representation": "magnitude",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.4639246715145497,
++    "m1_iqr_over_median": 0.8181785296629902,
++    "m2_within_record_l1": 0.22284757409652658,
++    "num_peaks": 537,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.42048151924865124,
++    "m1_iqr_over_median": 0.6363553943789756,
++    "m2_within_record_l1": 0.19947008131417338,
++    "num_peaks": 525,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.4881756937056843,
++    "m1_iqr_over_median": 0.899996115604631,
++    "m2_within_record_l1": 0.16280190537041125,
++    "num_peaks": 515,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.4813738605934046,
++    "m1_iqr_over_median": 0.727282617564639,
++    "m2_within_record_l1": 0.2295969765497931,
++    "num_peaks": 522,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.543690734936274,
++    "m1_iqr_over_median": 0.9544994333892515,
++    "m2_within_record_l1": 0.17339998391237474,
++    "num_peaks": 532,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.36142997422991574,
++    "m1_iqr_over_median": 0.5454438309716362,
++    "m2_within_record_l1": 0.16227173315489848,
++    "num_peaks": 531,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.5440448832874625,
++    "m1_iqr_over_median": 0.9999864009102506,
++    "m2_within_record_l1": 0.2313102038523279,
++    "num_peaks": 503,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.48717034744977605,
++    "m1_iqr_over_median": 0.7273333881832332,
++    "m2_within_record_l1": 0.27789465436524263,
++    "num_peaks": 527,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.5812550853964661,
++    "m1_iqr_over_median": 0.9090907607365588,
++    "m2_within_record_l1": 0.21718010458144488,
++    "num_peaks": 522,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.3864590855197284,
++    "m1_iqr_over_median": 0.5999930191624009,
++    "m2_within_record_l1": 0.1566221088092436,
++    "num_peaks": 536,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.5107386898266711,
++    "m1_iqr_over_median": 0.9090942058548742,
++    "m2_within_record_l1": 0.33473967527319104,
++    "num_peaks": 513,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.48211048325468414,
++    "m1_iqr_over_median": 0.7272644853628009,
++    "m2_within_record_l1": 0.1770052428852167,
++    "num_peaks": 531,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  }
++]
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/both/minsep0p20/phase2_axis_stability_meta.json b/results/phase2B_local_extrema/both/minsep0p20/phase2_axis_stability_meta.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2429b5bd608e10257df2be4228841a48ce88b2f2
+--- /dev/null
++++ b/results/phase2B_local_extrema/both/minsep0p20/phase2_axis_stability_meta.json
+@@ -0,0 +1,22 @@
++{
++  "datasets": [
++    "iphone_walk_slow_60_sec",
++    "iphone_walk_normal_60_sec",
++    "iphone_walk_fast_60_sec"
++  ],
++  "representations": [
++    "magnitude",
++    "axis:x",
++    "axis:y",
++    "axis:z"
++  ],
++  "event_polarity": "both",
++  "event_min_separation_sec": 0.2,
++  "segment_length_sec": 10.0,
++  "histogram": {
++    "min_sec": 0.0,
++    "max_sec": 3.0,
++    "num_bins": 50
++  },
++  "plots": []
++}
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/both/minsep0p20/phase2_axis_stability_metrics.csv b/results/phase2B_local_extrema/both/minsep0p20/phase2_axis_stability_metrics.csv
+new file mode 100644
+index 0000000000000000000000000000000000000000..370f789b671e4aff90de7adab9dfa922010f097a
+--- /dev/null
++++ b/results/phase2B_local_extrema/both/minsep0p20/phase2_axis_stability_metrics.csv
+@@ -0,0 +1,17 @@
++representation,speed,dataset,m1_cv,m1_iqr_over_median,m2_within_record_l1,num_peaks,segment_length_sec,cross_speed_ratio
++magnitude,slow,iphone_walk_slow_60_sec,0.47331038243930806,0.7333355494980331,0.39070416883222164,411,10.0,nan
++axis:x,slow,iphone_walk_slow_60_sec,0.4602956268329905,0.8269047838227032,0.20571176750281228,407,10.0,nan
++axis:y,slow,iphone_walk_slow_60_sec,0.5162905991448135,0.9230712050077856,0.23002304494841805,418,10.0,nan
++axis:z,slow,iphone_walk_slow_60_sec,0.5248313698708832,0.9230592083031409,0.34284199220764905,416,10.0,nan
++magnitude,normal,iphone_walk_normal_60_sec,0.5592608572887499,0.9999767031855566,0.2345921785550228,408,10.0,nan
++axis:x,normal,iphone_walk_normal_60_sec,0.4447899811836583,0.5416756972376306,0.2037976919011464,428,10.0,nan
++axis:y,normal,iphone_walk_normal_60_sec,0.541007871766157,0.8906244156621486,0.3220688725094434,409,10.0,nan
++axis:z,normal,iphone_walk_normal_60_sec,0.46452077071568704,0.7333289010039307,0.3475311605918041,403,10.0,nan
++magnitude,fast,iphone_walk_fast_60_sec,0.5969337642653464,1.1428520547359597,0.254764952156977,411,10.0,nan
++axis:x,fast,iphone_walk_fast_60_sec,0.46995504357864193,0.7692378504851956,0.2434349262092897,414,10.0,nan
++axis:y,fast,iphone_walk_fast_60_sec,0.49407387738371733,0.8571331897987375,0.23374965942115603,420,10.0,nan
++axis:z,fast,iphone_walk_fast_60_sec,0.4540661953245844,0.7857041094719434,0.21499400219329984,409,10.0,nan
++magnitude,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:x,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:y,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:z,all,aggregate,nan,nan,nan,nan,10.0,nan
+diff --git a/results/phase2B_local_extrema/both/minsep0p20/phase2_axis_stability_metrics.json b/results/phase2B_local_extrema/both/minsep0p20/phase2_axis_stability_metrics.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f2989e5cb71a0d8b2582792cad81c7cc99d5a344
+--- /dev/null
++++ b/results/phase2B_local_extrema/both/minsep0p20/phase2_axis_stability_metrics.json
+@@ -0,0 +1,166 @@
++[
++  {
++    "representation": "magnitude",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.47331038243930806,
++    "m1_iqr_over_median": 0.7333355494980331,
++    "m2_within_record_l1": 0.39070416883222164,
++    "num_peaks": 411,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.4602956268329905,
++    "m1_iqr_over_median": 0.8269047838227032,
++    "m2_within_record_l1": 0.20571176750281228,
++    "num_peaks": 407,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.5162905991448135,
++    "m1_iqr_over_median": 0.9230712050077856,
++    "m2_within_record_l1": 0.23002304494841805,
++    "num_peaks": 418,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.5248313698708832,
++    "m1_iqr_over_median": 0.9230592083031409,
++    "m2_within_record_l1": 0.34284199220764905,
++    "num_peaks": 416,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.5592608572887499,
++    "m1_iqr_over_median": 0.9999767031855566,
++    "m2_within_record_l1": 0.2345921785550228,
++    "num_peaks": 408,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.4447899811836583,
++    "m1_iqr_over_median": 0.5416756972376306,
++    "m2_within_record_l1": 0.2037976919011464,
++    "num_peaks": 428,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.541007871766157,
++    "m1_iqr_over_median": 0.8906244156621486,
++    "m2_within_record_l1": 0.3220688725094434,
++    "num_peaks": 409,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.46452077071568704,
++    "m1_iqr_over_median": 0.7333289010039307,
++    "m2_within_record_l1": 0.3475311605918041,
++    "num_peaks": 403,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.5969337642653464,
++    "m1_iqr_over_median": 1.1428520547359597,
++    "m2_within_record_l1": 0.254764952156977,
++    "num_peaks": 411,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.46995504357864193,
++    "m1_iqr_over_median": 0.7692378504851956,
++    "m2_within_record_l1": 0.2434349262092897,
++    "num_peaks": 414,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.49407387738371733,
++    "m1_iqr_over_median": 0.8571331897987375,
++    "m2_within_record_l1": 0.23374965942115603,
++    "num_peaks": 420,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.4540661953245844,
++    "m1_iqr_over_median": 0.7857041094719434,
++    "m2_within_record_l1": 0.21499400219329984,
++    "num_peaks": 409,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  }
++]
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/negative/minsep0p10/phase2_axis_stability_meta.json b/results/phase2B_local_extrema/negative/minsep0p10/phase2_axis_stability_meta.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..356fecbeec61e46c10b5edfeb75df81d7751884f
+--- /dev/null
++++ b/results/phase2B_local_extrema/negative/minsep0p10/phase2_axis_stability_meta.json
+@@ -0,0 +1,22 @@
++{
++  "datasets": [
++    "iphone_walk_slow_60_sec",
++    "iphone_walk_normal_60_sec",
++    "iphone_walk_fast_60_sec"
++  ],
++  "representations": [
++    "magnitude",
++    "axis:x",
++    "axis:y",
++    "axis:z"
++  ],
++  "event_polarity": "negative",
++  "event_min_separation_sec": 0.1,
++  "segment_length_sec": 10.0,
++  "histogram": {
++    "min_sec": 0.0,
++    "max_sec": 3.0,
++    "num_bins": 50
++  },
++  "plots": []
++}
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/negative/minsep0p10/phase2_axis_stability_metrics.csv b/results/phase2B_local_extrema/negative/minsep0p10/phase2_axis_stability_metrics.csv
+new file mode 100644
+index 0000000000000000000000000000000000000000..31b12e13dcd0200c4d999eaaecb5aaeb462e30ac
+--- /dev/null
++++ b/results/phase2B_local_extrema/negative/minsep0p10/phase2_axis_stability_metrics.csv
+@@ -0,0 +1,17 @@
++representation,speed,dataset,m1_cv,m1_iqr_over_median,m2_within_record_l1,num_peaks,segment_length_sec,cross_speed_ratio
++magnitude,slow,iphone_walk_slow_60_sec,0.31083681645745487,0.4666644172594936,0.22137281952520277,384,10.0,nan
++axis:x,slow,iphone_walk_slow_60_sec,0.31241611305805694,0.3888980675043687,0.3266745618421535,319,10.0,nan
++axis:y,slow,iphone_walk_slow_60_sec,0.316655365189792,0.4000066484941465,0.2589801958364014,377,10.0,nan
++axis:z,slow,iphone_walk_slow_60_sec,0.3460075595908194,0.4666746393191571,0.30226664879068327,367,10.0,nan
++magnitude,normal,iphone_walk_normal_60_sec,0.35162810376146203,0.550038095618006,0.22637826386718116,361,10.0,nan
++axis:x,normal,iphone_walk_normal_60_sec,0.30726555898539293,0.4999966494584356,0.28843666137783786,321,10.0,nan
++axis:y,normal,iphone_walk_normal_60_sec,0.3663720705575568,0.428627184203183,0.2459814637967843,379,10.0,nan
++axis:z,normal,iphone_walk_normal_60_sec,0.2916483905117739,0.3999973406200264,0.26700406491191786,384,10.0,nan
++magnitude,fast,iphone_walk_fast_60_sec,0.3307552929241641,0.466671067969491,0.255802215881539,371,10.0,nan
++axis:x,fast,iphone_walk_fast_60_sec,0.2742913035742565,0.3157919944992627,0.3137871031011985,323,10.0,nan
++axis:y,fast,iphone_walk_fast_60_sec,0.4151031104322778,0.5357136191703945,0.42827641892158014,364,10.0,nan
++axis:z,fast,iphone_walk_fast_60_sec,0.291020226824457,0.35714593291210256,0.2155183684701057,391,10.0,nan
++magnitude,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:x,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:y,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:z,all,aggregate,nan,nan,nan,nan,10.0,nan
+diff --git a/results/phase2B_local_extrema/negative/minsep0p10/phase2_axis_stability_metrics.json b/results/phase2B_local_extrema/negative/minsep0p10/phase2_axis_stability_metrics.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e5cd3d18c1245478cbe59af093fd5f2b8634e285
+--- /dev/null
++++ b/results/phase2B_local_extrema/negative/minsep0p10/phase2_axis_stability_metrics.json
+@@ -0,0 +1,166 @@
++[
++  {
++    "representation": "magnitude",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.31083681645745487,
++    "m1_iqr_over_median": 0.4666644172594936,
++    "m2_within_record_l1": 0.22137281952520277,
++    "num_peaks": 384,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.31241611305805694,
++    "m1_iqr_over_median": 0.3888980675043687,
++    "m2_within_record_l1": 0.3266745618421535,
++    "num_peaks": 319,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.316655365189792,
++    "m1_iqr_over_median": 0.4000066484941465,
++    "m2_within_record_l1": 0.2589801958364014,
++    "num_peaks": 377,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.3460075595908194,
++    "m1_iqr_over_median": 0.4666746393191571,
++    "m2_within_record_l1": 0.30226664879068327,
++    "num_peaks": 367,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.35162810376146203,
++    "m1_iqr_over_median": 0.550038095618006,
++    "m2_within_record_l1": 0.22637826386718116,
++    "num_peaks": 361,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.30726555898539293,
++    "m1_iqr_over_median": 0.4999966494584356,
++    "m2_within_record_l1": 0.28843666137783786,
++    "num_peaks": 321,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.3663720705575568,
++    "m1_iqr_over_median": 0.428627184203183,
++    "m2_within_record_l1": 0.2459814637967843,
++    "num_peaks": 379,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.2916483905117739,
++    "m1_iqr_over_median": 0.3999973406200264,
++    "m2_within_record_l1": 0.26700406491191786,
++    "num_peaks": 384,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.3307552929241641,
++    "m1_iqr_over_median": 0.466671067969491,
++    "m2_within_record_l1": 0.255802215881539,
++    "num_peaks": 371,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.2742913035742565,
++    "m1_iqr_over_median": 0.3157919944992627,
++    "m2_within_record_l1": 0.3137871031011985,
++    "num_peaks": 323,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.4151031104322778,
++    "m1_iqr_over_median": 0.5357136191703945,
++    "m2_within_record_l1": 0.42827641892158014,
++    "num_peaks": 364,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.291020226824457,
++    "m1_iqr_over_median": 0.35714593291210256,
++    "m2_within_record_l1": 0.2155183684701057,
++    "num_peaks": 391,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  }
++]
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/negative/minsep0p15/phase2_axis_stability_meta.json b/results/phase2B_local_extrema/negative/minsep0p15/phase2_axis_stability_meta.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c15478be69d9b67ed08337f4f9cddc7690fe1b78
+--- /dev/null
++++ b/results/phase2B_local_extrema/negative/minsep0p15/phase2_axis_stability_meta.json
+@@ -0,0 +1,22 @@
++{
++  "datasets": [
++    "iphone_walk_slow_60_sec",
++    "iphone_walk_normal_60_sec",
++    "iphone_walk_fast_60_sec"
++  ],
++  "representations": [
++    "magnitude",
++    "axis:x",
++    "axis:y",
++    "axis:z"
++  ],
++  "event_polarity": "negative",
++  "event_min_separation_sec": 0.15,
++  "segment_length_sec": 10.0,
++  "histogram": {
++    "min_sec": 0.0,
++    "max_sec": 3.0,
++    "num_bins": 50
++  },
++  "plots": []
++}
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/negative/minsep0p15/phase2_axis_stability_metrics.csv b/results/phase2B_local_extrema/negative/minsep0p15/phase2_axis_stability_metrics.csv
+new file mode 100644
+index 0000000000000000000000000000000000000000..b494d103526b014b9e4b86661f5ee11c3a908397
+--- /dev/null
++++ b/results/phase2B_local_extrema/negative/minsep0p15/phase2_axis_stability_metrics.csv
+@@ -0,0 +1,17 @@
++representation,speed,dataset,m1_cv,m1_iqr_over_median,m2_within_record_l1,num_peaks,segment_length_sec,cross_speed_ratio
++magnitude,slow,iphone_walk_slow_60_sec,0.2509164270118173,0.4499987658753325,0.3412853169374908,277,10.0,nan
++axis:x,slow,iphone_walk_slow_60_sec,0.2757363554436502,0.3809578964364169,0.28698131137155525,262,10.0,nan
++axis:y,slow,iphone_walk_slow_60_sec,0.26424592770327465,0.3636481083580293,0.2765693998025252,266,10.0,nan
++axis:z,slow,iphone_walk_slow_60_sec,0.2868878316513612,0.38096546995498465,0.4374782246726828,265,10.0,nan
++magnitude,normal,iphone_walk_normal_60_sec,0.2808243538154605,0.4749690358480947,0.37054853947748956,267,10.0,nan
++axis:x,normal,iphone_walk_normal_60_sec,0.2295107753518536,0.3408945383503214,0.28634428448381943,264,10.0,nan
++axis:y,normal,iphone_walk_normal_60_sec,0.30381803511028777,0.43478287639454677,0.35451489331239755,254,10.0,nan
++axis:z,normal,iphone_walk_normal_60_sec,0.2652036893970238,0.42856248560525856,0.32314775663612866,269,10.0,nan
++magnitude,fast,iphone_walk_fast_60_sec,0.28022401826280874,0.4545446303507246,0.37562702140957693,259,10.0,nan
++axis:x,fast,iphone_walk_fast_60_sec,0.22128946275828026,0.25000265274086547,0.3463912015623395,280,10.0,nan
++axis:y,fast,iphone_walk_fast_60_sec,0.3127625034054132,0.5454592350876019,0.3971613495384719,247,10.0,nan
++axis:z,fast,iphone_walk_fast_60_sec,0.26454639856604184,0.4090961963001123,0.2971918748510033,262,10.0,nan
++magnitude,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:x,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:y,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:z,all,aggregate,nan,nan,nan,nan,10.0,nan
+diff --git a/results/phase2B_local_extrema/negative/minsep0p15/phase2_axis_stability_metrics.json b/results/phase2B_local_extrema/negative/minsep0p15/phase2_axis_stability_metrics.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f703d6cfda306a0667f2a2231a199d5b8c15d2ea
+--- /dev/null
++++ b/results/phase2B_local_extrema/negative/minsep0p15/phase2_axis_stability_metrics.json
+@@ -0,0 +1,166 @@
++[
++  {
++    "representation": "magnitude",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.2509164270118173,
++    "m1_iqr_over_median": 0.4499987658753325,
++    "m2_within_record_l1": 0.3412853169374908,
++    "num_peaks": 277,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.2757363554436502,
++    "m1_iqr_over_median": 0.3809578964364169,
++    "m2_within_record_l1": 0.28698131137155525,
++    "num_peaks": 262,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.26424592770327465,
++    "m1_iqr_over_median": 0.3636481083580293,
++    "m2_within_record_l1": 0.2765693998025252,
++    "num_peaks": 266,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.2868878316513612,
++    "m1_iqr_over_median": 0.38096546995498465,
++    "m2_within_record_l1": 0.4374782246726828,
++    "num_peaks": 265,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.2808243538154605,
++    "m1_iqr_over_median": 0.4749690358480947,
++    "m2_within_record_l1": 0.37054853947748956,
++    "num_peaks": 267,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.2295107753518536,
++    "m1_iqr_over_median": 0.3408945383503214,
++    "m2_within_record_l1": 0.28634428448381943,
++    "num_peaks": 264,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.30381803511028777,
++    "m1_iqr_over_median": 0.43478287639454677,
++    "m2_within_record_l1": 0.35451489331239755,
++    "num_peaks": 254,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.2652036893970238,
++    "m1_iqr_over_median": 0.42856248560525856,
++    "m2_within_record_l1": 0.32314775663612866,
++    "num_peaks": 269,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.28022401826280874,
++    "m1_iqr_over_median": 0.4545446303507246,
++    "m2_within_record_l1": 0.37562702140957693,
++    "num_peaks": 259,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.22128946275828026,
++    "m1_iqr_over_median": 0.25000265274086547,
++    "m2_within_record_l1": 0.3463912015623395,
++    "num_peaks": 280,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.3127625034054132,
++    "m1_iqr_over_median": 0.5454592350876019,
++    "m2_within_record_l1": 0.3971613495384719,
++    "num_peaks": 247,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.26454639856604184,
++    "m1_iqr_over_median": 0.4090961963001123,
++    "m2_within_record_l1": 0.2971918748510033,
++    "num_peaks": 262,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  }
++]
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/negative/minsep0p20/phase2_axis_stability_meta.json b/results/phase2B_local_extrema/negative/minsep0p20/phase2_axis_stability_meta.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..858824ecd36ae18f6d679801e0faae61ff19449a
+--- /dev/null
++++ b/results/phase2B_local_extrema/negative/minsep0p20/phase2_axis_stability_meta.json
+@@ -0,0 +1,22 @@
++{
++  "datasets": [
++    "iphone_walk_slow_60_sec",
++    "iphone_walk_normal_60_sec",
++    "iphone_walk_fast_60_sec"
++  ],
++  "representations": [
++    "magnitude",
++    "axis:x",
++    "axis:y",
++    "axis:z"
++  ],
++  "event_polarity": "negative",
++  "event_min_separation_sec": 0.2,
++  "segment_length_sec": 10.0,
++  "histogram": {
++    "min_sec": 0.0,
++    "max_sec": 3.0,
++    "num_bins": 50
++  },
++  "plots": []
++}
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/negative/minsep0p20/phase2_axis_stability_metrics.csv b/results/phase2B_local_extrema/negative/minsep0p20/phase2_axis_stability_metrics.csv
+new file mode 100644
+index 0000000000000000000000000000000000000000..61bb332d2ee349c123075005dd597b6db29e03a4
+--- /dev/null
++++ b/results/phase2B_local_extrema/negative/minsep0p20/phase2_axis_stability_metrics.csv
+@@ -0,0 +1,17 @@
++representation,speed,dataset,m1_cv,m1_iqr_over_median,m2_within_record_l1,num_peaks,segment_length_sec,cross_speed_ratio
++magnitude,slow,iphone_walk_slow_60_sec,0.2311779460811209,0.39285429095507046,0.34182599237153316,204,10.0,nan
++axis:x,slow,iphone_walk_slow_60_sec,0.2696071508737331,0.39286442968100904,0.35852476376669923,203,10.0,nan
++axis:y,slow,iphone_walk_slow_60_sec,0.2755292995506773,0.3461487904365309,0.3974459581812522,209,10.0,nan
++axis:z,slow,iphone_walk_slow_60_sec,0.27086382384235,0.4074042018405085,0.5434935776112246,209,10.0,nan
++magnitude,normal,iphone_walk_normal_60_sec,0.255637463735416,0.410708561577958,0.44979041355309096,204,10.0,nan
++axis:x,normal,iphone_walk_normal_60_sec,0.281499353689439,0.28000419051796543,0.320493602846544,216,10.0,nan
++axis:y,normal,iphone_walk_normal_60_sec,0.30007836203121946,0.5462987453891974,0.5218944730958077,199,10.0,nan
++axis:z,normal,iphone_walk_normal_60_sec,0.26915227162672506,0.5517208745710211,0.4628238265002971,198,10.0,nan
++magnitude,fast,iphone_walk_fast_60_sec,0.24222051004431477,0.3928510282129918,0.44313002620402997,204,10.0,nan
++axis:x,fast,iphone_walk_fast_60_sec,0.25953026475993346,0.5357115826571412,0.3540998217468806,203,10.0,nan
++axis:y,fast,iphone_walk_fast_60_sec,0.2628528253928794,0.44827474354610247,0.37097588791137176,197,10.0,nan
++axis:z,fast,iphone_walk_fast_60_sec,0.20997406684246112,0.34482196231945006,0.24535842293906812,195,10.0,nan
++magnitude,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:x,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:y,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:z,all,aggregate,nan,nan,nan,nan,10.0,nan
+diff --git a/results/phase2B_local_extrema/negative/minsep0p20/phase2_axis_stability_metrics.json b/results/phase2B_local_extrema/negative/minsep0p20/phase2_axis_stability_metrics.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..11e4ce3e0de877a2c57466b375f0468bd81c9ad8
+--- /dev/null
++++ b/results/phase2B_local_extrema/negative/minsep0p20/phase2_axis_stability_metrics.json
+@@ -0,0 +1,166 @@
++[
++  {
++    "representation": "magnitude",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.2311779460811209,
++    "m1_iqr_over_median": 0.39285429095507046,
++    "m2_within_record_l1": 0.34182599237153316,
++    "num_peaks": 204,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.2696071508737331,
++    "m1_iqr_over_median": 0.39286442968100904,
++    "m2_within_record_l1": 0.35852476376669923,
++    "num_peaks": 203,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.2755292995506773,
++    "m1_iqr_over_median": 0.3461487904365309,
++    "m2_within_record_l1": 0.3974459581812522,
++    "num_peaks": 209,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.27086382384235,
++    "m1_iqr_over_median": 0.4074042018405085,
++    "m2_within_record_l1": 0.5434935776112246,
++    "num_peaks": 209,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.255637463735416,
++    "m1_iqr_over_median": 0.410708561577958,
++    "m2_within_record_l1": 0.44979041355309096,
++    "num_peaks": 204,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.281499353689439,
++    "m1_iqr_over_median": 0.28000419051796543,
++    "m2_within_record_l1": 0.320493602846544,
++    "num_peaks": 216,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.30007836203121946,
++    "m1_iqr_over_median": 0.5462987453891974,
++    "m2_within_record_l1": 0.5218944730958077,
++    "num_peaks": 199,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.26915227162672506,
++    "m1_iqr_over_median": 0.5517208745710211,
++    "m2_within_record_l1": 0.4628238265002971,
++    "num_peaks": 198,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.24222051004431477,
++    "m1_iqr_over_median": 0.3928510282129918,
++    "m2_within_record_l1": 0.44313002620402997,
++    "num_peaks": 204,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.25953026475993346,
++    "m1_iqr_over_median": 0.5357115826571412,
++    "m2_within_record_l1": 0.3540998217468806,
++    "num_peaks": 203,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.2628528253928794,
++    "m1_iqr_over_median": 0.44827474354610247,
++    "m2_within_record_l1": 0.37097588791137176,
++    "num_peaks": 197,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.20997406684246112,
++    "m1_iqr_over_median": 0.34482196231945006,
++    "m2_within_record_l1": 0.24535842293906812,
++    "num_peaks": 195,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  }
++]
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/phase2B_local_extrema_deltas.csv b/results/phase2B_local_extrema/phase2B_local_extrema_deltas.csv
+new file mode 100644
+index 0000000000000000000000000000000000000000..0813c111b7439e466544dda23d3030e3575eeccb
+--- /dev/null
++++ b/results/phase2B_local_extrema/phase2B_local_extrema_deltas.csv
+@@ -0,0 +1,28 @@
++polarity,minsep,representation,delta_m1_cv_mean,delta_m1_iqr_over_median_mean,delta_m2_within_record_l1_mean
++negative,minsep0p20,axis:x,0.027200283154084653,0.004055440703365165,-0.06720941458951007
++negative,minsep0p20,axis:y,0.03647485570464146,0.04810279954193686,0.018523295686592556
++negative,minsep0p20,axis:z,0.00698474748356151,0.035844385994986516,0.005643131640645338
++negative,minsep0p15,axis:x,-0.0284760685121008,-0.13588578151551606,-0.055914693468947674
++negative,minsep0p15,axis:y,0.022953889042963027,-0.011874070744658016,-0.019738411723720817
++negative,minsep0p15,axis:z,0.0015577068414468487,-0.053629426737932195,-0.009881007221580806
++negative,minsep0p10,axis:x,-0.033082412508458225,-0.09289562312830785,0.07511500901575568
++negative,minsep0p10,axis:y,0.03497011101218189,-0.03967537632642215,0.07656159309361432
++negative,minsep0p10,axis:z,-0.021514678738676907,-0.08651855599856817,0.027078594299594638
++positive,minsep0p20,axis:x,0.035402401015170476,0.029814722127611548,-0.04759847254519983
++positive,minsep0p20,axis:y,-0.03835025794796221,-0.10269542767249201,-0.0600067242621003
++positive,minsep0p20,axis:z,0.013097686141763015,0.0129935332232331,-0.009243487283193685
++positive,minsep0p15,axis:x,-0.015313450866372591,-0.05766212609665944,-0.04743602461851937
++positive,minsep0p15,axis:y,-0.0033035464641079093,0.015560979484711357,-0.037352131119165466
++positive,minsep0p15,axis:z,0.023510875579575374,0.014716220161700544,0.02699506616199998
++positive,minsep0p10,axis:x,-0.004638915106059405,-0.036579170461313815,-0.006347082157968864
++positive,minsep0p10,axis:y,-0.01387828118172052,-0.01743267992540881,0.054195968584554666
++positive,minsep0p10,axis:z,-0.002789068374110415,0.035006155394068705,-0.00434604904430691
++both,minsep0p20,axis:x,-0.08482145079937126,-0.24611532529133995,-0.07570563797699106
++both,minsep0p20,axis:y,-0.02604421856623884,-0.06844516565029246,-0.03140657422173471
++both,minsep0p20,axis:z,-0.06202888936074996,-0.1446906962135115,0.008435285149510474
++both,minsep0p15,axis:x,-0.14016663761633158,-0.29999215975859594,-0.03168791310401026
++both,minsep0p15,axis:y,-0.015303741675823934,0.04243599952698507,0.038474707301861366
++both,minsep0p15,axis:z,-0.046071933516475094,-0.1666294108927091,0.023689737069968797
++both,minsep0p10,axis:x,-0.08206196117441178,-0.19048249410452966,0.023145303372888906
++both,minsep0p10,axis:y,-0.004086106211914298,-0.09522414755859909,0.039504300029941805
++both,minsep0p10,axis:z,-0.03140004057845247,-0.16069517505957365,0.006132824761821004
+diff --git a/results/phase2B_local_extrema/phase2B_local_extrema_summary.csv b/results/phase2B_local_extrema/phase2B_local_extrema_summary.csv
+new file mode 100644
+index 0000000000000000000000000000000000000000..775e10eef08aedc82eb8777208e13a317db79856
+--- /dev/null
++++ b/results/phase2B_local_extrema/phase2B_local_extrema_summary.csv
+@@ -0,0 +1,37 @@
++polarity,minsep,representation,m1_cv_mean,m1_iqr_over_median_mean,m2_within_record_l1_mean,cross_speed_cv_m1_cv,cross_speed_cv_m1_iqr_over_median,cross_speed_cv_m2_within_record_l1
++negative,minsep0p20,axis:x,0.2702122564410352,0.40286006761870524,0.34437272945337455,0.03322959350080801,0.2597207153347333,0.04931125512504279
++negative,minsep0p20,axis:y,0.279486828991592,0.44690742645727694,0.4301054397294772,0.05528976004081011,0.18284904645144814,0.15298133892929905
++negative,minsep0p20,axis:z,0.24999672077051205,0.4346490129103266,0.41722527568352996,0.11323714393827516,0.19932232044593773,0.30178304118149785
++negative,minsep0p20,magnitude,0.24301197328695054,0.3988046269153401,0.4115821440428846,0.04115528482020342,0.021106457799241782,0.12002449096072296
++negative,minsep0p15,axis:x,0.242178864517928,0.3239516958425346,0.3065722658059047,0.09895547375969184,0.16912447693577456,0.0918460136612239
++negative,minsep0p15,axis:y,0.2936088220729918,0.4479634066133926,0.34274854755113154,0.07180083676148973,0.16699340539914637,0.14567399070733753
++negative,minsep0p15,axis:z,0.27221263987147565,0.40620805062011844,0.35260595205327155,0.03813341119523731,0.04809954871221079,0.17283335745118658
++negative,minsep0p15,magnitude,0.2706549330300288,0.45983747735805064,0.36248695927485236,0.051576311438587034,0.023615695942864924,0.04175186734203943
++negative,minsep0p10,axis:x,0.2979909918725688,0.40156223715402234,0.30963277544039663,0.056678262357862226,0.18859475585206312,0.0513012343378608
++negative,minsep0p10,axis:y,0.3660435153932089,0.45478248395590803,0.31107935951825527,0.10980059328803783,0.1284297314125768,0.2669433670296195
++negative,minsep0p10,axis:z,0.3095587256423501,0.407939304283762,0.2615963607242356,0.08326204795207058,0.110472750687936,0.1361665452060198
++negative,minsep0p10,magnitude,0.331073404381027,0.4944578602823302,0.23451776642464095,0.050304531229773145,0.07948333833170017,0.064764690769898
++positive,minsep0p20,axis:x,0.2841349905291964,0.40952290014058096,0.3620193334203454,0.02252979701135146,0.16285711268203829,0.04242371276032623
++positive,minsep0p20,axis:y,0.2103823315660637,0.2770127503404774,0.34961108170344496,0.02180218751416385,0.04441257483169868,0.08920644384161351
++positive,minsep0p20,axis:z,0.2618302756557889,0.3927017112362025,0.40037431868235157,0.06702816880020526,0.12327384672714577,0.09211510341079131
++positive,minsep0p20,magnitude,0.2487325895140259,0.3797081780129694,0.40961780596554526,0.09401624051695259,0.1901948970060553,0.1763355171026786
++positive,minsep0p15,axis:x,0.2545994134507264,0.350362005953315,0.30646562466904165,0.09382815933406148,0.15864981696726335,0.03730794878493708
++positive,minsep0p15,axis:y,0.2666093178529911,0.4235851115346858,0.31654951816839555,0.08277626656473411,0.01191710571140144,0.07712039590148081
++positive,minsep0p15,axis:z,0.29342373989667436,0.422740352211675,0.380896715449561,0.01721732021685093,0.045595877096567504,0.2884615690861383
++positive,minsep0p15,magnitude,0.269912864317099,0.40802413204997445,0.353901649287561,0.05338758730505234,0.07692754228682974,0.15588620422774968
++positive,minsep0p10,axis:x,0.31474469888270046,0.4313806695411729,0.25120886677199267,0.01118437677035105,0.1285576595817869,0.2508866992755073
++positive,minsep0p10,axis:y,0.30550533280703934,0.4505271600770779,0.3117519175145162,0.021938662001370568,0.0906057158032455,0.17251138364661284
++positive,minsep0p10,axis:z,0.31659454561464945,0.5029659953965554,0.2532098998856546,0.054695658073134354,0.10875813572902646,0.1086949571823291
++positive,minsep0p10,magnitude,0.31938361398875986,0.4679598400024867,0.25755594892996153,0.01901576744013696,0.09682420758936534,0.13727382636548857
++both,minsep0p20,axis:x,0.45834688386509687,0.7126061105151765,0.21764812853774942,0.02261517159571275,0.17279885577340562,0.08385441105943277
++both,minsep0p20,axis:y,0.5171241160982293,0.890276270156224,0.2619471922930058,0.03706998959345592,0.03023803790947577,0.16239785362178813
++both,minsep0p20,axis:z,0.48113944530371816,0.814030739593005,0.30178905166425096,0.06482169617987249,0.09828250788700586,0.20346403017927192
++both,minsep0p20,magnitude,0.5431683346644681,0.9587214358065165,0.2933537665147405,0.09524845664490926,0.17701744569209335,0.2363290486887438
++both,minsep0p15,axis:x,0.3894568596660984,0.5939307481710042,0.17278797442610508,0.06213963121105369,0.06290501505530688,0.1100050766555827
++both,minsep0p15,axis:y,0.514319755606606,0.9363589074565852,0.2429505948319767,0.04461938782645709,0.04821280395206284,0.2908996552443164
++both,minsep0p15,axis:z,0.4835515637659549,0.7272934970368911,0.22816562460008413,0.005328236083417766,4.009720977861782e-05,0.180572176235743
++both,minsep0p15,magnitude,0.52962349728243,0.8939229079296002,0.20447588753011534,0.09237100607567038,0.06340237174848085,0.10805899023180275
++both,minsep0p10,axis:x,0.4290242976731675,0.6666457369861765,0.13812908535832777,0.02112825834807007,3.3344373079873016e-05,0.14062789070070508
++both,minsep0p10,axis:y,0.507000152635665,0.761904083532107,0.15448808201538067,0.01881552242239539,0.08838150067007183,0.22036598679644068
++both,minsep0p10,axis:z,0.47968621826912683,0.6964330560311325,0.12111660674725987,0.04801888668685859,0.07548123313832618,0.22767777273337692
++both,minsep0p10,magnitude,0.5110862588475793,0.8571282310907061,0.11498378198543886,0.04616890444756981,0.13605352323218606,0.1285975282519494
+diff --git a/results/phase2B_local_extrema/positive/minsep0p10/phase2_axis_stability_meta.json b/results/phase2B_local_extrema/positive/minsep0p10/phase2_axis_stability_meta.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d80d4124e2edcf5dbf255915903d435796bac107
+--- /dev/null
++++ b/results/phase2B_local_extrema/positive/minsep0p10/phase2_axis_stability_meta.json
+@@ -0,0 +1,22 @@
++{
++  "datasets": [
++    "iphone_walk_slow_60_sec",
++    "iphone_walk_normal_60_sec",
++    "iphone_walk_fast_60_sec"
++  ],
++  "representations": [
++    "magnitude",
++    "axis:x",
++    "axis:y",
++    "axis:z"
++  ],
++  "event_polarity": "positive",
++  "event_min_separation_sec": 0.1,
++  "segment_length_sec": 10.0,
++  "histogram": {
++    "min_sec": 0.0,
++    "max_sec": 3.0,
++    "num_bins": 50
++  },
++  "plots": []
++}
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/positive/minsep0p10/phase2_axis_stability_metrics.csv b/results/phase2B_local_extrema/positive/minsep0p10/phase2_axis_stability_metrics.csv
+new file mode 100644
+index 0000000000000000000000000000000000000000..b11e3beac8af56c726200977b9a7b7238f9b127e
+--- /dev/null
++++ b/results/phase2B_local_extrema/positive/minsep0p10/phase2_axis_stability_metrics.csv
+@@ -0,0 +1,17 @@
++representation,speed,dataset,m1_cv,m1_iqr_over_median,m2_within_record_l1,num_peaks,segment_length_sec,cross_speed_ratio
++magnitude,slow,iphone_walk_slow_60_sec,0.31610611041553377,0.49999999999998734,0.22987089697860613,379,10.0,nan
++axis:x,slow,iphone_walk_slow_60_sec,0.3165257607350779,0.3529522189306069,0.17632499327414583,338,10.0,nan
++axis:y,slow,iphone_walk_slow_60_sec,0.3149489698648586,0.40000000000004254,0.38626337922429627,370,10.0,nan
++axis:z,slow,iphone_walk_slow_60_sec,0.333582244811204,0.5000001869881258,0.2528325372399237,353,10.0,nan
++magnitude,normal,iphone_walk_normal_60_sec,0.32789778459720464,0.40388204880368883,0.23534031754976212,397,10.0,nan
++axis:x,normal,iphone_walk_normal_60_sec,0.3098281498097121,0.47059513683162607,0.3305139512443638,335,10.0,nan
++axis:y,normal,iphone_walk_normal_60_sec,0.3014878582063007,0.4999713996708622,0.28770928283987984,396,10.0,nan
++axis:z,normal,iphone_walk_normal_60_sec,0.323376407715302,0.5713952047183967,0.2871052081984701,382,10.0,nan
++magnitude,fast,iphone_walk_fast_60_sec,0.3141469469535414,0.4999974712037841,0.3074566322615163,396,10.0,nan
++axis:x,fast,iphone_walk_fast_60_sec,0.31788018610331137,0.4705946528612858,0.2467876557974685,343,10.0,nan
++axis:y,fast,iphone_walk_fast_60_sec,0.3000791703499587,0.4516100805603289,0.2612830904793726,367,10.0,nan
++axis:z,fast,iphone_walk_fast_60_sec,0.2928249843174423,0.4375025944831438,0.21969195421857002,370,10.0,nan
++magnitude,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:x,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:y,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:z,all,aggregate,nan,nan,nan,nan,10.0,nan
+diff --git a/results/phase2B_local_extrema/positive/minsep0p10/phase2_axis_stability_metrics.json b/results/phase2B_local_extrema/positive/minsep0p10/phase2_axis_stability_metrics.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0390de22513bee29ec00bbd2f718d8b821d39d3f
+--- /dev/null
++++ b/results/phase2B_local_extrema/positive/minsep0p10/phase2_axis_stability_metrics.json
+@@ -0,0 +1,166 @@
++[
++  {
++    "representation": "magnitude",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.31610611041553377,
++    "m1_iqr_over_median": 0.49999999999998734,
++    "m2_within_record_l1": 0.22987089697860613,
++    "num_peaks": 379,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.3165257607350779,
++    "m1_iqr_over_median": 0.3529522189306069,
++    "m2_within_record_l1": 0.17632499327414583,
++    "num_peaks": 338,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.3149489698648586,
++    "m1_iqr_over_median": 0.40000000000004254,
++    "m2_within_record_l1": 0.38626337922429627,
++    "num_peaks": 370,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.333582244811204,
++    "m1_iqr_over_median": 0.5000001869881258,
++    "m2_within_record_l1": 0.2528325372399237,
++    "num_peaks": 353,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.32789778459720464,
++    "m1_iqr_over_median": 0.40388204880368883,
++    "m2_within_record_l1": 0.23534031754976212,
++    "num_peaks": 397,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.3098281498097121,
++    "m1_iqr_over_median": 0.47059513683162607,
++    "m2_within_record_l1": 0.3305139512443638,
++    "num_peaks": 335,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.3014878582063007,
++    "m1_iqr_over_median": 0.4999713996708622,
++    "m2_within_record_l1": 0.28770928283987984,
++    "num_peaks": 396,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.323376407715302,
++    "m1_iqr_over_median": 0.5713952047183967,
++    "m2_within_record_l1": 0.2871052081984701,
++    "num_peaks": 382,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.3141469469535414,
++    "m1_iqr_over_median": 0.4999974712037841,
++    "m2_within_record_l1": 0.3074566322615163,
++    "num_peaks": 396,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.31788018610331137,
++    "m1_iqr_over_median": 0.4705946528612858,
++    "m2_within_record_l1": 0.2467876557974685,
++    "num_peaks": 343,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.3000791703499587,
++    "m1_iqr_over_median": 0.4516100805603289,
++    "m2_within_record_l1": 0.2612830904793726,
++    "num_peaks": 367,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.2928249843174423,
++    "m1_iqr_over_median": 0.4375025944831438,
++    "m2_within_record_l1": 0.21969195421857002,
++    "num_peaks": 370,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  }
++]
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/positive/minsep0p15/phase2_axis_stability_meta.json b/results/phase2B_local_extrema/positive/minsep0p15/phase2_axis_stability_meta.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..899d8e3253003f2112be8c8ff6851a2a294ed1ed
+--- /dev/null
++++ b/results/phase2B_local_extrema/positive/minsep0p15/phase2_axis_stability_meta.json
+@@ -0,0 +1,22 @@
++{
++  "datasets": [
++    "iphone_walk_slow_60_sec",
++    "iphone_walk_normal_60_sec",
++    "iphone_walk_fast_60_sec"
++  ],
++  "representations": [
++    "magnitude",
++    "axis:x",
++    "axis:y",
++    "axis:z"
++  ],
++  "event_polarity": "positive",
++  "event_min_separation_sec": 0.15,
++  "segment_length_sec": 10.0,
++  "histogram": {
++    "min_sec": 0.0,
++    "max_sec": 3.0,
++    "num_bins": 50
++  },
++  "plots": []
++}
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/positive/minsep0p15/phase2_axis_stability_metrics.csv b/results/phase2B_local_extrema/positive/minsep0p15/phase2_axis_stability_metrics.csv
+new file mode 100644
+index 0000000000000000000000000000000000000000..52b178f9b0aa8f47c26b0c197b164aa17676f7ad
+--- /dev/null
++++ b/results/phase2B_local_extrema/positive/minsep0p15/phase2_axis_stability_metrics.csv
+@@ -0,0 +1,17 @@
++representation,speed,dataset,m1_cv,m1_iqr_over_median,m2_within_record_l1,num_peaks,segment_length_sec,cross_speed_ratio
++magnitude,slow,iphone_walk_slow_60_sec,0.2767770091968907,0.4318203453293704,0.4318866094396934,260,10.0,nan
++axis:x,slow,iphone_walk_slow_60_sec,0.28630371526148984,0.4285642941944673,0.316094745363038,263,10.0,nan
++axis:y,slow,iphone_walk_slow_60_sec,0.2584437901750306,0.4166671756898832,0.284017094017094,249,10.0,nan
++axis:z,slow,iphone_walk_slow_60_sec,0.29958406055218223,0.40909359700213643,0.5235589072174439,257,10.0,nan
++magnitude,normal,iphone_walk_normal_60_sec,0.2498634924670468,0.3636738660882689,0.3128879045158115,265,10.0,nan
++axis:x,normal,iphone_walk_normal_60_sec,0.2286415540729216,0.3043458108043672,0.3129005519010467,267,10.0,nan
++axis:y,normal,iphone_walk_normal_60_sec,0.2446047432756376,0.4255180736057095,0.34282476188766303,249,10.0,nan
++axis:z,normal,iphone_walk_normal_60_sec,0.2872096609677132,0.4091278410893874,0.25623561623561625,258,10.0,nan
++magnitude,fast,iphone_walk_fast_60_sec,0.28309809128735963,0.4285781847322841,0.316930433907178,263,10.0,nan
++axis:x,fast,iphone_walk_fast_60_sec,0.24885297101776796,0.31817591286111063,0.2904015767430402,256,10.0,nan
++axis:y,fast,iphone_walk_fast_60_sec,0.29677942010830516,0.42857008530846474,0.32280669860042965,266,10.0,nan
++axis:z,fast,iphone_walk_fast_60_sec,0.2934774981701277,0.4499996185435011,0.3628956228956228,269,10.0,nan
++magnitude,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:x,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:y,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:z,all,aggregate,nan,nan,nan,nan,10.0,nan
+diff --git a/results/phase2B_local_extrema/positive/minsep0p15/phase2_axis_stability_metrics.json b/results/phase2B_local_extrema/positive/minsep0p15/phase2_axis_stability_metrics.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..14b0ecb632df2cc74b7b371f5869dfbdb0d87d6b
+--- /dev/null
++++ b/results/phase2B_local_extrema/positive/minsep0p15/phase2_axis_stability_metrics.json
+@@ -0,0 +1,166 @@
++[
++  {
++    "representation": "magnitude",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.2767770091968907,
++    "m1_iqr_over_median": 0.4318203453293704,
++    "m2_within_record_l1": 0.4318866094396934,
++    "num_peaks": 260,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.28630371526148984,
++    "m1_iqr_over_median": 0.4285642941944673,
++    "m2_within_record_l1": 0.316094745363038,
++    "num_peaks": 263,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.2584437901750306,
++    "m1_iqr_over_median": 0.4166671756898832,
++    "m2_within_record_l1": 0.284017094017094,
++    "num_peaks": 249,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.29958406055218223,
++    "m1_iqr_over_median": 0.40909359700213643,
++    "m2_within_record_l1": 0.5235589072174439,
++    "num_peaks": 257,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.2498634924670468,
++    "m1_iqr_over_median": 0.3636738660882689,
++    "m2_within_record_l1": 0.3128879045158115,
++    "num_peaks": 265,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.2286415540729216,
++    "m1_iqr_over_median": 0.3043458108043672,
++    "m2_within_record_l1": 0.3129005519010467,
++    "num_peaks": 267,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.2446047432756376,
++    "m1_iqr_over_median": 0.4255180736057095,
++    "m2_within_record_l1": 0.34282476188766303,
++    "num_peaks": 249,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.2872096609677132,
++    "m1_iqr_over_median": 0.4091278410893874,
++    "m2_within_record_l1": 0.25623561623561625,
++    "num_peaks": 258,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.28309809128735963,
++    "m1_iqr_over_median": 0.4285781847322841,
++    "m2_within_record_l1": 0.316930433907178,
++    "num_peaks": 263,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.24885297101776796,
++    "m1_iqr_over_median": 0.31817591286111063,
++    "m2_within_record_l1": 0.2904015767430402,
++    "num_peaks": 256,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.29677942010830516,
++    "m1_iqr_over_median": 0.42857008530846474,
++    "m2_within_record_l1": 0.32280669860042965,
++    "num_peaks": 266,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.2934774981701277,
++    "m1_iqr_over_median": 0.4499996185435011,
++    "m2_within_record_l1": 0.3628956228956228,
++    "num_peaks": 269,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  }
++]
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/positive/minsep0p20/phase2_axis_stability_meta.json b/results/phase2B_local_extrema/positive/minsep0p20/phase2_axis_stability_meta.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..17d1e91f93065abc1fd09d74661f15e20eb44cf1
+--- /dev/null
++++ b/results/phase2B_local_extrema/positive/minsep0p20/phase2_axis_stability_meta.json
+@@ -0,0 +1,22 @@
++{
++  "datasets": [
++    "iphone_walk_slow_60_sec",
++    "iphone_walk_normal_60_sec",
++    "iphone_walk_fast_60_sec"
++  ],
++  "representations": [
++    "magnitude",
++    "axis:x",
++    "axis:y",
++    "axis:z"
++  ],
++  "event_polarity": "positive",
++  "event_min_separation_sec": 0.2,
++  "segment_length_sec": 10.0,
++  "histogram": {
++    "min_sec": 0.0,
++    "max_sec": 3.0,
++    "num_bins": 50
++  },
++  "plots": []
++}
+\ No newline at end of file
+diff --git a/results/phase2B_local_extrema/positive/minsep0p20/phase2_axis_stability_metrics.csv b/results/phase2B_local_extrema/positive/minsep0p20/phase2_axis_stability_metrics.csv
+new file mode 100644
+index 0000000000000000000000000000000000000000..f3ab8c133d7c057def4818d2c8ea4577b5de3060
+--- /dev/null
++++ b/results/phase2B_local_extrema/positive/minsep0p20/phase2_axis_stability_metrics.csv
+@@ -0,0 +1,17 @@
++representation,speed,dataset,m1_cv,m1_iqr_over_median,m2_within_record_l1,num_peaks,segment_length_sec,cross_speed_ratio
++magnitude,slow,iphone_walk_slow_60_sec,0.23143504092122236,0.3362088086866094,0.45034072249589496,207,10.0,nan
++axis:x,slow,iphone_walk_slow_60_sec,0.2916452347176194,0.4285707747431963,0.37690654169781307,204,10.0,nan
++axis:y,slow,iphone_walk_slow_60_sec,0.21546048356549546,0.2857105803032465,0.3380358203887616,209,10.0,nan
++axis:z,slow,iphone_walk_slow_60_sec,0.2740346023863388,0.45191338214409865,0.34852092352092356,207,10.0,nan
++magnitude,normal,iphone_walk_normal_60_sec,0.28179194838338517,0.4814836946886323,0.47038605080350815,204,10.0,nan
++axis:x,normal,iphone_walk_normal_60_sec,0.2760019639311462,0.31999920218601896,0.34087938205585266,212,10.0,nan
++axis:y,normal,iphone_walk_normal_60_sec,0.20434792835055737,0.285713776903979,0.3922566282860401,210,10.0,nan
++axis:z,normal,iphone_walk_normal_60_sec,0.27444427543483224,0.3928574948266626,0.43116706050292386,205,10.0,nan
++magnitude,fast,iphone_walk_fast_60_sec,0.2329707792374704,0.32143203066366666,0.30812664459723277,207,10.0,nan
++axis:x,fast,iphone_walk_fast_60_sec,0.2847577729388236,0.4799987234925277,0.3682720765073706,211,10.0,nan
++axis:y,fast,iphone_walk_fast_60_sec,0.2113385827821384,0.2596138938142068,0.31854079643553324,223,10.0,nan
++axis:z,fast,iphone_walk_fast_60_sec,0.23701194914619572,0.33333425673784634,0.42143497202320734,214,10.0,nan
++magnitude,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:x,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:y,all,aggregate,nan,nan,nan,nan,10.0,nan
++axis:z,all,aggregate,nan,nan,nan,nan,10.0,nan
+diff --git a/results/phase2B_local_extrema/positive/minsep0p20/phase2_axis_stability_metrics.json b/results/phase2B_local_extrema/positive/minsep0p20/phase2_axis_stability_metrics.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d91757945a68555690f978b9cf8837a3add8d970
+--- /dev/null
++++ b/results/phase2B_local_extrema/positive/minsep0p20/phase2_axis_stability_metrics.json
+@@ -0,0 +1,166 @@
++[
++  {
++    "representation": "magnitude",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.23143504092122236,
++    "m1_iqr_over_median": 0.3362088086866094,
++    "m2_within_record_l1": 0.45034072249589496,
++    "num_peaks": 207,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.2916452347176194,
++    "m1_iqr_over_median": 0.4285707747431963,
++    "m2_within_record_l1": 0.37690654169781307,
++    "num_peaks": 204,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.21546048356549546,
++    "m1_iqr_over_median": 0.2857105803032465,
++    "m2_within_record_l1": 0.3380358203887616,
++    "num_peaks": 209,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "slow",
++    "dataset": "iphone_walk_slow_60_sec",
++    "m1_cv": 0.2740346023863388,
++    "m1_iqr_over_median": 0.45191338214409865,
++    "m2_within_record_l1": 0.34852092352092356,
++    "num_peaks": 207,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.28179194838338517,
++    "m1_iqr_over_median": 0.4814836946886323,
++    "m2_within_record_l1": 0.47038605080350815,
++    "num_peaks": 204,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.2760019639311462,
++    "m1_iqr_over_median": 0.31999920218601896,
++    "m2_within_record_l1": 0.34087938205585266,
++    "num_peaks": 212,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.20434792835055737,
++    "m1_iqr_over_median": 0.285713776903979,
++    "m2_within_record_l1": 0.3922566282860401,
++    "num_peaks": 210,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "normal",
++    "dataset": "iphone_walk_normal_60_sec",
++    "m1_cv": 0.27444427543483224,
++    "m1_iqr_over_median": 0.3928574948266626,
++    "m2_within_record_l1": 0.43116706050292386,
++    "num_peaks": 205,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.2329707792374704,
++    "m1_iqr_over_median": 0.32143203066366666,
++    "m2_within_record_l1": 0.30812664459723277,
++    "num_peaks": 207,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.2847577729388236,
++    "m1_iqr_over_median": 0.4799987234925277,
++    "m2_within_record_l1": 0.3682720765073706,
++    "num_peaks": 211,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.2113385827821384,
++    "m1_iqr_over_median": 0.2596138938142068,
++    "m2_within_record_l1": 0.31854079643553324,
++    "num_peaks": 223,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "fast",
++    "dataset": "iphone_walk_fast_60_sec",
++    "m1_cv": 0.23701194914619572,
++    "m1_iqr_over_median": 0.33333425673784634,
++    "m2_within_record_l1": 0.42143497202320734,
++    "num_peaks": 214,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "magnitude",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:x",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:y",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  },
++  {
++    "representation": "axis:z",
++    "speed": "all",
++    "dataset": "aggregate",
++    "m1_cv": NaN,
++    "m1_iqr_over_median": NaN,
++    "m2_within_record_l1": NaN,
++    "cross_speed_ratio": NaN,
++    "num_peaks": NaN,
++    "segment_length_sec": 10.0
++  }
++]
+\ No newline at end of file

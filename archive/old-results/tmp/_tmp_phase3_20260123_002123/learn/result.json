@@ -1,0 +1,15 @@
+{
+  "proxy": "emd_zero_crossing_magnitude",
+  "signal": "magnitude",
+  "half_window_sec": 0.3,
+  "label_tol_sec": 0.05,
+  "train_n": 37927,
+  "test_n": 19057,
+  "test_positive_rate": 0.21729548197512724,
+  "auc": 0.9300225835231916,
+  "f1@0.5": 0.6472856719074459,
+  "l2": 0.01,
+  "lr": 0.2,
+  "epochs": 50,
+  "seed": 0
+}

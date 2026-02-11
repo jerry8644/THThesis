@@ -1,0 +1,6 @@
+{
+  "job_id": "20be7bdb1f4a422aa92e41cd685baf78",
+  "intent": "Deep-dive Phase 2-B sensitivity vs parameter-tuning critique. Analyze whether results imply true instability or conditional validity, and draft a rigorous narrative separating method-sensitivity from mere tuning. Provide recommended stance (A: unstable, B: conditional) with evidence from existing Phase 2-B outputs.",
+  "subtask": "risk_analysis",
+  "callback_url": "http://127.0.0.1:3334/codex/callback"
+}

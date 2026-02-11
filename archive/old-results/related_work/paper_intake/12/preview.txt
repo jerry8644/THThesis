@@ -1,0 +1,727 @@
+IEEE TRANSACTIONS ON INSTRUMENTATION AND MEASUREMENT, VOL. 74, 2025 4021417
+Robust Real-Time Gait Event Detection Across
+Diverse Activities Using a Single IMU
+Xin Jin
+ , Xiaowei Tan
+ , Member, IEEE, Bi Zhang
+ , Yan Wang
+ , Maowei Yang
+ , Haixin Zhang
+ ,
+Dezhen Xiong
+ , Member, IEEE, and Xingang Zhao
+ , Senior Member, IEEE
+Abstract—Gait events are critical for both clinical analysis
+and the real-time control of robotic systems. However, existing
+detection systems often exhibit limited robustness across diﬀerent
+locomotion activities and conditions. Achieving a balance among
+real-time performance, low complexity, adaptability, and outdoor
+robustness remains a major challenge. This work presents a
+single-IMU-based gait event detection system capable of accu-
+rately identifying foot contact (FC), foot-o ﬀ (FO), static foot,
+and dynamic foot events in real time across eight locomotion
+activities and 38 conditions. This system associates gait events
+with two fundamental types of features, namely, static foot states
+and peak points on foot motion proﬁles. These features are
+inherently present across di ﬀerent gaits and activities due to the
+alternating motion of the legs and the periodic nature of gait.
+Two adaptive threshold-based methods were developed to capture
+these features reliably. The experiments were conducted with 11
+subjects, each completing 21 trials covering eight activity types
+and 38 conditions. A total of 36 055 valid FC events and 36 125
+valid FO events were recorded, yielding an average detection
+accuracy of 99.54% and a detection delay of −41.3 ms, which
+indicates that the events were detected earlier than the ground-
+truth references. Moreover, an outdoor case study conﬁrmed the
+system’s robustness under challenging environmental conditions.
+Finally, potential applications in home-based gait evaluation and
+exoskeleton control are discussed, highlighting the promising
+prospects of the proposed system.
+Index Terms—Exoskeletons, gait analysis, gait event detection,
+human–robot interaction, inertial measurement unit (IMU).
+I. INTRODUCTION
+G
+AIT events are distinct moments within the gait cycle
+that mark transitions between di ﬀerent phases of loco-
+Received 23 June 2025; revised 17 October 2025; accepted 11 November
+2025. Date of publication 11 December 2025; date of current version
+17 December 2025. This work was supported in part by the National Natural
+Science Foundation of China under Grant U22A2067 and Grant 62473361,
+in part by China Postdoctoral Science Foundation under Grant 2024M753412,
+in part by the Postdoctoral Fellowship Program of CPSF under Grant
+GZC20241852, and in part by the Natural Science Foundation of Liaoning
+Province under Grant 2025JH6/101000028. The Associate Editor coordinating
+the review process was Dr. Anoop Chandrika Sreekantan. (Corresponding
+author: Xiaowei Tan.)
+Xin Jin, Yan Wang, Maowei Yang, and Haixin Zhang are with
+the First A ﬃliated Hospital of China Medical University, Shenyang
+110001, China, and also with China Medical University, Shenyang
+110122, China (e-mail: jinxin cmu@163.com; wangyanoto@aliyun.com;
+mwyang@cmu.edu.cn; hxzhang@cmu.edu.cn).
+Xiaowei Tan, Bi Zhang, Dezhen Xiong, and Xingang Zhao are with the
+State Key Laboratory of Robotics, Shenyang Institute of Automation, Chinese
+Academy of Sciences, Shenyang 110016, China, and also with the Institutes
+for Robotics and Intelligent Manufacturing, Chinese Academy of Sci-
+ences, Shenyang 110169, China (e-mail: tanxiaowei@sia.cn; zhangbi@sia.cn;
+xiongdezhen@sia.cn; zhaoxingang@sia.cn).
+Digital Object Identiﬁer 10.1109 /TIM.2025.3643042
+motion, such as the foot contact (FC) and foot-o ﬀ (FO)
+events, which signify the initiation of the stance and swing
+phases, respectively. These events are crucial for deriving
+gait indicators [1], [2], [3], such as gait period, step length,
+and gait symmetry, and for understanding the temporal and
+spatial characteristics of human gait. Gait events and their
+derived indicators are extensively used in diverse applications.
+In clinical settings, gait indicators provide valuable insights
+into the levels of gait disorders and the functional performance
+of individuals with pathological gaits [4], [5], such as stroke
+survivors [6] and patients with Parkinson’s disease [7], [8].
+In human–robot interaction studies, gait events are frequently
+utilized to trigger switches between di ﬀerent robot operation
+modes and control strategies [9], [10]. For example, robotic
+exoskeletons commonly alternate between force and position
+control models based on human FC and FO events [11],
+[12]. Therefore, research on gait event detection is crucial,
+particularly when the detection system is portable, versatile,
+cost-eﬀective, and capable of real-time operation. The require-
+ments for gait event detection systems vary depending on their
+intended applications. In clinical settings, detection systems
+are expected to be portable, multifunctional, cost-eﬀective, and
+easy for both doctors and patients to learn and use. In contrast,
+in the ﬁeld of robotics, detection systems require high accu-
+racy, low computational complexity, and real-time operational
+capability. The development of a gait event detection system
+that can balance these diverse requirements would signiﬁcantly
+advance the ﬁeld of human motion analysis.
+A gait event detection system primarily consists of sen-
+sor hardware and detection algorithms. The sensor hardware
+typically uses mechanical sensors, such as inertial measure-
+ment units (IMUs) [13], [14], foot plantar force measurement
+sensors [15], and optical sensors [16], as well as bioelec-
+trical sensors, such as surface electromyography (sEMG)
+sensors [17]. Each type of sensor has its own advantages.
+Mechanical sensors are cost-e ﬀective, portable, and durable,
+whereas bioelectrical sensors generally o ﬀer lower detection
+latency. Among the components, detection algorithms play
+the most critical role in determining the system’s overall
+performance. Currently, most algorithms rely on pretrained
+black-box models [18], [19]. However, the opaque nature
+of such models limits their applicability in clinical settings,
+where interpretability is essential. On the other hand, methods
+without learning capability, such as ﬁnite state machines with
+ﬁxed thresholds, are insu ﬃcient due to the high variability
+among individuals [8]. Therefore, a key challenge is to develop
+1557-9662 © 2025 IEEE. All rights reserved, including rights for text and data mining, and training of artiﬁcial intelligence and
+similar technologies. Personal use is permitted, but republication /redistribution requires IEEE permission.
+See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:09:31 UTC from IEEE Xplore.  Restrictions apply. 
+
+4021417 IEEE TRANSACTIONS ON INSTRUMENTATION AND MEASUREMENT, VOL. 74, 2025
+algorithms that are interpretable, capable of learning from
+small datasets, and require low computational and hardware
+resources. The second challenge is the natural adaptation of
+the detection system to a variety of daily human locomo-
+tion activities [13], [10]. Most existing detection systems are
+designed primarily for level-ground walking, whereas clinical
+assessments and robotic applications require robustness across
+a wide range of environments, scenarios, and locomotion
+modes.
+Plantar force sensors can directly capture gait events, but
+several limitations hinder their long-term and practical appli-
+cation. First, the region of the foot that contacts the ground
+ﬁrst to initiate an FC event varies depending on individual
+gait patterns and the terrain. Therefore, the force sensors
+must cover all possible regions of the foot to capture FC
+or FO events at the ﬁrst moment [20]. Multipoint plantar
+force sensors are typically integrated in insoles or footwear,
+making sensor deployment time-consuming, as insoles must
+be tailored for individual foot sizes before use [21], [22].
+Such systems are generally more expensive, operate at lower
+data frequencies, are di ﬃcult to clean, and tend to be less
+comfortable and less ﬂexible for daily use. Even when the
+insole perfectly ﬁts the user’s foot, the deployment time is
+still approximately ten times longer than that required for
+IMU sensors. Moreover, plantar force sensors have relatively
+short lifespans, as they are prone to damage and sensitivity
+drift caused by repeated friction and impact [23]. Another
+limitation is the underdeveloped signal processing techniques,
+whether based on force-sensitive resistors (FSRs) or capacitive
+sensors. Their signal acquisition and processing methods are
+often complex, resulting in systems that tend to be less
+portable and more intrusive. In contrast, IMUs o ﬀer advan-
+tages, including wireless connectivity, compact form factors,
+and high stability. Unlike plantar force sensors, IMUs provide
+rich multidimensional data, which can facilitate the derivation
+of spatial gait parameters and enable rapid responsiveness to
+changes in gait state. This capability allows for the detection
+of more subtle gait events and phases, such as middle stance
+and terminal swing. The primary advantage of plantar force
+sensors lies in their low algorithmic dependence and high
+interpretability, aspects that remain challenging for IMU-based
+systems. Another challenge for IMU-based gait event detection
+systems is achieving adaptability across various locomotion
+activities. Many existing IMU-based systems employ a two-
+layer detection framework: the ﬁrst layer for locomotion
+activity recognition and the second for gait event detection
+[13], [15]. This cascaded framework lacks robustness, partic-
+ularly as the number of locomotion activities increases. It is
+also typically computationally complex, since the two layers
+must be designed separately and then carefully paired with
+their corresponding counterparts. Addressing these challenges
+is the primary focus of this work.
+The present study builds a novel real-time human gait
+event detection system based on a single-IMU sensor, capable
+of accurately detecting FC, FO, static foot, and dynamic
+foot events across diverse locomotion activities and condi-
+tions. The proposed system o ﬀers four key advantages as
+follows.
+Fig. 1. Schematic of the proposed gait event detection system, consisting
+of hardware components, such as a single-IMU sensor on the foot instep
+and a processor, and software components, including the detection algorithm
+running on the processor.
+1) No calibration or strict orientation alignment is required
+for the IMU sensor during deployment and use.
+2) Only a single-IMU placed on the foot instep is needed,
+aligning with the goal of developing a cost-e ﬀective,
+portable, and practical gait event detection system; its
+low computational demand further allows deployment
+on mobile devices and single-board controllers.
+3) The system enables rapid adaptation to gait changes
+through a self-learning mechanism without reliance on
+large datasets while maintaining high detection accu-
+racy; its ability to detect gait events prior to their actual
+occurrence is particularly valuable for hardware control,
+such as in exoskeletons, where delays from control sig-
+nal transmission, actuator start-up, and tracking control
+are common.
+4) The system has been validated across various scenarios,
+including walking and running on level ground, uphill,
+downhill, upstairs, and downstairs, in both laboratory
+and outdoor environments; it also shows potential for
+other terrains due to its use of fundamental feature types
+and adaptive threshold-based feature extraction methods.
+The remainder of this article is organized as follows.
+Section II introduces the components of the proposed detec-
+tion system, including its hardware conﬁguration and feature
+extraction methods. Section III describes the experimental
+setup, including the protocol, participant information, and
+results. Section IV discusses two potential applications of the
+proposed system. Section V provides further discussion, high-
+lights the limitations of this work, and compares the proposed
+system with representative existing detection systems. Finally,
+Section VI concludes the article.
+II. GAIT EVENT DETECTION SYSTEM
+A. System Components
+As shown in Fig. 1, the proposed gait event detection system
+employs only a single wireless IMU sensor (Xsens Awinda,
+Xsens, The Netherlands), which is placed on the foot instep.
+Various sensor placements and IMU measurements, including
+those of the thigh, shank, and foot segments, as well as angle
+and angular velocity data, were initially evaluated. However,
+features extracted from acceleration signals are very noisy and
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:09:31 UTC from IEEE Xplore.  Restrictions apply. 
+
+JIN et al.: ROBUST REAL-TIME GAIT EVENT DETECTION ACROSS DIVERSE ACTIVITIES 4021417
+sensitive to gait patterns; obtaining joint kinematic information
+is demanding, as it requires at least two highly synchronized
+IMUs; and some potential features do not align eﬀectively with
+the gait events. We ﬁnally selected the foot instep and a single-
+IMU sensor mounted on this segment, as this combination was
+most likely to provide stable and distinct candidate features
+corresponding to FC and FO events, particularly under diverse
+locomotion conditions such as level and uphill walking (UW).
+A detailed analysis of this aspect is not included here to keep
+the focus on the proposed detection system.
+The IMU provides triaxial orientation, angular velocity, and
+linear acceleration data at a sampling rate of 120 Hz, which are
+transmitted to a processing unit such as a laptop, smartphone,
+or industrial PC. In this study, a laptop (ThinkPad T14,
+Lenovo, China; Intel i7-10510U, four cores, eight threads,
+16 GB RAM) was used. Its speciﬁcations are reported here,
+as they are related to the recognition latency discussed in the
+experimental results. The laptop runs a real-time Ubuntu 14.04
+operating system, where the detection algorithm receives IMU
+data from the Awinda Station (Xsens, The Netherlands) and
+outputs the corresponding gait events (i.e., FC or FO).
+One critical consideration in IMU-based measurements is
+the gimbal lock, which occurs when the IMU is oriented
+vertically during ankle rotation, thereby compromising the
+accuracy of triaxial angle measurements. To avoid this issue
+and its potential impact, quaternion data are ﬁrst obtained from
+the IMU via the Xsens SDK and then converted to ZXY Euler
+angles. The ZXY rotation sequence is speciﬁcally selected
+because rotation around the X-axis (i.e., roll angle, or foot
+inversion/eversion) is unlikely to approach 90 ◦. Furthermore,
+the pitch angle (i.e., rotation around the Y-axis), which is
+critical for gait event detection, is minimally inﬂuenced by
+rotations about the Z- and X-axes when the ZXY sequence is
+applied. Angular velocity and linear acceleration are directly
+obtained, as they are not susceptible to gimbal lock.
+B. Static and Dynamic Foot Feature Modeling
+We previously identiﬁed two fundamental feature types for
+human gait phase detection during level walking (LW): the
+static foot state and peak points on foot motion proﬁles. During
+walking, one leg must remain static to enable the contralateral
+leg to swing and propel the body forward. Because gait is
+periodic, the corresponding foot motion proﬁles, such as those
+of angle, angular velocity, or acceleration, also exhibit cyclic
+patterns, where turning points (i.e., local minima or maxima)
+naturally occur. In the present study, the static foot state feature
+is retained, as its fundamental nature remains valid across
+various activities. However, its extraction and computation
+methods have been optimized to adapt to a broader range of
+movement types and to further enhance detection accuracy.
+A ﬂowchart illustrating the implementation pipeline of the
+proposed static foot detection method is shown in Fig. 2. The
+method mainly calculates a static indicator and compares it
+against a threshold to determine whether the IMU-attached
+body segment is in a stationary state. The calculation of
+static indicators has been extensively studied. Skog et al.
+[24] proposed a general likelihood ratio test-based indicator
+calculation method and demonstrated its superiority over other
+Fig. 2. Flowchart of the proposed static foot detection method. It consists of
+two main steps: 1) determining the static indicator’s threshold and 2) deﬁning
+the size of a window for collecting static indicator values. The window is then
+used to calculate a density, deﬁned as the ratio of elements within the window
+that are below the threshold, which is subsequently used to determine the static
+and dynamic foot states.
+existing methods. In this study, this method is adopted and is
+described as follows:
+ISFD = 1
+Lzσ2ω
+n+Lz−1X
+i=n
+⃗ωi
+2
++ 1
+Lzσ2a
+n+Lz−1X
+i=n
+⃗ai −g
+⃗¯an⃗¯an
+
+
+2
+(1)
+where
+⃗¯an = 1
+Lz
+n+Lz−1X
+i=n
+⃗ai (2)
+where ISFD ∈ R1 denotes the static foot indicator and is
+dimensionless. σ2
+a,σ2
+ω ∈ R1 are the noise variances of the
+IMU accelerometer and gyroscope, respectively. The noise
+variances are 8.7e-3 ( ◦/s)2 and 2.4e-4 (m /s2)2, which are
+estimated from 30 min of IMU measurements while the sensor
+remained stationary. ⃗ai,⃗ωi ∈R3 are the IMU-measured linear
+acceleration and angular velocity at time i. Lz,n,g ∈R1 are
+the size of a data window, the time instant, and the magnitude
+of the local gravity vector, respectively. In this study, the
+value of Lz was set to ﬁve samples based on a tradeo ﬀ
+between detection delay and accuracy. It should be noted that
+the linear acceleration ( ⃗ai) is not the free acceleration, and
+the gravity component should not be subtracted. The static
+foot indicator is calculated at 120 Hz, consistent with the
+IMU data acquisition frequency. The primary challenge lies
+in selecting an appropriate threshold to determine whether the
+static indicator reﬂects a truly stationary foot state. A key
+ﬁnding from our previous work [12] is that the threshold
+should not be ﬁxed; instead, it should vary with the user’s
+stride cadence. However, rapidly estimating stride cadence
+within the interval between successive static foot states, which
+typically spans approximately 40%–60% of the gait cycle,
+remains challenging. One major diﬃculty is the lack of consis-
+tently available reference events to determine the gait period
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:09:31 UTC from IEEE Xplore.  Restrictions apply. 
+
+4021417 IEEE TRANSACTIONS ON INSTRUMENTATION AND MEASUREMENT, VOL. 74, 2025
+or frequency. Among potential candidates, the static foot state
+appears to be the most stable and reliable reference event
+across various locomotion activities. In our previous study, we
+proposed the use of a frequency-adaptive oscillator to estimate
+stride cadence. While this approach provides accurate cadence
+estimation and enables threshold adaptation across di ﬀerent
+walking conditions, it generally requires approximately 3–5 s
+to stabilize when the stride cadence changes twofold from its
+initial value.
+This part of the study focuses on developing a method for
+timely adjustment of the static indicator threshold, ensuring
+that the adaptation is completed before the onset of the next
+static foot state. Two key assumptions are made. First, we
+assume that stride cadence, or more generally, the rate of
+change in human gait dynamics, varies only during dynamic
+foot periods. Therefore, the interval between the end of the
+current static state and the beginning of the next state pro-
+vides suﬃcient information for threshold adaptation before its
+subsequent use. Second, we assume a correlation among stride
+cadence, the range of the static foot indicator, and the duration
+of the static state. As a result, explicit estimation of stride
+cadence becomes unnecessary; instead, the range of the static
+indicator can be leveraged to adjust the threshold. Furthermore,
+the duration of the static state is used to assess the degree to
+which the foot is stationary, serving as a conﬁdence measure
+for the static state.
+Based on these two assumptions, we developed two models:
+one for determining the threshold of the static foot indicator
+and the other for specifying the size of the window used to
+collect static indicators, which is subsequently used to generate
+a decision on static or dynamic foot events. The model for the
+threshold value is formulated as follows:
+TSFD = Tbase
+SFD + RANGE
+
+⃗ISFD,n
+
+× Prange (3)
+where TSFD ∈R1 is the static foot indicator threshold, and
+indicators below this threshold suggest that the foot is more
+static than dynamic. Tbase
+SFD ∈R1 is a constant baseline value,
+experimentally tuned to 1e5 in this study, and is related
+primarily to the IMU sensor hardware. RANGE() is a function
+that calculates the magnitude range of its arguments, i.e., the
+diﬀerence between the maximum and minimum values. ⃗ISFD,n
+contains the static foot indicators collected from the end of the
+previous static foot state up to the time instant n. Prange ∈R1 is
+a model parameter that relies on the stride cadence. It should
+be set to a larger value (e.g., 0.2) for very fast cadences and
+to a smaller value (e.g., 0.05) for extremely slow cadences.
+In this study, it was set to 0.11, considering the relatively
+fast cadence of the participants in our experiments. Our tests
+indicate that frequent adjustment of this parameter according
+to current conditions is unnecessary, as a suitably chosen
+value can accommodate a wide range of daily activities. The
+second model, which determines the size of the data window
+containing static foot indicators, is formulated as follows:
+LSFD = Lbase
+SFD + Nrange
+RANGE
+
+⃗ISFD,n
+
+× Pwnd
+(4)
+where LSFD ∈Z1 is a scalar integer denoting the number of
+samples in a window. Lbase
+SFD ∈Z1 is a constant baseline value
+that relies on the IMU data frequency. While a large window
+size (Lbase
+SFD) can eliminate the impact of noise, but it may also
+introduce signiﬁcant detection delays. Considering the tradeo ﬀ
+between detection delay and accuracy, it was set to 0.01 times
+the IMU frequency and rounded to the nearest integer, namely,
+1, in this study. Nrange ∈R1 is the typical magnitude range of
+the static state indicators during locomotion and relies on the
+IMU hardware and, most importantly, the indicator calculation
+method. This parameter was experimentally tuned to 1e7 in
+this study and should be re-tuned if the indicator calculation
+method is modiﬁed. Pwnd ∈R1 is a model parameter that scales
+the indicator window size in response to variations in human
+gait cadences. Based on our observations, Pwnd should be set to
+a smaller value (e.g., 30) for very fast cadences and to a larger
+value (e.g., 500) for very slow cadences. In practice, however,
+this parameter is robust and can accommodate a wide range of
+cadences, as long as there are no extreme changes in cadences,
+such as from shu ﬄing to sprinting. In this study, it was ﬁxed
+at 30, given the fast cadences included in our experimental
+protocol. Furthermore, the calculated LSFD is compared against
+an upper limit to prevent excessively large window sizes in the
+early period following the previous static foot state, as follows:
+LSFD−ﬁnal = min
+ LSFD,LSFD−limit
+
+(5)
+where LSFD−ﬁnal ∈Z1 is the ﬁnal window size, i.e., the number
+of samples within the window. min() is a function that returns
+the minimum value among its arguments. LSFD−limit ∈Z1 is a
+ﬁxed upper bound, set to 0.25 times the IMU data frequency
+and rounded to the nearest integer, i.e., 30 in this study.
+Based on the above parameters, an indicator window ⃗I∆
+SFD,n is
+constructed at time instant n. The window contains LSFD−ﬁnal
+indicators, with the ﬁrst element being ISFD,n and the last
+element being ISFD,n−LSFD−ﬁnal +1.
+Based on the two models, the human static foot state is
+detected when the following condition is satisﬁed:
+DENSITY
+
+⃗I∆
+SFD,n <TSFD
+
+≥Tdensity (6)
+where DENSITY() is a function that calculates the static
+state density, deﬁned as the ratio of indicators within the
+window that are below the threshold TSFD. Tdensity is a ﬁxed
+threshold, set to 0.7, which determines the required proportion
+of indicators for the foot to be considered static. If this
+condition is not satisﬁed, the current foot segment is classiﬁed
+as being in a dynamic state.
+The analysis of the proposed static foot detection method
+relies on the validity of the two key assumptions. Although
+these assumptions are di ﬃcult to prove mathematically, they
+can be partially justiﬁed using human kinematics and kinetics.
+During the middle stance, the foot enters a static state and
+exits it during the terminal stance. During this period, the
+ankle produces a relatively large plantarﬂexion moment, which
+reaches its peak at the preswing phase in preparation for foot
+lift-oﬀ and leg swing. Transitions in the motion state of the
+foot or leg require the mechanical work and energy provided
+by this plantarﬂexion moment. Since the generation of the
+plantarﬂexion moment is concentrated in the terminal stance
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:09:31 UTC from IEEE Xplore.  Restrictions apply. 
+
+JIN et al.: ROBUST REAL-TIME GAIT EVENT DETECTION ACROSS DIVERSE ACTIVITIES 4021417
+Fig. 3. Flowchart of the proposed peak feature extraction method. The
+maximum pitch angle peak and the minimum pitch angular velocity peak are
+used to identify FC and FO events, respectively. Thresholds for these peaks are
+determined using three windows, which contain the maximum pitch angles,
+minimum pitch angles, and minimum pitch angular velocities observed during
+the stance phase, respectively.
+and preswing phases, i.e., the dynamic foot state period, the
+ﬁrst assumption, that changes in the motion state of the lower
+limb occur during nonstatic foot periods, is supported. The
+second assumption is that there is a correlation among stride
+cadence, the range of the static foot indicator, and the duration
+of the static foot state. In particular, a faster stride cadence
+generally corresponds to a higher foot angular velocity, which
+increases the value of the static foot indicator, as shown in
+(1). In addition, faster stride cadence reduces the overall gait
+period, thereby shortening the duration of the static foot state,
+i.e., the middle stance phase.
+C. Adaptive Threshold-Based Peak Feature Extraction
+During periodic locomotion, human foot motion proﬁles
+also exhibit periodic patterns; therefore, peak points or turning
+points inevitably exist. This characteristic is preserved across
+various activities. For example, during the mid-swing phase,
+the toes lift to ensure su ﬃcient foot clearance, preventing
+collisions with the ground and reducing the risk of tripping.
+This movement also facilitates an adequate step length, as
+the ankle dorsiﬂexes and the heel strikes the ground ﬁrst,
+producing a turning point near the FC event. During the
+preswing phase, the ankle transitions from plantarﬂexion to
+dorsiﬂexion, releasing energy previously stored in the ankle
+joint. Acting like a spring, the ankle propels the foot forward
+into the swing phase. Consequently, a turning point occurs
+during the FO stage, corresponding to the ankle’s motion from
+plantarﬂexion to dorsiﬂexion.
+A ﬂowchart illustrating the proposed peak feature extraction
+method is shown in Fig. 3. The method consists of two main
+steps: 1) searching for candidate peak points and 2) comparing
+these candidates against online-calculated thresholds. The ﬁrst
+step is relatively straightforward, and several existing methods
+can accomplish this task. In this study, we adopt a method
+previously proposed by our laboratory [12] to perform peak
+feature extraction, as described below
+⃗d [1] < ⃗d [n −1] AND ⃗d [2] > ⃗d [n] (7)
+⃗d [1] > ⃗d [n −1] AND ⃗d [2] < ⃗d [n] (8)
+where ⃗d is a data window containing the values used to
+identify peak points, and the window must include at least four
+data points. n represents the current time instant. Within the
+window, ⃗d[n] and ⃗d[n−1] correspond to the most recent and the
+second most recent elements, respectively, whereas ⃗d[1] and
+⃗d[2] represent the oldest and second oldest elements. Equation
+(7) is used to detect the maximum peaks, whereas (8) is used
+for the minimum peaks. In this study, the window sizes Lθ and
+Lω both are set to ten to reach a balance between detection
+delay and accuracy. The primary challenge lies in determining
+whether a detected peak represents a true peak, as it is di ﬃcult
+to deﬁne a magnitude threshold that reliably distinguishes
+true peaks from minor ﬂuctuations. This section focuses on
+addressing this challenge. First, the maximum foot pitch angle
+(θmax), minimum foot pitch angle ( θmin), and minimum foot
+pitch angular velocity ( ωmin) during the stance phase are
+collected. These values are stored in the corresponding peak
+windows: ⃗θmax, ⃗θmin, and ⃗ωmin, each with a ﬁxed size Lpeak of
+ten samples in this study. The peak windows are updated by
+removing the oldest value and appending the newly detected
+peak at each FC event. An FC event is considered detected
+when the foot pitch angle reaches its maximum value. The
+threshold for identifying the maximum pitch angle is deﬁned
+as follows:
+TFC,θ = mean
+
+⃗θmin
+
++
+mean
+
+⃗θmax
+
+−mean
+
+⃗θmin
+
+2 (9)
+where TFC,θ ∈ R1 is the threshold for identifying the peak
+pitch angle. mean() is a function that calculates the mean of its
+arguments. Once a peak point is initially identiﬁed using (7),
+the following condition is evaluated to conﬁrm the occurrence
+of the FC event:
+mean
+
+⃗dθ
+
+>TFC,θ (10)
+where ⃗dθ is a pitch angle window of size Lθ, and Lθ must not
+be smaller than four samples. The FO event is detected at the
+time instant when the foot pitch angular velocity reaches its
+minimum. The threshold for identifying the minimum pitch
+angular velocity is deﬁned as follows:
+TFO,ω = mean
+ 
+⃗ωmin
+
+3 (11)
+where TFO,ω ∈R1 denotes the threshold for identifying the
+peak pitch angular velocity. The denominator is set to three,
+which may be adjusted as needed, but a value of three is
+generally suitable for most daily activities. In addition, false
+FO detections may occasionally occur near FC events due
+to large ﬂuctuations in pitch angular velocity. Therefore, in
+addition to satisfying the following condition:
+mean
+
+⃗dω
+
+<TFO,ω (12)
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:09:31 UTC from IEEE Xplore.  Restrictions apply. 
+
+4021417 IEEE TRANSACTIONS ON INSTRUMENTATION AND MEASUREMENT, VOL. 74, 2025
+Fig. 4. Schematic of the proposed gait event detection mechanism. Three features, labeled as F1, F2, and F3 in the ﬁgure, are employed to primarily identify
+the FC, static or dynamic foot, and FO events. Correspondingly, three adaptive thresholds, T1, T2, and T3, facilitate reliable detection of these features.
+The multiple circular markers around a feature or threshold indicate the use of a data window, signifying that the feature is determined based on multiple
+measurements rather than a single sample.
+Fig. 5. Finite state machine for gait event detection, consisting of four state
+nodes and ﬁve transition conditions. The initial state after system start is set
+to node 1 (FC).
+where ⃗dω is a pitch angular velocity window of size Lω, and
+Lω must not be smaller than four samples. The following
+condition is added to prevent this type of false detection:
+θ< TFC,θ (13)
+where θ ∈R1 is the foot pitch angle measured at the time
+instant when (12) is satisﬁed.
+D. Gait Event Detection
+As illustrated in Fig. 4, static and dynamic foot states are
+additionally identiﬁed as transition points to separate periods
+near the FC and FO events. This separation is necessary
+because foot motion is highly dynamic during these periods,
+and directly connecting the two nodes, which both rely on
+motion-related features, may result in false detections, such
+as untimely transitions caused by rapid foot movements. As
+shown in Fig. 5, the proposed ﬁnite state machine consists of
+four nodes and ﬁve transition conditions. The initial node is set
+to the static foot state, and the condition in (6) is continuously
+monitored to trigger a transition into the dynamic foot node
+once this condition is no longer satisﬁed. The transitions into
+the FO node and FC node are triggered by peak points,
+speciﬁcally the minimum foot pitch angular velocity peak
+and maximum foot pitch angle peak, which are inherent and
+fundamental gait characteristics.
+In addition to the standard transitions among the four
+nodes, a foot resting state condition is incorporated. This state
+primarily serves as an alternative transition path within the
+ﬁnite state machine network, preventing the state ﬂow from
+becoming stuck when certain state nodes fail to be detected
+consistently. The foot resting state condition is stricter than the
+static state condition and is deﬁned as the situation in which
+the static state indicator ( ISFD) remains below the threshold
+TSFD for more than 1.8 s. This temporal constraint ensures that
+the resting state does not interfere with the normal detection
+workﬂow.
+The pseudocode for implementing the proposed gait event
+detection system is presented in Algorithm 1, and the
+corresponding source code is available here on GitHub (https://
+github.com/xw-TAN/GED System). It should be noted that at
+system start-up, the initial pitch angle measurement is assigned
+as the ﬁrst element of the peak windows, ⃗θmax and ⃗θmin,
+whereas the ﬁrst element of ⃗ωmin is set to a su ﬃciently small
+value (e.g., −100◦/s). These initial values allow users to apply
+the system immediately without any precalibration or precise
+adjustment of the IMU sensor placement.
+III. E XPERIMENTS AND RESULTS
+A. Experimental Setup and Protocol
+Before the experiment, the parameters of the proposed gait
+event detection system were determined, and the values are
+listed in Table I. Some parameters are related to the IMU
+hardware, such as noise variances ( σ2
+a, σ2
+ω) and window sizes
+(Lz, Lpeak, Lg, Lω, LSFD−limit), whereas others depend on loco-
+motion conditions, including model parameters ( Prange, Pwnd)
+and baseline values ( Tbase
+SFD, Lbase
+SFD). Ideally, these parameters
+should be adjusted when their underlying factors change, par-
+ticularly if the intended application di ﬀers signiﬁcantly from
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:09:31 UTC from IEEE Xplore.  Restrictions apply. 
+
+JIN et al.: ROBUST REAL-TIME GAIT EVENT DETECTION ACROSS DIVERSE ACTIVITIES 4021417
+Algorithm 1 Gait Event Detection
+the original tuning conditions. However, they were designed
+to be robust to a wide range of conditions. Therefore, all the
+parameters were kept constant throughout our experiments,
+without any manual adjustment or recalibration for di ﬀerent
+participants or conditions.
+The proposed gait event detection system was experimen-
+tally validated with healthy participants ( N = 11, male; age =
+TABLE I
+PARAMETER VALUES
+25.91 ± 3.02 [34 −23] years; height = 1.79 ± 0.05 [1.85 −
+1.72] m; weight = 74.73 ± 6.62 [85.00 −65.00] kg; foot size =
+260.45 ± 5.22 [265.00 −255.00] CHN). The participants were
+tested sequentially according to their foot size to minimize
+the need to adjust the size of customized force-sensitive foot
+insoles and shoes. Prior to the experiment, each participant’s
+comfortable speed (CS) or comfortable cadence (CC) for each
+activity type was assessed and recorded. CS was determined
+via treadmill control software, whereas CC was obtained via a
+metronome application on a mobile phone. The resulting CS
+and CC results are summarized in Table II.
+As presented in Fig. 6, the experimental protocol con-
+sists of 21 independent trials (T01–T21), covering eight
+locomotion activities and 38 conditions, resulting from the
+cross-combination of di ﬀerent activities, speeds, and transi-
+tions. The activities include LW, level running (LR), UW,
+uphill running (UR), downhill walking (DW), downhill run-
+ning (DR), stair ascent (SA), and stair descent (SD). All
+activities were performed on a programmable treadmill (Fully
+Instrumented Treadmill, Bertec, USA), except for SA and SD,
+which were conducted on actual stairs, as shown in Fig. 7. The
+treadmill acceleration and deceleration were ﬁxed at 0.5 m /s2,
+whereas the rate of change in the treadmill inclination was not
+user-customizable and was approximately 0.19 ◦/s between 0 ◦
+and 5◦, 0.11◦/s between 5 ◦ and 10◦, and 0.07 ◦/s between 10 ◦
+and 15 ◦. For trials without activity transitions, the treadmill
+speed was set at three levels: 80%, 100%, and 120% of each
+participant’s CS, except for SA and SD, where CC levels were
+applied. Each trial consisted of three stages with increasing
+speed levels, except for UR, SA, and SD, which were divided
+into three independent sub-trials corresponding to speciﬁc
+speed levels due to their high intensity. Each speed stage lasted
+2 min for walking activities and 1 min for running, regardless
+of the terrain. For trials involving activity transitions, par-
+ticipants performed three consecutive activities, each lasting
+30 s, with transitions interleaved. During transition trials with
+changes in treadmill inclination, the speed was set to the lowest
+of the three activities and remained constant. Stair walking
+trials were conducted on a four-ﬂoor staircase consisting of 96
+stairs in total. Gait data collected from stair landings during
+SA and SD trials were recorded but excluded from perfor-
+mance indicator calculations. A laptop running a customized
+MATLAB program (available on GitHub: https: //github.com/
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:09:31 UTC from IEEE Xplore.  Restrictions apply. 
+
+4021417 IEEE TRANSACTIONS ON INSTRUMENTATION AND MEASUREMENT, VOL. 74, 2025
+TABLE II
+PARTICIPANT CHARACTERISTICS
+Fig. 6. Experimental protocol involving eight activity types and 38 locomotion conditions, organized into 21 independent trials. Trials involving transitions
+between activity types are highlighted in light blue. For trials with a single-activity type, three speed levels (80%, 100%, and 120% of each participant’s CS
+or CC) were applied, with each level lasting 2 min for walking and 1 min for running. In transition trials, each activity lasted 30 s. Note that the UR, SA,
+and SD trials were divided into separate sub-trials for each speed level due to the high intensity of these activities.
+Fig. 7. Photographs from the experiment. SA and SD trials were performed on real staircases, with cadence regulated using a metronome application on a
+mobile phone. All other trials were conducted on an instrumented treadmill, where speed, acceleration, and inclination were programmably controlled via a
+custom MATLAB script to ensure consistency across conditions.
+Authorized licensed use limited to: NATIONAL TAIWAN NORMAL UNIVERSITY. Downloaded on January 23,2026 at 04:09:31 UTC from IEEE Xplore.  Restrictions apply.

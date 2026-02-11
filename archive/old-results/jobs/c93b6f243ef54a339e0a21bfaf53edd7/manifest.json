@@ -1,0 +1,28 @@
+{
+  "job_id": "c93b6f243ef54a339e0a21bfaf53edd7",
+  "intent": "SSE status test: hard split job_id suffix.",
+  "job_type": "mixed",
+  "created_at": "2026-01-20T14:31:47",
+  "finished_at": "2026-01-20T14:31:47",
+  "status": "decision_payload_complete",
+  "execution": {
+    "tasks": [
+      {
+        "type": "cli",
+        "name": "noop",
+        "command": "noop",
+        "args": [],
+        "returncode": 0
+      }
+    ]
+  },
+  "artifacts": {
+    "metrics": [],
+    "plots": [],
+    "logs": [
+      "/Users/jerry/Desktop/THThesis/results/jobs/c93b6f243ef54a339e0a21bfaf53edd7/cli_stdout.log"
+    ],
+    "code_diffs": []
+  },
+  "cloud_tasks": {}
+}
