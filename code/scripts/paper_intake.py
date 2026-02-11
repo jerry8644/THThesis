@@ -222,7 +222,7 @@ def main() -> None:
         "",
         "## Next (manual)",
         "- Open the PDF and confirm the title/authors/year.",
-        "- Add a row into `research/phases/RelatedWork-Comparison-Matrix.md`.",
+        "- Add a row into `cowork/phases/RelatedWork-Comparison-Matrix.md`.",
         "- Record: task target, sensors, labels/ground truth, evaluation metrics, and the biggest limitation.",
         "",
     ]

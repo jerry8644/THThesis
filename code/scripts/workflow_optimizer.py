@@ -123,11 +123,11 @@ def propose_improvements(
                 "suggestion": "檢視 results/monitor.jsonl 近期事件，必要時調整 task 設計或重試策略。",
                 "priority": "medium",
             })
-        if wf_id == "agent_usage" and not (repo_root / "research/state/agent_usage.md").exists():
+        if wf_id == "agent_usage" and not (repo_root / "cowork/state/agent_usage.md").exists():
             proposals.append({
                 "workflow_id": wf_id,
                 "title": "建立 Agent 使用方式文件",
-                "suggestion": "在 research/state/agent_usage.md 記錄 Cursor/Codex/MCP 的觸發時機與慣例，方便優化與 onboarding。",
+                "suggestion": "在 cowork/state/agent_usage.md 記錄 Cursor/Codex/MCP 的觸發時機與慣例，方便優化與 onboarding。",
                 "priority": "medium",
             })
 

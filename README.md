@@ -14,7 +14,7 @@
 
 ```
 THThesis/
-├── research/             # 研究知識庫（.md 為主）
+├── cowork/             # 研究知識庫（.md 為主）
 │   ├── state/            # 專案狀態、決策、handoff
 │   ├── phases/           # 各階段研究紀錄
 │   ├── writing/          # 論文草稿
@@ -36,12 +36,12 @@ THThesis/
 
 ## MCP Shorthand
 
-[adn](##adn) → 記錄想法 `research/notes/daily-notes.md`
+[adn](##adn) → 記錄想法 `cowork/notes/daily-notes.md`
 [aml](##aml) → 紀錄 session 做了什麼 `archive/mcp-logs/`
-[atk](##atk) → AI 工具對話記錄 `research/state/kanban.md`
-[psu](##psu) → 確定結論寫進狀態 `research/state/`
+[atk](##atk) → AI 工具對話記錄 `kanban.md`
+[psu](##psu) → 確定結論寫進狀態 `cowork/state/`
 [prpn](##prpn) → 檢查想法是否成熟（不寫入）
-[prpnc](##prpnc) → 研究段落寫入 `research/phases/`
+[prpnc](##prpnc) → 研究段落寫入 `cowork/phases/`
 [lws](##lws) → 讀取專案狀態
 [gns](##gns) → 讀取 Next State
 [as](##as) → 搜尋學術論文
@@ -70,7 +70,7 @@ THThesis/
 ## adn
 
 用途：記錄當下還在思考、可能是錯的、尚未形成結論的想法。
-寫入位置：`research/notes/daily-notes.md`
+寫入位置：`cowork/notes/daily-notes.md`
 
 使用方式：
 adn
@@ -92,7 +92,7 @@ content: <這個 session 做了什麼>
 ## atk
 
 用途：把不同 AI 工具的對話記錄寫進 Kanban 的對應 lane。
-寫入位置：`research/state/kanban.md`
+寫入位置：`kanban.md`
 
 使用方式：
 atk
@@ -105,7 +105,7 @@ notes: <重點摘要，可省略>
 ## psu
 
 用途：把已確定結論寫進專案狀態。
-可更新檔案：`research/state/state.md`、`research/state/decisions.md`、`research/state/backlog.md`
+可更新檔案：`cowork/state/state.md`、`cowork/state/decisions.md`、`cowork/state/backlog.md`
 
 使用方式：
 psu
@@ -133,7 +133,7 @@ outcome: ...
 
 ## prpnc
 
-用途：把研究段落正式寫進 `research/phases/`。
+用途：把研究段落正式寫進 `cowork/phases/`。
 
 使用方式：
 prpnc

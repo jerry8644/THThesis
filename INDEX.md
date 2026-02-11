@@ -4,38 +4,36 @@
 
 ---
 
-## 研究知識庫 `research/`
+## 研究知識庫 `cowork/`
 
 | 連結 | 說明 |
 |------|------|
-| [state.md](research/state/state.md) | 目前做到哪、下一步 |
-| [decisions.md](research/state/decisions.md) | 已定案決策 |
-| [ai-handoff.md](research/state/ai-handoff.md) | 跨工具接力狀態 |
-| [backlog.md](research/state/backlog.md) | 想做但還沒做 |
-| [kanban.md](research/state/kanban.md) | 各 AI 工具進行中任務 |
-| [research_story_for_me.md](research/state/research_story_for_me.md) | 研究故事（非正式敘述） |
-| [daily-notes.md](research/notes/daily-notes.md) | 整體脈絡與即時想法 |
+| [state.md](cowork/state/state.md) | 目前做到哪、下一步 |
+| [decisions.md](cowork/state/decisions.md) | 已定案決策 |
+| [ai-handoff.md](cowork/state/ai-handoff.md) | 跨工具接力狀態 |
+| [backlog.md](cowork/state/backlog.md) | 想做但還沒做 |
+| [kanban.md](kanban.md) | 各 AI 工具進行中任務 |
+| [research_story_for_me.md](cowork/state/research_story_for_me.md) | 研究故事（非正式敘述） |
+| [daily-notes.md](cowork/notes/daily-notes.md) | 整體脈絡與即時想法 |
 
-### 研究階段 `research/phases/`
+### 研究階段 `cowork/phases/`
 
 | 連結 | 說明 |
 |------|------|
-| [overview/](research/phases/overview/) | 進度總覽 |
-| [phase0-1/](research/phases/phase0-1/) | 資料收集 + Heuristic baseline |
-| [phase2/](research/phases/phase2/) | Pseudo label 篩選 |
-| [phase3/](research/phases/phase3/) | 學習式精修 |
-| [related-work/](research/phases/related-work/) | 相關工作比較 |
-| [problem/](research/phases/problem/) | 研究問題定義 |
+| [overview/](cowork/phases/overview/) | 進度總覽 |
+| [phase0-1/](cowork/phases/phase0-1/) | 資料收集 + Heuristic baseline |
+| [phase2/](cowork/phases/phase2/) | Pseudo label 篩選 |
+| [phase3/](cowork/phases/phase3/) | 學習式精修 |
+| [related-work/](cowork/phases/related-work/) | 相關工作比較 |
+| [problem/](cowork/phases/problem/) | 研究問題定義 |
 
 ### 其他研究資料
 
 | 連結 | 說明 |
 |------|------|
-| [writing/](research/writing/) | 論文章節草稿 |
-| [reports/](research/reports/) | Phase review、風險分析、規劃 |
-| [specs/](research/specs/) | 實驗規格（brainstorm → 執行的橋樑） |
-| [notes/gpt/](research/notes/gpt/) | 與 GPT 對話、創新性分析 |
-| [notes/personal/](research/notes/personal/) | 個人工作流程筆記 |
+| [writing/](cowork/writing/) | 論文章節草稿 |
+| [reports/](cowork/reports/) | Phase review、風險分析、規劃 |
+| [specs/](cowork/specs/) | 實驗規格（brainstorm → 執行的橋樑） |
 
 ---
 
@@ -91,7 +89,7 @@
 
 ```
 THThesis/
-├── research/             # 研究知識庫（.md 為主）
+├── cowork/             # 研究知識庫（.md 為主）
 │   ├── state/            # 專案狀態、決策、handoff
 │   ├── phases/           # 各階段研究紀錄
 │   ├── writing/          # 論文草稿

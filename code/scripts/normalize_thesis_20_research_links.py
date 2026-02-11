@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Normalize links/paths inside research/phases to be stable and clickable.
+Normalize links/paths inside cowork/phases to be stable and clickable.
 
 Design goals:
 - Avoid fragile relative paths from nested notes (user edits/readability first).
@@ -72,7 +72,7 @@ def _to_abs(repo_root: Path, dest: str) -> str:
     if dest.startswith("Thesis/"):
         return str(repo_root / dest)
 
-    # Inside research/phases we often refer to sibling folders like 40_Phase3/...
+    # Inside cowork/phases we often refer to sibling folders like 40_Phase3/...
     for seg in [
         "00_Overview/",
         "10_Problem/",
@@ -83,7 +83,7 @@ def _to_abs(repo_root: Path, dest: str) -> str:
         "90_Archive/",
     ]:
         if dest.startswith(seg):
-            return str(repo_root / "research/phases" / dest)
+            return str(repo_root / "cowork/phases" / dest)
 
     return dest
 
@@ -125,7 +125,7 @@ def normalize_file(path: Path, repo_root: Path) -> tuple[bool, str]:
             new_inner = _collapse_duplicate_segments(new_inner)
             return f"`{new_inner}`"
         # Also fix duplicated absolute paths inside backticks.
-        if inner.startswith("/") and "/research/phases/" in inner:
+        if inner.startswith("/") and "/cowork/phases/" in inner:
             new_inner = _collapse_duplicate_segments(inner)
             return f"`{new_inner}`"
         return m.group(0)
@@ -162,7 +162,7 @@ def main() -> int:
     parser.add_argument(
         "--root",
         type=Path,
-        default=Path("research/phases"),
+        default=Path("cowork/phases"),
         help="Folder to normalize.",
     )
     args = parser.parse_args()

@@ -218,7 +218,7 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument(
         "--update-links",
         action="store_true",
-        help="Update absolute-path references in research/state/kanban.md and Thesis/**/*.md/json/txt to new locations.",
+        help="Update absolute-path references in cowork/state/kanban.md and Thesis/**/*.md/json/txt to new locations.",
     )
     p.add_argument(
         "--map-out",

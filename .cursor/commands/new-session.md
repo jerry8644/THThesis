@@ -5,12 +5,12 @@
 ## 步驟
 
 1. 讀取 ground truth（全部讀完再總結）：
-   - research/state/state.md
-   - research/state/decisions.md
-   - research/state/backlog.md
+   - cowork/state/state.md
+   - cowork/state/decisions.md
+   - cowork/state/backlog.md
 
 2. 讀取最近的 daily-notes（最後 80 行）：
-   - research/notes/daily-notes.md
+   - cowork/notes/daily-notes.md
 
 3. 讀取最近的 MCP log（找最新的檔案，最後 50 行）：
    - archive/mcp-logs/ 下最新的檔案

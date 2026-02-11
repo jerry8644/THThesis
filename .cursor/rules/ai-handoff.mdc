@@ -10,12 +10,12 @@ alwaysApply: true
 
 ## 必須維護的檔案
 
-- `research/state/ai-handoff.md`：跨工具共用的「當前接力狀態」
-- `research/notes/daily-notes.md`：詳細過程與原始觀察（規則見 `research-mindset.mdc`）
+- `cowork/state/ai-handoff.md`：跨工具共用的「當前接力狀態」
+- `cowork/notes/daily-notes.md`：詳細過程與原始觀察（規則見 `research-mindset.mdc`）
 
 ## 何時一定要更新 ai-handoff.md（強制）
 
-只要你在這個專案中完成「非 trivial」的動作，就必須更新 `research/state/ai-handoff.md`，包含但不限於：
+只要你在這個專案中完成「非 trivial」的動作，就必須更新 `cowork/state/ai-handoff.md`，包含但不限於：
 
 - 幫使用者修改或新增程式碼（腳本、實驗程式、分析程式）
 - 幫使用者設計或調整實驗流程 / 參數
@@ -41,13 +41,13 @@ alwaysApply: true
 ## 與 DailyNotes 的關係
 
 - `ai-handoff.md`：只保留「現在這一輪」的精簡接力狀態，方便其他工具瞬間接上。
-- `research/notes/daily-notes.md`：保留完整過程與原始觀察。  
+- `cowork/notes/daily-notes.md`：保留完整過程與原始觀察。  
   - 當你覺得這次對話/實驗有值得日後回顧的內容時，除了更新 `ai-handoff.md`，也應該依照 `research-mindset.mdc` 的規則，自動 append 條列到 `DailyNotes.md`。
 
 ## 設計目的（你要優先達成的目標）
 
 - 假設使用者**隨時會關掉 Cursor，立刻在 Codex 或 Claude Code 打開這個 repo**：
-  - 他們只要讀 `research/state/ai-handoff.md`，就能：
+  - 他們只要讀 `cowork/state/ai-handoff.md`，就能：
     - 知道現在在做什麼（Current focus）
     - 知道你剛剛做了什麼（Last action）
     - 知道下一步可以幫忙什麼（Next todo）

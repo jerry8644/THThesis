@@ -225,7 +225,7 @@ def _make_followups(job_id: str, job: Dict[str, Any]) -> List[FollowUp]:
                 key=f"kanban_link:{job_id}",
                 payload={
                     "intent": (
-                        "Update research/state/kanban.md (minimal patch, preserve manual edits): "
+                        "Update cowork/state/kanban.md (minimal patch, preserve manual edits): "
                         f"ensure there is an entry for job_id={job_id} with exactly one execution tag ({tag}) "
                         "and a mandatory results: field using [results](/absolute/path) links pointing to the real outputs. "
                         "If the task ended in error, keep it in Error lane (do not mark completed)."
@@ -248,7 +248,7 @@ def _make_followups(job_id: str, job: Dict[str, Any]) -> List[FollowUp]:
                     payload={
                         "intent": (
                             "Create a concise summary.md in each results artifact directory that lacks one "
-                            "(do not change existing outputs), and update research/state/kanban.md to link to "
+                            "(do not change existing outputs), and update cowork/state/kanban.md to link to "
                             "the new summary.md (absolute path). Missing summary dirs: "
                             f"{dirs_txt}"
                         ),
@@ -270,7 +270,7 @@ def _make_followups(job_id: str, job: Dict[str, Any]) -> List[FollowUp]:
                         "- Phase2 outputs under results/phase2/\n"
                         "- Phase3 outputs under results/phase3/\n"
                         "- RouteA under results/phase3/routeA/\n"
-                        "Then normalize any thesis notes links (research/phases) to point to the new paths."
+                        "Then normalize any thesis notes links (cowork/phases) to point to the new paths."
                     ),
                     "job_type": "organize",
                     "start_cloud": False,

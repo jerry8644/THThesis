@@ -16,13 +16,13 @@ description: MCP command reference and research workflow for THThesis. Use when 
 | `state.md`      | Current accepted research state           | via psu     |
 | `decisions.md`  | Irreversible or hard-to-reverse decisions | via psu     |
 | `backlog.md`    | Approved but not yet executed work         | via psu     |
-| `research/notes/daily-notes.md` | Free thinking (non-authoritative)         | 直接寫入    |
+| `cowork/notes/daily-notes.md` | Free thinking (non-authoritative)         | 直接寫入    |
 
 ## Auto-Recording Policy
 
 Agent 必須主動記錄，不需要使用者同意或要求：
 
-- **DailyNotes**：討論中出現想法、疑慮、觀察 → 直接 append 到 `Thesis/research/notes/daily-notes.md`（非權威，多記無害）
+- **DailyNotes**：討論中出現想法、疑慮、觀察 → 直接 append 到 `Thesis/cowork/notes/daily-notes.md`（非權威，多記無害）
 - **Ground truth (psu)**：出現結論、決策、下一步 → 立刻產出並執行 psu（MCP 系統本身有 approval gate，Agent 不需要額外問使用者）
 - **Session log (aml)**：實驗跑完、任務完成 → 立刻執行 aml
 
@@ -60,7 +60,7 @@ Agent 必須主動記錄，不需要使用者同意或要求：
 | Command | Purpose | Target |
 |---------|---------|--------|
 | `psu` | Propose state update | state.md / decisions.md / backlog.md |
-| `adn` | Add to Daily Notes (tentative ideas) | research/notes/daily-notes.md |
+| `adn` | Add to Daily Notes (tentative ideas) | cowork/notes/daily-notes.md |
 | `aml` | Add to MCP Logs (session facts) | 90_MCPLogs/ |
 | `atk` | Add to Thesis Kanban | Thesis Kanban.md |
 
@@ -88,7 +88,7 @@ replace_content: |
 | Command | Purpose |
 |---------|---------|
 | `prpn`  | Check if idea is mature enough for thesis paragraph (read-only) |
-| `prpnc` | Write research paragraph to research/phases/ |
+| `prpnc` | Write research paragraph to cowork/phases/ |
 | `lws`   | Load workspace state |
 | `gns`   | Get Next State (Tentative) |
 | `as`    | Academic search |

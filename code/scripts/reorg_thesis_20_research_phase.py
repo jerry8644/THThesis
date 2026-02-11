@@ -159,7 +159,7 @@ def _build_replacements(moves: List[Move]) -> Dict[str, str]:
             rep[str(m.src.relative_to(REPO_ROOT))] = str(m.dst.relative_to(REPO_ROOT))
         except Exception:
             pass
-        # within research/phases relative (for README links like `Phase2D-...md`)
+        # within cowork/phases relative (for README links like `Phase2D-...md`)
         try:
             rep[m.src.name] = str(m.dst.relative_to(ROOT))
         except Exception:
@@ -168,10 +168,10 @@ def _build_replacements(moves: List[Move]) -> Dict[str, str]:
 
 
 def _parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Reorganize research/phases into readable subfolders.")
+    p = argparse.ArgumentParser(description="Reorganize cowork/phases into readable subfolders.")
     p.add_argument("--apply", action="store_true", help="Actually move files. Default: dry-run.")
     p.add_argument("--update-links", action="store_true", help="Rewrite references in Thesis/ and results/ .")
-    p.add_argument("--map-out", default="", help="Write move map JSON here (default: research/phases/90_Archive/reorg_map_<tag>.json)")
+    p.add_argument("--map-out", default="", help="Write move map JSON here (default: cowork/phases/90_Archive/reorg_map_<tag>.json)")
     return p.parse_args()
 
 

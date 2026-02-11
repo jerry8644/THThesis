@@ -992,7 +992,7 @@ def _results_root() -> pathlib.Path:
 
 def _monitor_paths() -> Tuple[pathlib.Path, pathlib.Path]:
     root = _results_root()
-    return root / "monitor.jsonl", root / "research/state/kanban.md"
+    return root / "monitor.jsonl", root / "cowork/state/kanban.md"
 
 
 def _truncate_text(value: str, limit: int = 240) -> str:
@@ -1598,7 +1598,7 @@ def _auto_git_commit_push(job: Dict[str, Any]) -> None:
             "README.md",
             "start-thesis-mcp.sh",
             "thesis_mcp_server.py",
-            "research/state/kanban.md",
+            "cowork/state/kanban.md",
             "results/*.md",
             "results/*/*.md",
             ":(exclude)results/jobs",
@@ -1737,7 +1737,7 @@ def start_inbox_watcher() -> None:
 # ----------------- A) State & Memory -----------------
 def tool_load_workspace_state(_: Dict[str, Any]) -> Dict[str, Any]:
     thesis, ththesis = get_roots()
-    state_dir = thesis / "research/state"
+    state_dir = thesis / "cowork/state"
     files = {
         "state": state_dir / "state.md",
         "decisions": state_dir / "decisions.md",
@@ -1778,13 +1778,13 @@ def tool_append_mcp_log(args: Dict[str, Any]) -> Dict[str, Any]:
 def tool_append_daily_notes(args: Dict[str, Any]) -> Dict[str, Any]:
     thesis, _ = get_roots()
     content = args.get("content", "").rstrip() + "\n"
-    path = thesis / "research/notes/daily-notes.md"
+    path = thesis / "cowork/notes/daily-notes.md"
     stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     append_text(path, f"\n## {stamp}\n{content}\n")
     return {"written_to": str(path)}
 
 
-DEFAULT_THESIS_KANBAN_PATH = "/Users/jerry/Desktop/THThesis/research/state/kanban.md"
+DEFAULT_THESIS_KANBAN_PATH = "/Users/jerry/Desktop/THThesis/cowork/state/kanban.md"
 
 
 def tool_append_thesis_kanban_conversation(args: Dict[str, Any]) -> Dict[str, Any]:
@@ -1887,7 +1887,7 @@ def tool_propose_research_phase_note(args: Dict[str, Any]) -> Dict[str, Any]:
     # filename safe
     slug = re.sub(r"[^a-zA-Z0-9-_]+", "-", title).strip("-").lower()
     filename = f"{now_date_str()}_{slug}.md"
-    rel_path = f"research/phases/{filename}"
+    rel_path = f"cowork/phases/{filename}"
     full_path = thesis / rel_path
 
     content = (
@@ -1913,7 +1913,7 @@ def tool_propose_state_update(args: Dict[str, Any]) -> Dict[str, Any]:
     Does NOT write.
     """
     thesis, _ = get_roots()
-    state_dir = thesis / "research/state"
+    state_dir = thesis / "cowork/state"
 
     proposals = args.get("proposals")
     # proposals: [{"file":"state.md","append":"...","rationale":"...","confidence":0.9}, ...]
@@ -2003,7 +2003,7 @@ def tool_apply_state_update(args: Dict[str, Any]) -> Dict[str, Any]:
         raise ValueError("proposals must be a list")
 
     thesis, _ = get_roots()
-    state_dir = thesis / "research/state"
+    state_dir = thesis / "cowork/state"
     applied = []
 
     def _replace_section(md: str, section_title: str, replace_content: str) -> str:
@@ -2449,10 +2449,10 @@ def _trigger_codex_cloud(job_id: str, intent: str, subtask: str) -> None:
 
 def tool_get_state_next_state(args: Dict[str, Any]) -> Dict[str, Any]:
     """
-    Return the 'Next State (Tentative)' section from research/state/state.md.
+    Return the 'Next State (Tentative)' section from cowork/state/state.md.
     """
     thesis, _ = get_roots()
-    state_path = thesis / "research/state" / "state.md"
+    state_path = thesis / "cowork/state" / "state.md"
     state_md = read_text(state_path) if state_path.exists() else ""
     heading = "## Next State (Tentative)"
     lines = state_md.splitlines()
@@ -2478,10 +2478,10 @@ def tool_generate_codex_cloud_state_check_prompt(
 ) -> Dict[str, Any]:
     """
     Generate a Codex Cloud prompt for senior-researcher state sanity check.
-    Reads research/state/state.md.
+    Reads cowork/state/state.md.
     """
     thesis, _ = get_roots()
-    state_path = thesis / "research/state" / "state.md"
+    state_path = thesis / "cowork/state" / "state.md"
     state_md = read_text(state_path) if state_path.exists() else ""
     research_background = args.get("research_background", "")
     what_we_think = args.get("what_we_think", "")
@@ -2552,10 +2552,10 @@ def tool_generate_codex_cloud_backlog_exec_prompt(
 ) -> Dict[str, Any]:
     """
     Generate a Codex Cloud prompt to execute a backlog experiment.
-    Reads research/state/backlog.md only for path reference (does not return content).
+    Reads cowork/state/backlog.md only for path reference (does not return content).
     """
     thesis, _ = get_roots()
-    backlog_path = thesis / "research/state" / "backlog.md"
+    backlog_path = thesis / "cowork/state" / "backlog.md"
     backlog_item = args.get("backlog_item", "")
     if not backlog_item:
         raise ValueError("Missing required argument: backlog_item")
@@ -3098,12 +3098,12 @@ TOOLS = [
     ),
     types.Tool(
         name="load_workspace_state",
-        description="INTERNAL ONLY: Read research/state/* and archive/Directory-Structure.md",
+        description="INTERNAL ONLY: Read cowork/state/* and archive/Directory-Structure.md",
         inputSchema={"type": "object", "properties": {}},
     ),
     types.Tool(
         name="load_shorthand_rules",
-        description="INTERNAL ONLY: Read research/state/shorthand.md",
+        description="INTERNAL ONLY: Read cowork/state/shorthand.md",
         inputSchema={"type": "object", "properties": {}},
     ),
     types.Tool(
@@ -3117,7 +3117,7 @@ TOOLS = [
     ),
     types.Tool(
         name="append_daily_notes",
-        description="INTERNAL ONLY: Append raw draft thoughts to research/notes/daily-notes.md",
+        description="INTERNAL ONLY: Append raw draft thoughts to cowork/notes/daily-notes.md",
         inputSchema={
             "type": "object",
             "properties": {"content": {"type": "string"}},
@@ -3126,7 +3126,7 @@ TOOLS = [
     ),
     types.Tool(
         name="append_thesis_kanban_conversation",
-        description="INTERNAL ONLY: Append an AI conversation entry to research/state/kanban.md under a lane heading (absolute path allowed)",
+        description="INTERNAL ONLY: Append an AI conversation entry to cowork/state/kanban.md under a lane heading (absolute path allowed)",
         inputSchema={
             "type": "object",
             "properties": {
@@ -3143,7 +3143,7 @@ TOOLS = [
     ),
     types.Tool(
         name="propose_research_phase_note",
-        description="INTERNAL ONLY: Propose (or approved-write) a formal note under research/phases/",
+        description="INTERNAL ONLY: Propose (or approved-write) a formal note under cowork/phases/",
         inputSchema={
             "type": "object",
             "properties": {
@@ -3209,12 +3209,12 @@ TOOLS = [
     ),
     types.Tool(
         name="get_state_next_state",
-        description="INTERNAL ONLY: Return the 'Next State (Tentative)' section from research/state/state.md",
+        description="INTERNAL ONLY: Return the 'Next State (Tentative)' section from cowork/state/state.md",
         inputSchema={"type": "object", "properties": {}},
     ),
     types.Tool(
         name="generate_codex_cloud_state_check_prompt",
-        description="INTERNAL ONLY: Generate a ready-to-paste Codex Cloud prompt for senior-researcher state sanity check (uses research/state/state.md)",
+        description="INTERNAL ONLY: Generate a ready-to-paste Codex Cloud prompt for senior-researcher state sanity check (uses cowork/state/state.md)",
         inputSchema={
             "type": "object",
             "properties": {

@@ -212,7 +212,7 @@ def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Resolve DOI URLs for Related-Work-Scan-IMU-Event-Proxies.md via Crossref.")
     p.add_argument(
         "--path",
-        default="research/phases/Related-Work-Scan-IMU-Event-Proxies.md",
+        default="cowork/phases/Related-Work-Scan-IMU-Event-Proxies.md",
         help="Path to the related-work scan markdown file",
     )
     p.add_argument("--min-score", type=float, default=60.0, help="Minimum Crossref score to accept as a DOI match.")

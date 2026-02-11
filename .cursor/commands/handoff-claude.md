@@ -9,8 +9,8 @@
 ## 你要做的事
 
 1. 確認以下檔案存在：
-   - `research/state/ai-handoff-claude-instructions.md`
-   - `research/state/cross-agent-session-contract.md`
+   - `cowork/state/ai-handoff-claude-instructions.md`
+   - `cowork/state/cross-agent-session-contract.md`
    - `scripts/handoff_claude_prompt.sh`
 
 2. 直接執行：

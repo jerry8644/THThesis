@@ -20,15 +20,15 @@ from typing import Dict
 TARGET_CONFIG: Dict[str, Dict[str, str]] = {
     "codex": {
         "assistant_name": "Codex",
-        "instruction_path": "research/state/ai-handoff-codex-instructions.md",
+        "instruction_path": "cowork/state/ai-handoff-codex-instructions.md",
     },
     "claude": {
         "assistant_name": "Claude",
-        "instruction_path": "research/state/ai-handoff-claude-instructions.md",
+        "instruction_path": "cowork/state/ai-handoff-claude-instructions.md",
     },
     "cursor": {
         "assistant_name": "Cursor",
-        "instruction_path": "research/state/ai-handoff-from-external-instructions.md",
+        "instruction_path": "cowork/state/ai-handoff-from-external-instructions.md",
     },
 }
 
@@ -146,8 +146,8 @@ def main() -> int:
     args = parser.parse_args()
 
     repo_root = pathlib.Path(__file__).resolve().parents[1]
-    ai_handoff_rel = "research/state/ai-handoff.md"
-    contract_rel = "research/state/cross-agent-session-contract.md"
+    ai_handoff_rel = "cowork/state/ai-handoff.md"
+    contract_rel = "cowork/state/cross-agent-session-contract.md"
 
     ai_handoff_path = repo_root / ai_handoff_rel
     if not ai_handoff_path.exists():

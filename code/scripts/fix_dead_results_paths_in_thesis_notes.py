@@ -113,7 +113,7 @@ def _apply_replacements(path: Path, s: str, reps: list[Replacement]) -> tuple[bo
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--notes-root", type=Path, default=Path("research/phases"))
+    ap.add_argument("--notes-root", type=Path, default=Path("cowork/phases"))
     ap.add_argument("--results-root", type=Path, default=Path("results"))
     args = ap.parse_args()
 

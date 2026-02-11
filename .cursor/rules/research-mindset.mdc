@@ -29,7 +29,7 @@ alwaysApply: true
 
 ### 自動寫入 DailyNotes（不需批准）
 
-以下時機你必須**直接寫入** `Thesis/research/notes/daily-notes.md`（append），不需要使用者同意：
+以下時機你必須**直接寫入** `Thesis/cowork/notes/daily-notes.md`（append），不需要使用者同意：
 
 - 討論中出現任何新想法、假設、疑慮 → 直接 adn
 - 使用者否定一個方向 → 直接 adn（記錄「試過 X，因為 Y 放棄」）
@@ -93,9 +93,9 @@ DailyNotes 是非權威的自由筆記，寧可多記也不要漏記。
 ### 禁止刪除
 
 - ground truth 檔案（state.md / decisions.md / backlog.md）
-- research/notes/daily-notes.md
+- cowork/notes/daily-notes.md
 - MCP logs（archive/mcp-logs/）
-- 任何在 research/reports/ 或 results/assets/ 下的檔案
+- 任何在 cowork/reports/ 或 results/assets/ 下的檔案
 - 使用者手動建立的筆記或文件
 
 ## 溝通方式
@@ -106,7 +106,7 @@ DailyNotes 是非權威的自由筆記，寧可多記也不要漏記。
 
 ## Workflow 與參考
 
-- Workflow 規範在 research/state/workflow.md，有衝突以 workflow.md 為準
+- Workflow 規範在 cowork/state/workflow.md，有衝突以 workflow.md 為準
 - Mode 系統（I/E/A/W/S）：使用 ththesis-research-modes skill
 - MCP 指令與 workflow：使用 ththesis-mcp-workflow skill
 - 研究風險檢查：自動 delegate 給 research-critic subagent

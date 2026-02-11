@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Evaluate outputs and write a simple metrics file into results/.
 
-Customize this to your thesis metrics once defined in research/state/state.md.
+Customize this to your thesis metrics once defined in cowork/state/state.md.
 """
 from pathlib import Path
 import json
