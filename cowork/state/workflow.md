@@ -24,7 +24,7 @@ MCP acts as the only mechanism for committing facts.
 - `state.md` – Current accepted research state
 - `decisions.md` – Irreversible or hard-to-reverse decisions
 - `backlog.md` – Approved but not yet executed work
-- `DailyNotes.md` – Free thinking (non-authoritative)
+- `daily-notes.md` – Free thinking only (non-authoritative, not part of workflow)
 
 ---
 

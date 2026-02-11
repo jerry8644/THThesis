@@ -4,31 +4,32 @@
 
 ### Ground truth (authoritative)
 
-- Thesis/00_State/state.md
-- Thesis/00_State/decisions.md
-- Thesis/00_State/backlog.md
-- Thesis/Directory-Structure.md (structure reference)
+- cowork/state/state.md
+- cowork/state/decisions.md
+- cowork/state/backlog.md
+- INDEX.md (structure reference)
 
 ### Formal research record
 
-- Thesis/20_Research_Phase/
+- cowork/phases/
   - Contains completed and well-justified research notes: what was done + why.
   - Not drafts.
 
 ### Personal draft space
 
-- Thesis/DailyNotes.md
+- cowork/notes/daily-notes.md
   - Free-form thinking, hypotheses, doubts, and rough ideas.
   - NOT ground truth. Never promote to facts automatically.
+  - Not part of handoff/session workflow. Do not use as required input or output.
 
 ### Writing output
 
-- Thesis/10_Writing/
+- cowork/writing/
   - Thesis chapters. Do not change conclusions without explicit instruction.
 
 ### Logs (non-authoritative)
 
-- Thesis/90_MCPLogs/
+- archive/mcp-logs/
   - Session logs written by the assistant. Never used as facts.
 
 ## Update policy (no silent changes)
@@ -38,7 +39,7 @@
 
 ## Workflow authority
 
-- An authoritative workflow specification is defined in `Thesis/00_State/workflow.md`.
+- An authoritative workflow specification is defined in `cowork/state/workflow.md`.
 - All updates to ground truth files (`state.md`, `decisions.md`, `backlog.md`) must follow the MCP-first workflow described in `workflow.md`.
 - Manual edits to ground truth files outside MCP-governed commits are disallowed.
 

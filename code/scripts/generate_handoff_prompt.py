@@ -3,8 +3,8 @@
 Generate a copy-paste handoff prompt for Cursor / Codex / Claude.
 
 Usage:
-  python3 scripts/generate_handoff_prompt.py --target codex
-  python3 scripts/generate_handoff_prompt.py --target claude --output /tmp/handoff.txt
+  python3 code/scripts/generate_handoff_prompt.py --target codex
+  python3 code/scripts/generate_handoff_prompt.py --target claude --output /tmp/handoff.txt
 """
 
 from __future__ import annotations
@@ -21,10 +21,12 @@ TARGET_CONFIG: Dict[str, Dict[str, str]] = {
     "codex": {
         "assistant_name": "Codex",
         "instruction_path": "cowork/state/ai-handoff-codex-instructions.md",
+        "platform_guide_path": "CODEX.md",
     },
     "claude": {
         "assistant_name": "Claude",
         "instruction_path": "cowork/state/ai-handoff-claude-instructions.md",
+        "platform_guide_path": "CLAUDE.md",
     },
     "cursor": {
         "assistant_name": "Cursor",
@@ -83,6 +85,7 @@ def clip_lines(text: str, max_lines: int) -> str:
 def build_prompt(
     target: str,
     assistant_name: str,
+    platform_guide_path: str,
     instruction_path: str,
     contract_path: str,
     ai_handoff_path: str,
@@ -94,6 +97,12 @@ def build_prompt(
     git_dirty: str,
 ) -> str:
     timestamp = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
+    read_files = [instruction_path, contract_path, ai_handoff_path]
+    if platform_guide_path:
+        read_files.insert(0, platform_guide_path)
+    read_files_text = "\n".join(
+        f"{idx}. {path}" for idx, path in enumerate(read_files, start=1)
+    )
     return f"""這個 repo 是 THThesis。請你先完成接手握手，再開始工作。
 
 [Session]
@@ -103,9 +112,7 @@ def build_prompt(
 - Working tree: {git_dirty}
 
 [必讀檔案]
-1. {instruction_path}
-2. {contract_path}
-3. {ai_handoff_path}
+{read_files_text}
 
 [硬性定位鎖]
 - 你現在是研究助理，預設模式是「研究架構/實驗/分析討論」。
@@ -113,7 +120,7 @@ def build_prompt(
 - 若你偏向寫作代筆，請立刻輸出：RESET-FOCUS: THThesis-Research-Mode，然後回到研究設計討論。
 
 [你第一個回覆必須只做四件事]
-1. 明確說你已讀完 3 份必讀檔案。
+1. 明確說你已讀完必讀檔案。
 2. 用 3-6 句重述目前研究焦點（非論文文風）。
 3. 列出 1-3 個可直接執行的下一步（研究/實驗/分析導向）。
 4. 問我「要先做哪一個？」或建議一個起手步驟。
@@ -145,7 +152,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    repo_root = pathlib.Path(__file__).resolve().parents[1]
+    repo_root = pathlib.Path(__file__).resolve().parents[2]
     ai_handoff_rel = "cowork/state/ai-handoff.md"
     contract_rel = "cowork/state/cross-agent-session-contract.md"
 
@@ -156,10 +163,16 @@ def main() -> int:
 
     config = TARGET_CONFIG[args.target]
     instruction_rel = config["instruction_path"]
+    platform_guide_rel = config.get("platform_guide_path", "")
     instruction_path = repo_root / instruction_rel
     if not instruction_path.exists():
         print(f"ERROR: missing {instruction_rel}", file=sys.stderr)
         return 1
+    if platform_guide_rel:
+        platform_guide_path = repo_root / platform_guide_rel
+        if not platform_guide_path.exists():
+            print(f"ERROR: missing {platform_guide_rel}", file=sys.stderr)
+            return 1
 
     contract_path = repo_root / contract_rel
     if not contract_path.exists():
@@ -179,6 +192,7 @@ def main() -> int:
     prompt = build_prompt(
         target=args.target,
         assistant_name=config["assistant_name"],
+        platform_guide_path=platform_guide_rel,
         instruction_path=instruction_rel,
         contract_path=contract_rel,
         ai_handoff_path=ai_handoff_rel,

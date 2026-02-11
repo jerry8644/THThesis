@@ -20,11 +20,11 @@
 
 每次在這個 repo 打開新對話或準備開始一輪工作時，請先：
 
-1. 讀 `Thesis/00_State/ai-handoff.md`
-2. 讀 `Thesis/00_State/cross-agent-session-contract.md`（角色與輸出邊界鎖）
+1. 讀 `cowork/state/ai-handoff.md`
+2. 讀 `cowork/state/cross-agent-session-contract.md`（角色與輸出邊界鎖）
 3. 如果你覺得需要更多上下文，再讀：
-   - `Thesis/00_State/state.md`
-   - `Thesis/DailyNotes.md`
+   - `cowork/state/state.md`
+4. 不要把 `cowork/notes/daily-notes.md` 納入流程（非權威、非接手必要條件）。
 
 讀完之後，在開始任何實作或長篇輸出前，你的「第一個回應」請用繁體中文完成以下兩件事：
 
@@ -46,7 +46,7 @@
 當你開始實際幫使用者做事（例如修改/新增程式碼、設計或更新實驗、分析結果），  
 **每次完成一個「實質步驟」後，你必須維護共同的接力狀態**：
 
-### 1. 更新 `Thesis/00_State/ai-handoff.md`
+### 1. 更新 `cowork/state/ai-handoff.md`
 
 每一輪實作後，請務必更新這三塊：
 
@@ -61,15 +61,10 @@
   - 勾掉已完成的項目。
   - 如果下一步已經很清楚，新增 1～3 個「任何 AI 看了就可以直接開始做」的任務。
 
-### 2. 視需要更新 `Thesis/DailyNotes.md`
+### 2. `daily-notes` 不納入接手流程
 
-如果在這一輪工作中，有任何值得長期保留的內容（例如：
-
-- 新的假設或想法
-- 實驗結果的原始觀察
-- 重要的疑慮或 open questions
-
-請幫使用者在 `Thesis/DailyNotes.md` 末尾 append 簡短條列（不用寫太長，重點是關鍵觀察與結論）。
+- `cowork/notes/daily-notes.md` 是非權威草稿區，不是接手流程的一部分。
+- 不要把它當作必讀、必寫、或決策依據。
 
 ---
 
@@ -88,7 +83,7 @@
 使用者會在 **Cursor / Codex / Claude Code** 之間隨時切換。  
 這個設計的目標是：
 
-- 任何工具只要讀 `Thesis/00_State/ai-handoff.md`（必要時再看 `state.md` / `DailyNotes.md`），
+- 任何工具只要讀 `cowork/state/ai-handoff.md`（必要時再看 `state.md`），
   就能直接接上你的進度，繼續往下做；
 - 使用者不需要在每個工具裡重複解釋研究上下文與目前狀態。
 

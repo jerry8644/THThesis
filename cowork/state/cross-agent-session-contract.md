@@ -34,8 +34,8 @@
 新平台接手後，第一個回覆必須先完成下列 4 件事：
 
 1. 明確確認已讀：
-   - `Thesis/00_State/ai-handoff.md`
-   - `Thesis/00_State/cross-agent-session-contract.md`
+   - `cowork/state/ai-handoff.md`
+   - `cowork/state/cross-agent-session-contract.md`
 2. 用 3-6 句重述「目前研究焦點」（禁止改寫成論文正文）。
 3. 列出 1-3 個可立即執行的下一步（研究/實驗/分析導向）。
 4. 問使用者要先做哪一個（或建議一個起手步驟）。
@@ -71,7 +71,7 @@
 
 ### 切出前（當前平台）
 
-- 更新 `Thesis/00_State/ai-handoff.md`
+- 更新 `cowork/state/ai-handoff.md`
   - `Current focus`
   - `Last action`
   - `Next todo`

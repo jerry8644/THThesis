@@ -5,19 +5,19 @@
       "id": "mcp_workflow",
       "name": "MCP 研究流程 (workflow.md)",
       "type": "doc",
-      "config_path": "Thesis/00_State/workflow.md",
+      "config_path": "cowork/state/workflow.md",
       "signals": {
-        "doc_path": "Thesis/00_State/workflow.md",
-        "related": ["results/monitor.jsonl", "Thesis/90_MCPLogs"]
+        "doc_path": "cowork/state/workflow.md",
+        "related": ["results/monitor.jsonl", "archive/mcp-logs"]
       }
     },
     {
       "id": "agent_usage",
       "name": "Agent 使用方式 (Cursor / Codex / MCP)",
       "type": "doc",
-      "config_path": "Thesis/00_State/agent_usage.md",
+      "config_path": "cowork/state/agent_usage.md",
       "signals": {
-        "doc_path": "Thesis/00_State/agent_usage.md",
+        "doc_path": "cowork/state/agent_usage.md",
         "related": [".github/copilot-instructions.md", ".cursor/README.md"]
       }
     },
@@ -38,19 +38,19 @@
       "config_path": ".vscode/tasks.json",
       "signals": {
         "tasks_path": ".vscode/tasks.json",
-        "related": ["start-thesis-mcp.sh", "scripts/run_pipeline.py"]
+        "related": ["start-thesis-mcp.sh", "code/scripts/run_pipeline.py"]
       }
     },
     {
       "id": "research_supervisor",
       "name": "Research Supervisor (N 小時自動迭代)",
       "type": "supervisor",
-      "config_path": "configs/supervisor_profile.json",
-      "entry_point": "scripts/thesis_research_supervisor.py",
+      "config_path": "code/configs/supervisor_profile.json",
+      "entry_point": "code/scripts/thesis_research_supervisor.py",
       "signals": {
         "state_file": "results/supervisor/supervisor_state.json",
         "output_dir": "results/supervisor",
-        "evidence_globs": "configs/supervisor_profile.json"
+        "evidence_globs": "code/configs/supervisor_profile.json"
       }
     },
     {
@@ -61,17 +61,17 @@
         "monitor_jsonl": "results/monitor.jsonl",
         "inbox_dir": "results/inbox",
         "jobs_dir": "results/jobs",
-        "kanban": "results/Thesis Kanban.md"
+        "kanban": "kanban.md"
       }
     },
     {
       "id": "run_pipeline",
       "name": "實驗 Pipeline (run_pipeline.py)",
       "type": "script",
-      "entry_point": "scripts/run_pipeline.py",
+      "entry_point": "code/scripts/run_pipeline.py",
       "signals": {
         "results_root": "results",
-        "configs": "configs"
+        "configs": "code/configs"
       }
     },
     {

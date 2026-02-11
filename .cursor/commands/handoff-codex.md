@@ -9,15 +9,15 @@
 ## 你要做的事
 
 1. 確認以下檔案存在：
+   - `CODEX.md`
    - `cowork/state/ai-handoff-codex-instructions.md`
    - `cowork/state/cross-agent-session-contract.md`
-   - `scripts/handoff_codex_prompt.sh`
+   - `code/scripts/handoff_codex_prompt.sh`
 
 2. 直接執行：
 
-   - `bash scripts/handoff_codex_prompt.sh`
+   - `bash code/scripts/handoff_codex_prompt.sh`
 
 3. 把腳本輸出的完整內容原樣回傳給使用者，讓他直接貼到 Codex。
 
 > 使用方式：當使用者手動呼叫你「handoff-codex」指令時，請優先回傳腳本輸出內容，不要自行重寫提示詞。
-

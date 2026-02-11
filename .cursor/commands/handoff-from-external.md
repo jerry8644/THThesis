@@ -10,12 +10,12 @@
    - `cowork/state/cross-agent-session-contract.md`
 
 2. 該檔案會要求你：
-   - 先讀 `ai-handoff.md`（必要時 state.md / daily-notes.md）
+   - 先讀 `ai-handoff.md`（必要時 state.md）
    - 做接手總結 + 下一步清單
-   - 之後照 `ai-handoff.mdc` 規則維護 `ai-handoff.md` 與 `daily-notes.md`
+   - 之後照 `ai-handoff.mdc` 規則維護 `ai-handoff.md`
 
 > 使用方式：當使用者說「我剛從 Codex/Claude 回來」或執行 `handoff-from-external` 時，請先讀 `cowork/state/ai-handoff-from-external-instructions.md`，再完全依照該檔內容行動。
 
 補充：如果使用者要一段可貼給 Cursor 的回程 prompt，請執行：
 
-- `bash scripts/handoff_cursor_prompt.sh`
+- `bash code/scripts/handoff_cursor_prompt.sh`

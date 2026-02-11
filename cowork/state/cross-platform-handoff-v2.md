@@ -13,12 +13,12 @@
 
 ### Layer 1：狀態單一真相來源
 
-- `Thesis/00_State/ai-handoff.md`
+- `cowork/state/ai-handoff.md`
 - 只放「可接手」資訊：Current focus / Last action / Next todo
 
 ### Layer 2：角色與邊界鎖
 
-- `Thesis/00_State/cross-agent-session-contract.md`
+- `cowork/state/cross-agent-session-contract.md`
 - 固定規則：
   - 預設是研究架構/實驗/分析討論
   - 非明確 `Mode W` 不寫論文正文
@@ -26,9 +26,9 @@
 
 ### Layer 3：平台專屬接手規範
 
-- Codex: `Thesis/00_State/ai-handoff-codex-instructions.md`
-- Claude: `Thesis/00_State/ai-handoff-claude-instructions.md`
-- 回 Cursor: `Thesis/00_State/ai-handoff-from-external-instructions.md`
+- Codex: `cowork/state/ai-handoff-codex-instructions.md`
+- Claude: `cowork/state/ai-handoff-claude-instructions.md`
+- 回 Cursor: `cowork/state/ai-handoff-from-external-instructions.md`
 
 三份規範已統一要求：
 - 先讀 `ai-handoff.md` + `cross-agent-session-contract.md`
@@ -36,7 +36,7 @@
 
 ### Layer 4：動態 prompt 產生器
 
-- `scripts/generate_handoff_prompt.py`
+- `code/scripts/generate_handoff_prompt.py`
 - 由 `ai-handoff.md` 自動抓：
   - Current focus
   - Last action
@@ -50,19 +50,19 @@
 ### Cursor -> Codex
 
 ```bash
-bash scripts/handoff_codex_prompt.sh
+bash code/scripts/handoff_codex_prompt.sh
 ```
 
 ### Cursor -> Claude
 
 ```bash
-bash scripts/handoff_claude_prompt.sh
+bash code/scripts/handoff_claude_prompt.sh
 ```
 
 ### 外部 AI -> Cursor
 
 ```bash
-bash scripts/handoff_cursor_prompt.sh
+bash code/scripts/handoff_cursor_prompt.sh
 ```
 
 把輸出整段貼到目標平台即可。
@@ -90,8 +90,6 @@ bash scripts/handoff_cursor_prompt.sh
 
 每次完成 non-trivial 工作後，更新：
 
-- `Thesis/00_State/ai-handoff.md`
-- （必要時）`Thesis/DailyNotes.md`
+- `cowork/state/ai-handoff.md`
 
 原則：不追求長文，追求「下一位助理 30 秒內可接手」。
-
