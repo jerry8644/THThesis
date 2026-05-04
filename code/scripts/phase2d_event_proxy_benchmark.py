@@ -27,6 +27,7 @@ from scipy.signal import butter, filtfilt, hilbert, stft, welch, find_peaks, fft
 from scipy.interpolate import CubicSpline  # noqa: E402
 
 from src.phase2_axis_stability import _load_signal, _sampling_rate, _speed_from_dataset  # noqa: E402
+from src.phase3_event_proxies import select_candidate2_imf  # noqa: E402
 
 
 def _scan_datasets() -> List[str]:
@@ -526,25 +527,34 @@ def _dominant_freq_hz(x: np.ndarray, fs: float, band: Tuple[float, float]) -> fl
 
 def _method_emd_zero_crossings(t: np.ndarray, sig: np.ndarray, fs: float, params: Dict[str, object]) -> np.ndarray:
     low, high = params["bandpass_hz"]
-    x = _bandpass(_demean_and_scale(sig), fs, float(low), float(high))
-    imfs = _emd_extract_imfs(t, x, max_imfs=int(params.get("max_imfs", 3)), sifts=int(params.get("sifts", 8)))
-    best_imf = imfs[0]
-    best_score = -1.0
     select_mode = str(params.get("imf_select", "dominant")).strip().lower()
-    if select_mode not in {"dominant", "center"}:
-        select_mode = "dominant"
-    f_target = _dominant_freq_hz(x, fs, band=(float(low), float(high))) if select_mode == "dominant" else float("nan")
-    if not np.isfinite(f_target):
-        f_target = 0.5 * (float(low) + float(high))
-    for imf in imfs:
-        f0 = _dominant_freq_hz(imf, fs, band=(float(low), float(high)))
-        if np.isfinite(f0):
-            score = -abs(f0 - float(f_target))
-            if score > best_score:
-                best_score = score
-                best_imf = imf
-    # positive-going zero crossings
-    s = best_imf
+    if select_mode == "v2":
+        s = select_candidate2_imf(
+            t,
+            sig,
+            fs,
+            bandpass_hz=(float(low), float(high)),
+            max_imfs=int(params.get("max_imfs", 6)),
+            sifts=int(params.get("sifts", 8)),
+        ).selected_imf
+    else:
+        x = _bandpass(_demean_and_scale(sig), fs, float(low), float(high))
+        imfs = _emd_extract_imfs(t, x, max_imfs=int(params.get("max_imfs", 3)), sifts=int(params.get("sifts", 8)))
+        best_imf = imfs[0]
+        best_score = -1.0
+        if select_mode not in {"dominant", "center"}:
+            select_mode = "dominant"
+        f_target = _dominant_freq_hz(x, fs, band=(float(low), float(high))) if select_mode == "dominant" else float("nan")
+        if not np.isfinite(f_target):
+            f_target = 0.5 * (float(low) + float(high))
+        for imf in imfs:
+            f0 = _dominant_freq_hz(imf, fs, band=(float(low), float(high)))
+            if np.isfinite(f0):
+                score = -abs(f0 - float(f_target))
+                if score > best_score:
+                    best_score = score
+                    best_imf = imf
+        s = best_imf
     idxs = np.where((s[:-1] < 0) & (s[1:] >= 0))[0]
     times: List[float] = []
     for i in idxs:
@@ -860,8 +870,8 @@ def _method_registry() -> Dict[str, Tuple[MethodFn, List[Dict[str, object]]]]:
         "emd_zero_crossing": (
             _method_emd_zero_crossings,
             [
-                {"bandpass_hz": (0.6, 3.0), "max_imfs": 3, "sifts": 8, "imf_select": "center"},
-                {"bandpass_hz": (0.8, 2.5), "max_imfs": 3, "sifts": 10, "imf_select": "center"},
+                {"bandpass_hz": (0.6, 3.0), "max_imfs": 6, "sifts": 8, "imf_select": "v2"},
+                {"bandpass_hz": (0.8, 2.5), "max_imfs": 6, "sifts": 10, "imf_select": "v2"},
             ],
         ),
         # Alternative: IMF chosen by proximity to the filtered signal's dominant frequency (exploratory).

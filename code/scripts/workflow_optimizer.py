@@ -3,7 +3,7 @@
 Workflow Optimizer — 持續監督並優化 repo 內所有 workflow（含 agent 使用方式），直到你叫他停為止。
 
 - 監督對象：workflow.md、agent_usage.md、Cursor 規則、.vscode tasks、Research Supervisor、
-  MCP jobs/inbox、run_pipeline、copilot-instructions 等（見 configs/workflow_registry.json）。
+  jobs/inbox、run_pipeline、copilot-instructions 等（見 configs/workflow_registry.json）。
 - 停止方式：建立 stop 檔即可停止（預設 configs/workflow_optimizer_stop）。
   刪除該檔後可再次啟動優化迴圈。
 
@@ -119,7 +119,7 @@ def propose_improvements(
         if "monitor 近期" in str(issues):
             proposals.append({
                 "workflow_id": wf_id,
-                "title": f"檢查 MCP/Job 錯誤率: {name}",
+                "title": f"檢查 Job 錯誤率: {name}",
                 "suggestion": "檢視 results/monitor.jsonl 近期事件，必要時調整 task 設計或重試策略。",
                 "priority": "medium",
             })
@@ -127,7 +127,7 @@ def propose_improvements(
             proposals.append({
                 "workflow_id": wf_id,
                 "title": "建立 Agent 使用方式文件",
-                "suggestion": "在 cowork/state/agent_usage.md 記錄 Cursor/Codex/MCP 的觸發時機與慣例，方便優化與 onboarding。",
+                "suggestion": "在 cowork/state/agent_usage.md 記錄 Cursor/Codex 的觸發時機與慣例，方便優化與 onboarding。",
                 "priority": "medium",
             })
 

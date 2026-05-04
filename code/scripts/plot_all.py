@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Generate plots into results/ using existing plotting utilities in src/.
-
-This is a lightweight wrapper so MCP can run a safe, whitelisted task.
-"""
+"""Generate plots into results/ using existing plotting utilities in src/."""
 from pathlib import Path
 
 from src.combine_plots import main as combine_main  # type: ignore

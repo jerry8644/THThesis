@@ -1,0 +1,11 @@
+- gait speed
+- cadence
+- step length
+- stride length
+- step time
+- stride time
+- stance time / stance phase
+- swing time / swing phase
+- single support time
+- double support time
+- step width / base of support

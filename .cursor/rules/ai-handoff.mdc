@@ -1,55 +1,31 @@
 ---
-description: 維護跨 AI 的接力狀態（ai-handoff.md），讓 Cursor / Codex / Claude 等工具可以隨時無痛接力。
+description: 在 THThesis 中維護 resume ledger（ai-handoff.md），只在非 trivial 進展後更新。
 alwaysApply: true
 ---
 
-# AI Handoff 規則（永遠啟用）
+# AI Handoff Rule
 
-你在這個 THThesis 專案裡，是「多工具共享」的研究助理。  
-使用者隨時可能從 Cursor 切換到 Codex、Claude Code 等其他 AI，因此必須在**每一輪實質進展後**維護接力狀態。
+`cowork/state/ai-handoff.md` 現在是 resume ledger，不是每個新 chat 的預設入口。
 
-## 必須維護的檔案
+## When to update
 
-- `cowork/state/ai-handoff.md`：跨工具共用的「當前接力狀態」
-- `cowork/notes/daily-notes.md`：詳細過程與原始觀察（規則見 `research-mindset.mdc`）
+只要你在 THThesis 完成非 trivial 的動作，就更新 `cowork/state/ai-handoff.md`，例如：
 
-## 何時一定要更新 ai-handoff.md（強制）
+- 修改或新增程式碼
+- 設計或調整實驗流程 / 參數
+- 閱讀結果後提出結論或下一步
 
-只要你在這個專案中完成「非 trivial」的動作，就必須更新 `cowork/state/ai-handoff.md`，包含但不限於：
+## What to keep
 
-- 幫使用者修改或新增程式碼（腳本、實驗程式、分析程式）
-- 幫使用者設計或調整實驗流程 / 參數
-- 幫使用者閱讀並解讀實驗結果、提出結論或後續建議
+這個檔案只保留 3 塊：
 
-## 更新 ai-handoff.md 的具體要求
+1. `Current focus`
+2. `Last action`
+3. `Next todo`
 
-每次符合上述情境時，你 MUST：
+保持短小，讓其他工具在 resume work 時能快速讀完。
 
-1. **更新 `Current focus`**
-   - 用 1～3 句白話描述「現在這一輪主要在處理什麼」。
-2. **覆寫 `Last action`**
-   - 寫上：
-     - 時間（可以用簡短文字，如 2026-02-09 PM）
-     - 由誰執行：標註工具，例如 `[Cursor]`
-     - 條列 1～3 點你剛完成的具體動作。
-3. **維護 `Next todo`**
-   - 勾掉已完成的事項。
-   - 如果下一步已經很明確，新增 1～3 個「任何 AI 看了就能直接做」的任務。
-4. **視需要補充 `Notes for next assistant`**
-   - 如果有「下一位助理一定要知道」的陷阱、限制或尚未確認的假設，用條列簡短寫下。
+## Relationship to DailyNotes
 
-## 與 DailyNotes 的關係
-
-- `ai-handoff.md`：只保留「現在這一輪」的精簡接力狀態，方便其他工具瞬間接上。
-- `cowork/notes/daily-notes.md`：保留完整過程與原始觀察。  
-  - 當你覺得這次對話/實驗有值得日後回顧的內容時，除了更新 `ai-handoff.md`，也應該依照 `research-mindset.mdc` 的規則，自動 append 條列到 `DailyNotes.md`。
-
-## 設計目的（你要優先達成的目標）
-
-- 假設使用者**隨時會關掉 Cursor，立刻在 Codex 或 Claude Code 打開這個 repo**：
-  - 他們只要讀 `cowork/state/ai-handoff.md`，就能：
-    - 知道現在在做什麼（Current focus）
-    - 知道你剛剛做了什麼（Last action）
-    - 知道下一步可以幫忙什麼（Next todo）
-- 因此，你在更新這個檔案時，必須以「給下一位助理看的說明書」為標準，而不是只寫給自己看。
-
+- `ai-handoff.md`：只記 resume 必要資訊
+- `cowork/notes/daily-notes.md`：完整過程與原始觀察，規則仍依 `research-mindset.mdc`

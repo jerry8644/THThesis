@@ -1,0 +1,39 @@
+---
+description: THThesis 自動 bootstrap 規則。先讀最小上下文；只有在使用者明確要求接續上一輪時才讀 ai-handoff。
+alwaysApply: true
+---
+
+# THThesis Bootstrap Rule
+
+在這個 repo 中，預設先做最小 bootstrap，不要等使用者提醒。
+
+## Quick ask
+
+若使用者直接問當前問題，先讀：
+
+1. `README.md`
+2. `cowork/state/current-experiment-context.md`
+
+不要主動讀：
+
+- `cowork/notes/`
+- `cowork/writing/`
+- `cowork/reports/`
+- `papers/`
+- `archive/`
+
+## Resume work
+
+若使用者明確提到以下語意，再追加讀 `cowork/state/ai-handoff.md`：
+
+- 接續上次
+- 上次做到哪
+- continue from last time
+- resume work
+
+## Reply style
+
+第一個回應保持短小：
+
+- 直接回答目前問題，或
+- 用 1 句話說明目前 phase / 問題，再列最多 2 個下一步

@@ -2,18 +2,8 @@
   "description": "Registry of all workflows to monitor and optimize. Optimizer reads signals from paths and proposes improvements.",
   "workflows": [
     {
-      "id": "mcp_workflow",
-      "name": "MCP 研究流程 (workflow.md)",
-      "type": "doc",
-      "config_path": "cowork/state/workflow.md",
-      "signals": {
-        "doc_path": "cowork/state/workflow.md",
-        "related": ["results/monitor.jsonl", "archive/mcp-logs"]
-      }
-    },
-    {
       "id": "agent_usage",
-      "name": "Agent 使用方式 (Cursor / Codex / MCP)",
+      "name": "Agent 使用方式 (Cursor / Codex)",
       "type": "doc",
       "config_path": "cowork/state/agent_usage.md",
       "signals": {
@@ -38,7 +28,7 @@
       "config_path": ".vscode/tasks.json",
       "signals": {
         "tasks_path": ".vscode/tasks.json",
-        "related": ["start-thesis-mcp.sh", "code/scripts/run_pipeline.py"]
+        "related": ["code/scripts/run_pipeline.py"]
       }
     },
     {
@@ -51,17 +41,6 @@
         "state_file": "results/supervisor/supervisor_state.json",
         "output_dir": "results/supervisor",
         "evidence_globs": "code/configs/supervisor_profile.json"
-      }
-    },
-    {
-      "id": "mcp_jobs_inbox",
-      "name": "MCP Jobs / Inbox (任務佇列)",
-      "type": "mcp_jobs",
-      "signals": {
-        "monitor_jsonl": "results/monitor.jsonl",
-        "inbox_dir": "results/inbox",
-        "jobs_dir": "results/jobs",
-        "kanban": "kanban.md"
       }
     },
     {

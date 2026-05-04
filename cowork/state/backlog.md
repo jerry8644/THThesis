@@ -1,41 +1,56 @@
-## Phase 1 – Structural Evidence Exploration (Completed)
+# 待辦清單
 
-Objective:
-Assess whether plausible gait event candidates can emerge from trunk-mounted IMU signal structure alone under zero-to-minimal assumptions, without any manual annotation or physiological alignment.
+更新日期：2026-04-27
 
-Explored directions:
+這份只放「現在還值得做」的事。
+已經 kill 或只是歷史背景的東西，不再放進來混淆。
 
-- Local shape recurrence using windowed pattern similarity
-- Event-based temporal regularity using local extrema as event proxies
-- Frequency-domain structure using power spectrum analysis
-- Minimal frequency-band sensitivity check (0.5–3 Hz)
+## 第一優先：收斂 Phase 3 Task Pipeline Scaffold
 
-Findings:
+### 1. 補 scaffold literature table
+- 重點看 smartphone gait event timing 的任務流程
+- 分清楚每篇 paper 是 task definition、event-to-parameter flow、timing benchmark，還是 baseline context
 
-- Local shape recurrence did not yield stable or separable recurring templates and was insensitive to window scale (0.1–1.0 s).
-- Event-based temporal regularity was dominated by event density/local oscillation; ordering-sensitive null models did not reveal sequential structure.
-- Frequency-domain analysis showed band-limited walking energy but no single dominant peak, even under minimal band-pass assumptions.
-- Overall, plausible gait event candidates did not automatically emerge from signal structure alone at the tested abstraction levels.
+### 2. 寫 scaffold / contribution boundary
+- 說清楚 task scaffold 負責 `IMU -> p(t) -> timestamp -> temporal parameters`
+- 說清楚 thesis 方法貢獻不在 gait task 本身，而在 shared backbone + target-data adaptation
+- 避免把 gait paper 誤寫成 CS method base
 
-Outcome:
-Phase 1 establishes that additional assumptions or constraints are required to stabilize candidate generation.
+### 3. 畫 IMU-to-event-to-parameter flow
+- 把目前 code / experiment 中實際使用的 sequence probability output 畫成 thesis 可用圖
+- 標出 primary output：IC/HS timing
+- 標出 secondary output：TO timing
+- 標出 downstream outputs：step time、stride time、cadence
 
-## Phase 2 – Minimal-Assumption Candidate Stabilization (To Be Discussed)
+## 第二優先：銜接 Phase 4 Method Specification
 
-Objective:
-Determine which minimal, defensible assumptions are necessary to enable stable and interpretable gait event candidate generation following Phase 1 findings.
+### 4. 定義 shared backbone 的角色
+- backbone 學 event timing structure，不只是混合多位置資料
+- frozen `Z[t]` 要能被 event head 重用
+- domain-confusion 是輔助目標，不是唯一主張
 
-Candidate directions for discussion:
+### 5. 定義 target adaptation candidates
+- frozen backbone + head adaptation
+- naive fine-tuning
+- adapter module
+- oracle / full-target upper bound
+- meta-learning 是否進主方法，等 Phase 4 再決定
 
-- Band-limited preprocessing prior to event proxy extraction
-- Axis selection sensitivity (e.g., magnitude vs single-axis)
-- Steady-walking segment restriction
-- Assumption-level sensitivity analysis across walking speeds
+## 第三優先：提前保留 evaluation 風險
 
-## Phase 3 – Learning-based Modeling (Deferred)
+### 6. 支援 support / query / test split
+- 同一 session / trial 不可同時進 support 與 query/test
+- RQ3 必須保留 leakage check
+- target adaptation gain 要對應 RQ1 generalization gap
 
-- Consider learning-based approaches only after
-  Phase 1–2 outcomes are validated
-- Model task definition is explicitly postponed
+### 7. 整理 final result package 時不要 overclaim
+- RQ2 是 shared-backbone feasibility，不是 universal representation proof
+- RQ3 若 `frozen_backbone_head_adapt` 最穩，就以結果為準
+- 將 partial success / failed settings 寫清楚
 
-Phase 1 documentation and synthesis tasks are complete. Remaining work concerns Phase 2 discussion and assumption selection only; no further Phase 1 experiments or writeups are planned.
+## 暫時不要再花時間的東西
+
+- 回到舊的 label-free gait anchor 主線
+- 今天就決定 final adapter 或 meta-learning 架構
+- 把 gait validation 寫成 thesis 主貢獻
+- 沒有明確 thesis 目的的零碎 exploratory rerun

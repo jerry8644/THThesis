@@ -8,7 +8,6 @@
   "max_proposals_per_round": 10,
   "signals": {
     "monitor_jsonl": "results/monitor.jsonl",
-    "mcp_log_dir": "Thesis/90_MCPLogs",
     "supervisor_reports": "results/supervisor"
   }
 }

@@ -11,8 +11,8 @@
 | `phase3/`        | Phase 3 輸出（learning、placement、crossplacement 等）  |
 | `related_work/`  | 論文 intake、deep snippets、下載狀態                    |
 | `dataset_cache/` | 單一 recording 的處理 cache                             |
-| `jobs/`          | MCP job 產出                                            |
-| `inbox/`         | MCP inbox（processed / error）                          |
+| `jobs/`          | 任務執行產出                                            |
+| `inbox/`         | 任務收件匣（processed / error）                         |
 | `logs/`          | 執行 log                                                |
 | `cloud/`         | Cloud task 相關 patch、log                              |
 | `tmp/`           | 暫存（`_tmp_*`、`_smoke_*`、night run 等）              |

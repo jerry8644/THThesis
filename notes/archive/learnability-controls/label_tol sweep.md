@@ -1,0 +1,2 @@
+- label tolerance: 給訓練label時，不會把特定某一個點才當作正例，前後一個範圍的點都叫做正例，e.g. event 前後 ±0.05 sec，這個範圍就叫做label tolerance
+- sweep: 把tolerance 換不同大小都跑過一次 e.g. ±0.03 sec, ±0.05 sec, ±0.07 sec

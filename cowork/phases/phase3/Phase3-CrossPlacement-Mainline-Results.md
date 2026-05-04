@@ -1,5 +1,7 @@
 # Phase3 Cross-Placement Mainline Results (Right pocket + Left pocket + Handheld)
 
+> Legacy note：這份是舊的 label-free gait-anchor / event-proxy 主線整理，保留作為歷史背景。2026-04-27 起，目前 Phase 3 已改為 `Task pipeline scaffold`，入口請看 `notes/08_Phase3_task_pipeline_scaffold_gap_table.md`。不要把這份文件當成現在的 thesis mainline。
+
 這份文件把目前 **Phase3 主線**（可用於論文主結果）整理成「一套固定設定 + 一套固定輸出」，避免每次討論都要回頭翻不同的 results 資料夾。
 
 ## Mainline decision（主線定案）

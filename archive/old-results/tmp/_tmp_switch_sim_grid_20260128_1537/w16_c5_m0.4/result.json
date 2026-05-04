@@ -1,8 +1,0 @@
-{
-  "n_streams": 18,
-  "n_detected": 12,
-  "n_false_positive_before_boundary": 12,
-  "delay_mean_steps": 15.166666666666666,
-  "delay_p50_steps": 16.5,
-  "delay_p90_steps": 21.8
-}

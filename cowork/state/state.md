@@ -1,199 +1,87 @@
-# Project State
+# 目前研究狀態
 
-## Overall Status
+更新日期：2026-04-27
 
-Research topic: Gait Event Detection using Trunk-mounted IMU
+## 一句話版本
 
-Current focus: Phase 1 – Unsupervised gait event candidate generation
+目前主線是 portable smartphone gait event timing framework：用 shared backbone 學可重用的 IMU sequence representation，再用少量 target data adaptation，讓 gait event timing pipeline 在跨使用者與跨手機擺放位置時仍可用。
 
-Status: Problem framing finalized; Phase 1 exploratory analyses completed; no final method adopted
+## 現在走到哪
 
-Development stage: Phase 1 completed with negative findings; Phase 2 framing pending discussion
+- Phase 1：研究定位已完成。這篇 thesis 屬於 IEEE/ACM CS field 中的 mobile sensing / IMU time-series adaptation，不是 medical gait validation。
+- Phase 2：研究問題與 feasibility 已完成主要判斷。RQ1/RQ2/RQ3 的 pilot / feasibility evidence 支持繼續往 shared backbone + target adaptation 走。
+- Phase 3：目前進入 Task pipeline scaffold。重點是固定 gait event 任務流程，不是馬上決定最終模型。
 
-Implementation Status
-Phase 1 – Unsupervised Candidate Generation
+## Phase 3 目前定義
 
-Status: Completed (exploratory analyses conducted; hypotheses evaluated and rejected)
+Phase 3 要固定的是 task pipeline scaffold：
 
-Objective:
+```text
+IMU sequence
+-> preprocessing / windowing
+-> event probability sequence p(t)
+-> timestamp decoding
+-> temporal parameters
+```
 
-Examine whether, in the absence of any manual annotation,
-IMU signal structure alone is sufficient to generate
-plausible gait event candidates
+這裡的 scaffold 是任務流程骨架。它負責說明本 thesis 的 gait analysis pipeline 如何從 IMU time series 產生 event timing 與 temporal parameters。
 
-Outcome:
+它不負責宣稱本研究的 CS 方法貢獻。真正的方法貢獻放在 Phase 4：shared backbone、event head、target adaptation，以及 meta-learning 是否作為訓練策略。
 
-Phase 1 analyses did not yield stable, event-level gait candidate structure
-from trunk-mounted IMU signal structure alone under zero-to-minimal assumptions.
+## 目前主線
 
-Notes:
+### 研究問題
 
-Phase 1 analyses were conducted on walking data that included turning (no turn removal).
+- 固定 user / 固定 placement 的 smartphone gait event pipeline，在 unseen user、unseen placement 或 unseen user + unseen placement 下會遇到 domain shift。
+- 單純 pooled training 或 source-only backbone 不足以完整解決 strict unseen-placement transfer。
+- 因此 thesis 主張要用 shared representation 作為 reusable foundation，再用少量 target data 做 adaptation。
 
-No final Phase 1 method was adopted due to insufficient structural evidence.
+### 方法方向
 
-Phase 2 – Candidate Refinement and Stabilization
+- 輸入：smartphone / body-worn IMU time series。
+- 輸出：primary 為 IC/HS timing；TO timing 為 secondary；step time、stride time、cadence 是 downstream temporal parameters。
+- Backbone：sequence-based shared representation。
+- Adaptation：少量 target support data，用於 head adaptation、adapter、fine-tuning 或其他小型 adaptation mechanism。
 
-Status: To be discussed
+## 已經有把握的結論
 
-Framing:
+### RQ1 / pilot
 
-Phase 2 proceeds only if Phase 1 outcomes justify introducing explicit, minimal assumptions
-to stabilize candidate generation.
+- domain shift 的主要問題出現在 cross-placement 與 cross-user + cross-placement。
+- 單純 cross-user 在目前 FDA pilot 中不是每個 setting 都有明顯 drop，所以 thesis wording 要保守。
 
-Phase 2 does not alter Phase 1 conclusions and does not claim physiological correctness;
-it focuses on identifying which minimal constraints are necessary for interpretability.
+### RQ2
 
-## Data Status
+- RQ2 可以先作為 feasibility evidence 收斂。
+- final RQ2 run 顯示 sequence-based shared backbone 比 raw temporal-window baselines 更適合 IC timing。
+- soft domain-confusion 降低 placement recoverability，同時沒有造成 timing collapse。
+- 但 RQ2 不能被寫成 shared backbone 單獨解決 strict unseen-placement transfer。
 
-### Pilot / Development Data (Current)
+### RQ3
 
-- Purpose:
-  - Explore signal characteristics
-  - Examine structural properties of IMU signals
-  - Support unsupervised feasibility analysis
-- Static IMU data available
-- Walking data available:
-  - slow
-  - normal
-  - fast
-- Notes:
-  - These data are used for method exploration only
-  - No quantitative evaluation or model training is conducted at this stage
+- 正式 RQ3 應該接在 RQ2 sequence backbone 上，測少量 target data 是否能恢復 RQ1 中的 performance drop。
+- 目前最安全的解讀是：shared representation alone 不夠，shared representation + target adaptation 可以恢復一部分 cross-user / cross-placement degradation。
+- 如果結果顯示 `frozen_backbone_head_adapt` 比 `proposed_adapter` 穩，論文主線應該尊重結果，不硬說 proposed adapter 最強。
 
-### Formal Experimental Data (Planned)
+## 還不能 overclaim 的地方
 
-- Status: Not collected
-- Notes:
-  - Formal data will be collected after Phase 1–2 methods are finalized
-  - Pilot data will not be reused for final evaluation
+- 不宣稱 universal cross-placement gait model。
+- 不宣稱 shared backbone 單獨解決 strict unseen placement。
+- 不宣稱這是 force-plate gold-standard HS/TO detection。
+- 不把 gait validation 寫成本 thesis 主貢獻。
+- 不把 RQ pilot 寫成完整正式評估。
 
-## Implementation Status
+## 我現在最該做的事
 
-### Phase 0 – Data Collection
+1. Phase 3：固定 task pipeline scaffold。
+2. Phase 4：定義 shared backbone、event head、target adaptation 與 meta-learning 角色。
+3. Phase 5：正式化 source / target / support / query / test split 與 leakage check。
+4. Phase 6：整理 baseline，避免堆不必要比較。
+5. Phase 7：整理 final result package，清楚區分成功、部分成功與失敗。
 
-- Status: Pilot data collection completed
-- Completed:
-  - IMU recording pipeline established
-  - Sensor placement and recording protocol validated
-  - Data format stabilized
-- Notes:
-  - This phase supports development and feasibility analysis only
+## 重要入口
 
-### Phase 1 – Unsupervised Candidate Generation
-
-- Status: Goal finalized, method not selected
-- Objective:
-  - Examine whether, in the absence of any manual annotation,
-    IMU signal structure alone is sufficient to generate
-    plausible gait event candidates
-- Scope:
-  - No use of ground-truth labels or supervised signals
-  - Focus on structural properties of the signal
-    (e.g., non-randomness, temporal consistency, recurrence)
-- Notes:
-  - Phase 1 does not aim to identify specific physiological gait events
-  - Outputs are event candidates, not labels
-
-### Phase 2 – Candidate Refinement and Stabilization
-
-- Status: Not started
-- Notes:
-  - Phase 2 is contingent on Phase 1 demonstrating sufficient structure
-  - Design space not yet committed
-
-### Phase 3 – Learning-based Modeling
-
-- Status: Not started
-- Notes:
-  - Dependent on the outcome of Phase 1 and Phase 2
-  - No model task or training strategy defined
-
-## Confidence Level
-
-- Phase 1 framing: High confidence
-- Phase 1 method: Not evaluated
-- Phase 2–3: Not evaluated
-
-## Next State (Tentative)
-
-⚠️ This section is speculative and may be discarded.
-
-Phase 2-A: Directional Information as a Minimal Assumption
-
-Objective:
-Following Phase 1 findings that magnitude-based representations suppress observable temporal structure, Phase 2-A evaluates whether introducing a single minimal assumption—preserving directional information via single-axis representations—leads to improved structural stability without defining events or using ground truth.
-
-Baseline:
-	•	Signal representation: acceleration magnitude
-	•	Data usage: full walking recordings, including turning
-	•	Preprocessing: identical to Phase 1 (no band limitation, no steady-segment filtering)
-	•	No axis selection, no event definition
-
-Evaluation criteria (label-free, quantitative):
-	1.	Temporal regularity:
-	•	Compute inter-peak intervals (Δt) using a fixed, minimal peak definition.
-	•	Compare variability metrics (e.g., CV or IQR/median) between single-axis and magnitude representations.
-	2.	Within-record consistency:
-	•	Segment recordings into equal-length time windows.
-	•	Compare structural summaries (e.g., Δt distributions or autocorrelation) across segments.
-	•	Single-axis representations should show lower inter-segment divergence than magnitude.
-	3.	Cross-speed consistency:
-	•	Apply the same metrics to slow, normal, and fast walking conditions.
-	•	Single-axis representations should exhibit lower between-speed variability relative to within-speed variability than magnitude.
-
-Success condition:
-Single-axis representations demonstrate consistent, parameter-insensitive improvements over magnitude across all three criteria.
-
-Failure (kill) criteria:
-	•	No systematic improvement relative to magnitude.
-	•	Improvements occur only at a single walking speed.
-	•	Apparent improvements require parameter tuning or segment selection.
-	•	No axis exhibits behavior distinct from magnitude.
-
-Interpretation:
-If successful, directional information is justified as a necessary assumption for stabilizing candidate structure in Phase 2. If unsuccessful, directional information alone is insufficient as a stabilizing assumption and should not be carried forward.
-
-Phase 2-B: Local-Extrema Candidate Definition (Minimal Parameters + Sensitivity Check)
-
-Objective:
-Define event candidates using a minimal, parameter-light local-extrema rule and evaluate whether candidate structure remains stable under small parameter perturbations, without introducing physiological definitions or ground truth.
-
-Baseline (aligned to Phase 1 assumptions):
-	•	Signal representation: acceleration magnitude (with optional parallel single-axis runs if Phase 2-A is active)
-	•	Data usage: full walking recordings, including turning
-	•	Preprocessing: identical to Phase 1 (no band limitation, no steady-segment filtering)
-	•	No event labels, no physiological event mapping
-
-Candidate definition (minimal parameters):
-	•	Local extrema defined by sign changes in the first difference (strictly greater/less than immediate neighbors).
-	•	Optional minimal smoothing: none by default; if needed, a single fixed-width moving average is applied uniformly.
-	•	Single parameter: minimum separation (Δt_min) between consecutive extrema to avoid trivial oscillations.
-
-Sensitivity check design:
-	1.	Select a conservative baseline Δt_min (e.g., 0.2 s) with no additional thresholds.
-	2.	Perturb Δt_min within a narrow band (e.g., ±0.05–0.10 s) and optionally toggle the minimal smoothing on/off.
-	3.	Recompute candidate sets and stability metrics to verify that qualitative structure does not depend on a single tuned parameter.
-
-Evaluation criteria (label-free, quantitative):
-	1.	Temporal regularity:
-	•	Compute inter-extrema intervals (Δt) and summarize variability (CV or IQR/median).
-	2.	Within-record consistency:
-	•	Compare Δt distributions or autocorrelation across equal-length segments.
-	3.	Cross-speed consistency:
-	•	Compare variability patterns across slow/normal/fast walking.
-	4.	Sensitivity stability:
-	•	Variability metrics should change smoothly with Δt_min perturbations; no sharp collapse in structure.
-
-Success condition:
-Candidate structure remains qualitatively stable across small Δt_min perturbations (and optional minimal smoothing toggle), with consistent improvements over Phase 1 baselines on at least two of the three stability criteria.
-
-Failure (kill) criteria:
-	•	Candidate structure changes drastically with small Δt_min perturbations.
-	•	Apparent improvements appear only at a single tuned Δt_min.
-	•	No improvement over Phase 1 baselines on any stability criterion.
-
-Interpretation:
-If stable under minimal parameter perturbations, local-extrema candidate definition is justified as a defensible minimal assumption for Phase 2. If not, local-extrema-based candidates are too parameter-sensitive to serve as a Phase 2 foundation.
-
-Phase 1 paper-ready materials (figure captions, negative-result narratives, and literature positioning) have been completed and stored under Thesis/20_Research_Phase/. Phase 1 is considered fully archived at the documentation level.
+- 主流程：`notes/研究主線.md`
+- 每日進度：`notes/07_論文每日進度_2026-04-27_to_2026-06-15.md`
+- Phase 3 入口：`notes/08_Phase3_task_pipeline_scaffold_gap_table.md`
+- RQ2 closeout：`notes/06_RQ2_shared_backbone_closeout.md`

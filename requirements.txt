@@ -3,4 +3,4 @@ pandas
 matplotlib
 scipy
 requests
-mcp
+torch

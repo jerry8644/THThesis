@@ -90,6 +90,258 @@ def _emd_extract_imfs(t: np.ndarray, x: np.ndarray, max_imfs: int = 3, sifts: in
 
 
 @dataclass(frozen=True)
+class Candidate2CandidateScore:
+    hypothesis_name: str
+    hypothesis_freq_hz: float
+    imf_index: int
+    imf_freq_hz: float
+    event_count: int
+    cadence_hz: float
+    median_ipi_sec: float
+    variation: float
+    cadence_ok: bool
+    score: Tuple[float, float, float, float]
+    chosen: bool = False
+
+
+@dataclass(frozen=True)
+class Candidate2Selection:
+    bandpassed: np.ndarray
+    f_target_hz: float
+    f_step_hz: float
+    imfs: List[np.ndarray]
+    imf_freqs_hz: List[float]
+    candidate_indices: List[int]
+    selected_index: int
+    selected_imf: np.ndarray
+    selected_freq_hz: float
+    selected_variation: float
+    selection_mode: str
+    candidate_scores: List[Candidate2CandidateScore]
+
+
+def _dominant_freq_hz_windowed(
+    x: np.ndarray,
+    fs: float,
+    band: Tuple[float, float],
+    *,
+    window_sec: float = 4.0,
+) -> float:
+    nperseg = min(len(x), max(8, int(round(float(window_sec) * float(fs)))))
+    f, pxx = welch(x.astype(float), fs=fs, nperseg=nperseg)
+    lo, hi = band
+    mask = (f >= lo) & (f <= hi)
+    if not np.any(mask):
+        return float("nan")
+    ff = f[mask]
+    pp = pxx[mask]
+    if pp.size == 0 or float(np.max(pp)) <= 0:
+        return float("nan")
+    return float(ff[int(np.argmax(pp))])
+
+
+def _extract_candidate2_imfs(
+    t: np.ndarray,
+    x: np.ndarray,
+    fs: float,
+    *,
+    band: Tuple[float, float],
+    target_window_sec: float = 4.0,
+    max_imfs: int = 6,
+    sifts: int = 8,
+    gap_ratio_thresh: float = 0.25,
+) -> List[np.ndarray]:
+    residual = x.astype(float)
+    imfs: List[np.ndarray] = []
+    freqs: List[float] = []
+    for _ in range(int(max_imfs)):
+        h = residual.copy()
+        for _ in range(int(sifts)):
+            h = _emd_sift_once(h, t)
+        imfs.append(h)
+        freqs.append(_dominant_freq_hz_windowed(h, fs, band=band, window_sec=target_window_sec))
+        residual = residual - h
+        if len(freqs) >= 4:
+            prev = freqs[-2]
+            prev2 = freqs[-3]
+            cur = freqs[-1]
+            if np.isfinite(prev2) and np.isfinite(prev) and np.isfinite(cur) and prev2 > 0 and prev > 0:
+                gap_prev = abs(prev - prev2) / prev2
+                gap_cur = abs(cur - prev) / prev
+                if gap_prev <= float(gap_ratio_thresh) and gap_cur <= float(gap_ratio_thresh):
+                    break
+    return imfs
+
+
+def _upward_zero_crossing_times(t: np.ndarray, s: np.ndarray) -> np.ndarray:
+    zc = np.where((s[:-1] < 0) & (s[1:] >= 0))[0]
+    times = [_interp_crossing_time(t, s, int(i), int(i + 1), y0=0.0) for i in zc]
+    return np.asarray(times, dtype=float)
+
+
+def _event_interval_variation(times: np.ndarray) -> float:
+    if len(times) < 3:
+        return float("nan")
+    intervals = np.diff(times.astype(float))
+    mean = float(np.mean(intervals))
+    if not np.isfinite(mean) or mean <= 0:
+        return float("nan")
+    return float(np.std(intervals) / mean)
+
+
+def _median_ipi_sec(times: np.ndarray) -> float:
+    if len(times) < 2:
+        return float("nan")
+    return float(np.median(np.diff(times.astype(float))))
+
+
+def _cadence_hz_from_times(times: np.ndarray) -> float:
+    med_ipi = _median_ipi_sec(times)
+    if not np.isfinite(med_ipi) or med_ipi <= 0:
+        return float("nan")
+    return float(1.0 / med_ipi)
+
+
+def select_candidate2_imf(
+    t: np.ndarray,
+    sig: np.ndarray,
+    fs: float,
+    *,
+    bandpass_hz: Tuple[float, float] = (0.6, 3.0),
+    max_imfs: int = 6,
+    sifts: int = 8,
+    target_window_sec: float = 4.0,
+    gap_ratio_thresh: float = 0.25,
+    candidate_ratio: float = 0.25,
+    min_event_count: int = 3,
+    cadence_tolerance_ratio: float = 0.35,
+) -> Candidate2Selection:
+    low, high = bandpass_hz
+    x = bandpass(demean_and_scale(sig), fs, float(low), float(high))
+    imfs = _extract_candidate2_imfs(
+        t,
+        x,
+        fs,
+        band=(float(low), float(high)),
+        target_window_sec=target_window_sec,
+        max_imfs=max_imfs,
+        sifts=sifts,
+        gap_ratio_thresh=gap_ratio_thresh,
+    )
+    f_target = _dominant_freq_hz_windowed(x, fs, band=(float(low), float(high)), window_sec=target_window_sec)
+    if not np.isfinite(f_target):
+        f_target = _dominant_freq_hz(x, fs, band=(float(low), float(high)))
+    if not np.isfinite(f_target):
+        f_target = 0.5 * (float(low) + float(high))
+    f_step = float(2.0 * f_target)
+    step_enabled = bool(float(low) <= f_step <= float(high))
+
+    freqs = [
+        _dominant_freq_hz_windowed(imf, fs, band=(float(low), float(high)), window_sec=target_window_sec)
+        for imf in imfs
+    ]
+    hypotheses: List[Tuple[str, float]] = [("base", float(f_target))]
+    if step_enabled:
+        hypotheses.append(("step", float(f_step)))
+
+    candidate_indices_set = set()
+    candidate_scores: List[Candidate2CandidateScore] = []
+    for hyp_name, hyp_freq in hypotheses:
+        for idx, f0 in enumerate(freqs):
+            if not np.isfinite(f0):
+                continue
+            if abs(float(f0) - float(hyp_freq)) > float(candidate_ratio) * float(hyp_freq):
+                continue
+            candidate_indices_set.add(idx)
+            times = _upward_zero_crossing_times(t, imfs[idx])
+            variation = _event_interval_variation(times)
+            med_ipi = _median_ipi_sec(times)
+            cadence_hz = _cadence_hz_from_times(times)
+            cadence_ok = bool(
+                np.isfinite(cadence_hz)
+                and np.isfinite(hyp_freq)
+                and abs(float(cadence_hz) - float(hyp_freq)) <= float(cadence_tolerance_ratio) * float(hyp_freq)
+            )
+            score = (
+                0.0 if cadence_ok else 1.0,
+                abs(float(cadence_hz) - float(hyp_freq)) if np.isfinite(cadence_hz) else float("inf"),
+                abs(float(f0) - float(hyp_freq)),
+                variation if np.isfinite(variation) and len(times) >= int(min_event_count) else float("inf"),
+            )
+            candidate_scores.append(
+                Candidate2CandidateScore(
+                    hypothesis_name=hyp_name,
+                    hypothesis_freq_hz=float(hyp_freq),
+                    imf_index=int(idx),
+                    imf_freq_hz=float(f0),
+                    event_count=int(len(times)),
+                    cadence_hz=float(cadence_hz) if np.isfinite(cadence_hz) else float("nan"),
+                    median_ipi_sec=float(med_ipi) if np.isfinite(med_ipi) else float("nan"),
+                    variation=float(variation) if np.isfinite(variation) else float("nan"),
+                    cadence_ok=cadence_ok,
+                    score=score,
+                )
+            )
+
+    candidate_indices = sorted(candidate_indices_set)
+    valid_scores = [
+        c for c in candidate_scores if c.event_count >= int(min_event_count) and np.isfinite(c.variation)
+    ]
+
+    if valid_scores:
+        chosen = min(valid_scores, key=lambda c: c.score)
+        selected_index = int(chosen.imf_index)
+        selection_mode = f"dual_hypothesis_{chosen.hypothesis_name}"
+        selected_variation = float(chosen.variation)
+    else:
+        finite = [i for i, f0 in enumerate(freqs) if np.isfinite(f0)]
+        if finite:
+            hyp_ref = float(f_step) if step_enabled else float(f_target)
+            selected_index = min(
+                finite,
+                key=lambda idx: min(abs(float(freqs[idx]) - float(f_target)), abs(float(freqs[idx]) - hyp_ref)),
+            )
+            selected_variation = float("nan")
+        else:
+            selected_index = 0
+            selected_variation = float("nan")
+        selection_mode = "fallback_closest_freq"
+
+    chosen_scores: List[Candidate2CandidateScore] = []
+    for c in candidate_scores:
+        chosen_scores.append(
+            Candidate2CandidateScore(
+                hypothesis_name=c.hypothesis_name,
+                hypothesis_freq_hz=c.hypothesis_freq_hz,
+                imf_index=c.imf_index,
+                imf_freq_hz=c.imf_freq_hz,
+                event_count=c.event_count,
+                cadence_hz=c.cadence_hz,
+                median_ipi_sec=c.median_ipi_sec,
+                variation=c.variation,
+                cadence_ok=c.cadence_ok,
+                score=c.score,
+                chosen=bool(c.imf_index == selected_index and selection_mode.startswith("dual_hypothesis")),
+            )
+        )
+
+    return Candidate2Selection(
+        bandpassed=x,
+        f_target_hz=float(f_target),
+        f_step_hz=float(f_step) if step_enabled else float("nan"),
+        imfs=imfs,
+        imf_freqs_hz=[float(v) if np.isfinite(v) else float("nan") for v in freqs],
+        candidate_indices=[int(v) for v in candidate_indices],
+        selected_index=int(selected_index),
+        selected_imf=imfs[selected_index],
+        selected_freq_hz=float(freqs[selected_index]) if np.isfinite(freqs[selected_index]) else float("nan"),
+        selected_variation=float(selected_variation),
+        selection_mode=selection_mode,
+        candidate_scores=chosen_scores,
+    )
+
+
+@dataclass(frozen=True)
 class ProxyConfig:
     name: str
     bandpass_hz: Tuple[float, float]
@@ -125,34 +377,41 @@ def proxy_emd_zero_cross_events(
     fs: float,
     *,
     bandpass_hz: Tuple[float, float] = (0.6, 3.0),
-    max_imfs: int = 3,
+    max_imfs: int = 6,
     sifts: int = 8,
     min_sep_sec: float = 0.20,
-    imf_select: str = "center",
+    imf_select: str = "v2",
 ) -> np.ndarray:
-    low, high = bandpass_hz
-    x = bandpass(demean_and_scale(sig), fs, float(low), float(high))
-    imfs = _emd_extract_imfs(t, x, max_imfs=max_imfs, sifts=sifts)
-    best_imf = imfs[0]
-    best_score = -1.0
     sel = str(imf_select).strip().lower()
-    if sel not in {"dominant", "center"}:
-        sel = "dominant"
-    f_target = _dominant_freq_hz(x, fs, band=(float(low), float(high))) if sel == "dominant" else float("nan")
-    if not np.isfinite(f_target):
-        f_target = 0.5 * (float(low) + float(high))
-    for imf in imfs:
-        f0 = _dominant_freq_hz(imf, fs, band=(float(low), float(high)))
-        if np.isfinite(f0):
-            score = -abs(f0 - float(f_target))
-            if score > best_score:
-                best_score = score
-                best_imf = imf
-    s = best_imf
-    zc = np.where((s[:-1] < 0) & (s[1:] >= 0))[0]
-    times: List[float] = []
-    for i in zc:
-        times.append(_interp_crossing_time(t, s, int(i), int(i + 1), y0=0.0))
+    if sel not in {"v2", "dominant", "center"}:
+        sel = "v2"
+    if sel == "v2":
+        selected = select_candidate2_imf(
+            t,
+            sig,
+            fs,
+            bandpass_hz=bandpass_hz,
+            max_imfs=max_imfs,
+            sifts=sifts,
+        )
+        times = _upward_zero_crossing_times(t, selected.selected_imf)
+    else:
+        low, high = bandpass_hz
+        x = bandpass(demean_and_scale(sig), fs, float(low), float(high))
+        imfs = _emd_extract_imfs(t, x, max_imfs=max_imfs, sifts=sifts)
+        best_imf = imfs[0]
+        best_score = -1.0
+        f_target = _dominant_freq_hz(x, fs, band=(float(low), float(high))) if sel == "dominant" else float("nan")
+        if not np.isfinite(f_target):
+            f_target = 0.5 * (float(low) + float(high))
+        for imf in imfs:
+            f0 = _dominant_freq_hz(imf, fs, band=(float(low), float(high)))
+            if np.isfinite(f0):
+                score = -abs(f0 - float(f_target))
+                if score > best_score:
+                    best_score = score
+                    best_imf = imf
+        times = _upward_zero_crossing_times(t, best_imf)
     idxs = np.searchsorted(t, np.asarray(times, dtype=float), side="left")
     idxs = np.clip(idxs, 0, len(t) - 1).astype(int)
     return enforce_min_sep_indices(idxs, fs=fs, min_sep_sec=min_sep_sec)

@@ -1,2 +1,0 @@
-{"method": "energy_ratio", "anchor": "axis:x", "preset_index": 0, "preset": {"low_band_hz": [0.6, 2.0], "high_band_hz": [2.0, 6.0], "min_sep_sec": 0.4}, "status": "done"}
-{"method": "energy_ratio", "anchor": "axis:x", "preset_index": 1, "preset": {"low_band_hz": [0.6, 2.5], "high_band_hz": [2.5, 7.0], "min_sep_sec": 0.4}, "status": "done"}

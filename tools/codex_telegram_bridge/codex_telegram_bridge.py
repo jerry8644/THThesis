@@ -604,7 +604,7 @@ def _list_repo_sessions(
             "missing codex",
             "ngrok",
             "cloudflared",
-            "mcp startup",
+            "bridge startup",
         ]
         return any(k in joined for k in keywords)
 

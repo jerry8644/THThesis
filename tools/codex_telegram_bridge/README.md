@@ -1,6 +1,6 @@
 # Codex Telegram Bridge
 
-把本機 Codex/MCP 的進度推送到 Telegram，並把 Telegram 訊息寫入 repo 的 inbox（預設 `results/inbox/`）讓 MCP watcher 建立 job。
+把本機 Codex 的進度推送到 Telegram，並把 Telegram 訊息寫入 repo 的 inbox（預設 `results/inbox/`）讓本地任務流程建立 job。
 
 ## 安裝 / 移植到其他 repo
 
@@ -39,7 +39,7 @@
 - `/model gpt-5.2-codex`：切換之後的對話用哪個模型（不填只顯示目前設定）
 - `mode=inbox`：直接送一段純文字＝預設等同 `/job <intent>`（寫入 `inbox_dir`）
 - `/toggle off`：暫停推送（仍可收指令）
-- `/cat results/xxx.md`、`/tail .codex/mcp_server.log 200`：遠端讀檔
+- `/cat results/xxx.md`、`/tail .codex/telegram_bridge.log 200`：遠端讀檔
 
 ## 設定
 

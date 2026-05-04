@@ -13,9 +13,21 @@ from typing import Any, Dict, List, Tuple
 import numpy as np
 import pandas as pd
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+
+def _resolve_repo_root() -> Path:
+    here = Path(__file__).resolve()
+    for cand in [here.parents[2], here.parents[1]]:
+        if (cand / "data" / "raw").exists():
+            return cand
+    return here.parents[1]
+
+
+REPO_ROOT = _resolve_repo_root()
+CODE_ROOT = REPO_ROOT / "code"
+for p in [REPO_ROOT, CODE_ROOT]:
+    sp = str(p)
+    if p.exists() and sp not in sys.path:
+        sys.path.insert(0, sp)
 
 VENV_PY = REPO_ROOT / ".venv" / "bin" / "python"
 if not VENV_PY.exists():

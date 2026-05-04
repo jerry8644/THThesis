@@ -29,6 +29,9 @@
 | ----------------------------- | ----------------------------------------------------------------------------------- |
 | `phase3_*.py` / `phase3_*.sh` | Phase 3：event labels、learnability、placement classifier、ablation、overnight runs |
 | `routeA_fda_*.py`             | Route A FDA 解析與 proxy 評估                                                       |
+| `build_fda_rq2_split_manifest.py` | RQ2 FDA shared-backbone train/test manifest，含 V1 window 與 V2 sequence variants |
+| `run_fda_rq2_shared_backbone.py` | RQ2 FDA learned shared-backbone / pooled / raw baseline 比較，含 V2 sequence-TCN feasibility runner |
+| `run_fda_rq2_pilot.py`        | RQ2 legacy normalized-pooled proxy diagnostic，不作 formal shared-backbone evidence |
 
 ---
 
@@ -54,6 +57,7 @@
 | 腳本                                  | 用途                        |
 | ------------------------------------- | --------------------------- |
 | `phyphox_extract_zips_to_raw_data.py` | Phyphox zip 解壓到 raw data |
+| `build_fda_dataset_index.py`          | FDA flat dataset 建立索引/缺漏報表 |
 | `evaluate.py`                         | 評估腳本                    |
 | `plot_all.py`                         | 繪圖                        |
 
@@ -71,7 +75,7 @@
 
 ---
 
-## Cloud / MCP / Workflow
+## Cloud / Workflow
 
 | 腳本                            | 用途                                                     |
 | ------------------------------- | -------------------------------------------------------- |

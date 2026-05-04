@@ -164,7 +164,7 @@ def write_inbox_request(
 ) -> Path:
     INBOX_ROOT.mkdir(parents=True, exist_ok=True)
     p = payload.copy()
-    p["source"] = "supervisor"  # MCP server will default start_cloud=false for supervisor
+    p["source"] = "supervisor"  # local workflow defaults start_cloud=false for supervisor
     p.setdefault("start_cloud", local_defaults.get("start_cloud", False))
     p.setdefault("job_type", local_defaults.get("job_type", "experiment"))
     path = INBOX_ROOT / f"{stem}.json"
@@ -419,7 +419,7 @@ def run_smoke(profile_path: Path, poll_sec: float, timeout_processed_sec: float)
     print(f"[smoke] wrote inbox request {stem}.json; waiting for processed (timeout={timeout_processed_sec}s)...")
 
     if not wait_inbox_processed(stem, timeout_processed_sec, poll_sec):
-        print("[smoke] timeout waiting for inbox to be processed (is MCP server with inbox watcher running?)")
+        print("[smoke] timeout waiting for inbox to be processed (is inbox watcher running?)")
         enqueued = []
     else:
         enqueued = [{"intent": dummy_intent, "stem": stem, "task_hash": "smoke"}]

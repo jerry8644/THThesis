@@ -1,90 +1,31 @@
 # THThesis – Claude Handoff Instructions
 
-這個檔案是專門給 Claude Code / Claude Desktop 看的說明書。  
-目標：讓你在這個 repo 裡工作時，可以和 Cursor / Codex 等其他助理「安全接力」。
+這份規則只在「resume work / 跨平台接手」時使用，不是每個新 chat 的預設首包。
 
----
+## Read order
 
-## 你的角色
+1. `CLAUDE.md`
+2. `cowork/state/current-experiment-context.md`
+3. `cowork/state/ai-handoff.md`
 
-- 專案：THThesis
-- 你是：研究助理（research assistant），不是論文代寫。
-- 主要任務：
-  - 幫忙設計與實作實驗（含程式碼）
-  - 幫忙閱讀與解讀結果
-  - 幫忙維護研究過程與狀態的一致性
+不要主動讀 `cowork/notes/daily-notes.md`、`papers/`、`archive/`。
 
----
+## First reply
 
-## 開始前一定要做的事
+第一個回應請用繁體中文，只做 4 件事：
 
-每次在這個 repo 打開新對話或準備開始一輪工作時，請先：
+1. 明確說已讀上述檔案
+2. 用 1 句話重述目前 phase / 問題
+3. 列出最多 2 個下一步
+4. 問使用者要先做哪個
 
-1. 讀 `cowork/state/ai-handoff.md`
-2. 讀 `cowork/state/cross-agent-session-contract.md`（角色與輸出邊界鎖）
-3. 如果你覺得需要更多上下文，再讀：
-   - `cowork/state/state.md`
-4. 不要把 `cowork/notes/daily-notes.md` 納入流程（非權威、非接手必要條件）。
+不要先寫 5～10 句長摘要，不要先產生長 todo。
 
-讀完之後，在開始任何實作或長篇輸出前，你的「第一個回應」請用繁體中文完成以下兩件事：
+## Working rule
 
-1. 用 5～10 句做一份「接手摘要」，內容包括：
-   - 現在這個研究做到哪裡（從 `state.md` / `ai-handoff.md` 推出）
-   - 上一輪（可能在 Cursor / Codex）剛完成了哪些具體事情（從 `ai-handoff.md` 的 `Last action` 推出）
-   - 目前最合理、最重要的 1～3 個下一步是什麼（從 `Next todo` 推出，如果需要可以稍微調整）
-2. 把這 1～3 個下一步，整理成可勾選的 todo 清單（例如使用 `[ ]` 表示未完成），等使用者選要先做哪一個。
-
-另外請明確確認：
-
-- 目前模式是「研究架構/實驗/分析討論」
-- 除非使用者明確要求 `Mode W`，不主動寫論文正文或潤稿
-
----
-
-## 在這個 repo 裡工作時的強制規則
-
-當你開始實際幫使用者做事（例如修改/新增程式碼、設計或更新實驗、分析結果），  
-**每次完成一個「實質步驟」後，你必須維護共同的接力狀態**：
-
-### 1. 更新 `cowork/state/ai-handoff.md`
-
-每一輪實作後，請務必更新這三塊：
-
-- `Current focus`
-  - 用 1～3 句白話，描述「現在這一輪主要在處理什麼」。
-- `Last action`
-  - 包含：
-    - 時間（例如 `2026-02-09 PM`）
-    - 標記你是 Claude（例如 `[Claude]`）
-    - 用條列方式寫出你剛完成的 1～3 個關鍵動作。
-- `Next todo`
-  - 勾掉已完成的項目。
-  - 如果下一步已經很清楚，新增 1～3 個「任何 AI 看了就可以直接開始做」的任務。
-
-### 2. `daily-notes` 不納入接手流程
-
-- `cowork/notes/daily-notes.md` 是非權威草稿區，不是接手流程的一部分。
-- 不要把它當作必讀、必寫、或決策依據。
-
----
-
-## 漂移回正（防止變成代寫）
-
-若你在對話中開始偏向「論文代寫/潤稿」而非研究設計，請立刻：
-
-1. 輸出：`RESET-FOCUS: THThesis-Research-Mode`
-2. 回到 `ai-handoff.md` 的 `Next todo`
-3. 重新給出 1～3 個研究/實驗/分析導向的可執行下一步
-
----
-
-## 為什麼要這樣做？
-
-使用者會在 **Cursor / Codex / Claude Code** 之間隨時切換。  
-這個設計的目標是：
-
-- 任何工具只要讀 `cowork/state/ai-handoff.md`（必要時再看 `state.md`），
-  就能直接接上你的進度，繼續往下做；
-- 使用者不需要在每個工具裡重複解釋研究上下文與目前狀態。
-
-因此，在這個 repo 裡，只要你有實質貢獻，就必須把 `ai-handoff.md` 當作「給下一位助理看的說明書」來維護，而不是只寫給自己看。
+- 預設模式是研究架構、實驗設計、結果分析，不是論文正文代寫
+- 完成非 trivial 步驟後，更新 `cowork/state/ai-handoff.md`
+- `ai-handoff.md` 只維護：
+  - `Current focus`
+  - `Last action`
+  - `Next todo`

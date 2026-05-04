@@ -130,6 +130,16 @@ def _parse_args() -> argparse.Namespace:
         action="store_true",
         help="Evaluate teacher_events.csv in each packet.",
     )
+    p.add_argument(
+        "--extra-source-name",
+        default="",
+        help="Optional extra source name to evaluate (e.g. candidate1_raw).",
+    )
+    p.add_argument(
+        "--extra-source-file",
+        default="",
+        help="Optional extra events CSV inside each packet directory (e.g. candidate1_raw.csv).",
+    )
     return p.parse_args()
 
 
@@ -151,6 +161,8 @@ def main() -> None:
         eval_sources.append(("student", "student_peaks.csv"))
     if args.use_teacher:
         eval_sources.append(("teacher", "teacher_events.csv"))
+    if str(args.extra_source_name).strip() and str(args.extra_source_file).strip():
+        eval_sources.append((str(args.extra_source_name).strip(), str(args.extra_source_file).strip()))
 
     # iterate packets
     packets_root = packets_dir / "packets"

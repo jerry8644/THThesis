@@ -22,7 +22,7 @@ description: MCP command reference and research workflow for THThesis. Use when 
 
 Agent 必須主動記錄，不需要使用者同意或要求：
 
-- **DailyNotes**：討論中出現想法、疑慮、觀察 → 直接 append 到 `Thesis/cowork/notes/daily-notes.md`（非權威，多記無害）
+- **DailyNotes**：討論中出現想法、疑慮、觀察 → 直接 append 到 `cowork/notes/daily-notes.md`（非權威，多記無害）
 - **Ground truth (psu)**：出現結論、決策、下一步 → 立刻產出並執行 psu（MCP 系統本身有 approval gate，Agent 不需要額外問使用者）
 - **Session log (aml)**：實驗跑完、任務完成 → 立刻執行 aml
 

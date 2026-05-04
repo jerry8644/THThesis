@@ -303,7 +303,7 @@ def _convert_trial(
         # Fall back to first column
         time_col = df.columns[0]
 
-    t = df[time_col].to_numpy(dtype=float)
+    t_raw = df[time_col].to_numpy(dtype=float)
 
     # Extract acceleration columns
     acc_x_col = "Acc_X (m/s^2)" if "Acc_X (m/s^2)" in df.columns else None
@@ -345,11 +345,20 @@ def _convert_trial(
 
     # The source raw txt often stores sample index (0..N-1) instead of seconds.
     # If dt is close to one sample and we have a plausible sampling rate, convert.
-    t = t - t[0]  # zero-offset
-    if len(t) >= 2 and fs > 1.0:
-        dt_med = float(np.median(np.diff(t)))
-        if dt_med > 0.2:
-            t = t / float(fs)
+    t = t_raw - t_raw[0]  # zero-offset
+    if len(t_raw) >= 2 and fs > 1.0:
+        raw_dt = np.diff(t_raw)
+        finite_pos_dt = raw_dt[np.isfinite(raw_dt) & (raw_dt > 0)]
+        dt_med_pos = float(np.median(finite_pos_dt)) if finite_pos_dt.size else float("nan")
+        # Some trials store a packet counter in the first column instead of time.
+        # When that counter wraps, subtracting t[0] produces a large negative jump.
+        # In that case, rebuild time from sample index and metadata sampling rate.
+        if np.any(raw_dt <= 0) or (np.isfinite(dt_med_pos) and 0.5 <= dt_med_pos <= 1.5):
+            t = np.arange(len(t_raw), dtype=float) / float(fs)
+        else:
+            dt_med = float(np.median(np.diff(t)))
+            if dt_med > 0.2:
+                t = t / float(fs)
 
     abs_acc = np.sqrt(ax**2 + ay**2 + az**2)
 

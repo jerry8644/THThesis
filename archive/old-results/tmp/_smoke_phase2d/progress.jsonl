@@ -1,4 +1,0 @@
-{"method": "hilbert_phase", "anchor": "axis:x", "preset_index": 0, "preset": {"bandpass_hz": [0.6, 3.0]}, "status": "done"}
-{"method": "hilbert_phase", "anchor": "axis:x", "preset_index": 1, "preset": {"bandpass_hz": [0.8, 2.5]}, "status": "done"}
-{"method": "hmm_rhythm_states", "anchor": "axis:x", "preset_index": 0, "preset": {"bandpass_hz": [0.6, 3.0], "n_states": 4, "n_iter": 12, "downsample_hz": 25.0, "seed": 0}, "status": "done"}
-{"method": "hmm_rhythm_states", "anchor": "axis:x", "preset_index": 1, "preset": {"bandpass_hz": [0.8, 2.5], "n_states": 3, "n_iter": 12, "downsample_hz": 25.0, "seed": 0}, "status": "done"}

@@ -5,7 +5,7 @@ THThesis Supervisor Agent (local, rule-based)
 Goal:
 - Watch job outputs and project conventions.
 - When something is missing / inconsistent, enqueue follow-up work into results/inbox/
-  so the MCP server can pick it up (hands-off overnight).
+  so the local watcher can pick it up (hands-off overnight).
 
 This agent is intentionally NOT an LLM:
 - It applies deterministic checks to avoid runaway "chat loops".
@@ -365,4 +365,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

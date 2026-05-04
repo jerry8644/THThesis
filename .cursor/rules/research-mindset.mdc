@@ -29,7 +29,7 @@ alwaysApply: true
 
 ### 自動寫入 DailyNotes（不需批准）
 
-以下時機你必須**直接寫入** `Thesis/cowork/notes/daily-notes.md`（append），不需要使用者同意：
+以下時機你必須**直接寫入** `cowork/notes/daily-notes.md`（append），不需要使用者同意：
 
 - 討論中出現任何新想法、假設、疑慮 → 直接 adn
 - 使用者否定一個方向 → 直接 adn（記錄「試過 X，因為 Y 放棄」）
