@@ -1,6 +1,0 @@
-{
-  "job_id": "31605cc9224045989f92074d06494a20",
-  "intent": "Watchdog timeout test: cloud callback should trigger within 60s or timeout.",
-  "subtask": "next_step_planning",
-  "callback_url": "https://1f37a762f1e9.ngrok-free.app/codex/callback"
-}

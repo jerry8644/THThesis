@@ -1,6 +1,0 @@
-{
-  "job_id": "8ce957319af34441b6c6292d70b92682",
-  "intent": "Analyze Phase 2-A (job ad3d28d0a214458984943d7b1035de1e) and Phase 2-C (job d441ab1d58994db6ab74d019709c857e) apply results: list skipped files, identify why they were skipped, and recommend minimal rerun scope.",
-  "subtask": "next_step_planning",
-  "callback_url": "http://127.0.0.1:3334/codex/callback"
-}

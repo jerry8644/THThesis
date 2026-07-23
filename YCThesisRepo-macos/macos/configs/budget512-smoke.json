@@ -1,0 +1,11 @@
+{
+  "scale_in": 2048,
+  "scale_step": 512,
+  "bias": 131072,
+  "scale_coeff": 262144,
+  "lut_path": "macos/artifacts/budget512/lut.json",
+  "witness_path": "macos/artifacts/budget512/witness.json",
+  "input_range": [-64, 64],
+  "activation": "gelu",
+  "approximation": "cubic_hermite"
+}

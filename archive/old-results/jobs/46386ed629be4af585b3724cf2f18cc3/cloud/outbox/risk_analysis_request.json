@@ -1,6 +1,0 @@
-{
-  "job_id": "46386ed629be4af585b3724cf2f18cc3",
-  "intent": "SSE status test: ensure log only shows In Progress + Completed.",
-  "subtask": "risk_analysis",
-  "callback_url": "https://1f37a762f1e9.ngrok-free.app/codex/callback"
-}

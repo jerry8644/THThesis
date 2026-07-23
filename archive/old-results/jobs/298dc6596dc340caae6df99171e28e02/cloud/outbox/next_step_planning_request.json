@@ -1,6 +1,0 @@
-{
-  "job_id": "298dc6596dc340caae6df99171e28e02",
-  "intent": "Consolidate Phase 2 results in Thesis/20_Research_Phase using the latest local completeness runs. Integrate Phase 2-B and Phase 2-C new results into the thesis notes, and ensure only one canonical file remains per phase (2A/2B/2C). Use: results/phase2B_completeness/phase2B_completeness_summary.json and results/phase2B_completeness/phase2B_completeness_controls.json; results/phase2C_completeness/phase2C_completeness_summary.json; results/phase2A_axis_multimetric_sweep/phase2A_multimetric_summary.json. Canonical files should be: Thesis/20_Research_Phase/30_Phase2/Phase2A/30_Phase2/Phase2A/Phase2A-Experiment-Protocol.md, Thesis/20_Research_Phase/30_Phase2/Phase2B/30_Phase2/Phase2B/Phase2B-Local-Extrema-Protocol.md, Thesis/20_Research_Phase/30_Phase2/Phase2C/30_Phase2/Phase2C/Phase2C-Label-Free-Stability-Protocol.md. Move/merge content from other Phase2 files into these and remove duplicates so each phase has exactly one file.",
-  "subtask": "next_step_planning",
-  "callback_url": "http://127.0.0.1:3334/codex/callback"
-}

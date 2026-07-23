@@ -1,6 +1,0 @@
-{
-  "job_id": "2b0d085d1a6a4e30bda8000b3b0cd421",
-  "intent": "Error callback live test: status=error should mark Error + Kanban.",
-  "subtask": "risk_analysis",
-  "callback_url": "https://10b15950d263.ngrok-free.app/codex/callback"
-}

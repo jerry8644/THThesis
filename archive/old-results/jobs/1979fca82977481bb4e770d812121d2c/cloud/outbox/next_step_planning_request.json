@@ -1,6 +1,0 @@
-{
-  "job_id": "1979fca82977481bb4e770d812121d2c",
-  "intent": "Local cloud smoke test (local polling): no file edits; brief status only.",
-  "subtask": "next_step_planning",
-  "callback_url": "https://dove-causal-reliably.ngrok-free.app/codex/callback"
-}

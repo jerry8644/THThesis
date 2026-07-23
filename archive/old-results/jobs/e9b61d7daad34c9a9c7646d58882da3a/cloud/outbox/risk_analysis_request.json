@@ -1,6 +1,0 @@
-{
-  "job_id": "e9b61d7daad34c9a9c7646d58882da3a",
-  "intent": "Local cloud smoke test (local polling): no file edits; return brief status only.",
-  "subtask": "risk_analysis",
-  "callback_url": "http://127.0.0.1:3334/codex/callback"
-}

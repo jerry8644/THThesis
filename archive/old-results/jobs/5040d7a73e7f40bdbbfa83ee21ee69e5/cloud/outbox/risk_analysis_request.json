@@ -1,6 +1,0 @@
-{
-  "job_id": "5040d7a73e7f40bdbbfa83ee21ee69e5",
-  "intent": "Record the full Phase 2-B process, data, and findings as a detailed working log. Include experiment setup, parameter sweeps, key metrics, sensitivity findings, negative controls, and final decision rationale.",
-  "subtask": "risk_analysis",
-  "callback_url": "http://127.0.0.1:3334/codex/callback"
-}

@@ -1,6 +1,0 @@
-{
-  "job_id": "2b4adb5dc53c425698d2820763420259",
-  "intent": "Run Phase 2-B experiment across all modes with 3 datasets each; evaluate local-extrema candidate definition with minimal parameters + sensitivity checks, compute label-free stability metrics, and aggregate Go/Kill decision.",
-  "subtask": "risk_analysis",
-  "callback_url": "http://127.0.0.1:3334/codex/callback"
-}

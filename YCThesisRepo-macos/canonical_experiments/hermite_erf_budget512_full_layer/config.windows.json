@@ -1,0 +1,22 @@
+﻿{
+    "scale_in":  2048,
+    "scale_step":  512,
+    "bias":  131072,
+    "scale_coeff":  262144,
+    "lut_path":  "canonical_experiments/hermite_erf_budget512_full_layer/lut.json",
+    "witness_path":  "canonical_experiments/hermite_erf_budget512_full_layer/witness.json",
+    "python_lut_path":  "canonical_experiments/hermite_erf_budget512_full_layer/lut.json",
+    "python_witness_path":  "canonical_experiments/hermite_erf_budget512_full_layer/witness.json",
+    "approximation_metadata_path":  "canonical_experiments/hermite_erf_budget512_full_layer/approximation_metadata.json",
+    "input_path":  "canonical_experiments/hermite_erf_budget512_full_layer/layer_0_input.npy",
+    "expected_output_path":  null,
+    "input_range":  [
+                        -64,
+                        64
+                    ],
+    "activation":  "gelu",
+    "target_activation":  "erf",
+    "approximation":  "cubic_hermite",
+    "sample_count":  "all",
+    "experiment_id":  "hermite_erf_budget_512_step_0_25_scale_2_11_coeff_2_18_n_all"
+}

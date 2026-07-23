@@ -1,0 +1,281 @@
+===== SLIDE 1 =====
+基於 Piecewise Parametric Lookup Table 的神經網路非線性
+層零知識驗證方法：以 Hermite-LUT GELU 驗證為例
+學生 : 石宇辰
+指導教授 : 黃冠寰
+口試日期  : 2026/7/22
+1
+
+===== SLIDE 2 =====
+大綱
+• 研究背景 : ZKML 與模型推論驗證
+• 神經網路架構
+• ZKML 在非線性層遇到的困難
+• 既有方法 : input-output pair Lookup Table
+• input-output pair Lookup Table 的限制
+• 我提出的方法
+• 講解我的方法是甚麼
+• 舉例
+• 對照方法：ZKTorch-style GELU Approximation
+• 實驗
+2
+
+===== SLIDE 3 =====
+研究背景 :  ZKML 與模型推論驗證
+• 神經網路推論結果逐漸被用於重要決策
+• ZKML 希望在不公開完整計算細節的情況下，驗證模型推論的正確性。
+⚬ Prover 執行模型推論並產生 proof
+⚬ Verifier 驗證 proof，確認推論過程符合指定模型與輸入。
+• 但神經網路中的非線性層通常較難有效率地進行 ZK 驗證
+3
+
+===== SLIDE 4 =====
+神經網路架構
+• 神經網路的 layer 可以分成以下兩種
+⚬ 線性層
+￭ 主要由加法和乘法組成
+• 公式  :  y = Wx + b 
+⚬ 非線性層
+￭ 例如 : ReLU, Tanh, GELU ，難以用簡單的加、乘法表示
+• 本研究拿 GPT-2 這個模型裡面的 GELU Function 作為實驗對象
+⚬
+⚬  
+4
+
+===== SLIDE 5 =====
+ZKML  在非線性層遇到的困難
+• ZK 通常運作在有限域，原生只支援加法與乘法
+• 非線性函數難以用簡單的加乘法表示，造成證明成本增加
+⚬   
+• 常見的解決方法
+⚬ 找一個近似的多項式模擬非線性函數
+⚬ Lookup Table
+5
+
+===== SLIDE 6 =====
+既有方法 : input-output pair Lookup Table
+input
+ GELU(input)
+x1
+ y1
+x2
+ y2
+...
+ ...
+• 一種常見方法是把可能的 quantized input-output pairs 預先算出，並存入 
+lookup table
+⚬ 神經網路通常使用浮點數，但是 ZK 是在有限域下運行的，所以需要先把浮
+點數量化成整數
+• 優點：不用在電路中計算非線性函數，驗證時可直接查表
+⚬ zk 電路只要檢查要驗證的 (input, output) 是否在表中
+⚬ 若在表中，代表運算正確
+• 問題：table size 容易受到 input range 與 quantization scale 影響
+⚬ 若 input range 變大或量化精度提高，table rows 會增加
+⚬ 這邊不確定要不要舉例，後面的實驗會證明到這點
+6
+
+===== SLIDE 7 =====
+如何使用  Lookup Table
+• 這邊講解 lookup table 如何進行查表
+7
+
+===== SLIDE 8 =====
+研究問題
+• 本研究想回答：
+⚬ 能否用較小的 lookup table 驗證 GELU approximation？
+⚬ 在 table rows 較小的情況下，是否仍能維持足夠 approximation accuracy？
+⚬ 將 approximation GELU 放回 GPT-2 後，是否會明顯影響模型推論？
+⚬ 此方法的 proving cost 如何？
+8
+
+===== SLIDE 9 =====
+研究貢獻(這頁不太確定)
+• 基於上述研究問題，本研究提出一種基於 Piecewise Parametric Lookup Table 
+的神經網路非線性層零知識驗證方法
+⚬ 在相同 table rows 的情況下，擁有比現有方案較高的精確度
+⚬ 將 approximation GELU 放回 GPT-2 後，幾乎不會對模型推論造成影響
+⚬ 擁有比現有方案好的 proving cost
+9
+
+===== SLIDE 10 =====
+Piecewise Parametric Lookup Table : Hermite-LUT
+• 把 GELU input range 切成多個區間
+⚬ Hermite-LUT 中改存各區間的左右端點值及斜率
+⚬ 區間中的值，使用  Hermite  三次插值法進行估算
+• 優點
+⚬ 在相同的表格大小下，擁有較高的精確度
+⚬ 表格大小由區間數量決定
+⚬ Proving cost 較現有方案低
+10
+
+===== SLIDE 11 =====
+Hermite 三次插值法
+• 插值法是什麼
+⚬ 在已知條件有限的情況下，去估算未知的點
+• 拿牛頓插值法舉例
+⚬ 已知  f(0), f(1)  的值，想求 f(0.3) 的值
+• Hermite 三次插值法
+⚬ 已知 f(0), f(1) 的值，以及對應的斜率 f'(0), f’(1)，一樣想求 f(0.3) 的值
+11
+
+===== SLIDE 12 =====
+Hermite-LUT 表格設計
+我的 Hermite-LUT 長怎樣
+• 輸入範圍是  [-64, 64]
+• 每隔 0.25 一個區間，共有 512 個區間
+• 表格欄位為 index, val_L, slope_L, val_R, slope_R
+12
+
+===== SLIDE 13 =====
+量化
+模型基本上都是浮點數，但是  ZK 是在有限域下運行的，所以需要先把浮點數量化
+成整數
+• 量化參數
+⚬ scale_value = 1024
+⚬ scale_slop = 65536
+• 量化後的區間大小 
+⚬ scale_step   = 1024 * 0.25 = 256
+13
+* scale_value * scale_slope
+
+===== SLIDE 14 =====
+Witness  設計
+Witness 設計
+• 裡面擺的都是經過量化處理的整數
+• 每一行都是一個 commitment
+⚬ 進行 IFFT 插值變成多項式 f(x)
+⚬ 再利用 kzg 進行 commit
+14
+
+===== SLIDE 15 =====
+實驗流程
+實驗流程
+1.讀取輸入，判斷每一個輸入分別在哪一個區間，並存入 witness
+a. 讀取 input_float，並乘上  scale_value 再四捨五入量化成 input_int
+b. 將 input_int 加上 bias(65536)  ，使其不會有負數
+￭ 最小值為 -64 * 1024 = -65536
+c. 算 index 以及 offset
+￭  index = (input_int + bias) // scale_step (區間大小)
+￭ offset = (input_int + bias) % scale_step
+2.預先把 Hermite 三次插值的估計輸出先算出來，並存入 witness
+15
+
+===== SLIDE 16 =====
+約束
+我實際做實驗使用到的約束
+• 驗證輸入拆解是否正確
+⚬ 輸入能否被 index 和 offset 重新組回去
+⚬ offset 有沒有小於區間範圍
+• 驗證 Hermite 三次插值參數的查表是否正確
+• 驗證 Hermite 三次插值有沒有算對
+⚬ 這邊還需要驗證餘數是否合法
+⚬ 以及能不能被重新組回去
+16
+
+===== SLIDE 17 =====
+驗證輸入拆解是否正確
+驗證輸入拆解是否正確
+• 輸入能否被 index 和 offset 重新組回去
+⚬ intput_int + bias = index * scale_step + offset
+⚬ (intput_int + bias) - (index * scale_step + offset) = 0
+• Offset 有沒有小於區間範圍
+⚬ 利用 lookup table 驗證 offset 的值是否在 0~255  之間
+￭ 區間大小 : scale_step = sclae_value * 0.25 = 1024 * 0.25 = 256
+17
+
+===== SLIDE 18 =====
+驗證 Hermite 三次插值參數的查表是否正確
+驗證 Hermite 三次插值參數的查表是否正確
+• 利用 lookup table 驗證 witness 內的 index, v_l, m_l, v_r, m_r  是否在預先公開的
+表格中
+18
+
+===== SLIDE 19 =====
+驗證 Hermite 三次插值有沒有算對
+驗證  Hermite 三次插值有沒有算對
+• 根據我的推導，Hermite 公式會變成
+⚬  
+⚬  
+￭ hermite_out_int 及 remainder 是 prover 算出來的，用來驗證
+⚬ 最後驗證  LHS - RHS = 0
+• 驗證  remainder  是否合法
+⚬ 將  remainder 拆解成 byte0, byte1, byte2, byte3
+￭ 利用 lookup table驗證  byte0 ~ byte3 的值都在 0 ~ S-1 之間
+￭ 驗證 remainder = byte0 + byte1 * S + byte2 * S2  + byte3 * S3  是否成立
+ 19
+
+===== SLIDE 20 =====
+實驗大綱
+• 實驗使用的模型
+• 實驗使用的 dataset
+• 實驗使用的 gelu input
+• 現有方案
+• 實驗一：GPT-2 推論穩定性
+• 實驗二：在相同 Table Rows 下，精準度的比較
+• 實驗三：要達到相同的精準度，各自需要的表格大小
+20
+
+===== SLIDE 21 =====
+實驗使用的模型
+• 我目前研究的非線性層是使用 GPT2 中的 GELU 層
+⚬ model : GPT2 small
+⚬ OpenAI 於 2019 年發布的初代 GPT-2 系列中最小的版本
+⚬ 具有 1.24 億參數
+⚬ 有 12 個 GELU 層
+• GELU function 為一對一的函數
+⚬ 輸入數量 = 輸出數量
+21
+
+===== SLIDE 22 =====
+實驗使用的 dataset
+• 資料集 : wikitext-2
+⚬ 有 2185 個 prompts 會依序為給 gpt2 做推論 (做 2185 次)
+⚬ 在用此資料集當作 input 餵給 gpt2 進行推論的情況下，gpt2 裡面的 gelu 會
+收到的 input 範圍會在 [-36.88, 63.07] 之間
+22
+
+===== SLIDE 23 =====
+實驗使用的 gelu input
+• 從資料集中找到輸入範圍最大的作為我後續實驗使用的輸入
+• 為甚麼要找輸入範圍最大的
+⚬ lookup table  在證明開始前就要先建立完成
+⚬ table 必須能涵蓋實際推論中可能出現的所有輸入範圍
+23
+
+===== SLIDE 24 =====
+介紹 zktorch
+• 我會將 zktorch 作為後續實驗的比較對象
+• 簡短介紹 zktorch
+• 講解 zktorch 的量化
+24
+
+===== SLIDE 25 =====
+實驗一：GPT-2 推論穩定性
+比較 Hermite-LUT budget512 與 ZKTorch-style sf8 替換 GELU 後是否影響 GPT-2 推
+論
+• 定義不明顯影響 GPT-2 推論結果是什麼
+⚬ Perplexity 相較 exact-erf baseline 的相對變化率不超過 0.1%
+⚬ Last-token top-1 match rate 大於或等於 0.99
+25
+
+===== SLIDE 26 =====
+實驗一：GPT-2 推論穩定性
+比較 Hermite-LUT budget512 與 ZKTorch-style sf8 替換 GELU 後是否影響 GPT-2 推
+論
+• 兩者的實驗數據
+26
+
+===== SLIDE 27 =====
+實驗一：GPT-2 推論穩定性
+比較 Hermite-LUT budget512 與 ZKTorch-style sf8 替換 GELU 後是否影響 GPT-2 推
+論
+• 兩者的 Proving cost  及所需的表格大小
+27
+
+===== SLIDE 28 =====
+實驗二：在相同 Table Rows 下，精準度的比較
+28
+
+===== SLIDE 29 =====
+實驗三：要達到相同的精準度，各自需要的表格大小
+29

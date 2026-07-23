@@ -1,6 +1,0 @@
-{
-  "job_id": "a0560a40d209481eb20359ff13cc4517",
-  "intent": "codex cloud smoke test",
-  "subtask": "next_step_planning",
-  "callback_url": "https://3ceca269c248.ngrok-free.app/codex/callback"
-}

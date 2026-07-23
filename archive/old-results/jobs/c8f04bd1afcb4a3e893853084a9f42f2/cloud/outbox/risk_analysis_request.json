@@ -1,6 +1,0 @@
-{
-  "job_id": "c8f04bd1afcb4a3e893853084a9f42f2",
-  "intent": "啟動 Phase 2-A：評估 single-axis vs magnitude 是否能在不引入標註的情況下提升 gait event candidate 的結構穩定性",
-  "subtask": "risk_analysis",
-  "callback_url": "https://3c48fdca0278.ngrok-free.app/codex/callback"
-}

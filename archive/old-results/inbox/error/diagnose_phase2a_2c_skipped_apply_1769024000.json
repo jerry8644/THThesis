@@ -1,7 +1,0 @@
-{
-  "intent": "Analyze Phase 2-A (job ad3d28d0a214458984943d7b1035de1e) and Phase 2-C (job d441ab1d58994db6ab74d019709c857e) apply results: list skipped files, identify why they were skipped, and recommend minimal rerun scope.",
-  "job_type": "analysis",
-  "start_cloud": true,
-  "cli_task": "",
-  "cli_args": []
-}

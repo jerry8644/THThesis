@@ -1,6 +1,0 @@
-{
-  "job_id": "cf32f6e4099641bf98e2503ef40fd35a",
-  "intent": "Integrate Phase 2-A experiments, process, analysis, data, and biomechanical interpretation into Thesis/20_Research_Phase/30_Phase2/Phase2A/30_Phase2/Phase2A/Phase2A-Experiment-Protocol.md. Provide a detailed narrative of what was run, why, what metrics show (include key numbers), and the biomech reasoning derived from bandpass alignment and templates. This is a working note, not a concise conclusion.",
-  "subtask": "next_step_planning",
-  "callback_url": "http://127.0.0.1:3334/codex/callback"
-}

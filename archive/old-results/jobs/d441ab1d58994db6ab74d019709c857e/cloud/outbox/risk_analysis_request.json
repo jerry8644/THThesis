@@ -1,6 +1,0 @@
-{
-  "job_id": "d441ab1d58994db6ab74d019709c857e",
-  "intent": "Run Phase 2-C experiment across all modes with 3 datasets each; compute label-free stability metrics, apply success/kill criteria with negative controls, and aggregate Go/Kill decision.",
-  "subtask": "risk_analysis",
-  "callback_url": "http://127.0.0.1:3334/codex/callback"
-}

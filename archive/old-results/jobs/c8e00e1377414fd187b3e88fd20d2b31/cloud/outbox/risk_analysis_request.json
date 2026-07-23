@@ -1,6 +1,0 @@
-{
-  "job_id": "c8e00e1377414fd187b3e88fd20d2b31",
-  "intent": "Draft Phase 2-B experiment protocol: local-extrema candidate definition with minimal parameters + sensitivity check. Keep aligned with Phase 1 assumptions.",
-  "subtask": "risk_analysis",
-  "callback_url": "http://e2e95dc1b010.ngrok-free.app/codex/callback"
-}

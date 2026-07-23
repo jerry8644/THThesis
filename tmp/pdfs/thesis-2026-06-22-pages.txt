@@ -1,0 +1,2245 @@
+
+
+===== PDF_PAGE 1 =====
+神經網路零知識證明中 Witness Layout 之最佳化⽅
+法
+⽬錄
+Abstract
+ Introduction
+ Preliminaries
+2.1 Neural Network Inference and ONNX
+2.2 Finite Field and Fixed-Point Quantization
+2.3 Polynomial Representation over Evaluation Domain
+2.4 Vanishing Polynomial and Quotient Polynomial
+2.5 Polynomial Commitment and KZG
+2.6 Fiat-Shamir Transform and Random Challenge
+2.7 Copy Constraint and Permutation Argument
+ Overview of NeuralZK
+3.1 NN model
+3.2 如何確保相同變數出現在不同 atomic operation 中的值相等
+3.3 Atomic operation 的運算正確性
+ NeuralZK 詳細 prove 過程
+4.1 為了可以差分位移⼀次驗證所有相同運算，設計 chunk 去排列 witness
+4.2 驗證 copy constraint
+4.2.1 Total sequence number and Data flow sequence number
+4.2.2 定義 model commitments
+4.2.3 在 NeuralZK 上實作 copy constraint
+4.2.4 f
+A
+(x)、f
+B
+(x) 的意義
+4.2.5 建⽴遞迴式以驗證 A、B 互為 Permutation
+4.2.6 Copy Constraint 的 KZG 驗證
+4.3 驗證加法運算
+4.4 驗證乘法運算
+4.5 驗證餘數⼤⼩正確
+4.5.1 將餘數分解為 8 個⼗進位位數
+1
+
+
+===== PDF_PAGE 2 =====
+4.5.2 將⼗進位位數轉換為⼆進位表⽰
+4.5.3 如何確保每個位元皆為 0 或 1
+4.5.4 驗證⼆進位重組回⼗進位位數的正確性
+4.6 ⾮線性層如何驗證
+ witness layout 設計最佳化
+5.1 Heterogeneous-Operation Chunk Layout Design
+5.2 Cost Model for Proving Cost Estimation
+5.3 Validating the Accuracy of the Cost Model
+5.4 Homogeneous-Operation Grouped Layout Design
+5.5 Cost Analysis of Homogeneous-Operation Grouped Layout
+5.6 Proof Adaptation for Homogeneous-Operation Grouped Layout
+ Experimental Comparison between NeuralZK and ZKTorch
+6.1 實驗環境與模型設定
+6.2 NeuralZK Proving 流程總覽
+6.3 Proving Time
+6.4 Proof Size 與 Artifact Size
+6.5 Verifier Time
+6.6 與 ZKTorch 之⽐較
+ Conclusion and future work
+7.1 Homogeneous-Operation Grouped Layout 為何在線性化設定下優於 ZKTorch
+7.2 Future work
+References
+Abstract
+神經網路模型在醫療診斷、⾦融⾵險評估、⾃動駕駛與內容推薦等應⽤中被廣泛使⽤，但模型架構與權重
+通常屬於模型提供者的機密資產。當使⽤者只能取得輸⼊與輸出時，難以確認該輸出是否確實由宣稱的模型推
+論⽽得。Zero-Knowledge Proof（ZKP）可⽤於此類 verifiable inference 問題，使 prover 在不揭露模型內
+部參數的情況下，證明推論結果的正確性。
+然⽽，神經網路推論包含⼤量線性運算與部分⾮線性運算。若直接將完整推論轉換為⼀般 arithmetic
+circuit，proof size 與 proving time 會隨模型規模快速成⻑。本⽂提出 NeuralZK，⼀種針對神經網路中佔
+⼤量⽐例之線性運算的 witness layout optimization ⽅法。NeuralZK 將線性推論拆解為加法與量化乘法兩
+類 atomic operations，並透過 operation grouping、copy constraint 與 KZG polynomial identities，使同
+類型 operations 可由少數多項式恆等式集中驗證。
+2
+
+
+===== PDF_PAGE 3 =====
+本⽂⽐較 heterogeneous chunk layout 與 homogeneous-operation grouped layout。前者以固定
+chunk 放置不同類型變數，後者則將 witness 拆分為 add、mul 與 other streams，使每個 proof 僅處理必
+要資料，降低 padding 與 polynomial operation 成本。實驗以移除⾮線性運算並替換 pooling 後的
+ResNet18-only-linear 變體進⾏。結果顯⽰，NeuralZK 在該模型上的 end-to-end time 為 11 ⼩時 34 分 47
+秒， proof size 為 14.23 KB，若計⼊ verifier key 則為 15.55 KB，verifier wall-clock time 為 56 秒。在同
+⼀台機器上相較於 zktorch 的系統節省了 30.5% 的時間。本⽂⽬前主要處理線性層，ReLU、pooling 與
+softmax 等⾮線性層的完整整合留作後續⼯作。
+1. Introduction
+先前的研究對於神經網路做零知識證明時，通常沿著 layer 或 operator 結構建⽴ constraint，因此不同
+operation 會對應到不同的證明規則，使 proof size 與 proving time 容易隨模型規模增加。本⽂提出
+NeuralZK 系統，主要針對神經網路中佔⼤量⽐例的線性運算，將其拆解為加法與量化乘法兩種 atomic
+operations，再透過重新排列 witness，使同類型 operation 可被集中驗證。本⽂並沒有完整解決所有
+neural network inference 的 proving 問題，⾮線性運算如 ReLU、pooling、normalization 與 softmax
+等，仍需額外 protocol 或外接證明系統處理。
+EZKL、ZKTorch 等現有 ZKML 系統皆嘗試降低 proof size 與 proving time。EZKL 將 neural network
+轉為 arithmetic circuit，ZKTorch 則以 layer/basic block 為單位建⽴ proof 並透過 folding 降低成本。與這
+些⽅法不同，NeuralZK 從 witness layout 的⾓度出發：在取得線性推論的計算序列後，將運算拆解為
+atomic operations，並將相同類型的 operations 進⾏排列，使加法、乘法、remainder 與 copy relation 可
+由少數 polynomial identities 驗證。此設計的⽬標，是降低線性層推論證明中的重複 constraint 與不必要
+padding。
+⾄於重新排列過的 NN model 運算該如何保證前⼀層 layer 的 output 有正確傳輸給下⼀層的 layer 作為
+input 使⽤，我們會對 model 進⾏推論前所提出的 commitments 以及推論之後的 proofs 進⾏ copy
+constraint 驗證，這個步驟⼀次驗證兩件事情：⼀個是 prover 有正確使⽤預先 commit 的 model 進⾏推論;
+另⼀個是每⼀層 layer 的 input 以及 output 皆是正確沒有被惡意篡改。
+2. Preliminaries
+2.1 Neural Network Inference and ONNX
+Neural network（NN）由多個 layers 組成，每⼀層會接收前⼀層的輸出作為輸⼊，並根據該層的
+weight、bias 與 operation rule 計算出新的 output。在常⾒的線性層中，主要計算形式可表⽰為多個乘法與
+加法的組合，例如矩陣乘法、卷積運算與全連接層皆可拆解為⼤量的乘法與加法。本⽂後續會將這些運算進⼀
+步拆成 atomic operations，作為 witness layout 與 polynomial constraints 的基本單位。
+ONNX（Open Neural Network Exchange）是⼀種常⾒的神經網路模型交換格式，可⽤來描述模型中
+的 layers、weights、input/output tensor shape 與 operation graph。本⽂使⽤ ONNX model 作為輸⼊格
+式，prover 會先解析 ONNX graph，取得每⼀層的 operation 與參數，再將其轉換為後續 NeuralZK 系統可
+使⽤的 atomic operations 與 witness layout。
+3
+
+
+===== PDF_PAGE 4 =====
+從計算⾓度來看，神經網路推論可視為⼀連串 tensor operations 的組合。每個 ONNX node 會讀取若
+⼲ input tensors，根據對應 operation 產⽣ output tensor，並將此 output tensor 傳遞給後續 node 使⽤。
+因此，只要能記錄每個 tensor operation 的輸⼊、輸出與參數，便能將整個模型推論過程展開為⼀個明確的
+計算序列。本⽂即利⽤此特性，將模型推論轉換成後續可驗證的 atomic operation sequence。
+2.2 Finite Field and Fixed-Point Quantization
+零知識證明系統中的多項式運算通常定義在有限體 F 上，因此 witness 中的所有數值皆需被表⽰為有限
+體元素。由於神經網路推論原本常使⽤浮點數運算，本⽂在進⼊ proving system 前會先使⽤ fixed-point
+quantization 將實數近似為整數，再將其嵌⼊有限體中進⾏運算。
+之所以需要將所有值轉換⾄有限體，是因為後續的 commitment、opening、polynomial identity
+check 與 quotient polynomial construction 皆是在 F 上進⾏。若 witness 中存在無法表⽰為 field element
+的值，則 prover 無法將其納⼊同⼀套 polynomial proving framework 中。因此，model input、model
+output、weight、bias、中間變數與 remainder 皆會以有限體元素形式出現在 witness 中。
+在本⽂設定中，若使⽤ 108 作為量化標準的變數，則⼀個實數 v 會先透過確定性的 rounding rule 轉為整
+數，例如 ⌊v ⋅ 108⌋。實作時必須固定使⽤ floor、round 或 nearest rounding 中的其中⼀種規則，並在
+prover 與 verifier 端保持⼀致，否則同⼀個實數可能被轉換為不同整數。本⽂以下以 floor 作為表⽰⽅式。當
+兩個 fixed-point 整數相乘時，乘積會多出⼀次量化標準的變數，因此需要除以 108 才能回到原本的 scale。
+為了在有限體中驗證此量化乘法，本⽂將乘法關係寫成：
+a ⋅ b = q ⋅ 108 + r
+其中 q 為量化後的 product，r 為 remainder，並需滿⾜ 0 ≤ r < 108。因此後續乘法 correctness proof
+不只需要驗證乘法關係，也需要額外驗證 remainder 的範圍正確性。若 a ⋅ b 為負數，本⽂採⽤整數除法中的
+Euclidean division 表⽰，使 remainder 仍滿⾜ 0 ≤ r < 108，⽽ q 可為負整數。
+由於有限體元素本⾝不帶正負號，本⽂需明確指定整數嵌⼊⽅式。令有限體⼤⼩為 p。對於 signed
+integer z，若 z ≥ 0，則將其表⽰為 field element z；若 z < 0，則表⽰為 p + z。因此 verifier 在看到 field
+element 時，需根據預先定義的 signed range 將其解讀回整數。例如 −1 在 field 中會表⽰為 p − 1，若沒有
+signed range 的約定，verifier 無法僅由 field element 判斷其代表正數或負數。
+此外，本⽂假設所有量化整數與中間乘積皆落在安全範圍內，避免發⽣ field wraparound。具體⽽⾔，
+若所有量化整數皆限制在 (−B, B)，且量化標準的變數為 S = 108，則需保證中間乘積與縮放項的絕對值遠⼩
+於 field modulus，例如 B2 + S ⋅ B < p。在此 no-wraparound assumption 下，field equality 才能對應到
+預期的 integer equality；否則某個等式可能只是在 F 中成⽴，卻不代表原本整數運算語意正確。
+2.3 Polynomial Representation over Evaluation Domain
+本⽂會將 witness sequence 轉換為多項式形式，以便使⽤ polynomial commitment 與 polynomial
+identity 進⾏驗證。令 evaluation domain 為
+H = {1, ω, ω2, … , ωn−1}
+4
+
+
+===== PDF_PAGE 5 =====
+其中 ω 為 n 次單位根。給定 witness sequence (w , w , … , w )，prover 可透過 IFFT 插值得到多項
+0 1 n−1
+式 f (x)，使得：
+witness
+f (ωi) = w , i = 0, … , n − 1
+witness i
+此表⽰⽅式使 verifier 能以多項式形式檢查 witness 中不同位置的關係。例如在 fixed chunk layout
+中，若每個 chunk 的 offset 0、1、2 分別代表加法的兩個輸⼊與輸出，則可透過 shifted evaluation
+f (x)、f (ωx) 與 f (ω2x) 表⽰同⼀個 chunk 中不同欄位的值。
+witness witness witness
+此外，FFT/IFFT 通常需要 domain size 為 2 的冪次⽅。因此當 witness ⻑度不是 2k 時，本⽂會將
+witness padding ⾄下⼀個 2 的冪次⽅，使其能在 radix-2 evaluation domain 上進⾏插值、commitment
+與 opening。
+2.4 Vanishing Polynomial and Quotient Polynomial
+若⼀個多項式 g(x) 在 evaluation domain H 上所有點皆為 0，則 g(x) 會被 H 的 vanishing polynomial
+整除。對於
+H = {1, ω, ω2, … , ωn−1}
+其 vanishing polynomial 可寫為：
+n−1
+Z (x) = (x − ωi) = xn − 1
+H ∏
+i=0
+因此，若 verifier 想檢查某個 constraint 是否在整個 domain 上成⽴，可以要求 prover 提供 quotient
+polynomial h(x)，使得：
+g(x) = h(x) ⋅ Z (x)
+H
+此技巧會在本⽂多處使⽤。例如 add correctness proof、mul correctness proof、copy constraint
+proof、remainder range proof，以及後續針對 input/output/weight 位置進⾏檢查的 proof，皆會先將欲驗
+證的條件寫成 constraint polynomial，再證明該 constraint polynomial 可被對應的 vanishing polynomial
+整除。
+2.5 Polynomial Commitment and KZG
+Polynomial commitment 允許 prover 對⼀個多項式 f (x) 產⽣ commitment，使 verifier 在不知道完整
+多項式內容的情況下，仍能檢查 prover 宣稱的 evaluation value 是否正確。本⽂使⽤ KZG polynomial
+commitment \cite{kzg2010。在 KZG 中，prover 會先對多項式 f (x) 產⽣ commitment C 。當 verifier 要
+f
+檢查 f (r) = y 時，prover 需提供對應的 opening proof，使 verifier 能確認 committed polynomial 在點 r
+的值確實為 y。
+KZG commitment 需要 structured reference string（SRS）⽀援指定 degree 以內的多項式
+commitment 與 opening。因此在本⽂實驗中，不同 witness layout 的 polynomial degree 會影響所需
+SRS ⼤⼩，也會影響 commitment、opening 與 verification 的成本。
+5
+
+
+===== PDF_PAGE 6 =====
+在 verification 階段，verifier 會使⽤ commitment、evaluation value 與 opening proof 進⾏檢查。
+KZG 的驗證通常可透過 pairing equation 完成；本⽂不深⼊展開 pairing 的代數細節，但後續所有
+polynomial commitment verification 皆可視為 verifier 檢查 prover 提供的 f (r) 是否與先前 commitment
+C ⼀致。
+f
+2.6 Fiat-Shamir Transform and Random Challenge
+許多多項式驗證協議會要求 verifier 隨機選擇 challenge point，並要求 prover 在該點提供多項式
+evaluation。若 prover 提交的是錯誤多項式，則它只能在少數點上與正確多項式相同。根據 Schwartz-
+Zippel lemma，若兩個低次多項式不同，則它們在隨機點上取值相同的機率很低。因此，隨機點 r 的檢查可
+將整個 domain 上的多項式恆等式驗證，轉換為少數 evaluation checks，並使 prover 難以偽造在所有位置
+皆成⽴的錯誤 witness。
+在⾮互動式證明中，本⽂使⽤ Fiat-Shamir transform 將 verifier 的隨機挑戰改由 transcript 產⽣。
+Transcript 會包含 prover 先前送出的 commitments 與相關公開資料，再由 hash function 產⽣
+challenge。Prover 無法在產⽣ commitment 前預先知道後續 challenge，因此難以針對特定 challenge 偽
+造 proof。
+2.7 Copy Constraint and Permutation Argument
+Copy constraint 的⽬標，是保證同⼀個邏輯變數出現在 witness 的不同位置時，其值必須相同。例如某
+⼀層的 output 若在下⼀層作為 input 使⽤，則這兩個 witness 位置雖然不同，但其值必須⼀致。若 prover
+在重新排列 witness 後任意竄改中間值，copy constraint 應能偵測出此錯誤。
+Permutation argument \cite{plonk2019 提供⼀種⾼效率驗證⽅式：不逐⼀檢查每⼀對位置是否相等，
+⽽是將需要相等的變數位置編號後，建⽴兩個序列，並證明這兩個序列互為 permutation。本⽂後續會將
+witness value 與其位置編號綁定，例如將值與 total sequence number 或 data flow sequence number 組
+合成同⼀個 field element，再檢查兩組綁定後的序列是否互為 permutation。如此可防⽌ prover 只複製正
+確的值、卻將其放到錯誤資料流位置；也可防⽌ prover 偷換某個中間變數後仍試圖通過局部運算檢查。此⽅
+法是 NeuralZK 在重新排列 atomic operations 後，仍能保證模型內部變數⼀致性的核⼼⼯具。
+3. Overview of NeuralZK
+NeuralZK 的使⽤場景定義成三個⾓⾊，分別是 model 提供商、prover 以及 verifier。prover 為本套
+NeuralZK 系統，verifier 即為對模型有需求之使⽤者。並且將使⽤情景區分為 model 供應商對 model 進⾏
+推論前預先 commit、prover 進⾏推論產出 model output 的同時會製作 proof、最後 verifier 使⽤ model
+預先製作的 commitments、prover 提供的 proof、input 以及 output 進⾏驗證是否真的由 model 提供商事
+先 commit 的 model 進⾏推論。
+Prover 進⾏製作 proof 之前，需要先對 Neural Network 進⾏前處理，以下我們簡稱 Neural Network
+為 NN ，並且對⼀個常⾒的 NN model 進⾏名詞定義以及前處理的介紹。
+6
+
+
+===== PDF_PAGE 7 =====
+3.1 NN model
+圖 3.1：神經網路模型結構⽰意圖
+圖 3.1 中的神經模型含有：
+#I 個 model inputs: M I , M I … M I
+0 1 #I−1
+#O 個 model outputs: M O , M O … M O
+0 1 #O−1
+#L 個 layers: L , L … L
+0 1 #L−1
+第 i 個 layer 有 #L 個 nodes，每個 node 會接受前⼀層若⼲個 node 按照規則組合出 output，稱為
+i
+O ，代表第 p 層 layer 中第 q 個 node 的 output
+p,q
+每個 node 中會含有該 node 的 weight 以及計算規則，通常在 neural network training 的時候產
+⽣。計算規則是以此 node 的 inputs 乘上⼀些 weights 相加後再選擇性的加上⼀個 bias ，產⽣⼀個
+output
+現在列出⼀個範例 model 在 圖 3.2 圖 3.2 為⼀個有 2 層 layer，3 個 model input， 2 個 model
+output 以及 5 個 node 的 neural network，本章節以這個範例 model 來講解如何在進⼊ NeuralZK 之前對
+model 進⾏前處理。
+7
+
+
+===== PDF_PAGE 8 =====
+圖 3.2：兩層 neural network 範例模型
+圖 3.3 列出 圖 3.2 中 5 個 nodes 各⾃的計算式，若某個 node 的 output 為 model output ， 我們會⽤
+assignment 來表⽰。
+N computation : O = M I ∗ weight + M I ∗ weight + bias
+0,0 0,0 0 0 1 1 0
+N computation : O = M I ∗ weight + M I ∗ weight + bias
+0,1 0,1 0 2 1 3 1
+N computation : O = M I ∗ weight + M I ∗ weight + bias
+0,2 0,2 1 4 2 5 2
+N
+1,0
+computation : O
+1,0
+= O
+0,0
+∗ weight
+6
++ O
+0,1
+∗ weight
+7
+N computation : O = O ∗ weight + O ∗ weight
+1,1 1,1 0,1 8 0,2 9
+M O = O
+0 1,0
+M O = O
+1 1,1
+圖 3.3：五個 nodes 的 computation
+下⼀個步驟把 圖 3.3 運算轉換⾄僅有加法、乘法和 assignment 的 atomic operation。在本⽂中，我們
+使⽤ atomic operation 來表⽰最⼩的計算單元。為了可讀性及後續舉例，這些運算以下⽅形式呈現（例如：
+a + b ⇒ c），然⽽在語意上，它們實際上代表的是 assignment（例如：c := a + b）。轉換過程中會出現⼀些
+temporary variables，我們以 tmp 來表⽰。
+i
+以 圖 3.3 中 node N 的 computation 舉例，可以轉成以下 5 個 atomic operations：
+0,0
+8
+
+
+===== PDF_PAGE 9 =====
+M I ∗ weight ⇒ tmp
+0 0 0
+M I ∗ weight ⇒ tmp
+1 1 1
+tmp
+0
++ tmp
+1
+⇒ tmp
+2
+tmp + bias ⇒ tmp
+2 0 3
+tmp ⇒ O
+3 0,0
+下列 圖 3.4 列出 圖 3.2 中所有運算轉換為 atomic operations：
+M I ∗ weight ⇒ tmp
+0 0 0
+M I ∗ weight ⇒ tmp
+1 1 1
+tmp + tmp ⇒ tmp
+0 1 2
+tmp + bias ⇒ tmp
+2 0 3
+tmp ⇒ O
+3 0,0
+M I ∗ weight ⇒ tmp
+0 2 4
+M I ∗ weight ⇒ tmp
+1 3 5
+tmp + tmp ⇒ tmp
+4 5 6
+tmp + bias ⇒ tmp
+6 1 7
+tmp ⇒ O
+7 0,1
+M I ∗ weight ⇒ tmp
+1 4 8
+M I ∗ weight ⇒ tmp
+2 5 9
+tmp
+8
++ tmp
+9
+⇒ tmp
+10
+tmp + bias ⇒ tmp
+10 2 11
+tmp ⇒ O
+11 0,2
+O ∗ weight ⇒ tmp
+0,0 6 12
+O ∗ weight ⇒ tmp
+0,1 7 13
+tmp + tmp ⇒ tmp
+12 13 14
+tmp ⇒ O
+14 1,0
+O ∗ weight ⇒ tmp
+0,1 8 15
+O ∗ weight ⇒ tmp
+0,2 9 16
+tmp + tmp ⇒ tmp
+15 16 17
+tmp ⇒ O
+17 1,1
+O ⇒ M O
+1,0 0
+O ⇒ M O
+1,1 1
+圖 3.4：Model 運算過程拆解成 atomic operations
+我們會把上⾯的 atomic operations 稍加整理成 圖 3.5，將相同之運算擺在⼀起並且命名成 Line ，⽅
+i
+便後續解釋。
+9
+
+
+===== PDF_PAGE 10 =====
+Line : M I ∗ weight ⇒ tmp
+1 0 0 0
+Line : M I ∗ weight ⇒ tmp
+2 1 1 1
+Line : M I ∗ weight ⇒ tmp
+3 0 2 4
+Line : M I ∗ weight ⇒ tmp
+4 1 3 5
+Line : M I ∗ weight ⇒ tmp
+5 1 4 8
+Line : M I ∗ weight ⇒ tmp
+6 2 5 9
+Line : O ∗ weight ⇒ tmp
+7 0,0 6 12
+Line : O ∗ weight ⇒ tmp
+8 0,1 7 13
+Line : O ∗ weight ⇒ tmp15
+9 0,1 8
+Line : O ∗ weight ⇒ tmp16
+10 0,2 9
+Line : tmp + tmp ⇒ tmp
+11 0 1 2
+Line : tmp + bias ⇒ tmp
+12 2 0 3
+Line
+13
+: tmp
+4
++ tmp
+5
+⇒ tmp
+6
+Line : tmp + bias ⇒ tmp
+14 6 1 7
+Line : tmp + tmp ⇒ tmp
+15 8 9 10
+Line : tmp + bias ⇒ tmp
+16 10 2 11
+Line : tmp + tmp ⇒ tmp
+17 12 13 14
+Line : tmp + tmp ⇒ tmp
+18 15 16 17
+Line : tmp ⇒ O
+19 3 0,0
+Line : tmp ⇒ O
+20 7 0,1
+Line : tmp ⇒ O
+21 11 0,2
+Line : tmp ⇒ O
+22 14 1,0
+Line : tmp ⇒ O
+23 17 1,1
+Line : O ⇒ M O
+24 1,0 0
+Line : O ⇒ M O
+25 1,1 1
+圖 3.5：按照運算類型排序後的 atomic operations
+以上即完成 prover 進⾏ prove 的前置動作。為了確保 圖 3.5 所列的 atomic operations 皆正確執⾏，
+我們需要設計⼀套完整的證明流程。證明可分為兩⼤⽅向：⼀個是 atomic operations 皆運算正確，⼀個是
+相同變數在不同運算式⼦中出現時，值必須保證相等來預防 prover 作弊。
+3.2 如何確保相同變數出現在不同 atomic operation 中的值相等
+NeuralZK 必須確保模型內部的資料流正確傳遞，例如在 圖 3.5 中 Line 1 中產⽣的變數 tmp ，在 Line
+0
+11 的運算中再次被使⽤，這兩個式⼦中的 tmp 數值必須完全相同。若出現差異，即代表 Prover 嘗試竄改中
+0
+間值，或模型的資料流不正確。這裡我們利⽤ copy constraint 可以證明兩個集合順序不同但是值完全相同的
+⽅式來設計如何確保：
+模型內部的輸⼊輸出變數能正確傳遞
+同⼀變數在不同位置出現時，不會被惡意修改。
+本⽂會在 4.2 的章節中詳細描述如何實作 copy constraint 完成這個⽬標。
+3.3 Atomic operation 的運算正確性
+其次，需要檢查每⼀條 atomic operation 是否正確執⾏。也就是 Verifier 必須驗證所有運算式（加法、
+乘法）皆運算正確。例如圖 3.5：
+Line 1：需驗證 M I ∗ weight = tmp 是否成⽴。
+0 0 0
+10
+
+
+===== PDF_PAGE 11 =====
+Line 11：需驗證 tmp + tmp = tmp 是否成⽴。
+0 1 2
+透過這樣的檢查，Verifier 可以確保：
+模型的每⼀條運算都遵循正確的運算規則。
+Prover 沒有在中途偽造錯誤的運算結果。
+4. NeuralZK 詳細 prove 過程
+4.1 為了可以差分位移⼀次驗證所有相同運算，設計 chunk 去排列 witness
+在開始 proof 的流程之前，本章節先介紹 witness 的結構，後續的證明流程會依賴 witness 的特殊排放
+⽅式來完成證明。verifier 只會收到 prover 對多個多項式的 commitments 與 proof 來進⾏驗證，因此
+witness 怎麼被對⿑到域上的索引、以及不同類型資料（輸⼊、權重、偏置、中間結果、餘數）彼此之間如何
+交錯排列，會直接影響到 NeuralZK 如何將「同⼀數值在不同位置被再次使⽤」這件事轉化成 copy
+constraints 驗證以及如何⼀次驗證所有相同種類的 atomic operations。
+接下來兩個步驟將 NN model 轉成如 圖 3.5 之 atomic operations 再設計出符合需求之 witness 。
+Step 1.：將 model input、model output、weight、bias、remainder 與 atomic operation 整合進 witness
+在建⽴ atomic operations 之後，除了中間的計算變數外，我們也會將 input、weight 與 bias 三種類型⼀併
+納⼊，這樣做的⽬的，是為了完整呈現模型整體的資料流，確保所有來源與參數皆被明確記錄。
+如下圖 圖 4.1 Line 到 Line 即為 weight、Line 到 Line 即為 model nput、Line 到 Line 即為 bias
+36 45 46 48 i 49 51
+。
+此外，我們還會額外列⼊ remainder 類別，這是因應定點量化中的乘法運算⽽新增的變數，⽤來表⽰在
+兩數相乘後進⾏乘 108 的縮放與取整時所捨去的部分。此設計能更精確地對應量化後的計算⾏為，確保推論過
+程與實際運算結果⼀致。以 圖 4.1 為例，Line 的 remainder 對應於 Line : M I × weight ⇒ tmp 量化
+26 0 1 0 0 0
+後所產⽣的餘數。
+假設在該運算中：
+M I = 104964792
+0
+weight = 54160392
+0
+兩者相乘後，經過除以 108 的縮放與取整，得到暫時變數：tmp = 56849342，同時，取整時被捨去的部分則
+0
+記錄在： remainder = 80918464。同理，remainder 對應於 第⼆個乘法運算在量化後所產⽣的餘數。每⼀
+0 1
+個乘法運算要產⽣⼀個獨⽴的 remainder 變數，在 圖 4.1 中，Line 到 Line 分別對應於Line 到 Line
+1 10 26 35
+之 remainder 變數。需要注意的是，此階段僅僅是將變數列出，模型尚未實際進⾏推論，因此這些變數尚未
+被賦值。
+11
+
+
+===== PDF_PAGE 12 =====
+Line : M I ∗ weight ⇒ tmp
+1 0 0 0
+Line : M I ∗ weight ⇒ tmp
+2 1 1 1
+Line : M I ∗ weight ⇒ tmp
+3 0 2 4
+Line : M I ∗ weight ⇒ tmp
+4 1 3 5
+Line : M I ∗ weight ⇒ tmp
+5 1 4 8
+Line : M I ∗ weight ⇒ tmp
+6 2 5 9
+Line : O ∗ weight ⇒ tmp
+7 0,0 6 12
+Line : O ∗ weight ⇒ tmp
+8 0,1 7 13
+Line : O ∗ weight ⇒ tmp
+9 0,1 8 15
+Line : O ∗ weight ⇒ tmp
+10 0,2 9 16
+Line : tmp + tmp ⇒ tmp
+11 0 1 2
+Line : tmp + bias ⇒ tmp
+12 2 0 3
+Line : tmp + tmp ⇒ tmp
+13 4 5 6
+Line : tmp + bias ⇒ tmp
+14 6 1 7
+Line : tmp + tmp ⇒ tmp
+15 8 9 10
+Line : tmp + bias ⇒ tmp
+16 10 2 11
+Line : tmp + tmp ⇒ tmp
+17 12 13 14
+Line : tmp + tmp ⇒ tmp
+18 15 16 17
+Line : tmp ⇒ O
+19 3 0,0
+Line : tmp ⇒ O
+20 7 0,1
+Line : tmp ⇒ O
+21 11 0,2
+Line : tmp ⇒ O
+22 14 1,0
+Line : tmp ⇒ O
+23 17 1,1
+Line : O ⇒ M O
+24 1,0 0
+Line : O ⇒ M O
+25 1,1 1
+Line
+26
+: remainder
+0
+Line : remainder
+27 1
+Line : remainder
+28 2
+Line : remainder
+29 3
+Line : remainder
+30 4
+Line : remainder
+31 5
+Line : remainder
+32 6
+Line : remainder
+33 7
+Line : remainder
+34 8
+Line : remainder
+35 9
+Line : weight
+36 0
+Line : weight
+37 1
+Line : weight
+38 2
+Line : weight
+39 3
+Line : weight
+40 4
+Line : weight
+41 5
+Line : weight
+42 6
+Line : weight
+43 7
+Line : weight
+44 8
+Line : weight
+45 9
+Line : M I
+46 0
+Line : M I
+47 1
+Line : M I
+48 2
+Line : bias
+49 0
+Line : bias
+50 1
+Line : bias
+51 2
+圖 4.1：Step 1 整合 model input、output、weight、bias、remainder 與 atomic operations 後的結果
+Step 2.：NN model 進⾏推論後以上 Witness 中的變數才會有實際值，並且設計 chunk 進⾏重新排列
+Witness 定義為：當 Prover 將 input 輸⼊模型並執⾏推論後，對應於 圖 4.1 中所有變數的實際數值集
+合。在 Step 1. 中，我們已將模型拆解為最⼩單位的 atomic operations，並完整列出所有出現的變數（包含
+12
+
+
+===== PDF_PAGE 13 =====
+input、weight、bias 以及代表中間計算結果的暫時變數）。為了⽅便後續的多項式設計，我們將變數依照固
+定規則重新排列成多組 chunk，每⼀個 chunk 的變數包含：
+⼀個加法式⼦（Augend、Addend、Sum）
+⼀個乘法式⼦（Multiplicand、Multiplier、Product、Remainder）
+⼀個 assignment（assign_in、assign_out）
+⼀個 model input
+⼀個 model output
+⼀個 model weight（包含 bias）
+chunk 這樣設計是因為這樣的 witness 排列⽅式不僅能讓變數在結構上對⿑，還能直接對應到多項式恆
+等式的設計。換⾔之，Verifier 可以利⽤ IFFT 的性質⼀次驗證每個 chunk 裡 atomic operation 的正確性，
+即 Verifier 可以針對該 chunk 驗證：
+ 加法是否正確（Augend + Addend = Sum）
+ 乘法是否正確（M ultiplicand × M ultiplier = P roduct ∗ 108 + Remainder）
+然⽽，不同類別的變數數量往往不⼀致，再加上 IFFT 插值需要每個 chunk 的變數數量符合 2 的冪次，因此
+我們必須引⼊ padding 機制。其設計⽬的是讓所有 chunks 在結構上保持⼀致，無論實際變數數量多少，都
+能被統⼀對⿑並進⾏後續的多項式化處理。
+若某⼀類別在某組中沒有對應變數，則在該類別位置以 pad_witness 變數補⿑。所有 pad_witness 變數
+的數值⼀律設為 0。以 圖 4.1 為例，因每組元素數量須為 2 的冪次（此處為 16），若某組僅有 12 個有效變
+數，需補⿑ 4 個值為 0 的 pad_witness，使其⻑度固定為 16，以利後續 IFFT 插值與多項式化處理。
+Witness 的排列順序⽰範
+以 圖 4.1 為例，witness 如下右⽅擺放，最後會有 10 個 group，圖 4.2 只列出第 1, 2 及最後⼀個 group:
+13
+
+
+===== PDF_PAGE 14 =====
+14
+
+
+===== PDF_PAGE 15 =====
+⋮
+pad_witness (Augend )
+9
+⎧
+pad_witness (Addend )
+9
+pad_witness (Sum )
+9
+O (M ultiplicand )
+0,2 9
+weight (M ultiplier )
+9 9
+tmp (P roduct )
+16 9
+remainder (Remainder )
+9 9
+pad_witness (assign_in )
+9
+⎨pad_witness (assign_out
+9
+)
+pad_witness (input )
+9
+pad_witness (output )
+9
+weight (weight )
+9 9
+pad_witness
+pad_witness
+pad_witness
+pad_witness
+⎩
+圖 4.2：Step 2 重新排列後的 witness chunk layout
+圖 4.2 中變數之順序即為最後 Witness 的順序，我們稱此為⽬標 N N 之 W itness
+NN
+4.2 驗證 copy constraint
+本章將說明在 NeuralZK 中 copy constraint 的實作⽅法。透過建⽴此約束，我們可以確保模型內部的輸
+⼊與輸出能夠正確傳遞，並保證同⼀變數在不同位置出現時，其數值始終⼀致。實作參考 permutation
+argument 驗證 copy constraint 的概念 [cite plonk]，進⾏資料流驗證。
+copy constraints [cite plonk] 是某些電路 cells 上的值必須相等的全域等式，例如要強制 a = c = c
+1 8 11
+或 b = b 。讓我們能把同⼀個邏輯變數拷⾙到不同閘⾨的位置上使⽤。相當於是保證相同變數的值必須相
+4 6
+同。permutation argument [cite plonk]則是在電路設計中，把所有需要相等的 cells，透過編號⽅式編成若
+⼲循環（cycles），再⽤⼀個⼤乘積把「值與編號」壓成集合裡的元素，檢查置換前後的（值, 編號）多重集
+合完全相同。為避免逐條檢查相等關係，我們引⼊ Shuffle 理論，將問題化為「兩序列是否為相同元素的重
+排」。採⽤ Bayer–Groth shuffle 論證，透過將「變數值」與其 來源編號 θ 及去向編號 σ 線性綁定，可⼀次性
+驗證所有相等條件；若有接線錯誤或值遭竄改，兩序列元素集合即不相符，驗證會⽴即失敗。
+4.2.1 Total sequence number and Data flow sequence number
+θ（total sequence number）：表⽰每個變數在整體運算序列中第⼀次出現的位置。
+σ (data flow sequence number)：由變數所在的下⼀位置開始，尋找該變數的下⼀次出現位置，若到序
+列末端仍未找到，則從序列開頭繼續搜尋，直到回到該變數前⼀位置為⽌，若最終仍不存在重複，則令 σ
+= θ。
+以下舉例說明：
+假設有四個變數： A, B, C, C, A, B, D ,C。
+15
+
+
+===== PDF_PAGE 16 =====
+total sequence number (θ)：1, 2, 3, 4, 5, 6, 7, 8
+data flow sequence number (σ)：5, 6, 4, 8, 1, 2, 7, 3
+把變數與編號綁定成「(編號, 變數)」的序列：
+依 θ ：{ 1, A), 2, B), 3, C), 4, C), 5, A), 6, B), 7, D), 8, C) }
+依 σ ：{ 5, A), 6, B), 4, C), 8, C), 1, A), 2, B), 7, D), 3, C) }
+這兩個集合是彼此的 permutation，代表資料流正確：第 1 和第 5 個位置都綁定到同⼀個變數 A，其他位置
+也符合規則。若 Prover 嘗試作弊，把第 5 個元素換成 A'：
+依 θ ：{ 1, A), 2, B), 3, C), 4, C), 5, A'), 6, B), 7, D), 8, C) }
+依 σ ：{ 5, A), 6, B), 4, C), 8, C), 1, A'), 2, B), 7, D), 3, C) }
+這時候集合不再互為 permutation（因為 A  A'）。因此，透過這樣的設計，Verifier 可以檢查：某條運算的
+輸出是否真的成為下⼀條運算的輸⼊。只要 Prover 嘗試替換或竄改變數（⽤ A' 代替 A），驗證就會失敗。
+接著以 圖 4.2 W itness 實作 copy constraint 驗證
+NN
+Step 1.：建⽴ Total Sequence Number
+在這⼀步我們將 witness 中所有 variables 逐⼀按照出現順序進⾏編號。
+編號規則：
+由上到下，給每個變數⼀個整數編號。
+如 圖 4.3 每個元素的右上⾓會標⽰這個 total sequence number。
+16
+
+
+===== PDF_PAGE 17 =====
+Line : tmp(0)
+⎧
+1 1
+Line : tmp(1)
+2 0
+Line : tmp(2)
+3 2
+Line : M I(3)
+4 0
+Line : weight(4)
+5 0
+Line : tmp(5)
+6 0
+Line : remainder(6)
+7 0
+Line : tmp(7)
+8 3
+⎨ Line 9 : O 0 (8 ,0 )
+Line : M I(9)
+10 0
+Line : M O(10)
+11 0
+Line : weight(11)
+12 0
+Line : pad_witness(12)
+13
+Line : pad_witness(13)
+14
+Line : pad_witness(14)
+15
+Line : pad_witness(15)
+⎩ 16
+⎧
+Line
+17
+: tmp
+2
+(16)
+Line : bias(17)
+18 0
+Line : tmp(18)
+19 3
+Line : M I(19)
+20 1
+Line : weight(20)
+21 1
+Line : tmp(21)
+22 1
+Line : remainder(22)
+23 1
+Line : tmp(23)
+24 7
+⎨ Line 25 : O 0 (2 ,1 4)
+Line : M I(25)
+26 1
+Line : M O(26)
+27 1
+Line : weight(27)
+28 1
+Line : pad_witness(28)
+29
+Line : pad_witness(29)
+30
+Line : pad_witness(30)
+31
+Line : pad_witness(31)
+⎩ 32
+⋮
+圖 4.3：按照 total sequence number 標記後的 witness
+Step 2.：Data Flow Sequence Number
+在完成 Step 1 的 total sequence number 後，接著需要建⽴ data flow sequence number。Data Flow
+Sequence Number 需要按照下列規則進⾏編號：
+每個變數之 data flow sequence number 為⾃下⼀條 Line 開始，尋找重複出現變數之 total sequence
+number
+若⾄最後⼀條 Line 尚未找到重複變數，則折回⾄第⼀條 Line 開始找，直到該變數所在的前⼀條 Line 為
+⽌
+若遍歷⼀整圈後仍然沒有找到該元素，則 data flow sequence number = total sequence number
+17
+
+
+===== PDF_PAGE 18 =====
+以 圖 4.4 舉例：
+ Line 中 tmp ，其下⼀次出現在 Line ，其 total sequence number 為 21，所以 Line 中 tmp 的 data
+1 1 22 1 0
+flow sequence number 為 21
+ Line 中 tmp ，往下遍歷後未找到相同變數則⾃第⼀條 Line 繼續找，下⼀次出現在 Line 其 total
+6 0 2
+sequence number 為 1，所以 Line 中 tmp 的 data flow sequence number 為 1
+6 0
+ Line 中 remainder ，遍歷⼀圈都沒找到相同變數，所以其 data flow sequence = total sequence
+7 0
+number = 6
+Line : tmp(0,21)
+⎧
+1 1
+Line : tmp(1,5)
+2 0
+Line : tmp(2,16)
+3 2
+Line : M I(3)
+4 0
+Line : weight(4,11)
+5 0
+Line : tmp(5,1)
+6 0
+Line : remainder(6,6)
+7 0
+Line : tmp(7,18)
+8 3
+⎨ Line 9 : O 0 (8 ,0 ,8)
+Line : M I(9)
+10 0
+Line : M O(10,10)
+11 0
+Line : weight(11)
+12 0
+Line : pad_witness(12,13)
+13
+Line : pad_witness(13,14)
+14
+Line : pad_witness(14,15)
+15
+Line : pad_witness(15,16)
+⎩ 16
+⎧
+Line
+17
+: tmp
+2
+(16)
+Line : bias(17)
+18 0
+Line : tmp(18)
+19 3
+Line : M I(19)
+20 1
+Line : weight(20)
+21 1
+Line : tmp(21)
+22 1
+Line : remainder(22,22)
+23 1
+Line : tmp(23)
+24 7
+⎨ Line 25 : O 0 (2 ,1 4)
+Line : M I(25)
+26 1
+Line : M O(26)
+27 1
+Line : weight(27)
+28 1
+Line : pad_witness(28)
+29
+Line : pad_witness(29)
+30
+Line : pad_witness(30)
+31
+Line : pad_witness(31)
+⎩ 32
+⋮
+圖 4.4：按照 data flow sequence number 標記後的 witness
+完成上述編號後，Prover 提交 θ, σ 對應的 commitments ： C 與 C ，即可在輸⼊資料前先⾏鎖定模型
+θ σ
+架構，並使 Verifier 能於後續透過這兩項承諾驗證 copy constraint 的正確性。
+18
+
+
+===== PDF_PAGE 19 =====
+4.2.2 定義 model commitments
+對於同⼀個神經模型⽽⾔，weights 以及拆解後的 atomic operations 都是固定的，因此對應的 total
+sequence number (θ) 與 data flow sequence number (σ) 也會唯⼀。因此若能在模型推論前同時提出以下
+三個 commitments：
+C ：total sequence number 的 commitment
+θ
+C ：data flow sequence number 的 commitment
+σ
+C ：weights 的 commitment
+weight
+即可完整代表該模型的結構與參數。
+4.2.3 在 NeuralZK 上實作 copy constraint
+接下來介紹如何驗證 copy constraint ，以前⾯的例⼦繼續延續，為了能在多項式承諾的框架中運作，我
+們需要將這些序列轉換為多項式，使其能在特定評估域上進⾏運算與驗證。
+Total sequence number enumeration：
+θ = {θ , θ , θ ...θ }
+0 1 2 n−1
+Data flow sequence number enumeration：
+σ = {σ , σ , σ ...σ }
+0 1 2 n−1
+以 圖 4.4 為例：
+θ = {0, 1, 2 … }
+σ = {21, 5, 16 … }
+選擇⼤⼩為 n 的評估域 H = {ω0, ω1, … , ωn−1}（ω 為 n 次單位根）[cite IFFT 論⽂]。以 IFFT 構造下列多項
+式，使其在 H 上逐點取值等於對應序列：
+f (ωi) = θ , f (ωi) = σ ,
+θ i σ i
+再來使⽤ KZG 產⽣ commitment，以 KZG 對上述多項式進⾏ commit：
+C := Commit(f ), C := Commit(f ),
+θ θ σ σ
+接下來描述如何將變數值與編號壓縮成⼀個元素，本研究借鏡 Bayer 和 Groth 的論證[cite shuffle 和
+plonk 兩篇論⽂]，設計了⼀個驗證⽅式，我們先對模型中的變數建⽴兩組序列：
+θ 集合：為每⼀ Line 中之 total sequence number enumeration
+σ 集合：為每⼀ Line 中之 data flow sequence number enumeration
+接著定義 value 為 W itness 中第 i 個變數之值，並且引⼊隨機挑戰值 r ，對每個變數值 value 進⾏「值
+i NN 0 i
+與位置的線性綁定」，之所以要帶⼊隨機挑戰值 r ，是為了防⽌ Prover 事先偽造資料，r 由 Verifier 在證明
+0 0
+過程中隨機抽出，Prover 無法預先知道其數值，因此幾乎不可能刻意挑選⼀組錯誤的變數值與編號，卻在「
+value + r ⋅ θ 」與「value + r ⋅ σ 」這兩側同時通過 permutation 檢查。
+i 0 i i 0 i
+A、B 兩個集合：
+19
+
+
+===== PDF_PAGE 20 =====
+A = {value + r ⋅ θ , value + r ⋅ θ , … } = {a , a , … }
+0 0 0 1 0 1 0 1
+B = {value + r ⋅ σ , value + r ⋅ σ , … } = {b , b , … }
+0 0 0 1 0 1 0 1
+如此就可以將 θ 跟 σ 集合轉換成 A、B 集合。
+4.2.4 f (x)、f (x) 的意義
+A B
+在 permutation argument 中，我們不直接逐項⽐較 a 與 b ，⽽是把「集合」轉換成「多項式」。具體來說，
+i i
+我們構造兩個以 A、B 為根的多項式：
+n−1 n−1
+f (x) = (x − a ), f (x) = (x − b ).
+A ∏ i B ∏ i
+i=0 i=0
+這兩個多項式有幾個關鍵性質：
+ 最⾼次係數相同：
+兩者都是最⾼次係數為 1 的多項式。
+ A、B 若互為 permutation，則 f (x) = f (x)：
+A B
+若 A、B 互為 permutation，兩邊的根集合完全相同；對於最⾼次係數為 1 的多項式，根集合相同就代表
+多項式相同。
+ 反之，若 A、B 不同，則 f (x) = f (x)：
+A B
+只要有任⼀元素只出現在 A 或只出現在 B，根集合就會不同，兩個多項式在某些點的取值必定不同。
+因此，「檢查 A、B 是否互為 permutation」可以等價改寫成：
+檢查 f (x) 與 f (x) 是否為同⼀個多項式。
+A B
+直接⽐對多項式全部係數太昂貴，所以我們採⽤隨機化檢查的⽅式：在有限域中取⼀個隨機挑戰值 r ，只要
+1
+檢查
+f A(r 1 ) = ? f B (r 1 )
+就可以⽤極⾼機率判斷兩邊是否相等。
+若 f (x) = f (x)，卻在隨機點 r 上相等的機率，⼤約只有 1/∣F ∣，在實務上可以視為幾乎不可能偽造。
+A B 1
+4.2.5 建⽴遞迴式以驗證 A、B 互為 Permutation
+我們採取 plonk 建⽴遞迴式的⽅法進⾏驗證。在定義遞迴式前先將 f
+A
+(r
+1
+)、f
+B
+(r
+1
+) 轉換為 u i、v
+i
+：
+f (r ) = ∏ n−1 (r − a ) = ∏ n−1 (u )
+A 1 i=0 1 i i=0 i
+{ u i = r 1 − a i , for i ∈ {0, … , n − 1}
+f (r ) = ∏ n−1 (r − b ) = ∏ n−1 (v )
+B 1 i=0 1 i i=0 i
+{ v i = r 1 − b i , for i ∈ {0, … , n − 1}
+我們接著為序列 {u }n−1、{v }n−1 建⽴⼀個 running accumulator：
+i i=0 i i=0
+20
+
+
+===== PDF_PAGE 21 =====
+⾸先，我們將 ACC 初始化為 1
+0
+接著對每⼀個 i = 0, 1, … , n − 1，定義遞迴關係
+u
+i
+ACC = ACC ⋅
+i+1 i
+v
+i
+將這個遞迴式展開：
+ACC = 1
+0
+⎧ u
+ACC = ACC ⋅ 0
+1 0 v
+ACC = ACC ⋅
+u0
+1 = ACC ⋅
+u
+0 ⋅
+u
+1
+2 1 v 0 v v
+⎨
+1 0 1
+⋮
+ACC = ACC ⋅ u n−1 = ACC ⋅ u 0 ⋅ u 1 … u n−1 = ∏ i u i = 1
+⎩ n n−1 v n−1 0 v 0 ⋅ v 1 … v n−1 ∏ i v i
+最終可以得到
+n−1
+u f (r )
+ACC = i = A 1 = 1
+n ∏ v f (r )
+i=0 i B 1
+因此，當且僅當 f (r ) = f (r ) 時，會有 ACC = 1，也就是說，這正好對應到 A 與 B 互為 permutation 的
+A 1 B 1 n
+情況。接著，我們將序列 {ACC }、{u }、{v } 透過 IFFT 插值為三個多項式：
+i i i
+f (x)：滿⾜ f (ωi) = ACC
+ACC ACC i
+f (x)：滿⾜ f (ωi) = u
+u u i
+f (x)：滿⾜ f (ωi) = v
+v v i
+其中循環域定義為
+H = {1, ω, … , ωn−1}.
+由前述遞迴關係將 v 移項到左邊可以得到：
+i
+ACC ⋅ v = ACC ⋅ u , for i = 0, 1, … , n − 1
+i+1 i i i
+可知在每⼀個點 x = ωi 上都有
+f (ωi+1) ⋅ f (ωi) = f (ωi) ⋅ f (ωi).
+ACC v ACC u
+等價地，對所有 x ∈ H = {1, ω, … , ωn−1} 都有
+f (ωx) ⋅ f (x) = f (x) ⋅ f (x).
+ACC v ACC u
+則可推出存在某個多項式 h (x)，使得
+copy
+f (ωx) ⋅ f (x) − f (x) ⋅ f (x) = h (x) ⋅ (x − 1)(x − ω) … (x − ωn−1).
+ACC v ACC u copy
+後續我們將 (x − 1)(x − ω) … (x − ωn−1) 稱作 Z (x)，
+copy
+令零化多項式：
+Z (x) = (x − 1)(x − ω) … (x − ωn−1) = xn − 1.
+copy
+21
+
+
+===== PDF_PAGE 22 =====
+上述條件表⽰：在整個循環域上，遞迴關係 ACC ⋅ v = ACC ⋅ u 都被滿⾜。
+i+1 i i i
+再結合先前對 ACC 的展開
+n
+n−1
+u
+i
+ACC = ,
+n ∏ v
+i
+i=0
+即可得到
+n−1
+u
+i
+= 1 ⟺ ACC = 1.
+∏ v n
+i
+i=0
+因此，在給定邊界條件 ACC = 1 並要求 ACC = 1 的前提下，我們可以將 copy constraint 的核⼼驗證條
+0 n
+件，改寫為檢查下列多項式恆等式是否成⽴：
+∃ h (x) such that f (ωx) ⋅ f (x) − f (x) ⋅ f (x) = h (x) ⋅ Z (x)
+copy ACC v ACC u copy copy
+4.2.6 Copy Constraint 的 KZG 驗證
+於是，在上述多項式約束建⽴之後，Prover 會對 f (x)、f (x)、f (x) 以及證明多項式 h (x) 這些多項式
+ACC u v copy
+進⾏ KZG 承諾，得到:
+C , C , C , C
+ACC u v hcopy
+接著，Verifier 抽取⼀個隨機挑戰值 r ，要求 Prover 回傳:
+2
+f (r ), f (ωr ), f (r ), f (r ), h (r )
+ACC 2 ACC 2 u 2 v 2 copy 2
+接著 Verifier 進⼀步在隨機點 r 上檢查下列等式是否成⽴：
+2
+?
+f (ωr ) ⋅ f (r ) − f (r ) ⋅ f (r ) = h (r ) ⋅ Z (r )
+ACC 2 v 2 ACC 2 u 2 copy 2 copy 2
+此外，Verifier 也會同時檢查 accumulator 的邊界條件，例如:
+f (1) = ACC = 1, f (ωn) = ACC = 1,
+ACC 0 ACC n
+從⽽保證:
+n−1
+u
+i
+ACC = = 1.
+n ∏ v
+i
+i=0
+當上述多項式等式在隨機點 r 上成⽴，且邊界條件亦被滿⾜時，即以極⾼機率代表:
+2
+f (ωx) ⋅ f (x) − f (x) ⋅ f (x) = h (x) ⋅ Z (x)
+ACC v ACC u copy copy
+在整個域上皆為恆等式，亦即 A、B 兩集合互為 permutation，copy constraint 因⽽被正確地滿⾜。
+Theorem 3. Copy Constraint Soundness.
+假設 KZG commitment 具 binding property，Fiat-Shamir 產⽣的 challenge 對 prover ⽽⾔不可預
+測，且 Schwartz-Zippel lemma 適⽤於本⽂使⽤的有限體 F。若 verifier 接受 copy constraint proof，則
+除了可忽略機率外，A 與 B 兩個序列必須互為 permutation。換⾔之，對每⼀個在 witness 中重複出現的邏
+22
+
+
+===== PDF_PAGE 23 =====
+輯變數，其 value 與對應的 total sequence number、data flow sequence number 綁定後，不能被
+prover 任意替換⽽仍通過驗證。
+Proof sketch. 若 prover 將某個變數值或其資料流位置替換，則⾄少會造成 A 與 B 的 multiset 不相
+同，因此其根多項式 f (x) 與 f (x) 不相等。由 Schwartz-Zippel lemma，兩個不同的低次多項式在隨機點
+A B
+r 上取值相等的機率很低。此外，accumulator relation 與邊界條件 ACC = ACC = 1 共同保證
+1 0 n
+∏ u /v = 1，因此 verifier 接受時，代表兩組綁定後的序列以極⾼機率互為 permutation。KZG binding
+i i i
+property 則防⽌ prover 在 commitment 後更換多項式。
+4.3 驗證加法運算
+接下來我們要處理在 3.2 節中提到的線性層運算加法正確，以第四章 圖 4.2 第⼀個 chunk 為例：
+圖 4.5：加法 correctness proof ⽰意圖
+我們需要驗證下述式⼦的加法正確性。
+tmp + tmp = tmp
+0 1 2
+我們已將 witness 透過 IFFT 插值成多項式 f (x)，因此單⼀組內的加法關係可寫為對應三個點的等
+witness
+式：
+f (ω0) + f (ω1) = f (ω2)
+Witness Witness Witness
+23
+
+
+===== PDF_PAGE 24 =====
+需要注意的是，加法約束不是在整個 evaluation domain 上每⼀個點都檢查，⽽是只在每個 chunk 的起
+點檢查。若 witness 採⽤ chunk=16，且整體 evaluation domain 為
+H = {1, ω, ω2, … , ωn−1},
+則每個 chunk 起點形成的檢查集合為：
+H = {ω16j ∣ j = 0, … , n/16 − 1}.
+start
+對於任意 x ∈ H ，同⼀個 chunk 中 offset 0、1、2 分別對應 Augend、Addend 與 Sum，因此應滿
+start
+⾜：
+∀x ∈ H , f (x) + f (ωx) − f (ω2x) = 0.
+start witness witness witness
+令 Z (x) 為 H 上的 vanishing polynomial：
+Hstart start
+n/16−1
+Z Hstart (x) = ∏ ( x − ω16j).
+j=0
+由於 H 是由 ω16 產⽣的⼦群，上式也可寫為：
+start
+Z (x) = xn/16 − 1.
+Hstart
+因此，加法 correctness proof 可寫成存在 quotient polynomial H (x)，使得：
+add
+f (x) + f (ωx) − f (ω2x) = H (x) ⋅ Z (x).
+witness witness witness add Hstart
+此式表⽰左側 constraint polynomial 只需在每個 chunk 起點消失，⽽⾮在整個 domain 上消失。若誤
+寫成整個 domain 的 vanishing polynomial，則會要求 f (x)、f (ωx) 與 f (ω2x) 在所有連續
+witness witness witness
+位置都滿⾜加法關係，這不符合 chunk layout 的語意。
+Theorem 1. Add Correctness Soundness.
+假設 KZG commitment 具 binding property，且 verifier 的隨機挑戰點由 Fiat-Shamir transcript 產
+⽣。若 verifier 接受 add correctness proof，則除了可忽略機率外，對所有 x ∈ H ，witness 中每個加
+start
+法 chunk 的 offset 0、1、2 皆滿⾜
+f (x) + f (ωx) = f (ω2x).
+witness witness witness
+Proof sketch. Prover 需提交 quotient polynomial H (x)，使 constraint polynomial
+add
+g (x) = f (x) + f (ωx) − f (ω2x)
+add witness witness witness
+滿⾜ g (x) = H (x) ⋅ Z (x)。若某個 chunk 起點上的加法關係不成⽴，則 g (x) 不會在所有
+add add Hstart add
+H 上消失，因此不可能被 Z (x) 整除。若 prover 仍嘗試提交錯誤的 quotient polynomial，則兩側多
+start Hstart
+項式不同，依 Schwartz-Zippel lemma，在隨機挑戰點上通過檢查的機率可忽略。KZG binding property 確
+保 prover 不能在 commitment 後改變 f 或 H 。
+witness add
+4.4 驗證乘法運算
+⽽乘法驗證原理和加法相同，⼀樣以第四章 圖 4.1 第⼀個 chunk 為例：
+24
+
+
+===== PDF_PAGE 25 =====
+圖 4.6：乘法 correctness proof ⽰意圖
+我們需要驗證下述式⼦的乘法正確性。
+M I ⋅ weight = tmp ⋅ 108 + remainder
+0 0 0 0
+我們已將 witness 透過 IFFT 插值成多項式 f (x)，因此單⼀組內的乘法關係可寫為對應四個點的等
+witness
+式：
+f (ω3) ⋅ f (ω4) = f (ω5) ⋅ 108 + f (ω6)
+Witness Witness Witness Witness
+每個 witness chunk 的第 3、4、5、6 位分別對應 Multiplicand、Multiplier、Product 與
+Remainder。與加法相同，乘法約束也只在每個 chunk 起點集合 H 上檢查。對於任意 x ∈ H ，需滿
+start start
+⾜：
+∀x ∈ H , f (ω3x) ⋅ f (ω4x) − f (ω5x) ⋅ 108 − f (ω6x) = 0.
+start witness witness witness witness
+因此，乘法 correctness proof 可寫成存在 quotient polynomial H (x)，使得：
+mul
+f (ω3x) ⋅ f (ω4x) − f (ω5x) ⋅ 108 − f (ω6x) = H (x) ⋅ Z (x).
+witness witness witness witness mul Hstart
+4.5 驗證餘數⼤⼩正確
+在 4.4 驗證乘法的過程中，我們已確保乘法關係本⾝是正確的。然⽽，餘數是由本研究⾃⾏計算得到，仍需
+額外驗證其⼤⼩滿⾜「餘數⼩於除數」的常⾒定義。於本研究中，除數為 108，因此必須檢查餘數是否⼩於
+108。證明餘數⼤⼩的流程概要如下：
+25
+
+
+===== PDF_PAGE 26 =====
+ 將乘法運算產⽣的餘數表⽰為 8 個⼗進位位數，假設餘數是 r ，使其對應到 0 ≤ r < 108 的範圍限制。
+ 為了讓 verifier 能有效檢查每個⼗進位位數是否合法，進⼀步將每個位數轉換為 4 個⼆進位 bit 表⽰。
+ Verifier 會檢查這些 bit 是否皆為合法的布林值，並確認它們所組成的數值落在⼗進位位數的合法範圍
+內，也就是每⼀位皆介於 0 到 9 之間。
+4.5.1 將餘數分解為 8 個⼗進位位數
+在乘法驗證中，餘數需要滿⾜範圍限制 0 ≤ r < 108。為了在零知識證明中驗證此範圍限制，本研究將每
+j
+⼀個餘數 r 表⽰為 8 個⼗進位位數的組合。假設共有 m 個餘數，則對於第 j 個餘數 r ，可將其分解為：
+j j
+7
+r = d ⋅ 10i
+j ∑ j,i
+i=0
+其中，d 表⽰餘數 r 在第 i 個⼗進位位數上的值。例如，d 表⽰個位數，d 表⽰⼗位數，依此類推，d
+j,i j j,0 j,1 j,7
+表⽰ 107 位上的數值。透過此分解⽅式，原本需要證明的範圍限制 0 ≤ r < 108，可以轉換為證明每⼀個⼗進
+j
+位位數皆落在合法範圍內，也就是：
+d ∈ 0, … , 9
+j,i
+接著，本研究將所有餘數中相同位數的數值分別收集成⼀條序列。例如，所有餘數的個位數會形成⼀條序列，
+所有餘數的⼗位數會形成另⼀條序列。最後，將這 8 條序列分別進⾏插值，得到 8 條對應的多項式：
+D (x), D (x), … , D (x)
+0 1 7
+其中，D (x) 對應所有餘數在第 i 個⼗進位位數上的值。因此，D (x) 對應個位數，D (x) 對應⼗位數，依此
+i 0 1
+類推，D (x) 對應 107 位上的數值。舉例來說，假設共有三個餘數：
+7
+r = 83948216, r = 64753827, r = 29384705
+0 1 2
+將每個餘數分解為 8 個⼗進位位數後，可得到：
+(d , … , d ) = (8, 3, 9, 4, 8, 2, 1, 6), (d , … , d ) = (6, 4, 7, 5, 3, 8, 2, 7), (d , … , d ) = (2, 9, 3, 8, 4, 7, 0, 5).
+0,7 0,0 1,7 1,0 2,7 2,0
+接著，將相同位數的數值分別取出，並對每⼀組數值進⾏插值，以建⽴對應的多項式。以上述例⼦⽽⾔，107
+位、106 位與 105 位的數值分別為：
+d = 8, d = 6, d = 2 ⟹ D (x),
+0,7 1,7 2,7 7
+d = 3, d = 4, d = 9 ⟹ D (x),
+0,6 1,6 2,6 6
+d = 9, d = 7, d = 3 ⟹ D (x),
+0,5 1,5 2,5 5
+⋮
+d = 6, d = 7, d = 5 ⟹ D (x).
+0,0 1,0 2,0 0
+因此，驗證餘數是否滿⾜ r < 108 的問題，可以轉換為驗證 D (x), D (x), … , D (x) 所對應的每⼀個⼗進位
+j 0 1 7
+位數皆落在 0 到 9 的合法範圍內。後續將進⼀步說明如何將每個⼗進位位數轉換為⼆進位表⽰，並透過布林
+限制完成位數合法性的驗證。
+4.5.2 將⼗進位位數轉換為⼆進位表⽰
+在前⼀節中，餘數 r 已被分解為 8 個⼗進位位數 d ，其中每⼀個位數皆需滿⾜：
+j j,i
+26
+
+
+===== PDF_PAGE 27 =====
+d ∈ 0, … , 9
+j,i
+為了在零知識證明中有效驗證此範圍限制，本研究進⼀步將每個⼗進位位數轉換為⼆進位表⽰。由於⼆進位
+bit 可以透過布林限制進⾏驗證，因此將⼗進位位數表⽰為 bit 後，即可透過檢查每個 bit 是否為 0 或 1，進⼀
+步確認該⼗進位位數是否位於合法範圍內。具體⽽⾔，本研究不直接對 d 進⾏ 4bit 展開，⽽是先將每個⼗
+j,i
+進位位數加上 6，定義：
+d = d + 6
+j,i j,i
+由於原本 d 的合法範圍為 0 到 9，因此轉換後的 d 會落在：
+j,i j,i
+d j,i ∈ 6, … , 15
+此轉換的⽬的，是將原本的⼗進位位數範圍從 0 到 9 映射到 4bit 可表⽰範圍中的 6 到 15。接著，只要
+證明 d 可以被正確表⽰為 4 個合法 bit，並且其數值位於 6 到 15 之間，即可等價地證明原始位數 d 位於 0
+j,i j,i
+到 9 之間。對於每⼀個 d ，本研究將其展開為 4 個⼆進位 bit：
+j,i
+d = b + 2 ∗ b + 4 ∗ b + 8 ∗ b
+j,i j,i,0 j,i,1 j,i,2 j,i,3
+其中，每個 b 皆應滿⾜布林限制：
+j,i,k
+b ∈ 0, 1
+j,i,k
+接著，對於每⼀個⼗進位位數位置 i 與每⼀個 bit 位置 k，將所有樣本中對應的 bit 收集成⼀條序列，並
+進⾏插值以得到對應的 bit polynomial：
+Hex
+i,0
+(x)、Hex
+i,1
+(x)、Hex
+i,2
+(x)、Hex
+i,3
+(x)
+其中，Hex (x) 表⽰第 i 個⼗進位位數在第 k 個⼆進位位置上的插值多項式。對於任意樣本索引 t，
+i,k
+Hex (ωt) 的值即為該樣本在第 i 個⼗進位位數、第 k 個 bit 位置上的值。由於每個餘數共有 8 個⼗進位位
+i,k
+數，⽽每個⼗進位位數會展開為 4 個 bit，因此總共會產⽣：$ 8 \times 4  32 $ 條 bit polynomial。
+以下接續前⼀節的例⼦進⾏說明。原始三個餘數分解後的⼗進位位數為：
+(d , … , d ) = (8, 3, 9, 4, 8, 2, 1, 6),
+0,7 0,0
+(d , … , d ) = (6, 4, 7, 5, 3, 8, 2, 7),
+1,7 1,0
+(d , … , d ) = (2, 9, 3, 8, 4, 7, 0, 5).
+2,7 2,0
+將每⼀個位數加上 6 後，可得到：
+(d , … , d ) = (14, 9, 15, 10, 14, 8, 7, 12),
+0,7 0,0
+(d , … , d ) = (12, 10, 13, 11, 9, 14, 8, 13),
+1,7 1,0
+(d , … , d ) = (8, 15, 9, 14, 10, 13, 6, 11).
+2,7 2,0
+以下以第 i = 7 個⼗進位位數為例說明 bit polynomial 的建⽴⽅式。假設為了符合 interpolation domain 的
+⻑度，額外補⼊⼀個 padding value 0，則原始位數序列為：
+(d , d , d , d ) = (8, 6, 2, 0)
+0,7 1,7 2,7 3,7
+將每個值加上 6 後，得到：
+27
+
+
+===== PDF_PAGE 28 =====
+(d , d , d , d ) = (14, 12, 8, 6)
+0,7 1,7 2,7 3,7
+接著，將每個數值展開為 4bit 表⽰。若 bit 順序寫為 (b , b , b , b )，其中 b 為最低位元，b 為最⾼位元，則
+0 1 2 3 0 3
+可得到：
+14 = 1110 ⇒ (0, 1, 1, 1),
+2
+12 = 1100 ⇒ (0, 0, 1, 1),
+2
+8 = 1000 ⇒ (0, 0, 0, 1),
+2
+6 = 0110 ⇒ (0, 1, 1, 0).
+2
+因此，對於第 i = 7 個⼗進位位數，可以將相同 bit 位置的值分別取出，並插值得到 4 條 bit polynomial：
+Hex (x) : 由 (0, 0, 0, 0) 插值得到,
+7,0
+Hex 7,1 (x) : 由 (1, 0, 0, 1) 插值得到,
+Hex (x) : 由 (1, 1, 0, 1) 插值得到,
+7,2
+Hex 7,3 (x) : 由 (1, 1, 1, 0) 插值得到.
+換⾔之，Hex (x) 收集所有樣本在第 7 個⼗進位位數的最低位元，Hex (x) 收集第⼆個位元，依此類推。對
+7,0 7,1
+其他位數 i = 0, … , 6 亦採⽤相同⽅式建⽴ bit polynomial。後續 verifier 只需驗證這些 bit polynomial 在指
+定 evaluation domain 上的值皆滿⾜布林限制，即可確認每個⼗進位位數的⼆進位表⽰是合法的。
+4.5.3 如何確保每個位元皆為 0 或 1
+在前⼀節中，每個⼗進位位數加上 6 後，會被展開為 4 個⼆進位 bit，並分別建⽴對應的 bit
+polynomial：
+Hex (x)
+i,k
+其中，i ∈ 0, … , 7 表⽰⼗進位位數的位置，k ∈ 0, … , 3 表⽰該⼗進位位數中的第 k 個 bit。由於每個 bit 必須
+為合法的布林值，因此 verifier 需要確認每⼀個 Hex (x) 在 evaluation domain 上的取值皆為 0 或 1。為了
+i,k
+檢查某個值是否為布林值，可以利⽤以下性質：
+b ∈ 0, 1 ⟺ b(b − 1) = 0
+因此，對於每⼀條 bit polynomial Hex (x)，本研究建⽴對應的布林檢查多項式：
+i,k
+B (x) = Hex (x) (Hex (x) − 1)
+i,k i,k i,k
+若 Hex (x) 在 evaluation domain 上的所有取值皆為 0 或 1，則 B (x) 在該 domain 上的所有取值皆應為 0
+i,k i,k
+。換⾔之，B (x) 必須在整個 evaluation domain 上消失。因此，B (x) 應可被該 domain 的 vanishing
+i,k i,k
+polynomial Z (x) 整除：
+m
+B (x) = H (x) ⋅ Z (x)
+i,k Bi,k m
+其中，H (x) 為對應的 quotient polynomial，Z (x) 為 evaluation domain 上的 vanishing polynomial。
+Bi,k m
+透過此整除關係，verifier 可以確認 Hex (x) 在 domain 上的取值皆滿⾜布林限制。由於共有 8 個⼗進位位
+i,k
+數，且每個位數會展開為 4 個 bit，因此總共會產⽣：$ 8 \times 4  32 $ 條 bit polynomial。對每⼀條 bit
+polynomial，prover 皆需建⽴⼀條布林檢查多項式 B (x) 以及⼀條 quotient polynomial H (x)。因此，
+i,k Bi,k
+prover 需要對這些多項式產⽣ commitment：
+C , C
+Bi,k HBi,k
+28
+
+
+===== PDF_PAGE 29 =====
+整體⽽⾔，針對 32 條 bit polynomial，會產⽣ 32 條 B (x) 與 32 條 H (x)，因此共需產⽣ 64 個對應的
+i,k Bi,k
+commitments。後續 verifier 會透過這些 commitments 與 opening proof，檢查布林限制是否成⽴，進⽽
+確認所有 bit 皆為合法的 0 或 1。
+4.5.4 驗證⼆進位重組回⼗進位位數的正確性
+在前⼀節中，verifier 已透過布林限制確認每⼀個 Hex (x) 在 evaluation domain 上的取值皆為 0 或 1
+i,k
+。然⽽，僅驗證 bit 本⾝為合法布林值仍不⾜以保證其與原本的⼗進位位數 D (x) 相符。因此，本節進⼀步驗
+i
+證 4 個 bit 是否能正確重組回對應的⼗進位位數。根據前述設計，本研究並⾮直接對 D (x) 進⾏⼆進位展開，
+i
+⽽是先將每個⼗進位位數加上 6，使原本位於 0 到 9 的數值轉換為 6 到 15。因此，對於每⼀個⼗進位位數多
+項式 D (x)，其與 4 條 bit polynomial 之間應滿⾜以下關係：
+i
+D (x) + 6 = 20Hex (x) + 21Hex (x) + 22Hex (x) + 23Hex (x)
+i i,0 i,1 i,2 i,3
+其中，Hex (x) 為最低位元，Hex (x) 為最⾼位元。若此等式在 evaluation domain 上成⽴，則表⽰
+i,0 i,3
+Hex (x), … , Hex (x) 確實是 D (x) + 6 的 4bit 表⽰。為了讓 verifier 能以 polynomial identity 的⽅式檢
+i,0 i,3 i
+查此關係，prover 將上述等式改寫為：
+3
+D (x) + 6 − 2kHex (x) = H (x) ⋅ Z (x)
+i ∑ i,k less,i m
+k=0
+其中，Z (x) 為 evaluation domain 上的 vanishing polynomial，H (x) 為對應的 quotient polynomial。
+m less,i
+若左式可被 Z (x) 整除，表⽰該等式在整個 evaluation domain 上皆成⽴。換⾔之，對於所有餘數樣本，
+m
+D (x) + 6 皆能由 4 個合法 bit 正確重組⽽成。
+i
+由於每個餘數共有 8 個⼗進位位數，因此上述重組關係需要分別對 i = 0, … , 7 進⾏檢查。對每⼀個
+D (x)，prover 需要建⽴⼀條 quotient polynomial H (x)。此外，前述⼆進位展開共產⽣ 32 條 bit
+i less,i
+polynomial Hex (x)。因此，在此步驟中，prover 需要提供 8 條 H (x) 與 32 條 Hex (x) 的
+i,k less,i i,k
+commitments，總計 40 個 commitments。最後，除了確認每個⼗進位位數本⾝的⼆進位表⽰正確之外，
+verifier 也需要確認這 8 個⼗進位位數能正確重組回原本 witness 中的餘數值。若餘數在 witness
+polynomial 中位於 offset ω6，則應滿⾜：
+7
+f (x ⋅ ω6) = 10iD (x ⋅ ω6)
+witness ∑ i
+i=0
+此等式表⽰ witness 中的餘數值，應等於 8 個⼗進位位數依照⼗進位權重重新組合後的結果。透過此檢查，
+verifier 可以確認 witness 中的餘數不僅被分解為合法的⼗進位位數，也能由這些位數正確還原。因此，結合
+前述 bit 布林檢查與本節的重組關係，即可完成餘數範圍 0 ≤ r < 108 的驗證。
+j
+需要注意的是，此 range proof 會引⼊ 32 條 bit polynomial、32 條 boolean quotient polynomial，以
+及 8 條 reconstruction quotient polynomial，因此 proving cost 明顯⾼於單純的 add / mul correctness
+proof。這是本⽂⽬前設計下為了在有限體中證明⼗進位 remainder range 所付出的成本；如何以更少的
+polynomial 與 commitment 完成相同範圍檢查，將作為後續優化⽅向。
+Theorem 2. Multiplication and Remainder Correctness Soundness.
+29
+
+
+===== PDF_PAGE 30 =====
+假設 KZG commitment 具 binding property，Fiat-Shamir challenge 不可預測，且 fixed-point 整數
+滿⾜第 2.2 節的 signed integer embedding 與 no-wraparound assumption。若 verifier 同時接受
+multiplication correctness proof 與 remainder range proof，則除了可忽略機率外，對所有乘法 chunk，
+witness 中的 Multiplicand、Multiplier、Product 與 Remainder 皆滿⾜
+a ⋅ b = q ⋅ 108 + r, 0 ≤ r < 108.
+Proof sketch. Multiplication correctness proof 會檢查 constraint polynomial
+g (x) = f (ω3x) ⋅ f (ω4x) − f (ω5x) ⋅ 108 − f (ω6x)
+mul witness witness witness witness
+是否可被 Z (x) 整除，因此若 verifier 接受，則乘法關係以極⾼機率在所有 chunk 起點成⽴。
+Hstart
+Remainder range proof 進⼀步將每個 remainder 分解為 8 個 decimal digits，並透過 shifted digit、bit
+boolean check 與 reconstruction constraint 證明每個 digit 皆位於 0 到 9，且能重組回 witness 中的
+remainder。因此 r 必定位於 [0, 108)。最後，no-wraparound assumption 確保有限體中的等式可解讀為整
+數等式，⽽不是僅在 field modulus 下成⽴的等式。
+5. witness layout 設計最佳化
+在第四章中，我們介紹了 witness 的建構⽅式，以及如何透過 copy constraint 與 atomic operation
+correctness 來驗證整個神經網路推論過程的正確性。然⽽將所有運算皆完全拆解為 atomic operations，會
+產⽣⼤量的中間暫時變數，使 witness 的⻑度快速增⻑。當 witness ⻑度過⼤時，不僅在將變數矩陣透過
+IFFT 轉換為 polynomial coefficient form 的過程中會造成顯著的記憶體負擔，也會增加後續 polynomial
+operations、commitment 與 proof generation 的時間成本。因此，本章節針對前述 witness 的排列⽅式進
+⾏進⼀步優化，以降低整體 witness 的規模與 proving 成本。
+在原先的設計中，witness 必須維持固定的 chunk 結構，例如 chunk=16。然⽽，當不同類型變數的數
+量差異過⼤時，例如加法相關變數、乘法相關變數與其他類型變數的數量並不平衡，固定 chunk 結構便會產
+⽣額外的 padding 成本。具體來說，當某些變數類型已經全部填⼊ witness 後，後續 chunk 中仍然必須保
+留其對應欄位，並以 padding elements 補⿑，以維持每個 chunk 的固定形狀。這些 padding elements 不
+具有實際計算意義，卻仍會增加 witness ⻑度，進⽽造成 proving cost 上升。
+本章⾸先⽐較不同 chunk size 的 witness layout，並將此類設計命名為 Heterogeneous-Operation
+Chunk Layout。接著，我們設計 cost model 估計不同 layout 的 proving cost，並使⽤實際 proving time
+驗證 cost model 的趨勢正確性。最後，本章提出 Homogeneous-Operation Grouped Layout，將加法與乘
+法相關變數獨⽴抽出為 W itness 與 W itness ，其餘變數則依序存放於 W itness ，以進⼀步降低
+add mul oth
+witness ⻑度與 proving 成本。
+5.1 Heterogeneous-Operation Chunk Layout Design
+在前述章節中，神經網路推論過程會先被拆解為多個 atomic operations，並將不同類型的變數排列⾄
+witness 中。本⽂將⼀種以固定⼤⼩ chunk 為基本單位，並在同⼀個 chunk 中同時放置多種類型變數的設計
+稱為 Heterogeneous-Operation Chunk Layout。在此類 layout 中，每個 chunk 皆具有固定格式，並可同
+時包含加法、乘法、model input、model output、model weight 以及其他輔助變數。
+30
+
+
+===== PDF_PAGE 31 =====
+此設計的主要優點是可以透過固定 chunk 結構，同時驗證多個相同類型的 local correctness
+constraints。由於每個 chunk 中的欄位位置是固定的，prover 與 verifier 可以根據固定 index 找到加法或
+乘法所需的輸⼊與輸出位置，並將多個加法或乘法關係整合為同⼀條 polynomial constraint。接著，透過消
+失多項式檢查該 constraint 是否在所有 chunk 對應的位置上皆成⽴，便能⼀次驗證多個 atomic operations
+的運算正確性。因此，固定 chunk layout 能使 correctness proof 的規則較為統⼀，並且⽅便以
+polynomial identity 的形式表達。
+然⽽，此設計也存在⼀個重要限制：當不同類型的 atomic operations 或變數數量不平衡時，固定
+chunk 結構會產⽣⼤量 padding elements。也就是說，當某些欄位已經沒有對應變數可填⼊時，為了維持所
+有 chunk 具有相同格式，仍必須填⼊ padding elements。這些 padding elements 不承載實際推論語意，
+卻仍會被包含在 witness polynomial 中，進⽽增加 witness length、polynomial domain size，以及後續
+commitment 與 opening 的成本。
+為了分析 chunk 設計對 Heterogeneous-Operation Chunk Layout 的影響，本節⽐較三種不同的
+chunk 設定：chunk=8、chunk=16 與 chunk=32。其中，前述章節所使⽤的原始設計即為 chunk=16 的排
+列⽅式。此設計將所有需要驗證的變數類型共同放⼊同⼀個固定 chunk 中，因此每個 chunk 皆同時保留多種
+類型變數的欄位。
+本⽂以⼀個 MNIST 模型作為分析範例。經過 parsing 後，該模型所產⽣的 atomic operations 與變數數量如
+下：
+加法式⼦：25408 個
+乘法式⼦：25408 個
+model input：784 個
+model output：10 個
+model weight：25482 個
+由上述數量可以觀察到，加法、乘法與 model weight 的數量遠⾼於 model input 與 model output。其中，
+加法、乘法與 model weight 皆約為 25000 個，⽽ model output 僅有 10 個。這種數量差異會使 chunk=16
+的固定排列⽅式產⽣明顯的 padding 成本。當數量較少的變數類型已經全部填⼊後，後續 chunk 中對應欄位
+仍必須以 padding elements 補⿑，以維持固定 chunk 結構。因此，在 operation distribution 不平衡的模
+型中，原始 chunk=16 設計會造成 witness length 顯著膨脹，並進⼀步增加 proving time。
+為了降低固定 chunk layout 所造成的 padding 成本，本研究進⼀步設計 chunk=32 與 chunk=8 兩種
+不同排列⽅式，並與原始 chunk=16 設計進⾏⽐較。在 chunk=32 的設計中，前 16 個欄位保留原始
+chunk=16 的排列⽅式，使其仍能容納多種類型的變數，後 16 個欄位則額外放⼊數量較多的加法、乘法與
+model weight 相關變數。透過在同⼀個 chunk 中增加⾼頻 operation 的容納量，可以減少因 數量較少的
+變數種類耗盡後所產⽣的 padding。以本節所使⽤的 MNIST 模型為例，chunk=32 的 witness length 可降
+⾄ 271808，padding elements 數量則降⾄ 59772。相較於 chunk=16，chunk=32 確實能降低 padding
+ratio，但由於 chunk size 變⼤，後續 correctness proof 需要處理更多 shifted polynomial evaluation 與
+opening，因此較短的 witness length 不必然能轉換為較低的 proving time。
+31
+
+
+===== PDF_PAGE 32 =====
+在 chunk=8 的設計中，本研究採取更精簡的 heterogeneous chunk 結構，只將數量龐⼤的加法、乘法
+與 model weight 相關變數放⼊固定 chunk 中。⾄於數量較少的 model input、model output 與其他輔助變
+數，則不再強制填⼊每個 chunk 的固定欄位，⽽是接續排列在主要 witness 區段之後。這些變數仍可透過原
+本的 copy constraint 或變數⼀致性檢查與其他 witness 位置建⽴關聯，因此不會改變整體驗證語意。此設
+計的⽬的，是避免低頻變數類型在固定 chunk 中造成⼤量空欄位，進⽽降低 witness length。不同 chunk
+size 所產⽣的 padding 數量與 witness ⻑度如下表所⽰。
+method pad counts witness length pad ratio
+Heterogeneous-
+Operation Chunk 25408 237444 10.70%
+Layout, chunk=8
+Heterogeneous-
+Operation Chunk 195676 407712 47.99%
+Layout, chunk=16
+Heterogeneous-
+Operation Chunk 59772 271808 21.99%
+Layout, chunk=32
+表 5.1：Heterogeneous-Operation Chunk Layout 在不同 chunk size 下的 padding ⽐例
+由表中可以觀察到，chunk=16 雖然是最直觀的 heterogeneous chunk 設計，但由於所有變數類型皆被
+強制放⼊相同的 chunk 結構中，當不同類型的數量差異過⼤時，會產⽣⼤量 padding。在本例中，
+chunk=16 的 padding ratio 接近 50%，代表將近⼀半的 witness elements 並不對應實際推論變數，⽽是為
+了維持固定 chunk 格式所加⼊的無效填充。
+chunk=32 透過在每個 chunk 中增加⾼頻 operation 的欄位數量，降低了 padding ratio，使 witness
+length 從 407712 降⾄ 271808。然⽽，chunk=32 的 chunk size 較⼤，代表後續在建⽴ correctness
+proof 時，可能需要處理更多 shifted polynomial 與 opening points。因此，chunk=32 雖然改善了
+witness length，但不⼀定能在 proving time 上取得最佳結果。
+相較之下，chunk=8 在此模型中產⽣最短的 witness length，且 padding ratio 僅為 10.70%。這表⽰
+當模型中的 operation distribution 明顯不平衡時，縮⼩ chunk size 並將數量較少的變數種類移出固定
+chunk 結構，可以有效降低 padding 成本。因此，在 Heterogeneous-Operation Chunk Layout 的三種設
+定中，chunk=8 是本節實驗模型下最具潛⼒的設計。後續章節將進⼀步透過 cost model 與實際 proving
+time 驗證此 layout 對整體 proving cost 的影響。
+5.2 Cost Model for Proving Cost Estimation
+為了在實際執⾏完整 proving 流程之前評估不同 witness layout 的成本，本研究設計⼀個 cost model，
+⽤於估計不同 layout 對 proving time 與 proof size 的影響。由於 witness ⻑度會決定後續 polynomial
+size，⽽ polynomial size ⼜會影響 IFFT、MSM、KZG commitment 與 polynomial opening 的成本，因此
+32
+
+
+===== PDF_PAGE 33 =====
+cost model 的⽬標是將 witness layout 轉換為 proving 過程中的 primitive operation 數量與輸⼊規模。在
+本研究中，我們將 proving 過程拆解為數個 primitive functions，包括：
+Build full witness
+IFFT interpolation
+Build shifted polynomial
+Build quotient polynomial
+MSM commitment
+Fiat-Shamir transform
+Polynomial opening
+Digit decomposition and boolean quotient
+其中 IFFT、MSM commitment 與 polynomial opening 為主要時間成本來源。cost model 會預先測量
+這些 primitive functions 在不同輸⼊規模下的執⾏時間，並將 212 ⾄ 225 規模的 primitive functions 建⽴查
+表資料。當輸⼊⼀種 witness layout 時，cost model 會先根據該 layout 推導 witness length、polynomial
+domain size 與各 proving step 所需的 primitive operation 數量，再透過查表估計總 proving time。
+⾸先，在 commit model 階段中，witness 需要先被轉換為多項式形式，才能進⼀步進⾏ KZG
+commitment。由於本研究使⽤ radix-2 evaluation domain 進⾏ FFT/IFFT，多項式插值所使⽤的 domain
+size 必須為 2 的冪次⽅。因此，當原始 witness ⻑度不是 2k 時，需要將其 padding ⾄下⼀個 2 的冪次⽅，
+使其能夠在對應的 evaluation domain 上進⾏插值與後續多項式運算。在此設定下，chunk=16 與
+chunk=32 的 witness 經 padding 後，polynomial size 皆會達到 524288，⽽ chunk=8 僅需要 padding ⾄
+262144。因此，chunk=8 在 FFT/IFFT 與 MSM commitment 等與 polynomial size ⾼度相關的操作上具有
+較低成本。cost model 估計結果如下：
+method commit model time (ms)
+Heterogeneous-Operation Chunk Layout,
+2741.614
+chunk=16
+Heterogeneous-Operation Chunk Layout,
+2741.614
+chunk=32
+Heterogeneous-Operation Chunk Layout, chunk=8 1377.023
+接著，在 witness commitment 階段中，由於 chunk=8 的 witness ⻑度較短，因此 IFFT 與 KZG
+commitment 的成本也同步下降：
+33
+
+
+===== PDF_PAGE 34 =====
+method commit witness time (ms)
+Heterogeneous-Operation Chunk Layout,
+399.036
+chunk=16
+Heterogeneous-Operation Chunk Layout,
+399.036
+chunk=32
+Heterogeneous-Operation Chunk Layout, chunk=8 199.353
+在 add correctness proof 中，由於 chunk=32 需要處理 3 倍的 shifted polynomial 與 opening，因此產⽣
+⼤量額外 OPEN 成本，使 proving time 顯著增加。cost model 估計結果如下：
+method add proof time (ms)
+Heterogeneous-Operation Chunk Layout,
+3482.501
+chunk=16
+Heterogeneous-Operation Chunk Layout,
+9358.254
+chunk=32
+Heterogeneous-Operation Chunk Layout, chunk=8 1733.243
+mul correctness proof 也呈現相同趨勢：
+method mul proof time (ms)
+Heterogeneous-Operation Chunk Layout,
+4272.390
+chunk=16
+Heterogeneous-Operation Chunk Layout,
+11327.487
+chunk=32
+Heterogeneous-Operation Chunk Layout, chunk=8 2118.476
+remainder proof 也會受到 polynomial domain size 與 proof 中所需 opening 數量影響。由於 remainder
+proof 需要對 decimal digits、bit decomposition 與 boolean quotient 進⾏ commitment 與 opening，因
+此其 proving cost 主要來⾃⼤量 MSM commitment 與 KZG opening。cost model 估計結果如下：
+34
+
+
+===== PDF_PAGE 35 =====
+method remainder proof time (ms)
+Heterogeneous-Operation Chunk Layout,
+57465.554
+chunk=16
+Heterogeneous-Operation Chunk Layout,
+57465.554
+chunk=32
+Heterogeneous-Operation Chunk Layout, chunk=8 28880.360
+⽽在 copy constraint proof 中，由於 chunk=8 的 polynomial size 較⼩，因此 FFT、MSM 與 OPEN 成本
+皆下降，最終 proving time 也明顯較低：
+method copy proof time (ms)
+Heterogeneous-Operation Chunk Layout,
+6463.395
+chunk=16
+Heterogeneous-Operation Chunk Layout,
+6463.395
+chunk=32
+Heterogeneous-Operation Chunk Layout, chunk=8 3245.707
+最後，在 weight proof 中，chunk=32 因為需要額外處理多組 shifted opening，因此 proving cost 顯著增
+加：
+method weight proof time (ms)
+Heterogeneous-Operation Chunk Layout,
+2832.764
+chunk=16
+Heterogeneous-Operation Chunk Layout,
+2832.764
+chunk=32
+Heterogeneous-Operation Chunk Layout, chunk=8 1428.828
+將所有 proving steps 加總後，可以得到 cost model 的整體估計結果：
+35
+
+
+===== PDF_PAGE 36 =====
+method total proving time (ms) relative to chunk=8
+Heterogeneous-Operation
+77657.253 1.99x
+Chunk Layout, chunk=16
+Heterogeneous-Operation
+90588.104 2.32x
+Chunk Layout, chunk=32
+Heterogeneous-Operation
+38982.990 1x
+Chunk Layout, chunk=8
+表 5.2：Heterogeneous-Operation Chunk Layout 的 cost model proving time 估計
+根據 cost model，chunk=8 的 witness ⻑度最短，因此在 commit witness、copy constraint proof、
+remainder proof，以及 add / mul correctness proof 中皆具有較低的 polynomial operation 成本。
+chunk=32 雖然 padding ratio 低於 chunk=16，但由於 chunk size 較⼤，使 add 與 mul proof 需要額外處
+理更多 shifted openings，因此整體 proving time 反⽽最⾼。
+5.3 Validating the Accuracy of the Cost Model
+為了驗證 cost model 是否能正確反映不同 witness layout 的效能趨勢，本研究進⼀步實際執⾏完整
+proving 流程，並將實測 proving time 與 cost model 預測結果進⾏⽐較。實際執⾏完整 proving 流程後的
+結果如下：
+method actual proving time (ms) relative to chunk=8
+Heterogeneous-Operation
+25748.847 1.70x
+Chunk Layout, chunk=16
+Heterogeneous-Operation
+48598.354 3.21x
+Chunk Layout, chunk=32
+Heterogeneous-Operation
+15122.774 1x
+Chunk Layout, chunk=8
+表 5.3：Heterogeneous-Operation Chunk Layout 的實際 proving time
+由結果可知，cost model 與實際 proving time 在絕對時間上存在差距，這是因為實際執⾏時仍包含檔案
+讀寫、記憶體配置、serialization、程式初始化等額外成本，⽽這些成本並未完全納⼊ primitive function 的
+抽象模型中。然⽽，cost model 對三種 Heterogeneous-Operation Chunk Layout 設計的相對趨勢具有⾼
+度⼀致性：chunk=8 皆為最佳，chunk=16 次之，⽽ chunk=32 最差。這表⽰ cost model 雖然不⼀定能完
+全預測實際執⾏時間的絕對值，但能有效判斷不同 witness layout 之間的相對效能。因此，後續可以利⽤此
+cost model 作為設計 witness layout 的依據，在不完整執⾏ proving 流程的情況下，預先篩選出較具潛⼒的
+layout 設計。
+36
+
+
+===== PDF_PAGE 37 =====
+5.4 Homogeneous-Operation Grouped Layout Design
+根據前述分析，Heterogeneous-Operation Chunk Layout 在 chunk=8 時具有最佳效能。然⽽，
+chunk=8 仍然保留固定 chunk 結構，因此仍會產⽣⼀定⽐例的 padding。為了進⼀步降低 witness ⻑度，
+本研究提出 Homogeneous-Operation Grouped Layout。此設計的核⼼想法是不再讓不同類型的 atomic
+operations 共同遵守單⼀ chunk 結構，⽽是根據 operation type 與驗證需求，將 witness 拆分為多個同質
+性的 witness groups。
+所謂 homogeneous operation，是指每個 witness group 主要服務於單⼀類型的 correctness proof。
+例如，加法相關變數集中存放於加法 witness group，乘法相關變數集中存放於乘法 witness group，⽽其他
+不屬於加法或乘法 local correctness proof 的變數則另外存放。透過此設計，每個 proof 只需處理⾃⾝需要
+的 witness group，避免在不相關變數上付出額外 polynomial operation 成本。具體來說，我們將 witness
+分為三個部分：
+W itness = W itness ∥ W itness ∥ W itness
+NN add mul oth
+其中，W itness 僅存放加法 correctness proof 所需的變數，包含 Augend、Addend 與 Sum，但是為了
+add
+符合 chunk 是 2 的幂次⽅的⼤⼩，我們將 chunk 設計為 4，因此在每個 chunk 裡⾯放⼊⼀個 pad。
+W itness 僅存放乘法 correctness proof 所需的變數，包含 Multiplicand、Multiplier、Product 與
+mul
+Remainder。兩者皆以同質 operation group 的⽅式排列，使 add proof 與 mul proof 僅需讀取各⾃的
+witness group。其餘不屬於 add / mul correctness proof 的變數，例如 model input、model output 與
+model weight，則存放於 W itness 。
+oth
+在驗證階段中，加法與乘法的運算正確性僅需使⽤ W itness 、W itness 即可完成，其餘驗證流程則
+add mul
+透過 W itness 進⾏處理。這些變數不再被迫參與 add / mul 的 chunk 排列，因此可以避免因變數類型數量
+oth
+不平衡⽽造成的 padding。
+在 copy constraint 的部分，雖然 witness 被拆分為三個區段，但仍可以透過 data flow number 建⽴全
+域 permutation mapping。也就是說，先將 W itness 、W itness 與 W itness 串接為⼀個邏輯上的全
+add mul oth
+域 witness，再根據相同變數在不同位置上的 data flow number 建⽴ C 與 C 。因此，Homogeneous-
+θ σ
+Operation Grouped Layout 並不會改變原本 copy constraint 的語意，仍能保證相同變數在不同 atomic
+operations 中具有⼀致的值。
+5.5 Cost Analysis of Homogeneous-Operation Grouped Layout
+在 Homogeneous-Operation Grouped Layout 中，加法與乘法區段分別只保留 correctness proof 必
+要的變數，因此 witness ⻑度可以進⼀步下降。根據 cost model 的分析，此 layout 的主要 polynomial
+domain size 如下：
+37
+
+
+===== PDF_PAGE 38 =====
+region raw length padded domain size
+W itness 131072 25048  29440  54488
+add
+W itness 131072 0  29440  29440
+mul
+W itness 327680 7532  31696  39228
+oth
+表 5.4：Homogeneous-Operation Grouped Layout 的 witness group ⼤⼩
+由於 W itness 不再被強制放⼊ Heterogeneous-Operation Chunk Layout, chunk=8 的整體 witness
+oth
+中，其 domain size 可下降⾄ 65536。同時，add 與 mul proof 也只需針對各⾃區段進⾏ polynomial
+operations，避免在不相關變數上付出額外 FFT、MSM 與 opening 成本。
+將 Homogeneous-Operation Grouped Layout 納⼊ cost model 後，整體估計結果如下：
+relative to Homogeneous-
+method cost model proving time (ms)
+Operation Grouped Layout
+Heterogeneous-Operation
+37406.614090 1.59x
+Chunk Layout, chunk=8
+Heterogeneous-Operation
+74516.603653 3.17x
+Chunk Layout, chunk=16
+Heterogeneous-Operation
+87447.454241 3.72x
+Chunk Layout, chunk=32
+Homogeneous-Operation
+23454.413017 1x
+Grouped Layout
+表 5.5：Homogeneous-Operation Grouped Layout 與 Heterogeneous-Operation Chunk Layout 的
+cost model ⽐較
+可以觀察到，Homogeneous-Operation Grouped Layout 的 cost model 預估時間低於先前在
+Heterogeneous-Operation Chunk Layout 中最佳的 chunk=8。雖然 Homogeneous-Operation Grouped
+Layout 需要額外處理多個 witness 區段，並在 copy constraint 中分別建⽴對應的 permutation
+argument，但其降低 polynomial size 所帶來的收益更為明顯。特別是在 commitment 與 opening 這類與
+polynomial degree ⾼度相關的操作中，較⼩的 domain size 能直接降低 MSM 與 opening 的成本。
+因此，整體⽽⾔，在 Heterogeneous-Operation Chunk Layout 中，最佳選擇為 chunk=8；⽽在進⼀步放
+寬單⼀固定 chunk 結構後，Homogeneous-Operation Grouped Layout 能夠⽐ chunk=8 取得更低的
+proving cost。這顯⽰ witness layout optimization 的重點不僅在於選擇適當的 chunk size，更在於根據不
+同 proving constraints 的實際需求，將 witness 拆分為更精細且同質性更⾼的區段，使每個 proof 只處理必
+要的變數，進⽽降低整體 NeuralZK proving 流程的成本。
+38
+
+
+===== PDF_PAGE 39 =====
+5.6 Proof Adaptation for Homogeneous-Operation Grouped Layout
+第四章中的 proof protocol 以 chunk=16 的 Heterogeneous-Operation Chunk Layout 作為 baseline
+說明，因此 add、mul 與 remainder proof 皆透過同⼀條 witness polynomial 上的固定 offset 進⾏ shifted
+evaluation。例如 add proof 使⽤ chunk 起點上的 offset 0、1、2，mul proof 使⽤ offset 3、4、5、6。然
+⽽，在 Homogeneous-Operation Grouped Layout 中，witness 已被拆分為：
+W itness = W itness ∥ W itness ∥ W itness .
+NN add mul oth
+因此，第 4 章的 proof 不能直接以原本 chunk=16 的 offset 套⽤，⽽需要針對不同 witness stream 重
+新定義 polynomial identities。本節說明 grouped layout 下各 proof component 的調整⽅式，使第 4 章的
+baseline protocol 能銜接⾄第 5 章所採⽤的最終 layout。
+在 add proof 中，W itness 只存放加法 correctness proof 所需的資料。每個 add chunk 可表⽰為
+add
+(a , b , c , pad )，其中 a + b = c ，第四個欄位僅⽤於補⿑ 2 的冪次⽅ chunk size。因此，add proof 不再
+j j j j j j j
+使⽤ chunk=16 中的 offset 0、1、2，⽽是使⽤ add stream ⾃⾝的 offset 0、1、2。若 f (x) 為
+add
+W itness 對應的 witness polynomial，且
+add
+H =
+{ω4j
+∣ j = 0, … , n /4 − 1},
+add,start add add
+則 add proof 可寫成：
+f (x) + f (ω x) − f (ω2 x) = H (x) ⋅ Z (x).
+add add add add add add Hadd,start
+在 mul proof 中，W itness 只存放乘法 correctness proof 所需的四個欄位，分別為 Multiplicand、
+mul
+Multiplier、Product 與 Remainder。若 f (x) 為 W itness 對應的 witness polynomial，且每個 mul
+mul mul
+chunk 的 offset 0、1、2、3 分別代表上述四個欄位，則對應的 polynomial identity 為：
+f (x) ⋅ f (ω x) − f (ω2 x) ⋅ 108 − f (ω3 x) = H (x) ⋅ Z (x).
+mul mul mul mul mul mul mul mul Hmul,start
+Remainder proof 也需跟著 W itness 的排列⽅式調整。由於 remainder 在 grouped layout 中位於
+mul
+mul stream 的 offset 3，因此重組⼗進位 digits 時，應檢查 f (ω3 x) 是否等於 8 個 digit polynomial 的
+mul mul
+⼗進位加權和，⽽不是沿⽤ chunk=16 baseline 中的 ω6 offset。也就是說，remainder reconstruction
+constraint 應改寫為：
+7
+f (ω3 x) = 10iD (x).
+mul mul ∑ i
+i=0
+在 copy constraint 中，雖然實體 witness 被拆成 add、mul、other 三條 streams，但 verifier 仍需驗
+證整個模型資料流的⼀致性。因此本研究先將三條 streams 視為⼀條邏輯上的 global witness，並為每個位
+置賦予 global index。例如 W itness 的位置可編號為 0, … , ∣W itness ∣ − 1，W itness 的位置接續編
+add add mul
+號，W itness 再接續於其後。Copy constraint 的 permutation argument 便以此 global index 與 data
+oth
+flow number 建⽴ C 與 C ，確保同⼀變數即使出現在不同 stream 中，也必須具有相同值。
+θ σ
+最後，model input、model output 與 model weight 主要存放於 W itness ，並透過 public mask
+oth
+polynomial 標記其在 global witness 中的位置。以 weight proof 為例，若 M (x) 在 weight 對應位置
+weight
+為 1、其他位置為 0，則 verifier 檢查：
+(P (x) − P (x)) ⋅ M (x) = H (x) ⋅ Z (x).
+witness weight weight weight n
+39
+
+
+===== PDF_PAGE 40 =====
+input 與 output proof 亦採⽤相同形式，只需將 P 與 M 替換為對應的 input 或 output
+weight weight
+polynomial 與 mask polynomial。透過此⽅式，Homogeneous-Operation Grouped Layout 雖然改變
+witness 的實體排列，但 add、mul、remainder、copy constraint 與 input/output/weight consistency
+proof 仍可被完整定義。
+Theorem 4. End-to-End Inference Correctness.
+假設 Theorem 1、Theorem 2 與 Theorem 3 的 soundness 條件皆成⽴，且 model weight
+commitment、public input commitment 與 claimed output commitment 皆由 KZG binding property 保
+護。若 verifier 接受 NeuralZK 的 add、mul、remainder、copy constraint、input、output 與 weight
+proofs，則除了可忽略機率外，prover 所宣稱的 model output 確實是由已承諾的 model weight 與公開
+input，依照本⽂拆解後的 atomic operation sequence 推論得到。
+Proof sketch. Theorem 1 保證所有 add atomic operations 正確；Theorem 2 保證所有 fixed-point
+multiplication 與 remainder range 正確；Theorem 3 保證同⼀邏輯變數在不同 witness 位置中的值⼀致，
+因此每⼀層 output 會被正確傳遞為後續 operation 的 input。Input、output 與 weight consistency proofs
+則透過 mask polynomial 保證 witness 中對應位置分別等於公開 input、宣稱 output 與預先承諾的 model
+weight。由於每⼀個 atomic operation 正確且資料流⼀致，整條 atomic operation sequence 的計算結果
+即等同於該線性化 neural network model 的推論結果。
+6. Experimental Comparison between NeuralZK and ZKTorch
+本章將討論本研究所提出之 NeuralZK witness layout 與 proving 流程在實際神經網路模型上的實驗結
+果。實驗主要以 ResNet18 作為測試模型，並於 Dell PowerEdge R620 server 上執⾏。由於本⽂⽅法的核
+⼼⽬標是針對神經網路中的線性運算進⾏ witness layout 最佳化，因此本實驗並未直接使⽤完整的原始
+ResNet18，⽽是使⽤移除⾮線性運算後的 ResNet18 變體作為⽐較模型。此設計可避免 ReLU、max pooling
+等⾮線性運算對 proving cost 造成額外影響，使實驗結果更能反映本⽂⽅法在線性層驗證上的效能。
+具體來說，本實驗將原始 ResNet18 中的⾮線性層移除，並將 pooling layer 以卷積層形式替代。如此⼀
+來，模型仍能保留 ResNet18 主要由 convolutional layers 所構成的線性計算特徵，同時避免 pooling
+operation 在 witness generation 與 proving 過程中引⼊額外的⾮線性驗證成本。此外，以卷積層替代
+pooling layer 也能維持模型中 feature map 尺⼨變化的效果，避免後續運算規模過度膨脹。
+另⼀⽅⾯，現有 ZKML 研究中，ZKTorch 是近期具代表性且涵蓋完整神經網路 proving 流程的系統之
+⼀。因此，本章亦將同⼀ ResNet18 變體模型於 ZKTorch 中進⾏實驗，並將其結果與本⽂⽅法進⾏⽐較，以
+分析不同 proving framework 在相同模型設定下的 proving time、proof size 與整體效能差異。
+6.1 實驗環境與模型設定
+本研究之實驗皆於同⼀台 Dell PowerEdge R620 server 上執⾏，以確保不同⽅法之間的⽐較具有⼀致
+的硬體基準。實驗機器上有兩顆 Intel Xeon E52620 處理器。每顆處理器包含 6 個實體核⼼，並⽀援
+Hyper-Threading，因此系統共提供 24 個 logical CPUs。記憶體容量約為 188 GB，主要系統硬碟空間約為
+271 GB，作業系統為 Ubuntu 24.04 LTS。
+40
+
+
+===== PDF_PAGE 41 =====
+本研究的 proving 與 verification 程式主要以 Rust 實作，並使⽤ Arkworks 函式庫進⾏有限體運算
+（finite field arithmetic）、多項式運算與 KZG polynomial commitment。所有實驗皆在 BN254 pairing-
+friendly elliptic curve 上進⾏，有限體元素使⽤ ark_bn254Fr 表⽰。由於 KZG commitment 需要
+structured reference string（SRS），因此本研究會依照不同 proving task 所需的 polynomial degree 使⽤
+對應規模的 SRS，以⽀援 witness polynomial、quotient polynomial 與其他輔助 polynomial 的 commit 與
+opening。
+為了避免硬體與系統環境差異造成實驗結果偏差，所有⽅法皆在相同 server 與相同作業系統下執⾏。實
+驗過程中主要記錄 proving time、verification time、proof size 與中間 artifact size，並以此作為後續⽐較
+不同 witness layout 與 proving strategy 的依據。
+6.2 NeuralZK Proving 流程總覽
+NeuralZK 的完整實驗流程可分為前處理階段與 proving 階段。前處理階段的⽬標，是將原始 ONNX
+model 轉換成後續 prover 可以使⽤的 witness layout 與供應 prover 產⽣ proof 所對應的變數實際值之查表
+資料，proving 階段則根據這些資料產⽣各類 polynomial commitments 與 proof artifacts。
+⾸先，在 model parsing 階段，系統會讀取 ResNet18-only-linear-layer 的 ONNX model 與 input ，
+並將模型拆解成多個 atomic operations。這些 atomic operations 主要包含加法與乘法，並會被整理成後續
+可驗證的 add stream、mul stream 與 other stream。接著，系統會根據 atomic operations 建⽴
+register_dump.json，其中記錄模型中所有變數、輸⼊、輸出、權重與中間值的對應關係。之後，系統進⼀步
+產⽣ map.json，⽤來記錄每個 witness symbol 對應的實際數值。最後，根據 register_dump.json 產⽣
+homogeneous grouped witness layout，將 witness 拆成 add、mul、other 三條 stream，作為後續
+proving 的輸⼊。
+在完成上述前處理後，NeuralZK 的 proving 流程包含以下 proof components：
+ Shared witness commitment：對 add、mul、other 三條 witness stream 進⾏ KZG commitment，作
+為後續 add、mul、remainder 與 copy constraint proof 的共同 witness 基礎。
+ IO/weight precommit：根據 register_dump.json 中的 input、output 與 weight 區段，對 public
+input、model output 與 model weight 分別建⽴ commitment。
+ Add prover：驗證 add stream 中所有加法 atomic operations 是否滿⾜加法關係。
+ Mul prover：驗證 mul stream 中所有乘法 atomic operations 是否滿⾜乘法關係。
+ Input prover：驗證 public input 與 shared witness 中對應位置的值⼀致。
+ Output prover：驗證 model output 與 shared witness 中對應位置的值⼀致。
+ Weight prover：驗證 model weight 與 precommit 階段所承諾的 weight 區段⼀致。
+ Remainder prover：驗證量化乘法中 remainder 的範圍正確性，確保定點量化運算符合預期。
+ Copy constraint prover：驗證 add、mul、other 三條 witness stream 中相同變數的 copy relation，
+確保模型內部資料流在重新排列後仍保持⼀致。
+其中，shared witness commitment 與 IO/weight precommit 屬於後續 proving 所需的前置 artifact。
+它們本⾝提供 commitment 與 polynomial 資料，使後續 prover 能在不重新產⽣ witness polynomial 的情
+41
+
+
+===== PDF_PAGE 42 =====
+況下建⽴各⾃的 proof。真正供 verifier 檢查的 proof artifacts 則由 add、mul、input、output、weight、
+remainder 與 copy constraint prover 產⽣。
+6.3 Proving Time
+表 6.1 列出從 model parsing 開始，到所有 prover 完成為⽌的 wall-clock time。此處使⽤ server log
+中 elapsed 欄位作為統計依據，因此反映的是實際等待時間，⽽⾮單純演算法核⼼時間。
+階段 執⾏時間
+Model parsing pipeline 020650
+Build map 001813
+Shared witness commitment 002520
+IO/weight precommit 002243
+Add prover 004240
+Mul prover 010802
+Input prover 001155
+Output prover 001208
+Weight prover 001309
+Remainder prover 031932
+Copy constraint prover 023414
+總計 113447
+表 6.1：NeuralZK end-to-end proving time
+由表 6.1 可觀察到，整體 proving 流程中最耗時的部分為 remainder prover 與 copy constraint
+prover。Remainder prover 需要將乘法量化後的 remainder 分解為⼗進位 digit，並進⼀步檢查每個 digit 對
+應的 bit 是否為 boolean，因此會產⽣⼤量額外 polynomial commitment 與 opening。Copy constraint
+prover 則需同時處理 add、mul、other 三條 witness stream，並透過 permutation argument 驗證全域
+witness copy relation，因此其 proving time 也相對較⾼。若只計算 proof 產⽣相關階段，不包含 model
+parsing 與 build map，則 proving pipeline 約為 9 ⼩時 9 分 44 秒。若進⼀步排除 shared witness
+commitment 與 IO/weight precommit，只計算各主要 prover，則約為 8 ⼩時 23 分 40 秒。
+42
+
+
+===== PDF_PAGE 43 =====
+6.4 Proof Size 與 Artifact Size
+本實驗中，proof size 可從兩個⾓度觀察。第⼀個是 protocol-level proof size，也就是
+commitments、openings 與 evaluation values 經壓縮後的⼤⼩。第⼆個是實際落在磁碟上的 artifact
+size，其中可能包含 verifier 需要讀取的 public auxiliary data，例如 input/output/weight proof 中的 mask
+indices。
+表 6.2 列出各 prover 的 compressed protocol proof size。
+Compressed protocol proof
+Prover Proof + VK
+size
+Add 452 B 644 B
+Mul 549 B 741 B
+Input 419 B 611 B
+Output 419 B 611 B
+Weight 419 B 611 B
+Remainder 9.32 KB 9.51 KB
+Copy constraint 2.71 KB 2.89 KB
+總計 14.23 KB 15.55 KB
+表 6.2：NeuralZK compressed protocol proof size
+由表 6.2 可知，若只計算 protocol proof，本系統在此模型上的總 proof size 約為 14.23 KB；若將
+verifier key ⼀併計⼊，則約為 15.55 KB。這顯⽰本⽂⽅法在 proof size 上具有⾼度壓縮效果，主要原因在
+於相同種類的 atomic operations 被整理到同⼀種 polynomial identity 中驗證，⽽不是對每⼀層或每⼀個
+operation 額外產⽣獨⽴ proof。
+然⽽，若從實際 artifact 的⾓度觀察，input、output、weight proof ⽬前仍會包含較⼤的 public mask
+data。此部分並⾮ KZG opening proof 本⾝，⽽是 verifier ⽤來重建 mask polynomial 的輔助資料。因此，
+實際磁碟 artifact 約為 240 MB。此差異說明，後續若要進⼀步優化 end-to-end proof 傳輸⼤⼩，應將
+mask indices 改為由公開 metadata 重新⽣成，或以更壓縮的⽅式表⽰，⽽⾮直接輸出完整 JSON mask
+array。
+此外，shared witness commitment 與 IO/weight precommit 會在 proving 過程中產⽣⼤量
+polynomial artifact。此類資料主要是 prover 端中間資料，並⾮最終 protocol proof。實驗中 shared
+witness polynomial artifact 約為 8.50 GB，IO/weight precommit polynomial artifact 約為 1.50 GB。這
+表⽰本⽂⽅法雖然能將最終 proof size 壓到 KB 等級，但 prover 端仍需要⾜夠磁碟空間儲存中間
+polynomial commitment artifact。
+43
+
+
+===== PDF_PAGE 44 =====
+6.5 Verifier Time
+表 6.3 列出各 verifier 的執⾏時間。此處同樣使⽤ log 中的 wall-clock time，因此包含 binary 啟動、讀
+檔與執⾏驗證的時間。
+Verifier 執⾏時間
+Add verifier 000013
+Mul verifier 000004
+Input verifier 000008
+Output verifier 000009
+Weight verifier 000008
+Remainder verifier 000005
+Copy constraint verifier 000008
+總計 000056
+表 6.3：NeuralZK verifier wall-clock time
+Verifier 的總 wall-clock time 約為 56 秒。若只看 benchmark JSON 中記錄的核⼼驗證時間，add、
+mul、remainder 與 copy constraint 的驗證時間皆低於 1 秒，⽽ input、output、weight verifier 約落在 3
+⾄ 5 秒之間。這表⽰本⽂⽅法將主要成本集中於 prover 端，verifier 端只需檢查少量 KZG opening 與
+polynomial identity，因此 verification cost 相對低。
+6.6 與 ZKTorch 之⽐較
+本研究選擇 ZKTorch 作為⽐較對象，原因在於 ZKTorch 同樣針對神經網路推論證明進⾏優化，並透過
+basic blocks 與 folding 技術降低 proof size 與 proving time。與 ZKTorch 相⽐，本⽂⽅法的核⼼差異在於
+witness layout 的設計⾓度不同。ZKTorch 主要沿著 layer 或 basic block 的計算結構建⽴ proof，本⽂⽅法
+則先將整個模型的線性運算拆解為 add 與 mul atomic operations，再將相同類型的運算集中排列，使同類
+operation 可由少數 polynomial identities ⼀次驗證。
+需要先說明的是，本節並⾮⽐較完整原始 ResNet18，⽽是⽐較移除⾮線性運算並將 pooling 以卷積形式
+替代後的 ResNet18-only-linear 變體。因此，下列結果只能說明兩個系統在此線性化模型設定下的表現，不
+能直接推論為完整 ResNet18 或所有 neural network inference 的整體結果。
+在相同的 ResNet18-only-linear 模型設定下，本研究亦執⾏ ZKTorch 實驗。第⼀次執⾏ ZKTorch 時，
+整體 wall-clock time 為 2513 分 56.540 秒，即 41 ⼩時 53 分 56.540 秒，約 41.90 ⼩時。該次執⾏後產⽣
+的主要 artifact 包含 setups 5.8 GB、models 5.9 GB、modelsEnc 233 MB、proofs 3.3 MB、layer_setup
+44
+
+
+===== PDF_PAGE 45 =====
+9.6 GB，以及 target 2.7 GB。依據 ZKTorch 執⾏ log 中的 setup、encoding、layer model loading 與
+verification 訊息，這些⽬錄可整理如下：
+45
+
+
+===== PDF_PAGE 46 =====
+ZKTorch artifact ⼤⼩ 內容說明
+儲存 basic block 或 proving
+component 對應的 setup 資料，
+包含後續 proving 與 verification
+setups 5.8 GB 需要重⽤的 proving/verifying 相
+關參數。第⼀次執⾏時需產⽣這些
+setup，因此會造成較⾼ cold run
+成本。
+儲存 ZKTorch 將 ONNX model 編
+譯並拆解後的中間 model
+representation。此⽬錄可視為
+models 5.9 GB
+layer/basic block 層級的模型資
+料，供後續 encoding、proving
+與 verifying 階段讀取。
+儲存經過 encoding 後的 model
+資料。ZKTorch 在 proving 流程
+中會將原始模型 representation
+modelsEnc 233 MB 轉換成證明系統可使⽤的
+encoded form，因此此⽬錄⼤⼩
+⼩於 models，但仍屬於 proving
+前處理產物。
+儲存 ZKTorch 最終產⽣的 proof
+artifacts。本⽂在⽐較 proof size
+proofs 3.3 MB
+時，將此⽬錄視為 ZKTorch 的
+final proof artifact size。
+儲存 layer-level setup cache。
+log 中可觀察到第⼆次執⾏時出現
+Loading layer model from file 與
+CQ setup exists: Loading layer
+layer_setup 9.6 GB
+setup from file，表⽰此⽬錄保存
+可重⽤的 layer setup 與 layer
+model 資料，是第⼆次執⾏時間下
+降的重要原因之⼀。
+Rust cargo 編譯產物⽬錄，包含
+target/release/zk_torch binary
+與相關 build cache。此⽬錄不是
+target 2.7 GB
+proof 或 proving artifact 本⾝，
+但會影響第⼀次執⾏時是否需要重
+新編譯。
+46
+
+
+===== PDF_PAGE 47 =====
+表 6.4：ZKTorch artifacts 與磁碟⼤⼩
+由上表可知，ZKTorch 的磁碟輸出並不只有 final proof。proofs ⽬錄才較接近 verifier 最後需要檢查的
+proof artifact；setups、models、modelsEnc 與 layer_setup 則主要是 setup、model compilation、
+model encoding 與 layer-level cache 相關的中間資料；target 則屬於 Rust 編譯產物。因此，若⽐較 final
+proof size，應以 proofs ⽬錄為主；若⽐較 end-to-end 系統執⾏成本，則應將 setup 與中間 artifact 的產
+⽣時間納⼊考量。
+第⼆次執⾏ ZKTorch 時，整體 wall-clock time 降為 999 分 24.623 秒，即 16 ⼩時 39 分 24.623 秒。
+相較第⼀次執⾏，第⼆次時間明顯縮短，推測主要原因是部分 setup、layer setup、model encoding 或編
+譯產物已在第⼀次執⾏後保留，因此第⼆次執⾏較接近 reuse existing artifacts 的情境。基於公平性，本節
+將第⼀次結果視為 cold run，第⼆次結果視為 warm run，並分別列出。
+Proving /
+Verification
+系統 模型 end-to-end Proof size 備註
+time
+time
+14.23 KB 包含 parsing
+ResNet18 protocol ⾄全部 prover
+NeuralZK 113447 000056
+only-linear proof / 15.55 完成，不含
+KB with VK SRS 產⽣
+第⼀次執⾏，
+3.3 MB
+ZKTorch cold ResNet18 log 未獨⽴拆 包含⼤量
+415356.540 proofs
+run only-linear 出 setup 與
+directory
+artifact 產⽣
+第⼆次執⾏，
+3.3 MB 重⽤既有
+ZKTorch ResNet18 log 未獨⽴拆
+163924.623 proofs setup/layer
+warm run only-linear 出
+directory setup/model
+cache
+表 6.5：NeuralZK 與 ZKTorch 實驗結果⽐較
+由表 6.5 可觀察到，在相同模型變體設定下，NeuralZK 的 end-to-end time 為 11 ⼩時 34 分 47 秒，低
+於 ZKTorch 第⼆次 warm run 的 16 ⼩時 39 分 24.623 秒，也明顯低於第⼀次 cold run 的 41 ⼩時 53 分
+56.540 秒。然⽽，此處的 end-to-end time 並⾮完全相同層級的系統成本：ZKTorch cold run 會包含⼤量
+setup、encoding 與 cache artifact 產⽣；NeuralZK 實驗則不包含 SRS 產⽣時間。因此，cold run 數字主
+要反映從零開始執⾏ ZKTorch 的系統成本，⽽ warm run 較接近重⽤既有 setup/cache 後的 proving 情
+境。
+Verification time ⽅⾯，NeuralZK 的 verifier wall-clock time 約為 56 秒，但 ZKTorch log 未獨⽴拆
+出 verification time。因此，本節不主張 NeuralZK 在 verification time 上優於 ZKTorch，只能列出
+NeuralZK ⾃⾝的 verifier time，並將 ZKTorch 該欄標⽰為無法由 log 公平⽐較。
+47
+
+
+===== PDF_PAGE 48 =====
+Proof size ⽅⾯，NeuralZK 的 compressed protocol proof size 約為 14.23 KB，若將 verifier key ⼀
+併計⼊則約為 15.55 KB；ZKTorch 的 proofs directory 約為 3.3 MB。不過，兩者的 artifact 層級並不完全
+相同。為避免將不同層級的資料混為⼀談，本⽂將 artifact size 區分為三類：第⼀，protocol proof size，指
+verifier 檢查 polynomial identities 所需的核⼼ commitments、openings 與 evaluation values；第⼆，
+verifier-required artifact size，指 verifier 端還需要讀取的公開輔助資料，例如 mask indices、VK 或
+model commitment；第三，prover-side intermediate artifact size，指 proving 過程中產⽣但不必作為最
+終 proof 傳輸的 setup、cache、polynomial 或 encoding artifact。
+在此分類下，NeuralZK 的 protocol proof size 為 14.23 KB，若加上 verifier key 則為 15.55 KB；但⽬
+前 input/output/weight proof 仍包含約 240 MB 的 public mask data，屬於 verifier-required auxiliary
+artifact。另⼀⽅⾯，shared witness commitment 與 IO/weight precommit 會產⽣ GB 等級的 prover-side
+intermediate artifacts。ZKTorch 的 proofs directory 可視為 final proof artifact；setups、models、
+modelsEnc、layer_setup 與 target 則分別屬於 verifier/prover 可重⽤ setup、model encoding、layer
+cache 或編譯產物。基於此差異，本節僅能保守地說明：在 protocol-level proof size 上，NeuralZK 的
+proof 明顯⼩於 ZKTorch 的 proofs directory；但若⽐較完整磁碟 artifact 或 verifier-required data，則需
+依上述分類分別討論，不能簡化為單⼀ proof size 數字。
+整體⽽⾔，本節結果顯⽰，在 ResNet18-only-linear 變體上，NeuralZK 具有較⼩的 protocol-level
+proof size，且在不計 SRS 產⽣的實驗設定下，其 end-to-end time 低於 ZKTorch warm run。然⽽，由於
+兩者 setup、encoding、verification log 與 artifact 定義不同，本節將⽐較結論限制在線性化模型與已列明
+的 artifact 分類之下。
+7. Conclusion and future work
+7.1 Homogeneous-Operation Grouped Layout 為何在線性化設定下優於 ZKTorch
+NeuralZK 在 ResNet18-only-linear 實驗中的效能優勢，主要來⾃於其採⽤ Homogeneous-Operation
+Grouped Layout 從 witness layout 層級重新組織 proving process。相較之下，ZKTorch 採⽤ layer/basic
+block-oriented 的設計：ONNX model 會先被編譯成由多個 basic blocks 組成的 DAG，每個 basic block
+再依照其 operation type 使⽤對應的密碼學協定進⾏證明。例如，ZKTorch 中的 arithmetic operations 可
+透過 KZG commitment 上的 algebraic checks 處理，table lookup 相關的 CQ 與 CQ2 basic blocks 基於
+CQ protocol，matrix multiplication 相關的 CQLin 與 MatMul 分別對應到 CQLin protocol 與 Aurora-
+based protocol，⽽ CopyConstraint、BooleanCheck、OrderedCheck 等則可透過 Poly-IOP 或
+permutation argument 類型的協定處理。最後，ZKTorch 再透過 generalized Mira accumulation 將多個
+basic block proofs 進⾏聚合，以降低 proof size 與 verifier overhead。
+ZKTorch 設計的優點是通⽤性⾼，能⽀援多種類型的 neural network layers。然⽽，對於 ResNet18
+only-linear 這類⼤部分運算皆可拆解為加法、量化乘法與 scale correction 的模型⽽⾔，layer/basic block
+abstraction 仍然會保留較細粒度的 proof structure。也就是說，即使不同 layers 中反覆出現相同類型的線
+性運算，ZKTorch 仍然會依照 layer 或 basic block 的結構產⽣對應的 proof，再透過 accumulation 將這些
+proofs 聚合。這使得系統需要處理較多 proof instances、intermediate commitments、encoding
+artifacts 與 accumulation overhead。
+48
+
+
+===== PDF_PAGE 49 =====
+相較之下，NeuralZK 並不以 layer 或 basic block 作為 proving 的主要單位，⽽是先將線性推論展開成
+⼤量 atomic add operations 與 quantized multiplication operations，接著將相同類型的 operations 分別
+放⼊ homogeneous witness streams。具體⽽⾔，NeuralZK 將 witness 拆分為 add stream、mul stream
+與 other stream，使 add correctness proof 只作⽤於 add stream，multiplication correctness proof 只
+作⽤於 mul stream，⽽ model input、model output、weight 與其他資料流⼀致性則透過 copy constraint
+與 consistency checks 分別處理。
+此設計的核⼼優勢在於：NeuralZK 使⽤較少種類的全域 polynomial identities，集中驗證⼤量同類型
+operations。換⾔之，NeuralZK 的 proof structure 主要由 add correctness、multiplication
+correctness、remainder range、copy constraint 與 weight consistency 等少數 proof components 組
+成，⽽不是隨著 layer 數量或 basic block 數量增加⽽產⽣⼤量局部 proofs。因此，在 protocol-level proof
+size 上，NeuralZK 的 proof components 數量能維持相對精簡。
+然⽽，這並不代表 NeuralZK 的每⼀條 polynomial identity 都⽐ ZKTorch 中的單⼀ basic block proof
+更便宜。相反地，因為 NeuralZK 的 polynomial identity 通常會⼀次覆蓋⼤量同類型 operations，所以單⼀
+identity 對應的 witness stream 可能具有較⼤的 domain size，也需要較⼤的 IFFT、MSM commitment、
+quotient construction 與 polynomial opening 成本。因此，更精確地說，NeuralZK 的優勢並不是「每個
+proof step 都⽐較⼩」，⽽是「以較少且較全域的 polynomial identities 取代⼤量局部 basic block
+proofs」，並且透過 homogeneous layout 使每個 proof 只處理該 proof 實際需要的 witness elements。
+從 cost model 的⾓度來看，KZG-based proving system 的主要成本來⾃ polynomial interpolation、
+commitment、quotient construction 與 opening。這些操作的成本會受到 polynomial domain size、
+opening points 數量，以及需要處理的 witness elements 數量影響。Homogeneous-Operation Grouped
+Layout 的設計，使 add proof 不需要處理 multiplication 或 other variables，mul proof 也不需要處理 add
+或 model metadata。如此可避免在不相關的 witness elements 上付出 FFT、MSM 與 opening 成本。即使
+單⼀ polynomial identity 覆蓋的 operation 數量較⼤，其整體 proof components 數量與無關資料處理成本
+仍可下降。
+因此，NeuralZK 在 ResNet18-only-linear 設定下的效能提升，可以理解為⼀種 abstraction trade-
+off。ZKTorch 採⽤較通⽤的 layer/basic block abstraction，因此能⽀援更完整的 neural network
+operations；NeuralZK 則針對線性運算採⽤更 specialized 的 homogeneous witness layout，犧牲部分通
+⽤性，換取在線性層上更低的 polynomial proving cost 與更⼩的 protocol-level proof size。這也是為什麼
+在本研究的線性化模型實驗中，NeuralZK 能在 proof size 與 end-to-end proving time 上優於 ZKTorch。
+在實驗結果中，NeuralZK 完成 ResNet18-only-linear proving 所需時間為 11 ⼩時 34 分 47 秒，⽽
+ZKTorch 在 warm-run setting 下需要 16 ⼩時 39 分 24.623 秒，在 cold-run setting 下則需要 41 ⼩時 53
+分 56.540 秒。因此，相較於 ZKTorch warm run，NeuralZK 約降低 30.5% 的 wall-clock time；相較於
+cold run，則約達到 3.10 speedup。在 proof size ⽅⾯，NeuralZK 產⽣的 compressed protocol proof
+為 14.23 KB，若包含 verifier key 則為 15.55 KB；相較之下，ZKTorch 的 proofs directory 約為 3.3 MB。
+此結果顯⽰，在以線性運算為主的 inference setting 中，homogeneous witness layout 能有效減少不必要
+的 proof structure 與 polynomial work，進⽽產⽣較⼩的 protocol-level proof 並降低整體 proving time。
+49
+
+
+===== PDF_PAGE 50 =====
+需要注意的是，這個結論不應被解讀為 NeuralZK 在所有 neural network inference tasks 上都全⾯優
+於 ZKTorch。ZKTorch 的主要優勢在於⽀援完整且多樣的 neural network layers，並能透過 basic block 與
+accumulation framework 處理 CNN、RNN 與 Transformer 等不同模型。NeuralZK ⽬前的優勢則集中在線
+性運算⽐例⾼、可被拆解為⼤量 add 與 quantized multiplication operations 的場景。換⾔之，本⽂的實驗
+結果⽀持的結論是：在 ResNet18-only-linear 這類線性化設定下，homogeneous-operation grouped
+witness layout 能⽐ layer/basic-block-oriented proving system 更有效地降低 protocol-level proving
+cost。
+7.2 Future work
+從⽬前 NeuralZK 的實驗結果可觀察到，本⽅法在最終 protocol proof size 上具有明顯優勢。所有主要
+proof component 的 compressed protocol proof size 加總約為 14.23 KB，即使將 verifier key 計⼊也僅
+約 15.55 KB。這符合本⽂設計 witness layout 的⽬標：透過將同類型 atomic operations 聚合，使 proof 數
+量不隨 layer 數量線性成⻑。
+然⽽，proving time 仍是⽬前的主要成本。尤其 remainder prover 與 copy constraint prover 分別需
+要約 3 ⼩時 19 分與 2 ⼩時 34 分，顯⽰在⼤規模 witness domain 下，polynomial construction、
+commitment 與 opening 仍然昂貴。此外，shared witness 與 IO/weight precommit 會產⽣ GB 等級中間
+polynomial artifact，表⽰ prover 端仍需要⼤量記憶體與磁碟空間。
+整體⽽⾔，本章實驗⽀持本⽂⽅法在 proof size 與 verifier cost 上的優勢，但也指出後續優化⽅向：第
+⼀，需降低 remainder proof 中 digit decomposition 與 bit check 的 polynomial 數量；第⼆，需進⼀步壓
+縮或重新⽣成 mask indices，避免 public auxiliary data 成為實際 artifact size 的主要來源；第三，可將
+witness stream 切分後導⼊ folding，以降低單次 polynomial domain 與 SRS 需求。待 ZKTorch 實驗完成
+後，本章可進⼀步補上兩者在相同模型與硬體條件下的完整⽐較。
+References
+·
+50

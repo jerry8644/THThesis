@@ -1,0 +1,24 @@
+{
+  "config_path": "experiments\\hermite_erf_budget_8192_step_0_015625_scale_2_19_coeff_2_26_n_all\\config.windows.json",
+  "lut_path": "experiments/hermite_erf_budget_8192_step_0_015625_scale_2_19_coeff_2_26_n_all/lut.json",
+  "input_path": "gpt2_gelu_experiment/layer_0_input.npy",
+  "expected_output_path": null,
+  "witness_path": "experiments/hermite_erf_budget_8192_step_0_015625_scale_2_19_coeff_2_26_n_all/witness.json",
+  "scale_in": 524288,
+  "scale_coeff": 67108864,
+  "scale_step": 8192,
+  "bias": 33554432,
+  "step_size": 0.015625,
+  "input_range": [
+    -64,
+    64
+  ],
+  "target_activation": "erf",
+  "sample_count": 122880,
+  "max_abs_error": 3.7064664714092643e-06,
+  "mean_abs_error": 9.925782919954036e-07,
+  "median_abs_error": 9.262216887975794e-07,
+  "p95_abs_error": 2.1506782549523493e-06,
+  "p99_abs_error": 2.539412012287356e-06,
+  "rmse": 1.1829827420407476e-06
+}

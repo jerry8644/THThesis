@@ -1,6 +1,0 @@
-{
-  "job_id": "076bce6080bc460c99c304cfc7cedd6c",
-  "intent": "Kanban sync test: ensure In Progress + Completed mirror server log and Kanban.",
-  "subtask": "risk_analysis",
-  "callback_url": "https://85942e173878.ngrok-free.app/codex/callback"
-}
