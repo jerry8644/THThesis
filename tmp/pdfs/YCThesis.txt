@@ -1,0 +1,2032 @@
+
+
+===== PDF PAGE 1 =====
+國立臺灣師範大學理學院資訊工程學系
+碩士論文
+Department of Computer Science and Information Engineering
+College of Science
+National Taiwan Normal University
+Master Thesis
+基於 Piecewise Parametric Lookup Table 的神經網路
+非線性層零知識驗證方法：
+以 Hermite-LUT GELU 驗證為例
+A Zero-Knowledge Verification Method for Neural Network
+Nonlinear Layers
+Based on Piecewise Parametric Lookup Table:
+A Case Study of Hermite-LUT GELU Verification
+石宇辰
+Y u-Chen Shih
+指導教授：黃冠寰教授
+Advisor: Gwan-Hwan Hwang, Professor
+中華民國 115 年 7 月
+July 2026
+
+===== PDF PAGE 2 =====
+摘要
+Zero-Knowledge Machine Learning （ZKML）旨在不揭露輸入資料、模型參數
+或中間推論過程的情況下，驗證機器學習模型推論結果的正確性。然而，現代神
+經網路中的非線性 activation functions 往往難以直接表示為有限域上的低成本算術
+約束。以 Transformer 類模型常用的 Gaussian Error Linear Unit （GELU）為例，其
+常見實作涉及 erf 或 tanh approximation 等非線性運算；若直接在零知識電路中計
+算，將造成大量 constraints 與較高的 proving cost。
+本研究提出 Hermite-LUT，一種基於 cubic Hermite interpolation 的 piecewise
+parametric lookup table，用於 GELU activation 的零知識驗證。與 direct input-output
+lookup table 需要儲存所有 quantized input-output pairs 不同，Hermite-LUT 將 GELU
+input range 切分為多個 intervals，並在每個 interval 中儲存端點函數值與一階導
+數等 Hermite interpolation parameters 。對於每個 GELU input ，prover 在電路外產
+生 approximation output 與 witness；Halo2 電路則驗證 input decomposition、Hermite
+parameter lookup 、range constraints 與 fixed-point Hermite interpolation relation 。透
+過 此 設 計， 電 路 不 需 要 直 接 計 算exact-erf GELU ， 也 不 需 要 列 舉 所 有 可 能 的
+quantized input-output pairs。
+為了避免 GELU 版本差異影響方法比較，本文主要實驗皆採用 exact-erf GELU
+作為共同 baseline activation，並與 ZKTorch-style quantized lookup-based GELU ap-
+proximation 進行比較。實驗結果顯示，在 GPT-2 model-level inference stability 測
+試中，Hermite-LUT 即使使用相對較小的 table size，仍能維持 WikiText-2 與 LAM-
+BADA 上的推論穩定性。在相同 table size 的 function-level approximation 比較中，
+Hermite-LUT 相較於 ZKTorch-style approximation 取得較低的 maximum absolute er-
+ror 與 mean absolute error 。此外， same-accuracy table size analysis 顯示，若 direct
+input-output lookup-based approximation 要達到與高精度 Hermite-LUT 相近的 ap-
+proximation accuracy ，則需要大幅提高 quantization scale ，進而造成 lookup table
+size 快速成長。
+整體而言，Hermite-LUT 透過 interval parameter lookup 與 fixed-point Hermite in-
+terpolation verification，在 approximation accuracy、lookup table size 與 Halo2 proving
+cost 之間提供了一種可行的 trade-off。本文結果顯示，Hermite-LUT 可作為 ZKML
+中 非 線 性activation function 驗 證 的 一 種 設 計 方 向， 未 來 可 進 一 步 延 伸 至 完 整
+Transformer 推論驗證流程與其他 nonlinear functions。
+關鍵詞： Zero-Knowledge Machine Learning、GELU、Hermite Interpolation、Lookup
+Table、Halo2
+i
+
+===== PDF PAGE 3 =====
+A Zero-Knowledge Verification Method for Neural
+Network Nonlinear Layers Based on Piecewise
+Parametric Lookup Table: A Case Study of
+Hermite-LUT GELU Verification
+Abstract
+Zero-Knowledge Machine Learning (ZKML) aims to verify the correct-
+ness of machine learning inference results without revealing the input data,
+model parameters, or intermediate inference process. However, nonlinear
+activation functions in modern neural networks are often difficult to repre-
+sent as low-cost arithmetic constraints over finite fields. Taking the Gaussian
+Error Linear Unit (GELU), which is commonly used in Transformer-based
+models, as an example, its common implementations involve nonlinear oper-
+ations such as erf or tanh approximation. Directly computing such functions
+inside a zero-knowledge circuit would introduce a large number of constraints
+and increase the proving cost.
+This thesis proposes Hermite-LUT, a piecewise parametric lookup ta-
+ble based on cubic Hermite interpolation, for zero-knowledge verification of
+GELU activation. Unlike a direct input-output lookup table, which stores all
+quantized input-output pairs, Hermite-LUT divides the GELU input range
+into multiple intervals and stores Hermite interpolation parameters, includ-
+ing endpoint function values and first derivatives, for each interval. For each
+GELU input, the prover generates the approximation output and witness out-
+side the circuit, while the Halo2 circuit verifies input decomposition, Hermite
+parameter lookup, range constraints, and the fixed-point Hermite interpola-
+tion relation. With this design, the circuit does not need to directly compute
+ii
+
+===== PDF PAGE 4 =====
+exact-erf GELU or enumerate all possible quantized input-output pairs.
+To avoid mixing differences between GELU variants with differences be-
+tween approximation methods, all main experiments in this thesis use exact-
+erf GELU as the common baseline activation. Hermite-LUT is compared
+with a ZKTorch-style quantized lookup-based GELU approximation. The ex-
+perimental results show that, in GPT-2 model-level inference stability tests,
+Hermite-LUT maintains stable inference behavior on WikiText-2 and LAM-
+BADA even with a relatively small table size. In the function-level approx-
+imation comparison under the same table size, Hermite-LUT achieves lower
+maximum absolute error and mean absolute error than the ZKTorch-style ap-
+proximation. In addition, the same-accuracy table size analysis shows that,
+for a direct input-output lookup-based approximation to reach approximation
+accuracy comparable to a high-precision Hermite-LUT setting, it requires a
+much higher quantization scale, which leads to rapid growth in lookup table
+size.
+Overall, Hermite-LUT provides a feasible trade-off among approxima-
+tion accuracy, lookup table size, and Halo2 proving cost through interval pa-
+rameter lookup and fixed-point Hermite interpolation verification. The re-
+sults suggest that Hermite-LUT is a promising design direction for verifying
+nonlinear activation functions in ZKML, and it can be further extended to
+complete Transformer inference verification and other nonlinear functions.
+Keywords: Zero-Knowledge Machine Learning, GELU, Hermite Interpola-
+tion, Lookup Table, Halo2
+iii
+
+===== PDF PAGE 5 =====
+目次
+摘要 i
+Abstract ii
+表次 vi
+第一章 緒論 1
+第一節 研究背景 . . . . . . . . . . . . . . . . . . . . . . . . . 1
+第二節 研究動機與問題 . . . . . . . . . . . . . . . . . . . . . 2
+第三節 GELU Baseline 設定與比較原則 . . . . . . . . . . . . 3
+第四節 研究方法與目標 . . . . . . . . . . . . . . . . . . . . . 4
+第五節 研究貢獻 . . . . . . . . . . . . . . . . . . . . . . . . . 5
+第六節 論文架構 . . . . . . . . . . . . . . . . . . . . . . . . . 6
+第二章 背景知識 8
+第一節 Zero-Knowledge Machine Learning . . . . . . . . . . . 8
+第二節 Halo2 與 Lookup Argument . . . . . . . . . . . . . . . 9
+第三節 Fixed-Point Quantization . . . . . . . . . . . . . . . . . 11
+第四節 GELU Activation Function . . . . . . . . . . . . . . . 13
+第五節 Cubic Hermite Interpolation . . . . . . . . . . . . . . . 14
+第六節 Quotient-Remainder Relation . . . . . . . . . . . . . . 15
+第七節 小結 . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+第三章 研究方法 18
+iv
+
+===== PDF PAGE 6 =====
+第一節 方法總覽 . . . . . . . . . . . . . . . . . . . . . . . . . 18
+第二節 驗證目標與系統設定 . . . . . . . . . . . . . . . . . . 19
+第三節 Hermite Lookup Table 建構 . . . . . . . . . . . . . . . 21
+第四節 Input Quantization 與 Interval Decomposition . . . . . . 22
+第五節 Fixed-Point Hermite Interpolation V erification . . . . . 24
+第六節 Halo2 Circuit Constraints . . . . . . . . . . . . . . . . 27
+第七節 Witness Generation . . . . . . . . . . . . . . . . . . . 29
+第八節 本章小結 . . . . . . . . . . . . . . . . . . . . . . . . . 31
+第四章 實驗結果 32
+第一節 實驗目標與章節安排 . . . . . . . . . . . . . . . . . . 32
+第二節 實驗設定 . . . . . . . . . . . . . . . . . . . . . . . . . 33
+第三節 實驗一： GPT-2 推論穩定性與 Table Rows 分析 . . . 42
+第四節 實驗二：相同 Table Size 下的 Approximation Accuracy
+與 Proving Cost 比較 . . . . . . . . . . . . . . . . . . 45
+第五節 實驗三： Same-Accuracy 下的 Table Size 分析 . . . . . 47
+第六節 Row Packing 補充分析 . . . . . . . . . . . . . . . . . 50
+第七節 實驗小結 . . . . . . . . . . . . . . . . . . . . . . . . . 53
+第五章 結論與未來工作 56
+第一節 研究總結 . . . . . . . . . . . . . . . . . . . . . . . . . 56
+第二節 主要實驗發現 . . . . . . . . . . . . . . . . . . . . . . 57
+第三節 研究限制 . . . . . . . . . . . . . . . . . . . . . . . . . 58
+第四節 未來工作 . . . . . . . . . . . . . . . . . . . . . . . . . 60
+參考文獻 62
+v
+
+===== PDF PAGE 7 =====
+表次
+3-1 Hermite-LUT GELU 驗證電路之主要檢查項目 . . . . . . 28
+4-1 Observed largest-range GELU input 基本資訊 . . . . . . . . 35
+4-2 Hermite-LUT 方法所需 lookup tables 的實驗設定 . . . . . 38
+4-3 ZKTorch-style 主要實驗設定 . . . . . . . . . . . . . . . . 40
+4-4 GPT-2 推論穩定性結果 . . . . . . . . . . . . . . . . . . . 43
+4-5 GPT-2 推論穩定性與 observed largest-range input coverage
+下的 table rows . . . . . . . . . . . . . . . . . . . . . . . . 43
+4-6 推論穩定設定下的 proving cost . . . . . . . . . . . . . . . 45
+4-7 相同 table size 下的 approximation error 比較 . . . . . . . . 46
+4-8 相同 table size 下的 proving cost 比較 . . . . . . . . . . . . 46
+4-9 Hermite-LUT budget32768 在 observed largest-range input下
+的 approximation error . . . . . . . . . . . . . . . . . . . . 48
+4-10 ZKTorch-style 不同 scale factor 下的 approximation error . . 48
+4-11 ZKTorch-style matching accuracy setting 的 table size 估算 . 49
+4-12 Hermite-LUT budget512 在 observed largest-range input 上
+不同 packing factor 的 proving cost . . . . . . . . . . . . . 51
+4-13 Hermite-LUT budget32768在 observed largest-range input上
+不同 packing factor 的 proving cost . . . . . . . . . . . . . 52
+vi
+
+===== PDF PAGE 8 =====
+第一章 緒論
+本章說明本研究的背景、動機、研究問題與整體論文架構。本文
+聚焦於 Zero-Knowledge Machine Learning（ZKML）中非線性 activation
+function 的驗證問題，並以 GPT-2 中常見的 GELU activation 作為主要
+案例。首先，本章介紹 ZKML 推論驗證中非線性層所面臨的電路化
+困難；接著說明本文為何採用 exact-erf GELU 作為共同 baseline，並提
+出 Hermite-LUT 作為一種基於 cubic Hermite interpolation 的 piecewise
+parametric lookup table。最後，本章整理本文的研究目標、主要貢獻與
+後續章節安排。
+第一節 研究背景
+近年來，深度神經網路已廣泛應用於自然語言處理、影像辨識、
+語音處理與推薦系統等領域 [4, 19, 20]。隨著模型規模與應用場景
+逐漸擴大，模型推論結果的可信度與資料隱私也成為重要議題。在
+某些應用情境中，使用者可能希望確認某個推論結果確實由指定模
+型產生，但同時不希望公開輸入資料、模型參數或完整推論過程。
+Zero-Knowledge Machine Learning （ZKML）因此成為近年受到關注的
+研究方向，其目標是在不洩漏隱私資訊的前提下，透過零知識證明驗
+證機器學習模型的推論或訓練結果 [6, 11, 30]。
+在 ZKML 推論驗證中，神經網路模型通常需要被轉換為零知識證
+明系統可驗證的算術電路；這類電路化表示也與 Plonkish arithmetiza-
+tion 等現代 proving system 設計密切相關 [10, 29]。對於線性層而言，
+例如矩陣乘法、向量加法或卷積，其運算主要由加法與乘法組成，因
+此相對容易表示為有限域上的算術約束。然而，現代神經網路也包含
+許多非線性 activation functions，例如 ReLU、Sigmoid、Tanh、Softmax
+1
+
+===== PDF PAGE 9 =====
+與 Gaussian Error Linear Unit （GELU） [3, 17, 22]。這些非線性函數在
+一般浮點運算環境中容易計算，但在有限域電路中往往難以直接且高
+效地表示。
+本研究聚焦於 Transformer 類模型中常見的 GELU activation func-
+tion [ 8, 16, 26]。以 GPT-2 為例，其使用 GELU 作為 feed-forward net-
+work 中 的 非 線 性activation [ 25]。GELU 的 常 見 實 作 涉 及erf 或 tanh
+approximation 等非線性運算；若直接在零知識電路中精確計算，將導
+致大量 constraints 與較高的 proving cost。因此，如何在 approximation
+accuracy、lookup table size 與 proving cost 之間取得平衡，是 ZKML 處
+理非線性層時的重要問題。
+第二節 研究動機與問題
+處理神經網路非線性 activation 的常見方法包括量化查表、低階多
+項式近似，或將原始函數替換為較容易在電路中表示的函數。其中，
+lookup table 是一種直觀方法：將可能的輸入與對應輸出預先存入表
+格，電路中只需驗證 prover 提供的輸入與輸出是否存在於固定表格
+中 [9, 28]。
+然 而， 若 採 用direct input-output lookup table ， 表 格 大 小 會 受 到
+input range 與 quantization scale 影響。當 activation input range 較大，或
+需 要 較 高fixed-point quantization precision 時， 所 有 可 能 的quantized
+input-output pairs 會快速增加，使 lookup table rows 成為電路成本的
+重 要 來 源。 另 一 方 面， 低 階 多 項 式 近 似 雖 然 容 易 轉 換 為arithmetic
+constraints，但在較大輸入範圍或較高精度需求下，可能需要更高階數
+或額外的近似設計，進而增加電路成本或 approximation error。
+因 此， 非 線 性 層 驗 證 需 要 同 時 考 量 兩 個 面 向。 第 一，approxi-
+mation function 本身是否足夠接近目標 activation function 。第二，該
+approximation method 是否能在零知識電路中以相對低成本被驗證。本
+2
+
+===== PDF PAGE 10 =====
+研究以 GELU 為主要案例，關注如何在不直接於電路中計算 erf 或
+tanh 等非線性函數，且不列舉所有 quantized input-output pairs 的情況
+下，設計一種可被 Halo2 電路驗證的 GELU approximation method。
+具體而言，本研究希望回答以下問題：
+1. 如何將 GELU activation 的 approximation output 轉換為 Halo2 電路
+可驗證的 lookup、range check 與 arithmetic constraints？
+2. 如何避免 lookup table 儲存所有可能的 quantized input-output pairs，
+使 table size 主要由 interval budget 而非 quantized input space 決定？
+3. 在 相 同 table size 下，Hermite-LUT 是 否 能 比 direct input-output
+lookup-based approximation 取 得 較 低 的function-level approxima-
+tion error？
+4. 將 GELU approximation method 替換至 GPT-2 後，是否會對 model-
+level inference stability 造成明顯影響？
+5. 在 Halo2 電路實作中，lookup table size 與 circuit layout 對 proving
+cost 有何影響？
+第三節 GELU Baseline 設定與比較原則
+GPT-2 原生實作通常採用 tanh-approx GELU，而本文主要對照組
+ZKTorch-style GELU approximation 則以 exact-erf GELU 作為基準。由
+於 tanh-approx GELU 與 exact-erf GELU 本身存在微小但非零的函數差
+異，若直接將 GPT-2 原生 tanh GELU 與 erf-based approximation method
+比較，實驗結果中將同時包含 activation form difference 與 approxima-
+tion method difference，進而影響比較公平性。
+因此，為了使後續比較聚焦於 approximation method 本身，本文主
+要實驗統一採用 exact-erf GELU 作為 baseline activation 。GPT-2 原生
+3
+
+===== PDF PAGE 11 =====
+tanh-approx GELU 僅作為背景與前置分析，用以說明 baseline 統一的
+必要性。換言之，本文並非主張 GPT-2 原生 GELU 應改為 erf 版本，
+而是在比較不同 ZK-friendly GELU approximation methods 時，將所有
+方法置於相同 exact-erf baseline 下，以避免混入 GELU 版本差異。
+在此設定下，本文後續實驗將從三個角度評估本研究方法。首先，
+本文觀察將 GELU approximation method 替換至 GPT-2 後，是否會對
+模型推論結果造成明顯影響。其次，本文在相同 table size 下，比較
+Hermite-LUT 與 ZKTorch-style approximation 的 approximation error 與
+proving cost。最後，本文進一步分析若要求 ZKTorch-style approxima-
+tion 達到與高精度 Hermite-LUT 相近的 approximation accuracy，direct
+input-output lookup table 所需的 quantization scale 與 table size 將如何成
+長。上述比較方式的詳細設定與指標將於第四章說明。
+第四節 研究方法與目標
+本研究提出 Hermite-LUT，一種基於 cubic Hermite interpolation 的
+piecewise parametric lookup table ， 用 於 GELU activation 的 零 知 識 驗
+證。與直接儲存所有 quantized input-output pairs 的 lookup 方法不同，
+Hermite-LUT 將 GELU input range 切分為多個 intervals，並在每個 in-
+terval 中儲存端點函數值與一階導數等 Hermite interpolation parameters。
+Prover 對每個 GELU input 進行 quantization 與 interval decomposition 後，
+在電路外產生對應的 approximation output 與 witness；Halo2 電路則驗
+證該 output 是否符合固定 lookup table 中的 interval parameters 、range
+constraints 與 fixed-point Hermite interpolation relation 。
+換言之，本研究的目標不是在零知識電路內精確重建 GELU 的浮
+點計算，而是在可接受誤差範圍內，提供一個可被電路驗證的 GELU
+approximation method。此設計的關鍵在於將複雜的非線性函數計算移
+至電路外，並在電路中只保留可由 lookup argument、range check、加
+4
+
+===== PDF PAGE 12 =====
+法、乘法與 quotient-remainder relation 表示的驗證條件。
+本文希望透過此方法說明：在相同 table size 下，Hermite-LUT 是
+否能取得較低的 function-level approximation error ；在 model-level 上，
+Hermite-LUT approximation 是 否 能 維 持 GPT-2 inference stability ； 在
+Halo2 電路實作中，table size 與 circuit layout 又如何影響 proving cost。
+透過這些分析，本文探討 Hermite-LUT 作為 ZKML nonlinear activation
+verification method 的可行性與限制。
+第五節 研究貢獻
+本研究的主要貢獻可整理如下。
+1. 本研究提出一種適用於 GELU activation 的 Hermite-LUT approx-
+imation verification method 。Hermite-LUT 可 視 為 一 種 piecewise
+parametric lookup table ： 與 直 接 儲 存 所 有quantized input-output
+pairs 的 lookup 方法不同，本方法將 GELU input range 切分為多
+個 intervals，並在每個 interval 中儲存 cubic Hermite interpolation
+所需的端點函數值與一階導數。透過此設計， lookup table 儲存
+的是 interval parameters，而非每個可能輸入的輸出，使 Hermite
+parameter table rows 主要由 interval budget 決定。
+2. 本研究設計並實作對應的 Halo2 verification circuit 。此電路不直
+接計算 exact-erf GELU，而是驗證 prover 使用的 interval parame-
+ters 是否來自固定 Hermite lookup table ，input 是否被分解到正確
+interval，以及 output 是否符合該 interval 的 fixed-point Hermite in-
+terpolation relation。透過此設計，GELU approximation verification
+可被轉換為 lookup、range check 與有限域 arithmetic constraints。
+3. 本 研 究 從approximation accuracy 、model-level inference stability 、
+lookup table size 與 proving cost 等 面 向 評 估Hermite-LUT 方 法。
+5
+
+===== PDF PAGE 13 =====
+Function-level 實驗分析不同 table budget 下的 GELU approximation
+error；GPT-2 實 驗 觀 察 將 模 型 中 的GELU 替 換 為 approximation
+GELU 後，推論結果是否仍能維持穩定； Halo2 實驗則分析不同
+table size 與 circuit layout 對 proving time、verification time 與 proof
+size 的影響。
+4. 本研究以 ZKTorch-style quantized lookup-based GELU approxima-
+tion 作為主要參考對照，分析 Hermite-LUT 與 direct input-output
+lookup-based approximation 在 table size、approximation accuracy 與
+proving cost 上的 trade-off。實驗結果顯示，在相同 table size 下，
+Hermite-LUT 能取得較低的 approximation error ；而在相近 accu-
+racy 需 求 下，direct input-output lookup table 可 能 需 要 大 幅 提 高
+quantization scale，導致 table size 快速成長。
+第六節 論文架構
+本論文後續章節安排如下。
+第 二 章 介 紹 本 研 究 所 需 背 景 知 識， 包 含zero-knowledge proofs 、
+ZKML、Halo2、lookup arguments 、fixed-point quantization 、GELU ac-
+tivation function、cubic Hermite interpolation ，以及 lookup-based activa-
+tion verification。這些背景將作為後續方法設計與實驗分析的基礎。
+第三章說明本研究提出的 Hermite-LUT GELU 驗證方法。Hermite-
+LUT 可視為一種基於 cubic Hermite interpolation 的 piecewise parametric
+lookup table 。 與 direct input-output lookup table 不 同， 本 方 法 在 每 個
+interval 中儲存 Hermite interpolation 所需的端點函數值與一階導數，並
+透過 Halo2 電路驗證 input quantization、interval decomposition、fixed-
+point interpolation relation、lookup constraints 與 witness generation。
+第四章呈現實驗設計與結果，包含 exact-erf GELU baseline 設定、
+6
+
+===== PDF PAGE 14 =====
+observed largest-range GELU input analysis 、GPT-2 model-level inference
+stability、 與 ZKTorch-style approximation 的 比 較、same-accuracy table
+size analysis，以及 row packing 對 Halo2 proving cost 的影響。
+第五章總結本文提出的 Hermite-LUT GELU 驗證方法與主要實驗
+發現，並討論研究限制與未來工作。內容包含 Hermite-LUT 在 GELU
+verification 中的 accuracy-cost trade-off 、目前 isolated layer verification
+的限制、table size 分析的適用範圍，以及未來整合至完整 Transformer
+推論驗證流程與其他 nonlinear functions 的可能方向。
+7
+
+===== PDF PAGE 15 =====
+第二章 背景知識
+本 章 介 紹 本 研 究 所 需 的 背 景 知 識。 由 於 本 文 提 出 的Hermite-
+LUT 方法結合 Zero-Knowledge Machine Learning（ZKML） 、Halo2 電路
+設計、lookup argument、fixed-point quantization、GELU activation func-
+tion、cubic Hermite interpolation 與 quotient-remainder relation，因此本
+章將依序說明這些概念，作為第三章方法設計的基礎。
+本章的目標不是完整介紹所有零知識證明或神經網路理論，而
+是聚焦於後續章節會直接使用到的概念：為什麼 ZKML 中的非線性
+activation functions 較難處理、lookup table 如何用於非線性函數驗證、
+fixed-point arithmetic 如何將實數運算轉換為電路可檢查的整數關係，
+以及 cubic Hermite interpolation 如何利用少量區間參數近似平滑函數。
+第一節 Zero-Knowledge Machine Learning
+Zero-Knowledge Proof （ZKP） 是 一 種 密 碼 學 技 術， 使prover 可
+以向 verifier 證明某個敘述為真，同時不揭露該敘述背後的私密資
+訊 [13, 14]。一般而言，一個零知識證明系統需要滿足 completeness、
+soundness 與 zero-knowledge。Completeness 表示若 prover 確實擁有正
+確 witness，verifier 應接受該證明； soundness 表示若敘述為假，惡意
+prover 難以產生可被接受的證明； zero-knowledge 則表示 verifier 除了
+知道敘述為真之外，不會獲得 witness 的額外資訊。
+隨著 zero-knowledge proof systems 的發展，後續研究進一步提出
+non-interactive zero-knowledge proofs 與 succinct arguments，使 proof 能
+在不需多輪互動的情況下完成，並降低 verifier 的驗證成本 [1, 2, 15]。
+這些發展也成為後續將複雜計算轉換為可驗證電路的重要基礎。
+Zero-Knowledge Machine Learning （ZKML）是將零知識證明應用
+8
+
+===== PDF PAGE 16 =====
+於機器學習模型的研究方向 [7, 27]。在推論驗證的情境中， prover 需
+要證明某個模型推論過程被正確執行，而 verifier 只需驗證 proof，不
+必重新執行完整模型，也不一定需要知道模型參數、輸入資料或中間
+運算值。
+一個神經網路模型通常可視為多層函數組合。若以簡化形式表示，
+模型推論可寫為
+y = fL(fL−1(· · · f1(x))).
+其中，x 為模型輸入， y 為模型輸出， fi 表示第 i 層的運算。若要在
+零知識證明系統中驗證此推論過程，需要將每一層運算轉換為電路約
+束，使 verifier 能確認 prover 提供的中間值與輸出值符合模型計算規
+則。
+對於線性層，例如 fully connected layer 或 convolution layer，其核心
+運算主要由乘法與加法組成，因此較容易表示為有限域上的 arithmetic
+constraints。相比之下，非線性 activation function 可能涉及比較、指數
+函數、雙曲函數或其他非線性運算。這些運算並非有限域中的原生運
+算，若直接在電路中表示，可能造成大量 constraints 與較高的 proving
+cost。因此，非線性層通常需要透過 approximation、lookup table 或其
+他 ZK-friendly representation 處理。
+本研究聚焦於 ZKML 推論驗證中的 GELU activation function ，目
+標是將 GELU approximation verification 轉換為可由 Halo2 電路驗證的
+lookup、range check 與 fixed-point interpolation relation。
+第二節 Halo2 與 Lookup Argument
+Halo2 是一種基於 Plonkish arithmetization 的零知識證明框架 [10,
+29]。在 Halo2 中，計算過程會被表示為由 rows 與 columns 組成的表
+格。每個 cell 儲存有限域中的一個值，電路設計者透過設定 constraints
+9
+
+===== PDF PAGE 17 =====
+來限制這些 values 之間必須滿足的關係。
+Halo2 電路中的 columns 通常可分為三類： advice columns 、fixed
+columns 與 instance columns 。Advice columns 用於放置 prover 提供的
+witness，例如本研究中的 activation input、interval index、offset、Her-
+mite parameters 、approximation output 與 remainder 等。Fixed columns
+用於放置電路中固定不變的資料，例如 selector、fixed lookup table 或
+range table。Instance columns 則用於放置 public input 或 public output，
+使 verifier 可以確認 proof 與特定公開值相符。
+在 Halo2 電路中，rows 數量與 proving domain size 密切相關。通常
+以參數 k 表示 domain size，其可用 rows 數量約為 2k。若 witness rows、
+lookup table rows 或 range table rows 增加，可能需要提高 k，進而增加
+proving time 或 memory usage。因此，本文在實驗章中會觀察 lookup
+table size、required rows、k、proof size、proving time 與 verification time
+等指標。
+Lookup argument 是 Halo2 中常用的技術之一，其目標是驗證某個
+值或一組 values 是否存在於預先定義的表格中 [28, 9]。對於難以直接
+在電路中計算的函數，可以先將合法輸入與輸出關係預先存入 lookup
+table，電路中再檢查 prover 提供的 witness 是否存在於該表格中。
+最直接的 activation lookup 方法是建立 input-output table：
+(xq, yq),
+其中，xq 是量化後 input，yq 是量化後 output。電路只需檢查 prover 提
+供的 (xq, yq) 是否存在於固定表格中，即可驗證 output 的合法性。此
+方法概念簡單，但其 table rows 會隨著 quantized input space 增加。當
+input range 較大或 quantization scale 提高時，所有可能的 xq 數量可能
+快速成長，造成 lookup table 過大。
+除了函數查表之外， lookup table 也常用於 range check。例如，若
+10
+
+===== PDF PAGE 18 =====
+某個值必須落在 0 到 s − 1 之間，則可以建立一張 range table，包含所
+有合法值：
+0, 1, 2, . . . , s− 1.
+電路透過 lookup 檢查該值是否存在於 range table 中，即可驗證其範圍
+合法性。
+在 本 研 究 中，lookup argument 主 要 有 兩 種 用 途。 第 一 種 是Her-
+mite parameter lookup，用於驗證 prover 提供的 interval index 與 Hermite
+parameters 是 否 存 在 於fixed Hermite table 中。 第 二 種 是range check
+lookup，用於驗證 offset 與 remainder decomposition limbs 是否位於合
+法範圍內。
+第三節 Fixed-Point Quantization
+神經網路推論通常使用浮點數運算，例如 FP32 或 FP16。然而，零
+知識電路通常運作於有限域中，其原生運算為有限域元素上的加法與
+乘法。有限域中沒有一般意義下的小數點或浮點數格式，因此若要在
+電路中驗證神經網路推論，需要先將浮點數轉換為整數或 fixed-point
+representation。在機器學習系統中，將浮點運算轉換為 integer-based
+representation 的想法也常見於 quantization 研究，其目的通常是降低模
+型儲存需求與推論成本 [12, 18]；而在本文中， fixed-point quantization
+的主要目的則是將 GELU approximation verification 表示為有限域電路
+可檢查的整數關係。
+Fixed-point quantization 的基本想法是使用 scale factor 將實數轉換
+為整數。給定實數 x 與 scale factor S，可將其量化為
+xq = round(x · S).
+11
+
+===== PDF PAGE 19 =====
+其中，xq 為整數表示。若需要近似還原實數，則可使用
+x ≈ xq
+S .
+Scale factor 的 大 小 會 影 響fixed-point 表 示 的 精 度。 較 大 的scale
+factor 可以保留更多小數資訊，降低 rounding error；但同時也會使整
+數值變大，增加 range check、overflow control 或除法縮放處理的複雜
+度。因此，fixed-point scale 的選擇需要在精度與電路成本之間取得平
+衡。
+Fixed-point multiplication 也需要特別處理 scale。若有兩個實數 a
+與 b，分別量化為
+aq = round(aS), b q = round(bS),
+則兩者相乘後會得到
+aqbq ≈ abS2.
+若希望結果仍以 scale S 表示，通常需要除以 S：
+(ab)q ≈ aqbq
+S .
+在一般程式中，這可以透過整數除法完成；但在零知識電路中，整
+數除法需要被轉換為可驗證的加法、乘法與 range check 。本研究的
+Hermite interpolation 涉 及 polynomial evaluation 與 fixed-point scaling ，
+因此需要使用 quotient-remainder relation 驗證整數化除法結果。
+在 本 研 究 中，fixed-point quantization 會 用 於 三 個 層 面。 第 一，
+GELU input 會 先 被 量 化 並 加 上bias， 使 其 落 在 非 負 整 數 範 圍， 方
+便 interval decomposition 與 range check。第二，Hermite table 中的 end-
+point values 與 endpoint derivatives 會被轉換為 fixed-point integers。第
+三，Hermite interpolation 的整數化結果會透過 quotient-remainder rela-
+12
+
+===== PDF PAGE 20 =====
+tion 驗證其除法與縮放結果。
+第四節 GELU Activation Function
+Gaussian Error Linear Unit （GELU）是 Transformer 模型中常見的
+activation function [ 16]。GELU 的直觀概念是根據輸入值與 Gaussian
+distribution 的關係，對輸入進行平滑的非線性調整。與 ReLU 直接將
+負值截斷為零不同， GELU 對負值區域採用較平滑的衰減，因此常被
+用於 Transformer-based models。
+GELU 的標準形式可寫為
+GELU(x) = xΦ(x),
+其中，Φ(x) 為 standard normal distribution 的 cumulative distribution func-
+tion。 由 於 Φ(x) 可 透 過 error function 表 示， 因 此 GELU 也 常 寫 成
+exact-erf 形式：
+GELUerf (x) = 1
+2x
+(
+1 + erf
+( x√
+2
+))
+.
+實務上，許多模型或深度學習框架也會使用 tanh-based approxima-
+tion 來計算 GELU。tanh-approx GELU 常見形式為
+GELUtanh(x) = 1
+2x
+(
+1 + tanh
+( √
+2
+π
+(
+x + 0.044715x3)
+))
+.
+GPT-2 原生實作通常採用 tanh-approx GELU。然而，本文主要比較
+對象 ZKTorch-style GELU approximation 以 exact-erf GELU 為基準。為
+避免實驗結果同時混入 GELU 版本差異與 approximation method 差異，
+本文後續主要比較統一採用 exact-erf GELU 作為 baseline activation 。
+GPT-2 原生 tanh-approx GELU 與 exact-erf GELU 的差異則作為前置分
+析，用於說明 baseline 設定的必要性。
+13
+
+===== PDF PAGE 21 =====
+在 ZKML 中，GELU 的困難點在於 erf 或 tanh 皆不是有限域中的
+原生運算。若直接在電路中精確計算，會造成大量 constraints。本研
+究因此不在電路中直接計算 GELU，而是以 cubic Hermite interpolation
+建立 approximation，並由 Halo2 電路驗證該 approximation output 是否
+符合 fixed lookup table 與 interpolation relation。
+第五節 Cubic Hermite Interpolation
+Cubic Hermite interpolation 是一種使用端點函數值與端點一階導數
+進行插值的方法 [5]。對於某個區間 [xi, xi+1]，令
+vl = f (xi), m l = f ′(xi),
+vr = f (xi+1), m r = f ′(xi+1).
+對於區間內任一點 x，可先將其正規化為
+t = x − xi
+xi+1 − xi
+,
+其中 t ∈ [0, 1]。Cubic Hermite interpolation 可表示為
+H(t) = h00(t)vl + h10(t)(xi+1 − xi)ml + h01(t)vr + h11(t)(xi+1 − xi)mr.
+其中，四個 Hermite basis functions 為
+h00(t) = 2 t3 − 3t2 + 1,
+h10(t) = t3 − 2t2 + t,
+h01(t) = −2t3 + 3t2,
+h11(t) = t3 − t2.
+導數項乘上區間長度 (xi+1 − xi)，是為了將端點導數轉換為該區
+間尺度下的變化量。此點對本研究的 fixed-point 實作相當重要，因為
+14
+
+===== PDF PAGE 22 =====
+電路中的整數化公式必須與標準 Hermite interpolation 的尺度一致。後
+續第三章將說明本研究如何透過 fixed-point scale 設計，使 derivative
+terms 與 value terms 在清除分母後能被整理為同一個 integer relation。
+Hermite interpolation 適合本研究的原因在於 GELU 是平滑函數，
+且具有連續的一階導數。相較於只使用端點函數值的分段線性插值，
+Hermite interpolation 也使用端點斜率資訊，因此能更好地描述區間內
+的局部函數變化。對 lookup table 設計而言，這代表每個區間只需儲存
+(index, vl, ml, vr, mr),
+而 不 需 要 儲 存 區 間 內 所 有 可 能input-output pairs 。 此 設 計 即 為 本 文
+Hermite-LUT 方法的基礎。
+第六節 Quotient-Remainder Relation
+在 fixed-point arithmetic 中，乘法與 polynomial evaluation 經常會使
+scale factor 增加。若要將結果縮放回指定 scale，通常需要進行整數除
+法。然而，零知識電路不適合直接執行一般程式語意下的整數除法，
+因此需要將除法轉換為可驗證的等式與 range check。
+給定 numerator n 與 divisor d，整數除法可表示為
+n = qd + r,
+其中，q 為 quotient，r 為 remainder。為了使 q 與 r 對應到合法的整數
+除法結果，還需要限制
+0 ≤ r < d.
+僅 檢 查 n = qd + r 並 不 足 夠， 因 為 若 不 限 制remainder 範 圍，
+prover 可能使用不同的 q 與 r 組合滿足同一個等式。透過額外檢查
+0 ≤ r < d ，電路才能確保 quotient-remainder relation 具有整數除法的
+15
+
+===== PDF PAGE 23 =====
+語意。
+在 Halo2 中，remainder 的範圍檢查通常可透過 lookup-based range
+check 完成。例如，若 divisor 為 d，則可建立包含 0 到 d − 1 的 range
+table，並透過 lookup 檢查 remainder 是否存在於該表中。然而，當 d
+較大時，直接建立 d 筆 entries 的 range table 可能成本過高。因此，實
+務上也可以將 remainder 拆解為多個較小的 limbs，並對每個 limb 進行
+range check。
+在本研究的 Hermite-LUT 電路中，fixed-point Hermite interpolation
+會產生整數化 numerator N 。電路需要驗證 approximation output yq 與
+remainder r 是否滿足
+N = yq · s4 + r,
+其中 s 表示量化後的 interval size 。此式可視為本研究中的 quotient-
+remainder relation ，yq 對應到整數除法的 quotient，也就是量化後的
+approximation output；r 則為 remainder。Remainder 的合法範圍與 range
+check 細節將於第三章說明。
+第七節 小結
+本章介紹了本研究所需的背景知識。 ZKML 的目標是在不洩漏
+隱私資訊的情況下驗證機器學習推論結果，而 Halo2 提供了以 rows、
+columns、custom constraints 與 lookup argument 表示計算約束的方式。
+由於神經網路中的 nonlinear activation functions 難以直接在有限域電
+路 中 計 算， 因 此 常 需 要 使 用fixed-point quantization 、lookup table 或
+approximation methods。
+本 研 究 聚 焦 於GELU activation ， 並 以 exact-erf GELU 作 為 主 要
+baseline activation。由於 GPT-2原生 tanh-approx GELU 與 exact-erf GELU
+本身存在函數差異，本文後續主要比較統一使用 exact-erf GELU，以
+16
+
+===== PDF PAGE 24 =====
+避免 baseline 混淆。另一方面， cubic Hermite interpolation 能利用 end-
+point values 與 endpoint derivatives，在較少 intervals 下近似平滑函數，
+因此適合用於建立 Hermite-LUT。最後，quotient-remainder relation 提
+供了一種在有限域電路中驗證 fixed-point scaling 與整數除法結果的方
+式。
+下一章將基於本章介紹的概念，說明本研究提出的 Hermite-LUT
+GELU 驗證方法，包含 lookup table construction、input quantization、in-
+terval decomposition、fixed-point interpolation verification 、Halo2 circuit
+constraints 與 witness generation。
+17
+
+===== PDF PAGE 25 =====
+第三章 研究方法
+本 章 說 明 本 文 提 出 的Hermite-LUT GELU 驗 證 方 法。 此 方 法 的
+核心目標，是將 GELU activation 的 approximation verification 轉換為
+Halo2 電路可檢查的 lookup、range check 與 arithmetic constraints ，而
+不是在電路中直接計算 exact-erf GELU 或列舉所有可能的 quantized
+input-output pairs 。本章首先介紹 Hermite-LUT 的整體流程與驗證目
+標，接著說明 Hermite lookup table 的建構方式、 input quantization 與
+interval decomposition ，並進一步推導 fixed-point Hermite interpolation
+verification 所需的 quotient-remainder relation 。最後，本章整理 Halo2
+circuit constraints 與 witness generation 流程，作為第四章實驗設計與成
+本分析的基礎。
+第一節 方法總覽
+本章介紹本研究提出的 Hermite-LUT GELU 驗證方法。 Hermite-
+LUT 可視為一種 piecewise parametric lookup table 。其核心想法並非在
+零知識電路中直接計算 GELU 函數，也不是將所有可能的 quantized
+input-output pairs 逐一存入 lookup table，而是先將 GELU input range 切
+分為多個 intervals，並對每個 interval 儲存 cubic Hermite interpolation 所
+需的少量參數。 Prover 於電路外根據輸入值產生對應的 approximation
+output 與 witness；Halo2 電路則驗證該 witness 是否符合固定 lookup
+table 中的合法區間參數、 range constraints 與 Hermite interpolation rela-
+tion。
+傳統 direct input-output lookup-based activation verification 需要為每
+個 可 能 的 量 化 輸 入 儲 存 對 應 輸 出。 當 輸 入 範 圍 變 大 或fixed-point
+quantization scale 提 高 時， 可 能 出 現 的 量 化 輸 入 數 量 會 快 速 增 加，
+18
+
+===== PDF PAGE 26 =====
+使 lookup table rows 隨之成長。相較之下， Hermite-LUT 不直接列舉
+所有量化後的 input-output pairs ，而是在每個 interval 中儲存 Hermite
+interpolation parameters，包括 interval index、左端點函數值、左端點一
+階導數、右端點函數值與右端點一階導數。對於落在該 interval 內的任
+意 input，電路透過 input decomposition 取得 interval index 與 offset，並
+利用 lookup 得到的 Hermite parameters 驗證其 approximation output 是
+否符合對應的 interpolation relation。
+本研究主要以 exact-erf GELU 作為 target activation function 。雖然
+GPT-2 原生實作通常採用 tanh-approx GELU，但本文的主要比較對象
+ZKTorch-style approximation 以 exact-erf GELU 作為基準。因此，為避
+免 GELU 版本差異影響方法比較，本文後續方法與實驗皆以 exact-erf
+GELU 作為共同 baseline activation。
+整體流程可分為三個階段。第一階段為 preprocessing，系統根據
+指定的 GELU 形式、input range、interval budget 與 fixed-point scale 建
+立固定的 Hermite lookup table 。第二階段為 witness generation，prover
+將每個 GELU input 量化並加入 bias 後，分解為 interval index 與 offset，
+並依據 Hermite interpolation 計算 approximation output 與 remainder。第
+三階段為 circuit verification ，Halo2 電路透過 lookup argument 、range
+check 與算術約束，驗證 prover 提供的 witness 是否與固定 Hermite-
+LUT 及 interpolation relation 一致。
+第二節 驗證目標與系統設定
+本研究的目標是在零知識電路中驗證 GELU approximation output
+的正確性。給定量化後的 GELU input ，prover 宣稱其對應的近似輸
+出為 yq。電路需要驗證 yq 並非任意指定的值，而是由固定 Hermite
+lookup table 中的合法 interval parameters，以及該 interval 內的 Hermite
+interpolation relation 所產生。
+19
+
+===== PDF PAGE 27 =====
+本 研 究 假 設Hermite lookup table 為 公 開 且 固 定 的algorithm-level
+lookup table ，可在 circuit setup 階段作為 fixed table 載入。此表格由
+target GELU function、input range、interval budget 與 fixed-point scale 預
+先產生，不由 prover 於 proving time 任意決定。對每個 interval，表格
+儲存 interval index、左右端點函數值與一階導數等 Hermite interpolation
+parameters。Prover 可 以 在 witness 中 提 供 某 個 input 對 應 的 interval
+index 與 Hermite parameters，但電路會透過 lookup argument 檢查這些
+values 確實存在於固定 Hermite lookup table 中。
+對每個 GELU input ，prover 的 witness 包含量化後的 input value 、
+interval index 、offset、 對 應 的 Hermite parameters 、approximation out-
+put，以及用於整數除法與 remainder range check 的相關 values。Halo2
+電路主要檢查三類條件：第一，input decomposition 是否正確，也就是
+input 是否被分解為合法的 interval index 與 offset；第二，interval index
+與 Hermite parameters 是否存在於固定 lookup table 中；第三，approx-
+imation output 是否滿足該 interval 內的 fixed-point Hermite interpolation
+relation。V erifier不需要重新計算 GELU 函數，只需驗證 proof，即可
+確認 prover 提供的 approximation output 符合上述電路約束。
+本文目前聚焦於單一 GELU activation layer 的驗證與成本分析。在
+isolated layer experiment 中，為了便於比對 approximation error 與驗證
+public output binding ，activation input 或 output 可以作為 public values
+進行檢查。然而，若將此方法整合至完整 ZKML 推論驗證流程，中
+間 activation values 可作為 private witness，而不必公開給 verifier。此
+時 verifier 僅需確認整體 proof 有效，以及最終公開輸出或其他 public
+commitments 與電路約束一致。
+20
+
+===== PDF PAGE 28 =====
+第三節 Hermite Lookup Table 建構
+本研究首先在電路外建立固定的 Hermite lookup table 。給定 tar-
+get activation function f (x)、input range [a, b]、interval budget B 與 fixed-
+point scale，系統會將 input range 切分為 B 個等長 intervals。本文主要
+以 exact-erf GELU 作為 target activation function。若第 i 個 interval 的左
+端點與右端點分別為 xi 與 xi+1，則可表示為
+xi = a + i · h, x i+1 = a + (i + 1) · h,
+其中 h 為實數域中的 step size：
+h = b − a
+B .
+對每個 interval，Hermite lookup table儲存 cubic Hermite interpolation
+所需的參數。第 i 個 interval 對應的 table row 可表示為
+(i, vl, ml, vr, mr),
+其中 vl = f (xi) 為左端點函數值， ml = f ′(xi) 為左端點一階導數，
+vr = f (xi+1) 為右端點函數值，mr = f ′(xi+1) 為右端點一階導數。
+這些 Hermite parameters 會先在電路外以高精度浮點數計算，再
+依據指定的 fixed-point scaling rule 轉換為整數，作為 Halo2 電路中的
+fixed lookup table values 。需要注意的是，函數值與一階導數在 fixed-
+point 表示中可使用不同的 scale。本文將端點函數值 vl, vr 依照 value
+scale 量化，並將端點導數 ml, mr 依照 coefficient scale 量化。此設計
+是為了使 Hermite interpolation 中的 value terms 與 derivative terms 在後
+續清除分母後，能被整理為同一個 fixed-point integer relation 。具體
+scaling relation 將於第五節說明。
+換 言 之，Halo2 電 路 中 實 際 查 詢 的 是fixed-point integer represen-
+21
+
+===== PDF PAGE 29 =====
+tation，而不是浮點數本身。此表格在 circuit setup 階段固定，不由
+prover 於 proving time 任意決定。
+此設計與 direct input-output lookup table 的主要差異在於，Hermite-
+LUT 不 為 每 個 可 能 的quantized input 儲 存 對 應output。 對 於 同 一 個
+interval 內的不同 offset，這些 inputs 皆共用同一組 Hermite parameters，
+並由電路中的 interpolation relation 驗證對應 approximation output。因
+此，Hermite parameter table 的 rows 數主要由 interval budget B 決定，
+而非由所有可能的 quantized input values 數量決定。
+當 input range 變 大 或 fixed-point quantization scale 提 高 時，direct
+input-output lookup table 需要列舉的 quantized input values 會增加，導
+致 table rows 快速成長。相較之下， Hermite-LUT 的 table size 可透過
+interval budget 控制；增加 budget 會使 step size 變小並提升 approxima-
+tion accuracy，但 table rows 仍與 interval 數量成正比，而不需要逐一列
+舉區間內所有可能的 quantized inputs。
+第四節 Input Quantization 與 Interval Decomposition
+本 節 說 明 如 何 將 實 數 域 中 的GELU input 轉 換 為 電 路 可 處 理 的
+fixed-point integer，並進一步分解為 interval index 與 offset。此步驟是
+連結 GELU input 、Hermite lookup table 與 interpolation constraint 的關
+鍵。
+在 witness generation 階段，prover 首先將實數 input x 量化為整數。
+設 input scale 為 Sin，則未平移的量化 input 可表示為
+xq = round(x · Sin).
+由於 GELU input 可能包含負值，若直接對 xq 進行 interval decomposi-
+tion，可能會出現負的 index 或 offset，使電路中的 range check 較為複
+雜。因此，本文加入 bias β，將量化後的 input range 平移至非負整數
+22
+
+===== PDF PAGE 30 =====
+區間：
+x′
+q = xq + β.
+其中，x′
+q 為電路中用於 interval decomposition 的非負整數表示。需要
+注意的是， bias β 僅用於整數區間定位，並不改變 GELU function 本
+身；實際近似的目標仍是原始 input x 所對應的 GELU output。
+接著，系統依據量化後的 interval size s 將 x′
+q 分解為 interval index
+與 offset：
+x′
+q = index · s + offset.
+其中，index 表示輸入落在哪一個 Hermite interval，offset 表示輸入在
+該 interval 內的量化偏移量。量化後的 interval size s 由 input scale Sin
+與實數域中的 step size h 決定：
+s = Sin · h.
+為了確保 offset 位於該 interval 內，電路需要驗證：
+0 ≤ offset < s.
+Index 的合法性由 Hermite lookup table membership check 保證。對
+於每個合法 interval，fixed Hermite lookup table 中會儲存：
+(index, vl, ml, vr, mr).
+Halo2 電路會檢查 prover 提供的 (index, vl, ml, vr, mr) 是否存在於 fixed
+lookup table 中。若 index 不存在於表格中，或 Hermite parameters 與該
+index 不匹配，則 lookup membership check 無法通過。
+綜合而言，本節的 interval decomposition 包含三個主要檢查。第
+一，平移後的量化 input x′
+q 必須能被正確分解為 index · s + offset。第
+二，offset 必須滿足 0 ≤ offset < s 。第三，index 與其對應的 Hermite
+23
+
+===== PDF PAGE 31 =====
+parameters 必須存在於 fixed lookup table 中。透過這些約束，電路可
+以確認 prover 使用的 interval 確實對應到該 input，避免 prover 對某個
+input 套用錯誤 interval 的 Hermite parameters。
+第五節 Fixed-Point Hermite Interpolation Verification
+本節說明本研究如何將 cubic Hermite interpolation 轉換為 Halo2 電
+路可驗證的 fixed-point integer relation 。此步驟的目標是讓電路不需要
+直接處理浮點數、實數除法或 GELU 中的 erf 函數，而是透過整數多
+項式關係驗證 prover 提供的 approximation output 是否正確。
+在實數域中， cubic Hermite interpolation 會使用區間左右端點的函
+數值與一階導數來近似區間內的函數值。對於第 i 個 interval [xi, xi+1]，
+令 左 右 端 點 函 數 值 與 導 數 分 別 為vl, ml, vr, mr。 若 input 在 量 化 後
+interval 中的 offset 為 offset，且量化後的 interval size 為 s，則可令
+t = offset
+s .
+標準 cubic Hermite interpolation 可表示為
+H(t) = h00(t)vl + h10(t)hml + h01(t)vr + h11(t)hmr,
+其中 h 為實數域中的 step size，h00, h10, h01, h11 為 cubic Hermite basis
+functions。常見的 basis functions 可表示為：
+h00(t) = 2 t3 − 3t2 + 1,
+h10(t) = t3 − 2t2 + t,
+h01(t) = −2t3 + 3t2,
+h11(t) = t3 − t2.
+由於 t = offset/s，每個 Hermite basis function 都可改寫為由 offset
+24
+
+===== PDF PAGE 32 =====
+與 s 組成的有理多項式。例如：
+h00
+( offset
+s
+)
+= 2
+( offset
+s
+) 3
+−3
+( offset
+s
+) 2
++1 = 2offset3 − 3offset2s + s3
+s3 .
+其他 basis functions 也可用相同方式轉換。因此， Hermite interpolation
+可被改寫為由 offset、s 與 Hermite parameters 組成的有理多項式 rela-
+tion。若直接在電路中驗證此關係，將需要處理除法與浮點數運算，
+這並不適合有限域電路。因此，本文將 Hermite interpolation 轉換為
+fixed-point integer relation 進行驗證。
+具體而言， Hermite lookup table 中的 endpoint values 與 derivatives
+會在 preprocessing 階段轉換為 fixed-point integers，並依照固定的 scal-
+ing rule 建立表格。本文對函數值與導數採用不同的 fixed-point scale：
+endpoint values 依 照 input/output value scale 量 化， 而 endpoint deriva-
+tives 則依照 coefficient scale 量化。此設計的目的，是使標準 Hermite
+interpolation 中的 value terms 與 derivative terms 在清除分母後，可以被
+整理到同一個整數多項式 relation 中。
+由 於 cubic Hermite basis functions 最 高 次 方 為 三 次， 代 入 t =
+offset/s 後，basis terms 的 分 母 最 高 可 整 理 至s3。 此 外， 標 準Her-
+mite interpolation 中的 derivative terms 會乘上實數 interval width h。在
+本文的 fixed-point representation 中，coefficient scale 會與量化後 inter-
+val size s 搭配設計，使 derivative terms 與 value terms 可使用一致的整
+數化尺度。
+在本文實作中，coefficient scale 設定為量化後 interval size 的平方，
+也就是
+Scoeff = s2.
+透過此設定，清除 Hermite basis functions 的分母並納入 fixed-point scal-
+ing 後，整體 interpolation relation 可表示為以 s4 為 divisor 的 quotient-
+remainder form。本文將清除分母並納入 scaling 後得到的整數化 Her-
+25
+
+===== PDF PAGE 33 =====
+mite numerator 記為 N 。因此，電 路只需要 驗證整 數多項式 約束與
+quotient-remainder relation，而不需要在電路中執行浮點數運算、實數
+除法或 erf 函數計算。
+對於每個 input，本文將由 offset、s 與 lookup table 中的 Hermite
+parameters 所形成的整數化 Hermite numerator 記為 N 。在電路中， N
+不是 prover 可任意指定的 witness，而是必須滿足由上述 values 所形成
+的多項式約束。換言之，電路不重新計算 exact-erf GELU，而是驗證
+prover 提供的 values 是否符合固定表格與 Hermite interpolation 所導出
+的 fixed-point relation。
+因此，清除分母後的 fixed-point Hermite relation 可表示為 quotient-
+remainder form：
+N = yq · s4 + r.
+其中，yq 為量化後的 approximation output，可視為整數除法中的 quo-
+tient；r 為對應的 remainder。換言之，電路不直接驗證浮點形式的
+H(t)，而是驗證 prover 提供的 yq 與 r 是否能和整數化 Hermite numer-
+ator N 滿足上述 relation。
+為了使 quotient-remainder relation 唯一且合法，remainder 需滿足
+0 ≤ r < s 4.
+若只檢查 N = yq · s4 + r 而不限制 r 的範圍，prover 可能透過選擇不
+合法的 remainder 使錯誤的 yq 仍滿足等式。因此，電路必須同時驗證
+remainder 的 range constraint。
+在實作上，本文將 remainder r 進一步分解為 base-s representation：
+r = r0 + r1s + r2s2 + r3s3,
+26
+
+===== PDF PAGE 34 =====
+並對每個 limb 檢查
+0 ≤ rj < s, j ∈ {0, 1, 2, 3}.
+由於 r 被分解為四個皆小於 s 的 limbs，因此可保證 0 ≤ r < s 4。此
+range check 可與 offset range check 共用同一張 range table，因為 offset
+與 remainder limbs 皆需檢查是否小於量化後 interval size s。
+綜合而言，fixed-point Hermite interpolation verification 包含兩個核
+心約束。第一，電路根據 offset 與 lookup 得到的 Hermite parameters
+約束整數化 numerator N 。第二，電路驗證 N = yq · s4 + r，並透過
+remainder decomposition 確認 r 落在合法範圍內。若上述約束皆成立，
+則可確認 yq 是由該 interval 的 fixed-point Hermite interpolation relation
+所產生的合法 approximation output。
+第六節 Halo2 Circuit Constraints
+本研究在 Halo2 中實作對應的 GELU approximation verification cir-
+cuit。對每個 GELU activation input，電路主要檢查表 3-1 所列約束。這
+些約束共同確保 prover 提供的 approximation output 並非任意值，而是
+由固定 Hermite lookup table 與 fixed-point Hermite interpolation relation
+所產生。
+其 中，Hermite parameter lookup 用 於 確 保 prover 使 用 的 interval
+parameters 來自固定表格； input decomposition 與 offset range check 則
+確保該 interval 確實對應到目前的 input。接著，電路根據 offset、量化
+後 interval size s 與查表得到的 Hermite parameters 約束整數化 numerator
+N ，並驗證 N = yq · s4 + r。為了使此 quotient-remainder relation 合法，
+電路進一步將 remainder 分解為 base-s representation：
+r = r0 + r1s + r2s2 + r3s3,
+27
+
+===== PDF PAGE 35 =====
+表 3-1 Hermite-LUT GELU 驗證電路之主要檢查項目
+檢查項目 電路檢查內容 目的
+Hermite parameter lookup 檢 查 (index, vl, ml, vr, mr)
+是 否 存 在 於 fixed Hermite
+lookup table
+防止 prover 任意指定 inter-
+val parameters
+Input decomposition 檢查 x′
+q = index · s + offset 確認 input 與 index / offset 一
+致
+Offset range check 檢查 0 ≤ offset < s 確認 input 確實落在該 inter-
+val 內
+Hermite numerator constraint 根 據 offset、s 與 Hermite
+parameters 約 束 整 數 化nu-
+merator N
+確 認 N 由 該 interval 的
+fixed-point Hermite relation
+產生
+Quotient-remainder relation 檢查 N = yq · s4 + r 確 認 output 對 應 到 整 數 化
+Hermite relation 的 quotient
+Remainder range check 將 r 分解為 r0, r1, r2, r3，並
+檢查 0 ≤ rj < s
+確 認 0 ≤ r < s 4，
+使 quotient-remainder rela-
+tion 合法
+Public input / output binding 在 isolated layer experiment
+中， 可 將 指 定 的 input 或
+output 與 public values 綁定
+使 verifier 能確認 proof 對應
+到指定的實驗輸入或輸出
+並對每個 limb 檢查：
+0 ≤ rj < s, j ∈ {0, 1, 2, 3}.
+由於 offset 與 remainder limbs 皆需要檢查是否小於 s，因此它們可共用
+同一張 range table。
+透 過 上 述 約 束， 電 路 不 需 要 直 接 計 算exact-erf GELU ， 也 不 需
+要 在 電 路 中 執 行 浮 點 數 或 除 法 運 算。V erifier接 受 proof 時， 代 表
+prover 提 供 的 activation output 符 合 固 定 Hermite lookup table 、input
+decomposition、range constraints 與 fixed-point interpolation relation 。換
+言之，該 output 是本研究定義之 Hermite-LUT approximation 下的合法
+輸出。
+28
+
+===== PDF PAGE 36 =====
+第七節 Witness Generation
+對 於 每 個 GELU activation input ，prover 需 產 生 一 組 witness 供
+電 路 驗 證。 該witness 包 含 interval decomposition 、Hermite parameter
+lookup、fixed-point interpolation relation，以及 remainder range check 所
+需的 values。由於本文在 interval decomposition 前會將量化後 input 加
+上 bias，因此電路中主要使用的是平移後的非負整數表示 x′
+q。概念
+上，每個 input 對應的 witness 可表示為
+(x′
+q, index, offset, vl, ml, vr, mr, yq, r, r0, r1, r2, r3).
+其 中，x′
+q 為 加 入 bias 後 用 於 interval decomposition 的 非 負 整 數 表
+示，index 為 interval index ，offset 為該 input 在 interval 內的偏移量。
+(vl, ml, vr, mr) 為對應 interval 的 Hermite parameters，yq 為量化後的 ap-
+proximation output，r 為 quotient-remainder relation 中的 remainder，而
+r0, r1, r2, r3 則為 remainder 的 base-s decomposition limbs。
+需 要 注 意 的 是，Hermite parameters 雖 然 出 現 在 witness 中， 但
+prover 不能任意指定其值。電路會透過 lookup argument 檢查
+(index, vl, ml, vr, mr)
+是否存在於 fixed Hermite lookup table 中。因此，這些 witness values
+的作用是讓 prover 指出目前 input 使用哪一列 lookup table，而不是讓
+prover 自行決定該 interval 的函數形狀。
+Witness generation 的流程可整理如下。首先，prover 將實數 activa-
+tion input 量化並加入 bias，得到電路中用於 interval decomposition 的
+x′
+q。接著，prover 根據量化後 interval size s，將 x′
+q 分解為
+x′
+q = index · s + offset,
+29
+
+===== PDF PAGE 37 =====
+其中 offset 需滿足 0 ≤ offset < s 。然後，prover 依據 index 取得對應
+的 Hermite parameters (vl, ml, vr, mr)，並將其填入 witness；電路會透
+過 lookup check 確認這些 parameters 確實來自 fixed lookup table。
+接著，prover 根據 offset、s 與對應的 Hermite parameters 計算 fixed-
+point Hermite interpolation 所需的中間 relation，並產生對應的 approx-
+imation output yq 與 remainder r。本文將清除分母並納入 scaling 後的
+整數化 Hermite numerator 記為 N 。此處的 N 並不是最終 approxima-
+tion output，而是 quotient-remainder relation 中的被除數。最終的量化
+approximation output 為 yq，並需與 N 滿足
+N = yq · s4 + r.
+因此，yq 可視為整數除法中的 quotient，而 r 則為 remainder。
+為了讓電路能檢查 0 ≤ r < s 4，prover 進一步將 r 分解為
+r = r0 + r1s + r2s2 + r3s3,
+並提供 r0, r1, r2, r3 作為 witness。電路會分別檢查每個 limb 是否滿足
+0 ≤ rj < s, j ∈ {0, 1, 2, 3}.
+因此，witness generation 的目的並不是讓 prover 自由指定 output，而
+是提供足夠的中間 values，使 Halo2 電路能以 lookup、range check 與
+arithmetic constraints 驗證該 output 確實符合 Hermite-LUT approximation
+relation。
+在 isolated layer experiment 中，部分 input 或 output values 可依實
+驗需求與 public values 綁定，以便 verifier 確認 proof 對應到指定測試
+資料。然而，若將此方法整合至完整 ZKML 推論流程，中間 activa-
+tion values 可作為 private witness 保留於電路內部，不必直接公開給
+verifier。
+30
+
+===== PDF PAGE 38 =====
+第八節 本章小結
+本章介紹本研究提出的 Hermite-LUT GELU 驗證方法。此方法將
+GELU approximation verification 拆 解 為 Hermite lookup table construc-
+tion、input quantization and interval decomposition 、fixed-point Hermite
+interpolation verification ， 以 及 Halo2 circuit constraints 。 透 過 固 定 的
+Hermite parameter lookup table ，電路不需要直接計算 exact-erf GELU，
+也不需要列舉所有可能的 quantized input-output pairs ，而是驗證 prover
+提供的 output 是否符合對應 interval 的 Hermite interpolation relation。
+在此設計中，Hermite parameter table 的 rows 數主要由 interval bud-
+get 決定，而非由所有可能的 quantized input values 數量決定。對每
+個 activation input，電路會檢查 input decomposition、Hermite parameter
+lookup、offset range check 、quotient-remainder relation，以及 remainder
+range check。若這些約束皆成立，則可確認該 output 是本研究定義之
+Hermite-LUT approximation 下的合法輸出。
+下一章將基於本章方法，從 approximation accuracy、GPT-2 model-
+level inference stability、lookup table size 與 Halo2 proving cost 等面向進
+行實驗評估。此外，row packing 作為降低 witness rows 的 circuit layout
+optimization，將於實驗章中透過不同 packing factor 的結果進一步分
+析。
+31
+
+===== PDF PAGE 39 =====
+第四章 實驗結果
+本章評估本研究提出的 Hermite-LUT GELU 驗證方法，並聚焦於
+此 方 法 在ZKML 非 線 性 層 驗 證 中 的accuracy-cost trade-off 。 為 了 使
+Hermite-LUT 與 ZKTorch-style approximation 的比較基準一致，本章所
+有主要實驗皆採用 exact-erf GELU 作為 baseline activation。
+本章主要回答三個問題。第一，若將 approximation GELU 替換
+GPT-2 中的 GELU，是否會對模型推論結果造成明顯影響，並比較
+Hermite-LUT 與 ZKTorch-style approximation 在此設定下的 table rows
+與 proving cost。第二，在相同 table size 下，Hermite-LUT 與 ZKTorch-
+style approximation 對 observed largest-range GELU input的 approximation
+error 與 proving cost 有何差異。第三，若要求 ZKTorch-style approxima-
+tion 達到與高精度 Hermite-LUT 相近的 approximation accuracy，則需
+要多大的 quantization scale 與 lookup table size。
+第一節 實驗目標與章節安排
+本章實驗分為三個主要部分。模型推論實驗使用 WikiText-2 與
+LAMBADA 作 為 evaluation datasets ； 其 中，WikiText-2 也 用 於 觀 察
+GPT-2 在實際推論過程中，各 GELU layers 可能出現的 activation input
+range。
+第 一 個 實 驗 比 較Hermite-LUT 與 ZKTorch-style approximation 在
+GPT-2 推論穩定性上的影響。此實驗的目的不是證明 approximation
+GELU 能改善 GPT-2，而是確認在模型推論結果沒有明顯退化的前提
+下，不同 approximation methods 所需的表格大小與驗證成本差異。
+第二個實驗使用 WikiText-2 中觀察到輸入範圍最大的 GELU input，
+本 文 稱 為 observed largest-range GELU input ， 作 為 代 表 性stress-test
+32
+
+===== PDF PAGE 40 =====
+input。由於 ZK lookup table 通常需要在 proving 前預先建立，因此 table
+size 需要能涵蓋實際推論中可能出現的 activation input range。本實驗在
+相同 table size 下，比較 Hermite-LUT 與 ZKTorch-style approximation 的
+approximation error 與 proving cost 。Observed largest-range GELU input
+的選取方式將於下一節實驗設定中說明。
+第 三 個 實 驗 進 一 步 討 論same-accuracy comparison 。 本 文 先 測 量
+Hermite-LUT 在高 table size 設定下可達到的 approximation accuracy ，
+再分析 ZKTorch-style approximation 若要匹配此 accuracy，可能需要提
+高到何種量化設定，以及對 lookup table size 造成什麼影響。
+最後，本章補充分析 Halo2 circuit layout 對 proving cost 的影響，用
+於說明 witness rows、k、proof size 與 proving time 之間的 trade-off。
+第二節 實驗設定
+一、Baseline Activation Function
+GPT-2 原生實作通常採用 tanh-approx GELU。然而，本文主要比
+較對象 ZKTorch-style approximation 以 exact-erf GELU 作為基準。若直
+接使用 GPT-2 原生的 tanh-approx GELU 作為 baseline，實驗結果將同
+時受到 GELU 版本差異與 approximation method 差異影響，進而降低
+比較公平性。
+因此，本文在主要實驗中將 GPT-2 的 GELU baseline 統一為 exact-
+erf GELU ， 並 將 Hermite-LUT 與 ZKTorch-style approximation 皆 與 此
+exact-erf baseline 進行比較。換言之，本文比較的重點是不同 approx-
+imation methods 相對於同一個 exact-erf GELU baseline 所造成的差異，
+而非 tanh-approx GELU 與 exact-erf GELU 本身的差異。
+33
+
+===== PDF PAGE 41 =====
+二、Model and Datasets
+本文使用 GPT-2 small 作為主要模型 [25]，並將模型中的 GELU
+activation function 替換為不同 approximation methods 進行分析。模型
+推論實驗使用 WikiText-2 與 LAMBADA 兩個資料集 [21, 24]，用以評
+估替換 approximation GELU 後，模型推論結果是否仍能維持穩定。
+WikiText-2實驗使用 WikiText-2 raw test split，最大序列長度設定為
+64。此設定下共產生 2185 筆 evaluation samples，其中 2179 筆 samples
+可用於 NLL 與 perplexity 計算，總 next-token count 為 113711。
+LAMBADA 實驗使用 validation split 中的 1000 筆資料，最大序列
+長度同樣設定為 64。此設定下共產生 1000 筆 evaluation samples，總
+next-token count 為 62985。
+三、Experimental Environment
+本章中 GPT-2 model-level evaluation與主要 Halo2 proving cost exper-
+iments 皆在相同 local environment 下執行，以降低硬體差異對 runtime
+comparison 的影響。實驗記錄包含 setup time、proving time、verifica-
+tion time 與 proof size。
+需要注意的是，若部分 high-precision 或 large-table settings 因 mem-
+ory requirement 超出 local environment 可承受範圍，本文會另行註明其
+執行環境。對於不同硬體環境下取得的 runtime results，本文僅將其作
+為資源需求增加的參考，不與 local environment 結果進行完全等價的
+直接比較。
+四、Observed Largest-Range GELU Input
+除了完整 GPT-2 evaluation，本研究也從 WikiText-2 推論過程中選
+取 observed input range 最大的 GELU sample/layer，作為後續 approxi-
+mation error 與 proving cost 分析的代表性 stress-test input。
+34
+
+===== PDF PAGE 42 =====
+選取流程如下。首先，本文將 WikiText-2 中的 prompts 輸入 GPT-2
+進行推論，並記錄推論過程中所有 GELU layers 的 input values。接著，
+對每一個 sample 與每一個 GELU layer，計算該 layer input 的 observed
+range， 也 就 是 該tensor 中 最 大 值 與 最 小 值 的 差。 最 後， 本 文 選 出
+observed input range 最 大 的 sample/layer， 作 為 observed largest-range
+GELU input。
+本 文 選 用 WikiText-2 raw test 中 sample index 120 、GPT-2 GELU
+layer 2 作 為 observed largest-range GELU input 。 該 layer 的 GELU in-
+put tensor shape 為 [1, 64, 3072] ， 共 包 含196608 個 GELU inputs ，
+observed input range 約 為 [−36.8805, 62.8844]。 表 4-1 顯 示 observed
+largest-range GELU input 的基本資訊。
+表 4-1 Observed largest-range GELU input 基本資訊
+Field V alue
+Dataset WikiText-2 raw test
+Sample index 120
+GPT-2 GELU layer 2
+Token count 64
+GELU input tensor shape [1, 64, 3072]
+Number of GELU inputs 196608
+Min input −36.8805
+Max input 62.8844
+Observed range 99.7649
+使用 observed largest-range input 的理由在於，ZK lookup table 通常
+需要在 proving 前預先建立，因此 table range 必須能涵蓋實際推論中
+可能出現的 activation input values 。若 lookup table 只根據較小的 input
+range 建立，當模型推論中出現更大的 GELU input 時，該表格將無法
+完成驗證。因此，以 observed largest-range GELU input 進行比較，較
+能反映實際 ZK verification 中 table range 與 table rows 的需求。
+35
+
+===== PDF PAGE 43 =====
+五、GPT-2 推論穩定性判斷標準
+本文將「不明顯影響 GPT-2 推論結果」定義為：將 GELU 替換為
+approximation GELU 後，模型輸出相較於 exact-erf baseline 未出現明顯
+退化。此處的 exact-erf baseline 指的是將 GPT-2 原生 tanh-approx GELU
+替換為 exact-erf GELU 後的模型；patched model 則是進一步將 GELU
+替換為 Hermite-LUT 或 ZKTorch-style approximation 後的模型。
+本文使用以下兩個指標作為主要判斷標準：
+1. Perplexity 相較 exact-erf baseline 的相對變化率不超過 0.1%。
+2. Last-token top-1 match rate 大於或等於 0.99。
+Perplexity 用於觀察語言模型整體預測品質是否退化。若 approxi-
+mation GELU 替換後的 perplexity 相較 exact-erf baseline 明顯上升，代
+表該 approximation 可能影響模型推論品質。Last-token top-1 match rate
+則用於衡量 patched model 與 exact-erf baseline 在每個 prompt 最後一個
+token prediction 上的 top-1 輸出是否一致。若一個 approximation method
+同時滿足上述兩項條件，本文即視為該方法在 GPT-2 推論上未造成明
+顯影響。
+此外，本文也輔助觀察 mean KL divergence 、last-token KL diver-
+gence 與 top-k overlap。這些指標不作為主要通過標準，而是用於補充
+分析 approximation 後的模型輸出機率分佈是否接近 exact-erf baseline。
+六、Hermite-LUT 實驗設定
+本文使用 budget 表示 Hermite-LUT 的主要 lookup table scale 。需要
+注意的是，本文所稱的 lookup table rows 指的是 activation verification 方
+法中所需的 algorithm-level lookup tables，而非 Halo2 底層 circuit layout
+的 總 rows。Halo2 電 路 本 身 仍 會 包 含advice columns 、fixed columns
+與多個 constraint regions ，並在 proving system 中被表示於 evaluation
+36
+
+===== PDF PAGE 44 =====
+domain 上；該底層 circuit rows 與本文比較的 lookup table rows 並非同
+一概念。
+在 Hermite-LUT 方法中，主要使用兩類 lookup tables 。第一類是
+Hermite parameter table ， 用 於 查 詢 每 個interval 對 應 的 Hermite 插 值
+參數 (index, vl, ml, vr, mr)。第二類是 range table，用於檢查 offset 與
+remainder decomposition 中各個 limb 是否落在合法範圍內。由於 offset
+與 remainder limbs 在本文設計中皆需滿足小於量化後 interval size 的限
+制，因此它們可以共用同一張 range table。
+具體而言， budget B 對應 Hermite parameter table 的 rows 數，也
+就是 GELU input range 被切分成多少個 intervals。若 budget 為 B，則
+Hermite-LUT 會 將 指 定input range 切 分 為 B 個 intervals， 並 建 立B
+rows 的 Hermite parameter table。例如，budget512 表示將 input range 切
+分為 512 個 intervals；budget8192 與 budget32768 則分別表示 8192 與
+32768 個 intervals。
+本章實驗中的 Hermite-LUT input range 統一設定為 [−64, 64]。本
+文已對 WikiText-2 raw test split 與 LAMBADA validation split 中使用的
+evaluation samples 執行 GPT-2 推論，並記錄各 GELU layers 的 input val-
+ues。結果顯示，本章實驗所使用的 GELU input values 皆落在 [−64, 64]
+範 圍 內。 其 中， 第四節 所 述 的WikiText-2 sample 120 、layer 2 為 ob-
+served largest-range GELU input，其 input range 約為 [−36.8805, 62.8844]。
+因此，[−64, 64] 可涵蓋本章 evaluation 中所有觀察到的 GELU input val-
+ues，並保留整數邊界以方便 table construction。由於 ZK lookup table
+通常需要在 proving 前預先建立，因此 input range 必須在實驗前固定。
+Step size 表示實數 input range 中每個 interval 的寬度。若 input range
+為 [a, b]，且 budget 為 B，則：
+step size = b − a
+B .
+37
+
+===== PDF PAGE 45 =====
+在本文設定中， input range 固定為 [−64, 64]，因此 b − a = 128 。例
+如，當 B = 512 時，step size 為 128/512 = 0 .25。Budget 越大，step
+size 越小，Hermite-LUT 對 GELU 的分段近似越細；相對地， Hermite
+parameter table rows 也會增加。
+在 fixed-point 電路中，實數 input 會先乘上 input scale Sin 轉換為整
+數。每個實數 interval 對應到量化後的 interval size，本文記為 s，其定
+義如下：
+s = Sin · step size.
+Range table 用於檢查 offset 與 remainder limbs 是否落在合法範圍內，
+因此需包含 0 到 s − 1 的所有可能 values。在本文實驗設定中， input
+scale Sin 會依照 budget 選擇，使量化後的 interval size s 與 budget B 相
+同，也就是 s = B。如此設計的目的，是讓 Hermite parameter table 與
+range table 具有相同 rows 數，方便比較不同 budget 下的 accuracy-cost
+trade-off。
+需要注意的是，這裡的 table rows 指的是本方法所需的 algorithm-
+level lookup table rows；實際 Halo2 circuit 的總 rows 仍會受到 GELU in-
+put 數量、witness layout、row packing strategy、constraint layout 與 prov-
+ing parameter k 影響。因此，本節的 budget 設定用於描述 Hermite-LUT
+方法本身所需的 lookup table 規模，而非整個 Halo2 circuit 的總 rows。
+表 4-2 顯示本文使用的 Hermite-LUT lookup table 設定。
+表 4-2 Hermite-LUT 方法所需 lookup tables 的實驗設定
+BudgetB Step Size Input ScaleSin Interval Sizes Input Range Hermite Table Rows Range Table Rows
+512 0.25 2048 512 [−64,64] 512 512
+8192 0.015625 524288 8192 [−64,64] 8192 8192
+327680.00390625 8388608 32768[−64,64] 32768 32768
+Budget512 主要用於實驗一，觀察在較小 lookup table rows 下是
+否仍能維持 GPT-2 推論穩定。Budget32768 則用於實驗二與 ZKTorch-
+style 在相同 table rows 下進行主要比較。
+38
+
+===== PDF PAGE 46 =====
+七、ZKTorch-style Baseline 與實驗資料產生方式
+本文以 ZKTorch-style GELU approximation作為主要比較對象。ZK-
+Torch 是一個將 ML inference 編譯為 zero-knowledge proofs 的 end-to-end
+proving system [ 6]。由於本文研究重點為 GELU 非線性層的 approxi-
+mation 與驗證，因此後續比較聚焦於 ZKTorch 中 GELU 的 quantized
+lookup-based approximation 設定，並將其作為 fixed-point lookup-based
+baseline。
+由 於 本 文 同 時 分 析approximation method 對 GPT-2 推 論 結 果 的
+影響，以及其在 observed largest-range GELU input 下的 approximation
+error 與 proving cost，因此本文分別使用兩種方式產生 ZKTorch-style
+baseline 數據。
+首先，在 GPT-2 推論穩定性實驗中，本文先將 GPT-2 的 baseline
+activation 統一為 exact-erf GELU，再將模型中的 GELU activation func-
+tion 替換為 ZKTorch-style quantized GELU。本文中的 sf8 表示 ZKTorch-
+style approximation 使用 scale factor 28 的 fixed-point quantization setting。
+此設定會將 GELU input 與 output 量化，並以 exact-erf GELU 作為目標
+函數產生對應的 quantized GELU output。
+由於 lookup table 需要在 proving 前預先建立，ZKTorch-style 的 ta-
+ble range 必須能涵蓋本章 evaluation 中觀察到的 GELU input values。以
+第四節中的 observed largest-range GELU input range [−36.8805, 62.8844]
+為例，在 sf8 設定下 scale factor 為 28 = 256 ，量化後 input range 約
+為 [−9441, 16098]。因此，若使用 direct input-output lookup table ，至少
+需要 25540 rows。若 table size 向上對齊至 2 的冪次，則需要 32768
+rows。因此，本文主要實驗中的 ZKTorch-style sf8 table rows 統一設定
+為 32768。
+其次，在 observed largest-range GELU input 的 approximation error
+與 proving cost 分析中，本文使用第 四節取得的 observed largest-range
+39
+
+===== PDF PAGE 47 =====
+GELU input 作為輸入資料。此 input 來自 WikiText-2 sample 120、GPT-
+2 layer 2 ，其 shape 為 [1, 64, 3072] ，共包含 196608 個 scalar GELU
+input values。
+在 proving cost 分 析 中， 本 文 並 非 將 完 整GPT-2 模 型 輸 入 ZK-
+Torch 進行 end-to-end proving ，而是建立一個只包含 GELU operation
+的 ONNX model，用以模擬該 observed largest-range GELU layer 的非線
+性運算 [23]。接著，本文將此 GELU ONNX model 與 observed largest-
+range GELU input 一同輸入 ZKTorch，並使用 ZKTorch的 proving system
+產生 proof，記錄 setup time、proving time、verification time、proof size
+與 table rows 等數據。
+需要注意的是， ZKTorch-style 與本文的 Hermite-LUT Halo2 proto-
+type 使用不同 proving architecture。因此，本章中的 proving cost 數據
+主要用於觀察不同 GELU approximation 方法在相同 observed largest-
+range input 下的 cost scale 與 accuracy-cost trade-off，而非作為完全相同
+proving system 中的一對一比較。
+表 4-3 顯示本文使用的 ZKTorch-style 主要實驗設定。本文主要採
+用 sf8 作為 ZKTorch-style 設定，並將其 table rows 設定為 32768，以涵
+蓋本章 evaluation 中觀察到的 GELU input range。
+表 4-3 ZKTorch-style 主要實驗設定
+Setting Scale Factor Table Rows Usage
+sf8 28 32768 用於 GPT-2 推論穩定性比較，以及 observed
+largest-range input 下的 approximation error 與
+proving cost 比較
+Same-accuracy comparison 所需的更高精度 ZKTorch-style 設定將於
+第五節中討論，因此不列入表 4-3 的主要設定。由於該設定所需的
+lookup table rows 過大，本文於第 五節僅進行 table size analysis ，而不
+進一步執行 full proving cost measurement 。
+40
+
+===== PDF PAGE 48 =====
+八、Table Rows 與 Cost 定義
+本章主要以 table rows 作為 lookup table size 的比較單位。需要注意
+的是，本文所稱的 table rows 指的是各方法在 activation verification 中
+使用的 algorithm-level lookup table rows ，而非底層 proving system 中的
+總 circuit rows。
+本文在比較 table size 時，主要使用 maximum lookup table rows 作
+為指標。也就是說，若一個方法包含多個 algorithm-level lookup tables，
+本文以其中 rows 數最大的 lookup table 作為該方法的 table size。此定
+義用於反映 lookup table scale 對 circuit layout 與 proving cost 的主要影
+響。需要注意的是， maximum lookup table rows 不等同於所有 lookup
+tables 的總儲存量；實際 memory usage 仍會受到 table 數量、欄位數、
+bit-width、proving key 與 implementation details 影響。
+對 Hermite-LUT 而 言， 主 要lookup tables 包 含 Hermite parameter
+table 與 range table。Hermite parameter table 儲存每個 interval 的 index、
+左右端點函數值與一階導數； range table 則用於 offset 以及 remainder
+decomposition 中各個 limb 的 range check 。由於本文設計中 offset 與
+remainder limbs 皆需檢查是否小於量化後的 interval size，因此可共用
+同一張 range table。
+對 ZKTorch-style approximation 而言，table rows 主要對應其 quan-
+tized lookup table 或 CQ table 設定，用於驗證量化後的 GELU input-
+output relation 。由於 Hermite-LUT 與 ZKTorch-style 使用不同 proving
+architecture，兩者的 table rows、proof size 與 proving time 不應被解讀
+為完全相同 proving system 下的一對一資源比較。本章的比較重點在
+於：在相同 baseline activation、相近 input range 與相同驗證目標下，不
+同 approximation methods 所需的 lookup table scale 與 proving cost trend。
+本章使用的 proving cost 指標包含 setup time 、proving time 、veri-
+fication time 與 proof size；對於 Hermite-LUT Halo2 prototype ，本文另
+41
+
+===== PDF PAGE 49 =====
+記錄 witness rows 、actual rows 與 proving parameter k。其中， k 對應
+Halo2 proving domain size ，約可容納 2k rows。Witness rows 表示依據
+GELU input 數量與 row packing strategy 估計出的主要 witness row 數；
+actual rows 則表示實際 circuit layout 使用的 rows。
+由於 Hermite-LUT 與 ZKTorch-style 使用不同 proving architecture，
+本章中的 proving cost 不作為完全相同 proving system 下的硬體無關一
+對一比較，而是用於觀察不同 approximation methods 在相近驗證任務
+下的 cost scale 與 accuracy-cost trade-off。
+因此，本文中的 table rows 與 proving cost 指標主要用於分析不同
+approximation methods 的 lookup table scale 與 cost trend。Table rows 可
+以反映查表規模隨 input range、quantization scale 或 interval 數量增加
+的變化，但不完整代表實際 memory usage。
+第三節 實驗一： GPT-2 推論穩定性與 Table Rows 分析
+本 實 驗 比 較Hermite-LUT 與 ZKTorch-style approximation 在 替 換
+GPT-2 中 GELU activation 後，是否仍能維持本文定義的 GPT-2 推論穩
+定標準，並分析兩種方法在可涵蓋 observed largest-range GELU input
+的設定下所需的 lookup table rows。
+一、GPT-2 推論結果
+表 4-4 顯示 Hermite-LUT budget512 與 ZKTorch-style sf8在 WikiText-
+2 與 LAMBADA 上的 GPT-2 推論結果。其中，Hermite-LUT budget512
+表示使用 512 rows 的 Hermite parameter table 與 512 rows 的 range table；
+ZKTorch-style sf8 表示使用 scale factor 28 的 fixed-point quantization set-
+ting，並將 table rows 設定為 32768，以涵蓋本章 evaluation 中觀察到的
+GELU input range。
+由表 4-4 可知，Hermite-LUT budget512 與 ZKTorch-style sf8 皆達到
+42
+
+===== PDF PAGE 50 =====
+表 4-4 GPT-2 推論穩定性結果
+Method Dataset Sample Count Mean KL Top-1 Match PPL
+Hermite-LUT budget512 WikiText-2 2185 1.293047×10−5 0.996796 72.344783→72.314181
+ZKTorch-style sf8 WikiText-2 2185 7.221115×10−5 0.992677 72.344783→72.362158
+Hermite-LUT budget512 LAMBADA1000 1.828882×10−5 0.999000 90.003613→89.922286
+ZKTorch-style sf8 LAMBADA 1000 6.718681×10−5 0.995000 90.003609→90.045804
+本文定義的 GPT-2 推論穩定標準。兩者在 WikiText-2 與 LAMBADA
+上的 Top-1 Match 皆高於 0.99，且 PPL 相較 exact-erf baseline 的變化
+皆小於 0.1%。因此，在本章 evaluation setting 下，兩種 approximation
+methods 皆未造成明顯 GPT-2 推論退化。
+需 要 注 意 的 是，Hermite-LUT budget512 在 兩 個 資 料 集 上 的PPL
+皆略低於 exact-erf baseline。本文不將此解讀為 approximation 改善模
+型能力，而是視為極小數值擾動下的結果。本文較保守的結論是：
+Hermite-LUT budget512 在此設定下未造成明顯 GPT-2 推論退化。
+二、Table Rows 與 Input Range Coverage
+表 4-5 整理 Hermite-LUT 與 ZKTorch-style approximation 在 GPT-2
+推論穩定性與 observed largest-range input coverage 下所需的 lookup table
+rows。本文在此同時考量兩個條件：第一， approximation GELU 替換
+後不能明顯影響 GPT-2 推論結果；第二， lookup table 需要涵蓋本章
+evaluation 中觀察到的 GELU input range。
+表 4-5 GPT-2 推論穩定性與 observed largest-range input coverage 下的 table rows
+Method Setting Stability Coverage Table Rows
+Hermite-LUT budget512 符合穩定性門檻 [−64, 64] 512 rows Hermite parameter table
+512 rows range table
+ZKTorch-style sf8 符合穩定性門檻 [−36.8805, 62.8844] 32768 rows
+由表 4-5 可知，若同時要求 GPT-2 推論穩定性與 observed largest-
+range input coverage，Hermite-LUT budget512 與 ZKTorch-style sf8 皆可
+達到本文定義的推論穩定標準。然而，兩者所需的 lookup table rows
+43
+
+===== PDF PAGE 51 =====
+不同。
+前述 observed largest-range GELU input range約為 [−36.8805, 62.8844]。
+Hermite-LUT budget512 的 input range 設定為 [−64, 64]，因此可涵蓋此
+observed largest-range activation range ，並需要 512 rows 的 Hermite pa-
+rameter table 與 512 rows 的 range table。相較之下，ZKTorch-style sf8 使
+用 scale factor 28。若要涵蓋相同 observed largest-range input range ，量
+化後的 input range 約為 [−9441, 16098]，direct input-output lookup table
+至少需要 25540 rows；若向上對齊至 2 的冪次，則 table rows 為 32768。
+此差異來自兩種 lookup table 設計方式不同。 ZKTorch-style quan-
+tized lookup table 需要根據 fixed-point scale 與 input range 建立 quantized
+input-output pairs 。 當 fixed-point scale 提 高， 或 是 需 要 涵 蓋 的input
+range 變大時，量化後可能出現的 input values 數量也會增加，因此
+table rows 會隨之增加。相較之下， Hermite-LUT 並不直接列舉所有
+量 化 後 的input-output pairs ， 而 是 將input range 切 分 為 intervals， 並
+在每個 interval 中儲存 cubic Hermite interpolation 所需的參數。因此，
+Hermite-LUT 的 Hermite parameter table rows 主要由 interval budget 決
+定。
+因此，在本文設定下，Hermite-LUT budget512 能以較小的 algorithm-
+level lookup table rows 覆蓋本章 observed GELU input range ，並同時維
+持 GPT-2 推論穩定。此結果顯示，Hermite-LUT 在 lookup table scale 上
+具有較佳的彈性。
+三、推論穩定設定下的 Proving Cost
+表 4-6 整理 Hermite-LUT budget512 與 ZKTorch-style sf8 在推論穩
+定設定下的 proof/resource 結果。Hermite-LUT budget512 使用 512 rows
+的 Hermite parameter table 與 512 rows 的 range table；ZKTorch-style sf8
+則使用 32768 rows 的 lookup table，以涵蓋 observed largest-range GELU
+44
+
+===== PDF PAGE 52 =====
+input range。
+本節的重點在於觀察兩種 approximation methods 在達到 GPT-2 推
+論穩定，且能涵蓋 observed input range 時的 cost scale 與 trade-off。
+表 4-6 推論穩定設定下的 proving cost
+Method Table Rows Setup Time Proving Time V erify Time Proof Size
+Hermite-LUT budget512 512 + 512 4.13 s 16.85 s 0.224 s 11.41 KB
+ZKTorch-style sf8 cold 32,768 75.59 s 34.47 s 0.213 s 2.13 KB
+ZKTorch-style sf8 warm 32,768 8.75 s 34.40 s 0.212 s 2.13 KB
+由 表 4-6 可 知， 在 推 論 穩 定 設 定 下，Hermite-LUT budget512 與
+ZKTorch-style sf8 皆 可 完 成 proof generation 與 verification。Hermite-
+LUT budget512 的 proving time 為 16.85 秒，ZKTorch-style sf8 的 proving
+time 約為 34.40 秒；兩者的 verification time 皆低於 0.3 秒。
+此外，ZKTorch-style sf8 的 setup time 在 cold setting 下為 75.59 秒，
+而在 warm setting 下為 8.75 秒，顯示 setup 階段可能受到參數產生或
+快取狀態影響。因此，本文同時列出 cold 與 warm 結果，避免將 setup
+time 視為單一固定成本。
+整體而言，Hermite-LUT budget512 在本設定下使用較小的 algorithm-
+level lookup table rows ，並具有較短的 proving time；ZKTorch-style sf8
+則具有較小的 proof size。此結果顯示，兩種方法在 proving time、proof
+size 與 lookup table scale 上具有不同 trade-off。
+第四節 實驗二：相同 Table Size 下的 Approximation
+Accuracy 與 Proving Cost 比較
+本節比較 Hermite-LUT 與 ZKTorch-style GELU approximation 在相
+同 table size 下的 approximation accuracy 與 proving cost。依據本章第二
+節中 Table Rows 與 Cost 定義，本文以 maximum lookup table rows 作為
+table size 指標。為了避免輸入範圍差異影響比較，本實驗皆使用本章
+45
+
+===== PDF PAGE 53 =====
+實驗設定中定義的 observed largest-range GELU input 作為測試輸入。
+本實驗將兩種方法的 table size 皆設定為 32,768 rows。對 Hermite-
+LUT 而言，budget32768 表示 Hermite parameter table 與 range table 的
+rows 數皆為 32,768；依照 maximum lookup table rows 的定義，其 table
+size 為 32,768 rows 。對 ZKTorch-style 方法而言， sf8 在涵蓋 observed
+largest-range input 時，direct input-output lookup table 向上對齊至 215 =
+32, 768 rows。
+表 4-7 顯示兩種方法在相同 table size 下的 approximation error。結果
+顯示，Hermite-LUT budget32768 的 maximum absolute error 為 2.2743 ×
+10−7，mean absolute error 為 6.3353 × 10−8；相較之下，ZKTorch-style
+sf8 的 maximum absolute error 為 3.9001 × 10−3，mean absolute error 為
+1.0315 × 10−3。因此，在相同 table size 的條件下，Hermite-LUT 可取
+得明顯較低的 approximation error。
+表 4-7 相同 table size 下的 approximation error 比較
+Method Table Size Max Abs Error Mean Abs Error
+Hermite-LUT budget32768 32,768 2.2743 × 10−7 6.3353 × 10−8
+ZKTorch-style sf8 32,768 3.9001 × 10−3 1.0315 × 10−3
+除 了 approximation accuracy 外， 本 實 驗 也 比 較 兩 種 方 法 在 相 同
+table size 下的 proving cost。表 4-8 顯示 setup time、proving time、veri-
+fication time 與 proof size。由於 setup 階段可能受到參數預處理與快取
+狀態影響，ZKTorch-style 方法分別列出 cold 與 warm 兩種結果。
+表 4-8 相同 table size 下的 proving cost 比較
+Method Table Size Setup Time Proving Time V erify Time Proof Size
+Hermite-LUT budget32768 32,768 4.35 s 19.32 s 0.222 s 11.68 KB
+ZKTorch-style sf8 cold 32,768 75.59 s 34.47 s 0.213 s 2.13 KB
+ZKTorch-style sf8 warm 32,768 8.75 s 34.40 s 0.212 s 2.13 KB
+從 proving cost 來看，在此 experiment setting 下，Hermite-LUT bud-
+get32768 的 proving time 為 19.32 秒，低於 ZKTorch-style sf8 的約 34.40
+46
+
+===== PDF PAGE 54 =====
+秒；verification time 則皆低於 0.3 秒，差異不大。不過，ZKTorch-style
+的 proof size 較小，約為 2.13 KB，而 Hermite-LUT 的 proof size 為 11.68
+KB。
+整體而言，本實驗顯示，在 observed largest-range GELU input 與
+相 同 table size 的 設 定 下，Hermite-LUT 可 取 得 較 低 的approximation
+error，並在本文 prototype 中呈現較短的 proving time ；ZKTorch-style
+則具有較小的 proof size。
+第五節 實驗三： Same-Accuracy 下的 Table Size 分析
+前 一 節 已 在 相 同table size 下 比 較 Hermite-LUT 與 ZKTorch-style
+approximation 的 approximation accuracy 與 proving cost。本節進一步從
+same-accuracy 的角度分析：若要求 ZKTorch-style approximation 達到與
+Hermite-LUT 高精度設定相近的 approximation accuracy，則需要多大
+的 quantization scale 與 lookup table size。
+需要注意的是，本節不進一步執行 ZKTorch-style matching accuracy
+setting 的 full proving cost measurement 。其原因是後續估算顯示，為
+達到相近 accuracy，ZKTorch-style 的 lookup table rows 需膨脹至 229 至
+230 等級，已超出本文主要實驗環境可實際評估的範圍。因此，本節重
+點在於分析 same-accuracy target 下的 table size requirement 與 scalability
+limitation。
+此 分 析 的 基 準 來 自Hermite-LUT budget32768 。 根 據 第四節 的 結
+果，Hermite-LUT budget32768 在 observed largest-range GELU input 下
+可取得明顯低於 ZKTorch-style sf8 的 approximation error。因此，本節
+以 Hermite-LUT budget32768 的 approximation accuracy 作為 target accu-
+racy，分析 ZKTorch-style 若要匹配此 accuracy 所需的 quantization scale
+與 lookup table rows。
+47
+
+===== PDF PAGE 55 =====
+一、Hermite-LUT budget32768 的 Target Accuracy
+表 4-9 顯示 Hermite-LUT budget32768 在 observed largest-range GELU
+input 下的 approximation error。該 input 共包含 196608 個 scalar GELU
+inputs，對應第四節中觀察到輸入範圍最大的 GELU sample/layer。
+表 4-9 Hermite-LUT budget32768 在 observed largest-range input 下的 approximation
+error
+Method Budget Sample Count Max Abs Error Mean Abs Error Median Abs Error p95 Abs Error p99 Abs ErrorRMSE
+Hermite-LUT 327681966082.274295×10−7 6.335326×10−8 5.932462×10−8 1.362791×10−7 1.598689×10−7 7.531264×10−8
+由表 4-9 可知，Hermite-LUT budget32768 在 observed largest-range
+input 上的 mean absolute error 為 6.335326 × 10−8，p99 absolute error 為
+1.598689 × 10−7，maximum absolute error 為 2.274295 × 10−7。因此，
+本文將此結果作為 same-accuracy comparison 中的 target accuracy。
+二、ZKTorch-style Matching Accuracy Setting
+為 了 分 析ZKTorch-style approximation 若 要 達 到 相 近accuracy 所
+需的量化設定，本文針對 observed largest-range GELU input 測量不同
+scale factor 下的 quantized exact-erf GELU approximation error 。表 4-10
+顯示 ZKTorch-style 在不同 sf _log 下的 approximation error，其中 scale
+為 2sf _log。
+表 4-10 ZKTorch-style 不同 scale factor 下的 approximation error
+sf_log Scale Quantized Range Max Abs Error Mean Abs Error p99 Abs Error
+8 28 [−9441, 16098] 3 .900104×10−3 1.031496×10−3 2.624745×10−3
+12 212 [−151063, 257574] 2 .441700×10−4 6.296309×10−5 1.619152×10−4
+16 216 [−2417000, 4121190] 1.611457×10−5 3.947013×10−6 1.003307×10−5
+18 218 [−9668002, 16484762] 3.918334×10−6 9.912666×10−7 2.514490×10−6
+20 220 [−38672008, 65939048] 1.080040×10−6 2.530143×10−7 6.420426×10−7
+由表 4-10 可知，ZKTorch-style approximation error 會隨著 scale fac-
+tor 增加而穩定下降。然而，即使在 sf _log = 20 時，其 mean absolute
+error 仍 為 2.530143 × 10−7， 尚 未 達 到 Hermite-LUT budget32768 的
+mean absolute error 6.335326 × 10−8。
+48
+
+===== PDF PAGE 56 =====
+根 據 表 4-10 的 趨 勢，ZKTorch-style 的 error 約 會 隨 著sf _log 每
+增 加 1 而 接 近 減 半。 因 此， 若 以mean absolute error 與 p99 absolute
+error 作為 matching accuracy 的主要參考， ZKTorch-style 約需提高至
+sf _log = 22 才能接近 Hermite-LUT budget32768 的 accuracy。若進一
+步要求 maximum absolute error 也低於 Hermite-LUT budget32768，則可
+能需要提高至 sf _log = 23。
+三、Matching Accuracy 所需的 Table Size
+表 4-11 顯 示 ZKTorch-style 在 matching accuracy setting 下 的 table
+size 估算。以 observed largest-range input range [−36.8805, 62.8844] 為
+例，當 sf _log = 22 時，scale factor 為 222，量化後 input range 約為
+[−154688032, 263756192]，raw table rows 約為 418444225；若向上對
+齊至 2 的冪次，則需要 229 = 536870912 rows。若使用 sf _log = 23 ，
+table rows 則需提高至 230 = 1073741824 rows。
+表 4-11 ZKTorch-style matching accuracy setting 的 table size 估算
+Setting Scale Raw Rows Power-of-two Rows Matching Target
+sf8 28 25, 540 215 = 32, 768 GPT-2 stability baseline
+sf22 222 418, 444, 225 2 29 = 536, 870, 912 Mean / p99 accuracy
+sf23 223 836, 888, 449 2 30 = 1, 073, 741, 824 Max accuracy
+由 表 4-11 可 知，ZKTorch-style 若 要 在 mean absolute error 與 p99
+absolute error 上接近 Hermite-LUT budget32768，lookup table rows 需從
+sf8 setting 下的 215 增加至約 229。若要求 maximum absolute error 也接近
+Hermite-LUT budget32768，則可能需要 230 等級的 lookup table rows 。
+此結果顯示，direct input-output lookup 在高精度需求下會面臨 table size
+快速成長的問題。
+49
+
+===== PDF PAGE 57 =====
+四、Same-Accuracy Comparison 小結
+目前已確認 Hermite-LUT budget32768 在 observed largest-range in-
+put 下可將 RMSE 降至約 7.53 × 10−8，並將 mean absolute error 降至
+6.34 × 10−8。相較之下， ZKTorch-style 若要在 mean absolute error 與
+p99 absolute error 上達到相近 accuracy，約需提高至 sf _log = 22 ，其
+lookup table size 估計需達 229 rows；若以 maximum absolute error 作為
+對齊目標，則可能需要 sf _log = 23，table size 估計需達 230 rows。
+因此，在 same-accuracy comparison 下，Hermite-LUT 顯示出較佳
+的 table efficiency：它能以 32768 table size 達到約 10−7 等級的 approx-
+imation error，而 ZKTorch-style direct lookup-based 方法若要達到相近
+accuracy，則需要大幅提高 quantization scale，並導致 table size 從 215
+rows 增加至約 229 至 230 rows。
+由於此 table size 已大幅超出本文主要實驗環境可實際評估的範
+圍，本節不進一步執行 ZKTorch-style matching accuracy setting 的 full
+proving cost measurement 。換言之，本節的重點並非比較該設定下的
+實際 proving time，而是說明 direct input-output lookup 在高精度需求下
+會面臨 table size 快速膨脹，並預期造成 memory requirement 與 proving
+cost 顯著增加的 scalability limitation。
+第六節 Row Packing 補充分析
+Row packing 是本研究 Hermite-LUT Halo2 circuit prototype 的實作
+最佳化，目標是將多個 GELU activation witnesses 放入同一 row 的不同
+欄位組中，以降低 witness rows 與可能的 proving parameter k。此設計
+會影響 proving cost，但並非本文主要演算法貢獻。因此，本節將 row
+packing 作為補充分析，用於說明 circuit layout 對 proving time、proof
+size 與 domain size 的影響。
+50
+
+===== PDF PAGE 58 =====
+本節主要比較兩組 Hermite-LUT 設定。第一組為 budget512，對
+應 實 驗 一 中 用 於GPT-2 推 論 穩 定 性 分 析 的 小 表 格 設 定； 第 二 組 為
+budget32768，對應實驗二中與 ZKTorch-style sf8 進行相同 table size 比
+較的高精度設定。
+一、Budget512 Row Packing 結果
+表 4-12 顯示 Hermite-LUT budget512 在 observed largest-range input
+上，不同 packing factor 的 proving cost。表中 GELU per row 表示每一
+row 中放入多少個 GELU activation witnesses ；witness rows 表示依據
+packing factor 估計出的主要 witness row 數；actual rows 則表示實際
+circuit layout 使用的 rows。
+表 4-12 Hermite-LUT budget512 在 observed largest-range input 上不同 packing factor
+的 proving cost
+Layout GELU per Rowk Actual Rows Witness Rows LUT Rows Range Rows Proof Size Proving Time
+unpacked 1 18 262144 196608 512 512 3296 bytes 20.321 s
+packed2 2 17 131072 98304 512 512 6048 bytes 17.157 s
+packed4 4 16 65536 49152 512 512 11680 bytes 16.847 s
+packed8 8 15 32768 24576 512 512 22816 bytes 18.129 s
+packed16 16 14 16384 12288 512 512 45216 bytes 21.117 s
+由 表 4-12 可 知， 在 budget512 設 定 下，row packing 可 有 效 降 低
+witness rows 與 k。從 unpacked 到 packed16，k 由 18 逐步降至 14，表
+示在此設定下 circuit domain size 主要仍受到 witness rows 影響，而非
+lookup table rows 。相較於 unpacked，packed2、packed4 與 packed8 皆
+能明顯降低 proving time，其中 packed4 在此設定下取得最低 proving
+time，為 16.847 秒。
+然而，packing factor 並非越大越好。packed8 雖然進一步將 k 降至
+15，但 proof size 增加至 22816 bytes，proving time 回升至 18.129 秒；
+packed16 雖然將 k 降至 14，但 proof size 增加至 45216 bytes，proving
+time 也上升至 21.117 秒。此結果顯示， row packing 在降低 rows 的同
+時，也會增加 circuit width 與 proof size，因此需要在 rows、columns、
+51
+
+===== PDF PAGE 59 =====
+proof size 與 proving time 之間取得平衡。對 budget512 而言，packed4
+是較合適的 layout。
+二、Budget32768 Row Packing 結果
+表 4-13 顯示 Hermite-LUT budget32768 在 observed largest-range in-
+put 上， 不 同 packing factor 的 proving cost 。 相 較 於budget512，bud-
+get32768 具有更大的 Hermite parameter table 與 range table，因此即使
+row packing 能降低 witness rows，lookup table rows 也可能成為 circuit
+domain size 的限制因素。
+表 4-13 Hermite-LUT budget32768 在 observed largest-range input 上不同 packing
+factor 的 proving cost
+Layout GELU per Rowk Actual Rows Witness Rows LUT Rows Range Rows Proof Size Proving Time
+unpacked 1 18 262144 196608 32768 32768 3296 bytes 21.102 s
+packed2 2 17 131072 98304 32768 32768 6048 bytes 18.381 s
+packed4 4 16 65536 49152 32768 32768 11680 bytes 19.323 s
+packed8 8 16 65536 24576 32768 32768 22816 bytes 33.202 s
+packed16 16 16 65536 12288 32768 32768 45216 bytes 60.908 s
+由 表 4-13 可 知， 在 budget32768 設 定 下，row packing 的 效 果 與
+budget512 不同。從 unpacked 到 packed4，k 由 18 降至 16；然而，當
+packing factor 提高至 packed8 或 packed16 時，雖然 witness rows 繼續
+下降，但 k 不再下降，仍維持在 16。這是因為 Hermite parameter table
+與 range table 皆為 32768 rows，使 circuit 的 required rows 受到 lookup
+table rows 限制，而不再由 witness rows 主導。
+具體而言， packed8 的 witness rows 為 24576，packed16 的 witness
+rows 為 12288，皆已低於 32768 rows 的 LUT/range tables。因此，即使
+進一步增加 packing factor，也無法繼續降低 proving domain size 。相反
+地，更大的 packing factor 會使 circuit 變寬，導致 proof size 與 proving
+time 上升。Budget32768 中，packed2 與 packed4 的 proving time 分別為
+18.381 秒與 19.323 秒，兩者差距不大； packed2 在此設定下具有較低
+proving time，而 packed4 則可將 k 進一步降至 16，並與本文其他主要
+52
+
+===== PDF PAGE 60 =====
+layout 設定保持一致。因此， packed2 與 packed4 皆可視為合理的 row
+packing trade-off。相較之下，packed8 與 packed16 的 proving time 分別
+上升至 33.202 秒與 60.908 秒，顯示 aggressive packing 在 table rows 已
+成為限制時反而會造成 proving cost 回升。
+三、Row Packing 小結
+綜合 budget512 與 budget32768 的結果，row packing 可以降低 wit-
+ness rows 與 proving parameter k，但其效益會受到 lookup table rows 與
+circuit width 共同影響。在 budget512 中，lookup table rows 較小，因此
+packing factor 增加能持續降低 k；然而 packed16 的 proof size 與 circuit
+width 增加，使 proving time 反而回升。在此設定下， packed4 取得最
+低 proving time，為 16.847 秒。
+在 budget32768 中，Hermite parameter table 與 range table 皆為 32768
+rows，使 packed8 與 packed16 已受到 table rows 限制，無法進一步降
+低 k。因此，雖然 packed8 與 packed16 能降低 witness rows，但因無法
+降低 domain size，反而因 circuit width 與 proof size 增加而導致 proving
+time 明顯上升。對 budget32768 而言，packed2 具有最低 proving time，
+而 packed4 則在降低 k 與整體 layout 一致性上具有優勢。
+因 此，row packing 的 最 佳 設 定 並 非 固 定， 而 是 取 決 於witness
+rows、lookup table rows 、proof size 與 proving time 之 間 的 trade-off。
+Row packing 應被視為 Halo2 circuit layout optimization ，而非本文主要
+演算法貢獻。
+第七節 實驗小結
+本章根據三個主要實驗與 row packing 補充分析，整理 Hermite-
+LUT 與 ZKTorch-style approximation 在 approximation accuracy、model-
+level inference stability、lookup table size 與 proving cost 之間的 trade-off。
+53
+
+===== PDF PAGE 61 =====
+第 一， 在 GPT-2 推 論 穩 定 性 實 驗 中，Hermite-LUT budget512 與
+ZKTorch-style sf8 皆 能 在 WikiText-2 與 LAMBADA 上 達 到 last-token
+top-1 match rate 大於或等於 0.99，且 perplexity 未出現明顯上升。此
+結 果 顯 示， 兩 種approximation methods 在 本 文 設 定 下 皆 未 對GPT-
+2 推 論 結 果 造 成 明 顯 影 響。 然 而， 在table size 方 面，Hermite-LUT
+budget512 僅需 512 rows 的 Hermite parameter table 與 512 rows 的 range
+table， 即 可 覆 蓋 本 文 使 用 的input range [−64, 64]；ZKTorch-style sf8
+若要涵蓋 observed largest-range GELU input ，則需將 direct input-output
+lookup table 對齊至 215 = 32768 rows。此結果顯示，在能維持模型推
+論穩定的設定下，Hermite-LUT 可使用明顯較小的 lookup table scale。
+第 二， 在 相 同table size 的 approximation accuracy 與 proving cost
+比 較 中， 本 文 將Hermite-LUT budget32768 與 ZKTorch-style sf8 皆 設
+定 為 table size 32768。 實 驗 結 果 顯 示，Hermite-LUT budget32768 在
+observed largest-range GELU input 下的 mean absolute error 為 6.3353 ×
+10−8，maximum absolute error 為 2.2743 × 10−7；ZKTorch-style sf8 的
+mean absolute error 為 1.0315×10−3，maximum absolute error 為 3.9001×
+10−3。 因 此， 在 相 同table size 下，Hermite-LUT 可 取 得 明 顯 較 低 的
+local approximation error。Proving cost 方面，Hermite-LUT budget32768
+在 本 文 prototype 中 採 用 packed4 layout 時，proving time 約 為 19.323
+秒，ZKTorch-style sf8 的 proving time 約為 40 秒；而 ZKTorch-style 的
+proof size 較小，顯示兩者在 proving time 與 proof size 上具有不同 trade-
+off。由於兩者的 proving architecture 並不完全相同，本文將此結果視
+為 prototype-level cost observation ，而非完整系統層級的絕對效能比
+較。
+第三，在 same-accuracy 下的 table size 分析中，Hermite-LUT bud-
+get32768 已能以 table size 32768 達到約 10−7 等級的 approximation er-
+ror。相較之下，ZKTorch-style若要在 mean absolute error 與 p99 absolute
+54
+
+===== PDF PAGE 62 =====
+error 上接近 Hermite-LUT budget32768，約需提高至 sf_log = 22 ，其
+lookup table size 估計需達 229 rows；若以 maximum absolute error 作為
+對齊目標，則可能需要 sf_log = 23 ，table size 估計需達 230 rows。此
+結果顯示， direct input-output lookup 在高精度需求下會面臨 table size
+快速膨脹的問題，而 Hermite-LUT 透過 interval-level parameters 與 Her-
+mite interpolation relation ，可使 table size 主要由 interval budget 控制，
+因此具有較佳的 table efficiency。
+最後，row packing 補充分析顯示，增加 packing factor 可以降低
+witness rows 與 proving parameter k，但其效益會受到 lookup table rows、
+circuit width、proof size 與 proving time 共同影響。在 budget512 中，由
+於 Hermite parameter table 與 range table 皆僅有 512 rows，因此 circuit
+domain size 主要受到 witness rows 影響，packing factor 增加可持續降
+低 k。然而，過大的 packing factor 會增加 circuit width 與 proof size ，
+使 proving time 反 而 回 升； 其 中packed4 取 得 最 低proving time ， 為
+16.847 秒。在 budget32768 中，Hermite parameter table 與 range table 皆
+為 32768 rows，使 packed8 與 packed16 已受到 table rows 限制，無法進
+一步降低 k，反而因 circuit width 與 proof size 增加而導致 proving time
+分別上升至 33.202 秒與 60.908 秒。此結果顯示， row packing 應視為
+Halo2 circuit layout 的 trade-off，而非本文主要演算法貢獻。
+整體而言，本章實驗顯示， Hermite-LUT 能在維持 GPT-2 推論穩
+定的同時，以較小或相同的 table size 取得更低的 GELU approximation
+error。特別是在高精度需求下， Hermite-LUT 透過 piecewise Hermite
+interpolation 避 免 逐 一 列 舉 所 有quantized input-output pairs ， 因 此 相
+較於 direct input-output lookup 具有較佳的 table scalability。同時，row
+packing 實驗也說明，實際 proving cost 不只取決於 algorithm-level table
+size，還會受到 witness rows、lookup table rows 、circuit layout 與 proof
+size 共同影響。
+55
+
+===== PDF PAGE 63 =====
+第五章 結論與未來工作
+本 章 總 結 本 文 提 出 的Hermite-LUT GELU 驗 證 方 法 與 主 要 實 驗
+結果， 並 討 論 其 研 究 限 制 與未 來 延 伸 方 向。 本 文 以ZKML 中非 線
+性 activation function 的驗證問題為核心，提出一種基於 cubic Hermite
+interpolation 與 lookup table 的 GELU approximation verification method 。
+透過第四章的實驗結果，本文分析 Hermite-LUT 在 approximation accu-
+racy、model-level inference stability 、lookup table size 與 Halo2 proving
+cost 之間的 trade-off。本章首先回顧本文的研究設計與主要發現，接
+著 說 明 目 前 方 法 在 完 整 模 型 整 合、 系 統 成 本 評 估 與 比 較 範 圍 上 的
+限制，最後提出未來可延伸至完整 Transformer 推論驗證流程、其他
+nonlinear functions 與自動化參數選擇等方向。
+第一節 研究總結
+本研究聚焦於 Zero-Knowledge Machine Learning（ZKML） 中非線性
+activation function 的驗證問題，並以 GPT-2 中常見的 GELU activation
+作為主要研究對象。在 ZKML 推論驗證中，線性層通常可透過有限域
+中的加法與乘法約束表示；然而， GELU 的常見實作涉及 erf 或 tanh
+approximation 等非線性運算，並不適合直接在零知識電路中計算。
+若採用 direct input-output lookup table ，則需要為所有可能的 quantized
+input 儲存對應 output，當 input range 或 fixed-point quantization scale 增
+加時，lookup table rows 會快速成長。
+為 了 解 決 上 述 問 題， 本 文 提 出Hermite-LUT GELU 驗 證 方 法。
+Hermite-LUT 可視為一種 piecewise parametric lookup table ，其核心想
+法 不 是 在 電 路 中 直 接 計 算exact-erf GELU ， 也 不 是 列 舉 所 有 可 能
+的 quantized input-output pairs ，而是將 GELU input range 切分為多個
+56
+
+===== PDF PAGE 64 =====
+intervals，並在每個 interval 中儲存 cubic Hermite interpolation 所需的少
+量參數。對於每個 activation input，電路透過 input decomposition 取得
+interval index 與 offset，並利用固定 Hermite lookup table 中的參數驗證
+approximation output 是否滿足 fixed-point Hermite interpolation relation 。
+本文進一步將 cubic Hermite interpolation 轉換為 Halo2 電路可驗
+證的 fixed-point integer relation 。透過 Hermite parameter lookup 、offset
+range check、quotient-remainder relation 與 remainder decomposition，電
+路能驗證 prover 提供的 output 是否符合固定 Hermite-LUT approxima-
+tion，而不需要在電路中執行浮點數運算、實數除法或 erf 函數計算。
+此設計使 GELU approximation verification 能以 lookup、range check 與
+有限域算術約束表示，並降低直接列舉 input-output lookup table 所造
+成的 table size 成長問題。
+第二節 主要實驗發現
+本文實驗主要從 approximation accuracy 、GPT-2 model-level infer-
+ence stability、lookup table size與 Halo2 proving cost等面向評估 Hermite-
+LUT GELU 驗證方法，並與 ZKTorch-style quantized lookup-based GELU
+approximation 進行比較。為了避免 GELU 版本差異影響方法比較，本
+文主要實驗皆採用 exact-erf GELU 作為共同 baseline activation。
+首先，在 GPT-2 model-level inference stability實驗中，Hermite-LUT
+budget512 與 ZKTorch-style sf8 均能維持模型推論結果的穩定性。兩
+者在 WikiText-2 與 LAMBADA 上的 perplexity 變化、KL divergence 與
+top-1 match rate 皆顯示 approximation GELU 對模型輸出的影響有限。
+此結果說明，在本文設定下， GELU approximation error 若控制在適當
+範圍內，並不會明顯破壞 GPT-2 的推論行為。
+其 次， 在 相 同table size 的 比 較 中，Hermite-LUT 顯 示 出 較 佳 的
+approximation accuracy。當 Hermite-LUT budget32768 與 ZKTorch-style
+57
+
+===== PDF PAGE 65 =====
+sf8 皆以 32768 作為主要 lookup table size 時，Hermite-LUT 在 observed
+largest-range GELU input 上取得明顯較低的 maximum absolute error 與
+mean absolute error 。此結果說明，在相同 table size 下，透過 interval-
+level Hermite parameters 與 interpolation relation，Hermite-LUT 能比 di-
+rect input-output quantized lookup 更有效率地表示 GELU 函數形狀。
+第三，same-accuracy table size analysis 顯示，若 ZKTorch-style di-
+rect lookup-based approximation 要達到與高精度 Hermite-LUT 接近的
+approximation error ， 則 需 要 大 幅 提 高quantization scale ， 進 而 造 成
+lookup table size 快 速 膨 脹。 此 結 果 反 映direct input-output lookup ta-
+ble 的根本限制：其 table rows 與 quantized input values 的數量直接相
+關，因此在高精度需求下容易受到 input range 與 quantization scale 的
+共同影響。相較之下， Hermite-LUT 的 Hermite parameter table rows 主
+要由 interval budget 決定，使 table size 與 approximation accuracy 之間
+具有較可控的 trade-off。
+最後，row packing 實驗顯示，將多個 activation witnesses packing
+到同一列中的不同欄位組，可以降低 witness rows 並可能降低 Halo2
+的 proving domain size 。然而，packing factor 並非越大越好。當 lookup
+table rows 或 range table rows 已經成為 circuit size 的主要限制時，進一
+步提高 packing factor 不一定能降低 k 值，反而可能因 circuit width 、
+columns 或 proof size 增加而造成 proving cost 回升。因此，row packing
+應被視為 circuit layout optimization ，其效果需同時考慮 witness rows、
+table size、proof size 與 proving time。
+第三節 研究限制
+雖然本文提出的 Hermite-LUT 方法在 GELU approximation verifica-
+tion 中展現良好的 accuracy-cost trade-off，但仍存在若干限制。
+第一，本文目前主要聚焦於 GELU activation layer 的 isolated ver-
+58
+
+===== PDF PAGE 66 =====
+ification， 而 非 完 整GPT-2 end-to-end proving system 。 也 就 是 說， 本
+文實驗主要評估單一 activation layer 在 approximation accuracy 、table
+size 與 proving cost 上的表現，尚未完整整合 Transformer 中的 linear
+layers、attention mechanism 、model parameter commitments 、inter-layer
+data flow consistency 與完整推論 proof composition。因此，本文結果可
+說明 Hermite-LUT 對 GELU verification 的有效性，但尚不能直接代表
+完整 GPT-2 推論電路的整體 proving cost。
+第二，Hermite-LUT 仍屬於 approximation method，因此其適用性
+取決於 approximation error 是否會影響模型輸出。本文透過 WikiText-
+2 與 LAMBADA 等 dataset 評 估 GPT-2 model-level inference stability ，
+結果顯示 Hermite-LUT 在本文設定下對模型輸出影響有限。然而，
+不同模型、不同 dataset 或不同任務可能具有不同的 activation input
+distribution 與 error tolerance，因此仍需進一步分析 Hermite-LUT 在更
+大模型或其他應用場景中的穩定性。
+第三，本文在 table size 分析中主要使用 algorithm-level lookup table
+rows 作為比較指標。此指標能反映 lookup table scale 對電路設計與
+proving cost 的主要影響，但並不完全等同於實際 memory usage 。實
+際系統中的 memory requirement 仍會受到 table 欄位數量、 bit-width、
+fixed columns 、proving key size 、implementation details 與硬體環境影
+響。因此，若要進一步評估 production-level ZKML system 的成本，仍
+需更完整的 memory profiling 與 system-level benchmark。
+第四，本文的主要比較對象為 ZKTorch-style quantized lookup-based
+GELU approximation。此比較能說明 Hermite-LUT 相對於 direct input-
+output lookup 的 table size 與 accuracy 優勢，但不代表 Hermite-LUT 已
+與所有可能的非線性函數驗證方法進行完整比較。其他方法，例如
+polynomial approximation 、分段線性近似、 custom gate design 或不同
+lookup argument 設計，仍可能在特定場景下具有不同的優勢。
+59
+
+===== PDF PAGE 67 =====
+第四節 未來工作
+基於本文研究結果，未來可從以下方向延伸。
+第一，可將 Hermite-LUT 進一步整合至完整 Transformer 推論驗
+證流程。本文目前主要驗證 GELU activation layer ；未來若要支援完
+整 GPT-2 或更大型語言模型，仍需結合 linear layers、attention compu-
+tation、layer normalization 、model parameter commitments 與 inter-layer
+data flow consistency 。透過完整電路整合，可更全面評估 Hermite-LUT
+對 end-to-end ZKML inference proving cost 的影響。
+第二，可將 Hermite-LUT 擴展至其他 nonlinear activation functions。
+除了 GELU 之外，Transformer 與深度神經網路中也常見 Tanh、Sig-
+moid、SiLU、Softmax 等非線性函數。這些函數同樣不易直接在有
+限域電路中計算，因此可進一步研究 Hermite-LUT 或類似 piecewise
+parametric lookup table 是否能有效支援其他 nonlinear functions，並比
+較 不 同 函 數 在approximation accuracy 、table size 與 proving cost 上 的
+差異。若模型中同時存在多種 nonlinear layers ，則每一層 activation
+verification 所節省的 lookup table rows 與 proving cost 可能會累積，進
+一步放大 Hermite-LUT 的整體效益。
+第三，可研究自動化的 interval budget 、input range 與 fixed-point
+scale 選擇方法。本文實驗中採用固定 input range 與特定 budget 設定進
+行比較，但在實際模型中，不同 layer 的 activation input distribution 可
+能差異很大。未來可根據 calibration dataset 或模型推論統計，自動選
+擇每一層適合的 input range、interval budget 與 quantization scale，以降
+低不必要的 table size，同時維持模型推論穩定性。
+第四，可進一步優化 Halo2 circuit layout 與 row packing 策略。本
+文實驗顯示 row packing 能降低 witness rows ，但同時可能受到 table
+size bottleneck 與 circuit width 增加的限制。未來可針對不同 budget、
+60
+
+===== PDF PAGE 68 =====
+不 同 activation size 與 不 同 lookup table configuration ， 設 計 更 細 緻 的
+packing strategy，並分析其對 proving time、verification time、proof size
+與 memory usage 的影響。
+第五，可進一步研究 Hermite-LUT 在多 nonlinear layers 與高精度
+需求模型中的累積效益。本文實驗顯示，在 GPT-2 GELU setting 中，
+Hermite-LUT 即 使 使 用 相 對 較 小 的table size ， 仍 能 維 持model-level
+inference stability 。然而，若僅觀察單一 GELU activation layer ，較小
+lookup table 所帶來的優勢可能尚未完全放大。未來若應用於包含更多
+nonlinear layers，或同時包含多種 nonlinear activation functions 的模型，
+則每一個 nonlinear layer 所節省的 lookup table rows 與 proving cost 可能
+會累積，使 Hermite-LUT 相對於 direct input-output lookup 的優勢更加
+明顯。
+此外，本文實驗也顯示 GPT-2 對 GELU approximation error 具有
+一定容忍度，因此較小的 Hermite-LUT budget 已足以維持推論穩定。
+若未來應用於對 activation approximation error 更敏感的模型或任務，
+系統可能需要更高精度的 nonlinear function approximation 。在此情況
+下，direct input-output lookup table 需要透過提高 quantization scale 來
+降 低 誤 差， 進 而 造 成table size 快 速 成 長； 相 較 之 下，Hermite-LUT
+可透過增加 interval budget 取得更高 approximation accuracy ，因此其
+accuracy-cost trade-off 優勢預期會更加明顯。
+61
+
+===== PDF PAGE 69 =====
+參考文獻
+[1] Eli Ben-Sasson, Alessandro Chiesa, Eran Tromer, and Madars Virza.
+Succinct non-interactive zero knowledge for a von neumann architec-
+ture. In Proceedings of the 23rd USENIX Conference on Security Sym-
+posium, SEC’14, page 781–796, USA, 2014. USENIX Association.
+[2] Manuel Blum, Paul Feldman, and Silvio Micali. Non-interactive zero-
+knowledge and its applications. In Proceedings of the Twentieth Annual
+ACM Symposium on Theory of Computing , STOC ’88, page 103 –112,
+New Y ork, NY , USA, 1988. Association for Computing Machinery.
+[3] John S. Bridle. Training stochastic model recognition algorithms as net-
+works can lead to maximum mutual information estimation of param-
+eters. In Proceedings of the 3rd International Conference on Neural
+Information Processing Systems , NIPS’89, page 211–217, Cambridge,
+MA, USA, 1989. MIT Press.
+[4] Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah,
+Jared Kaplan, Prafulla Dhariwal, Arvind Neelakantan, Pranav Shyam,
+Girish Sastry, Amanda Askell, Sandhini Agarwal, Ariel Herbert-V oss,
+Gretchen Krueger, Tom Henighan, Rewon Child, Aditya Ramesh,
+Daniel M. Ziegler, Jeffrey Wu, Clemens Winter, Christopher Hesse,
+Mark Chen, Eric Sigler, Mateusz Litwin, Scott Gray, Benjamin Chess,
+Jack Clark, Christopher Berner, Sam McCandlish, Alec Radford, Ilya
+Sutskever, and Dario Amodei. Language models are few-shot learners,
+2020.
+62
+
+===== PDF PAGE 70 =====
+[5] Richard L. Burden and J. Douglas Faires. Numerical Analysis .
+Brooks/Cole, Cengage Learning, 9 edition, 2011.
+[6] Bing-Jyue Chen, Lilia Tang, and Daniel Kang. Zktorch: Compiling
+ml inference to zero-knowledge proofs via parallel proof accumulation,
+2025.
+[7] Bing-Jyue Chen, Suppakit Waiwitlikhit, Ion Stoica, and Daniel Kang.
+Zkml: An optimizing system for ml inference in zero-knowledge proofs.
+pages 560–574, 04 2024.
+[8] Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova.
+Bert: Pre-training of deep bidirectional transformers for language un-
+derstanding, 2019.
+[9] Ariel Gabizon and Zachary J. Williamson. plookup: A simplified poly-
+nomial protocol for lookup tables. Cryptology ePrint Archive, Paper
+2020/315, 2020.
+[10] Ariel Gabizon, Zachary J. Williamson, and Oana Ciobotaru. PLONK:
+Permutations over lagrange-bases for oecumenical noninteractive argu-
+ments of knowledge. Cryptology ePrint Archive, Paper 2019/953, 2019.
+[11] Zahra Ghodsi, Tianyu Gu, and Siddharth Garg. Safetynets: V erifiable
+execution of deep neural networks on an untrusted cloud, 2017.
+[12] Amir Gholami, Sehoon Kim, Zhen Dong, Zhewei Y ao, Michael W. Ma-
+honey, and Kurt Keutzer. A survey of quantization methods for efficient
+neural network inference, 2021.
+[13] Oded Goldreich. Foundations of Cryptography: Basic Tools, volume 1.
+Cambridge University Press, 2001.
+63
+
+===== PDF PAGE 71 =====
+[14] S Goldwasser, S Micali, and C Rackoff. The knowledge complexity
+of interactive proof-systems. In Proceedings of the Seventeenth Annual
+ACM Symposium on Theory of Computing , STOC ’85, page 291 –304,
+New Y ork, NY , USA, 1985. Association for Computing Machinery.
+[15] Jens Groth. On the size of pairing-based non-interactive arguments. In
+Proceedings, Part II, of the 35th Annual International Conference on
+Advances in Cryptology — EUROCRYPT 2016 - V olume 9666 , page
+305–326, Berlin, Heidelberg, 2016. Springer-V erlag.
+[16] Dan Hendrycks and Kevin Gimpel. Gaussian error linear units (gelus),
+2023.
+[17] Sepp Hochreiter and Jürgen Schmidhuber. Long short-term memory.
+Neural Comput., 9(8):1735–1780, November 1997.
+[18] Benoit Jacob, Skirmantas Kligys, Bo Chen, Menglong Zhu, Matthew
+Tang, Andrew Howard, Hartwig Adam, and Dmitry Kalenichenko.
+Quantization and training of neural networks for efficient integer-
+arithmetic-only inference. In Proceedings of the IEEE Conference on
+Computer Vision and Pattern Recognition (CVPR) , June 2018.
+[19] Alex Krizhevsky, Ilya Sutskever, and Geoffrey E. Hinton. Imagenet
+classification with deep convolutional neural networks. Commun. ACM,
+60(6):84–90, May 2017.
+[20] Y ann LeCun, Y oshua Bengio, and Geoffrey Hinton. Deep learning.Na-
+ture, 521(7553):436–444, 2015.
+[21] Stephen Merity, Caiming Xiong, James Bradbury, and Richard Socher.
+Pointer sentinel mixture models, 2016.
+64
+
+===== PDF PAGE 72 =====
+[22] Vinod Nair and Geoffrey E. Hinton. Rectified linear units improve
+restricted boltzmann machines. In Proceedings of the 27th Interna-
+tional Conference on International Conference on Machine Learning ,
+ICML’10, page 807–814, Madison, WI, USA, 2010. Omnipress.
+[23] ONNX Contributors. Onnx. https://github.com/onnx/onnx, 2020.
+[24] Denis Paperno, Germán Kruszewski, Angeliki Lazaridou, Quan Ngoc
+Pham, Raffaella Bernardi, Sandro Pezzelle, Marco Baroni, Gemma
+Boleda, and Raquel Fernández. The lambada dataset: Word prediction
+requiring a broad discourse context, 2016.
+[25] Alec Radford, Jeff Wu, Rewon Child, David Luan, Dario Amodei, and
+Ilya Sutskever. Language models are unsupervised multitask learners.
+OpenAI technical report, 2019.
+[26] Ashish V aswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion
+Jones, Aidan N. Gomez, Lukasz Kaiser, and Illia Polosukhin. Attention
+is all you need, 2023.
+[27] Jiasi Weng, Jian Weng, Gui Tang, Anjia Y ang, Ming Li, and Jia-Nan Liu.
+pvcnn: Privacy-preserving and verifiable convolutional neural network
+testing. Trans. Info. For . Sec., 18:2218–2233, January 2023.
+[28] Zcash Foundation. The halo2 book: Lookup argument.
+https://zcash.github.io/halo2/design/proving-system/
+lookup.html. Accessed: 2026-07-13.
+[29] Zcash Foundation. The halo2 book: Plonkish arithmetization. https:
+//zcash.github.io/halo2/concepts/arithmetization.html.
+Accessed: 2026-07-13.
+65
+
+===== PDF PAGE 73 =====
+[30] Zkonduit. Ezkl. https://github.com/zkonduit/ezkl, 2024.
+66

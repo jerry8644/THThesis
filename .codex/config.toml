@@ -1,0 +1,3 @@
+hide_agent_reasoning = false
+model_reasoning_summary = "detailed"
+show_raw_agent_reasoning = true
