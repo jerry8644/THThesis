@@ -1,25 +1,33 @@
-import json
-from pathlib import Path
+"""Backward-compatible import names for the generic activation config."""
+
+try:
+    from .zk_activation_config import (
+        DEFAULT_CONFIG_PATH,
+        get_float,
+        get_int,
+        input_range,
+        load_zk_activation_config,
+        validate_activation_config,
+    )
+except ImportError:
+    from zk_activation_config import (
+        DEFAULT_CONFIG_PATH,
+        get_float,
+        get_int,
+        input_range,
+        load_zk_activation_config,
+        validate_activation_config,
+    )
 
 
-DEFAULT_CONFIG_PATH = Path("zk_wsl_project/zk_gelu_config.json")
+load_zk_gelu_config = load_zk_activation_config
 
-
-def load_zk_gelu_config(path=None):
-    config_path = Path(path) if path else DEFAULT_CONFIG_PATH
-    with config_path.open("r", encoding="utf-8-sig") as f:
-        return json.load(f)
-
-
-def get_int(config, rust_name, python_name=None):
-    key = python_name or rust_name
-    return int(config[key])
-
-
-def get_float(config, key):
-    return float(config[key])
-
-
-def input_range(config):
-    low, high = config["input_range"]
-    return float(low), float(high)
+__all__ = [
+    "DEFAULT_CONFIG_PATH",
+    "get_float",
+    "get_int",
+    "input_range",
+    "load_zk_activation_config",
+    "load_zk_gelu_config",
+    "validate_activation_config",
+]

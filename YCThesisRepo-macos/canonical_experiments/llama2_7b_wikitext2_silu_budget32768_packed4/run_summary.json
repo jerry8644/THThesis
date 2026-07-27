@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "canonical_silu_engineering_run_summary",
+  "status": "complete",
+  "scope": {
+    "repository_issues": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "claim": "standalone activation-level engineering evaluation; not end-to-end LLaMA task accuracy"
+  },
+  "source": {
+    "model_id": "meta-llama/Llama-2-7b-hf",
+    "model_revision": "01c7f73d771dfac7d292323805ebc428287df4f9",
+    "model_config_sha256": "0aac4bfbe04581fba6805904fec66ffee74815db674592d23ed34734f5879402",
+    "tokenizer_id": "meta-llama/Llama-2-7b-hf",
+    "tokenizer_revision": "01c7f73d771dfac7d292323805ebc428287df4f9",
+    "tokenizer_revision_source": "model revision fallback (same repository)",
+    "dataset_id": "wikitext",
+    "dataset_configuration": "wikitext-2-raw-v1",
+    "dataset_split": "test",
+    "dataset_sha256": "7952b062817620ac99b47296dc945942b55068d0e85baf1f95f300c7ad1480ef",
+    "usable_samples": 2891,
+    "scanned_samples": 2891,
+    "layers": 32,
+    "sample_layer_records": 92512,
+    "tokens_per_sample": 16,
+    "dtype": "float32",
+    "hook": "mlp.gate_proj output (pre-SiLU)"
+  },
+  "selection": {
+    "global_extrema": {
+      "minimum": -64.1219253540039,
+      "maximum": 41.71479034423828
+    },
+    "filtered_sample_index": 1490,
+    "source_line_index": 2245,
+    "layer_index": 30,
+    "original_tensor_shape": [
+      1,
+      16,
+      11008
+    ],
+    "flattened_count": 176128,
+    "input_sha256": "a315f91ef1fdab255c825fafc4feab21ba71c109dac034360309bdd42ebe606f",
+    "replay_validation": {
+      "expected_min": -64.1219253540039,
+      "expected_max": 31.049057006835938,
+      "observed_min": -64.1219253540039,
+      "observed_max": 31.049057006835938,
+      "absolute_tolerance": 1e-05,
+      "passed": true
+    }
+  },
+  "fixed_point": {
+    "input_range": [
+      -128,
+      128
+    ],
+    "budget": 32768,
+    "layout": "packed4",
+    "packed_slots": 4,
+    "scale_in": 4194304,
+    "scale_step": 32768,
+    "scale_coeff": 1073741824,
+    "bias": 536870912,
+    "step_size": 0.0078125
+  },
+  "approximation_quality": {
+    "target_activation": "silu",
+    "metrics": {
+      "max_abs_error": 4.660365121589294e-07,
+      "mean_abs_error": 1.2251108049696607e-07,
+      "median_abs_error": 1.1250823489170059e-07,
+      "p95_abs_error": 2.7067473251235486e-07,
+      "p99_abs_error": 3.2291488927083193e-07,
+      "rmse": 1.4712151100845295e-07
+    },
+    "engineering_error_guard": {
+      "threshold": 0.01,
+      "passed": true,
+      "classification": "non-research engineering guard"
+    }
+  },
+  "circuit": {
+    "layout": "packed4",
+    "packed_slots": 4,
+    "k": 16,
+    "actual_rows": 65536,
+    "required_rows": 44042,
+    "lut_rows": 32768,
+    "range_table_rows": 32768,
+    "witness_count": 176128,
+    "packed_witness_rows": 44032
+  },
+  "proof": {
+    "sanity_verification_succeeded": true,
+    "params_source": "generated",
+    "timings_ms": {
+      "params_time_ms": 1807,
+      "keygen_time_ms": 2333,
+      "proof_time_ms": 10617,
+      "sanity_verify_time_ms": 143,
+      "total_time_ms": 16621
+    },
+    "sizes_bytes": {
+      "proof_size_bytes": 11680,
+      "params_size_bytes": 4194436,
+      "vk_size_bytes": 132295,
+      "public_instances_size_bytes": 4598715
+    }
+  },
+  "independent_verification": {
+    "succeeded": true,
+    "verify_time_ms": 141,
+    "artifact_hashes": {
+      "config": "f781a050059d39809a34b3e303570449a817fd3998d88ad2234314a2c275aef0",
+      "params": "d65757cb1b1f29742cebd1735cb81bd271ba9d2e9b580e89ac10aaf652014dc0",
+      "verification_key": "f3ac6aa09e8471edb9952f649f5f83e5a5e3a43586dc00e9ed2a7ee87f6aef6b",
+      "proof": "1c73564928d65bf16b73429a3113ff740930b2cfecd55dfd3a68c0fb555ba963",
+      "public_instances": "3ba541f1c5ad1c4d305d2cbd482bda54e3901eba68b2c35f38681688b14cc661"
+    }
+  },
+  "measured_stage_seconds": {
+    "extract": 9.82,
+    "lut_generation": 0.21,
+    "witness_generation": 1.38
+  },
+  "artifacts": {
+    "scan": {
+      "path": "scan.json",
+      "size_bytes": 40163513,
+      "sha256": "61697332d54b40ca452aad5ecc6aca95c3dc849046d7a65847267898e19f5582"
+    },
+    "input": {
+      "path": "input.npy",
+      "size_bytes": 704640,
+      "sha256": "a315f91ef1fdab255c825fafc4feab21ba71c109dac034360309bdd42ebe606f"
+    },
+    "input_metadata": {
+      "path": "input.metadata.json",
+      "size_bytes": 1445,
+      "sha256": "6dc86af636d533678a6d11261a76a6f34f948e7ebb86a09caf99222c5e5fd4d0"
+    },
+    "config": {
+      "path": "config.macos.json",
+      "size_bytes": 2190,
+      "sha256": "f781a050059d39809a34b3e303570449a817fd3998d88ad2234314a2c275aef0"
+    },
+    "lut": {
+      "path": "lut.json",
+      "size_bytes": 5329299,
+      "sha256": "13e985c72c102cf06aafe728a6a4a04dbaff5a82ab4cd9492b6965c842b4b0a6"
+    },
+    "witness": {
+      "path": "witness.json",
+      "size_bytes": 58277353,
+      "sha256": "20c6d682c2ee5a920aa275f16f7052d42440a2c326d98c473e9426442a0c5bd4"
+    },
+    "approximation_metadata": {
+      "path": "approximation_metadata.json",
+      "size_bytes": 1036,
+      "sha256": "e0963ee53308afe38e8b0cfde3b5b168c56812a534a34742ee434a86ab9ab93b"
+    },
+    "mock_prover_metadata": {
+      "path": "mock_prover_metadata.json",
+      "size_bytes": 460,
+      "sha256": "e957d55e5721ee0ddbf48ddfedb4ba7694b6ba61b027db1ee1a51fcebe0555e7"
+    },
+    "params": {
+      "path": "proof/params.bin",
+      "size_bytes": 4194436,
+      "sha256": "d65757cb1b1f29742cebd1735cb81bd271ba9d2e9b580e89ac10aaf652014dc0"
+    },
+    "verification_key": {
+      "path": "proof/vk.bin",
+      "size_bytes": 132295,
+      "sha256": "f3ac6aa09e8471edb9952f649f5f83e5a5e3a43586dc00e9ed2a7ee87f6aef6b"
+    },
+    "proof": {
+      "path": "proof/proof.bin",
+      "size_bytes": 11680,
+      "sha256": "1c73564928d65bf16b73429a3113ff740930b2cfecd55dfd3a68c0fb555ba963"
+    },
+    "public_instances": {
+      "path": "proof/public_instances.json",
+      "size_bytes": 4598715,
+      "sha256": "3ba541f1c5ad1c4d305d2cbd482bda54e3901eba68b2c35f38681688b14cc661"
+    },
+    "proof_metadata": {
+      "path": "proof/proof_metadata.json",
+      "size_bytes": 1649,
+      "sha256": "301b50a238b9b619ff9e47abb2dfed1a18dafe30c9147bc1bea6a9ee6f633ebb"
+    },
+    "verify_metadata": {
+      "path": "proof/verify_metadata.json",
+      "size_bytes": 871,
+      "sha256": "667e9037023251b46f56dd64fb62199e8275263f8077278c5b63bd9682f8a8d7"
+    }
+  },
+  "storage_policy": {
+    "git_ignored_regenerable_large_artifacts": [
+      "lut.json",
+      "witness.json",
+      "proof/"
+    ],
+    "tracked_reproduction_and_result_artifacts": [
+      "README.md",
+      "scan.json",
+      "input.npy",
+      "input.metadata.json",
+      "config.macos.json",
+      "approximation_metadata.json",
+      "mock_prover_metadata.json",
+      "run_summary.json"
+    ]
+  }
+}

@@ -1,27 +1,21 @@
-// ==========================================
-// ZK-GELU 共用模組
-// 包含資料結構、常數、工具函數
-// ==========================================
+// Shared fixed-point activation/Hermite circuit types and utilities.
 
 use ff::PrimeField;
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 
 // 導出子模組
 pub mod circuits;
 pub mod hermite;
 
-// ==========================================
-// 全域常數設定 (必須與 Python 一致)
-// ==========================================
-// 量化參數（與資料產生端一致）
-// - SCALE_IN   = SCALE_VALUE
-// - SCALE_COEFF = SCALE_SLOP(E)
-pub const SCALE_IN: u64 = 2048;
-pub const SCALE_STEP: u64 = 512; // 0.015625 * 524288
-pub const BIAS: u64 = 131072; // 64 * 524288
+// Compiled circuit constants. Use scripts/update_constants_from_config.py
+// before proving whenever the canonical experiment config changes.
+pub const SCALE_IN: u64 = 4194304;
+pub const SCALE_STEP: u64 = 32768;
+pub const BIAS: u64 = 536870912;
 pub const DEFAULT_CONFIG_PATH: &str = "zk_gelu_config.json";
 pub const DEFAULT_OUTPUT_DIR: &str = "proofs";
-pub const SCALE_COEFF: u64 = 262144; // 斜率縮放 (2^26)
+pub const SCALE_COEFF: u64 = 1073741824;
 
 // ==========================================
 // 資料結構
@@ -54,7 +48,7 @@ pub struct WitnessRow {
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
-pub struct ZkGeluConfig {
+pub struct ZkActivationConfig {
     pub scale_in: u64,
     pub scale_step: u64,
     pub bias: u64,
@@ -63,10 +57,66 @@ pub struct ZkGeluConfig {
     pub witness_path: String,
     pub input_range: [f64; 2],
     pub activation: String,
+    #[serde(default)]
+    pub target_activation: Option<String>,
     pub approximation: String,
+    #[serde(default)]
+    pub budget: Option<u64>,
+    #[serde(default)]
+    pub layout: Option<String>,
+    #[serde(default)]
+    pub packed_slots: Option<usize>,
 }
 
-impl ZkGeluConfig {
+pub type ZkGeluConfig = ZkActivationConfig;
+
+impl ZkActivationConfig {
+    pub fn activation_id(&self) -> Result<&str, String> {
+        let target = self
+            .target_activation
+            .as_deref()
+            .unwrap_or(self.activation.as_str());
+        let activation_id = match target {
+            "silu" => "silu",
+            "erf" | "exact" | "exact_erf" | "gelu_erf" => "gelu_erf",
+            "tanh" | "tanh_approx" | "approximate_tanh" | "gelu_tanh" => "gelu_tanh",
+            value => return Err(format!("unsupported target_activation: {value}")),
+        };
+
+        match (self.activation.as_str(), activation_id) {
+            ("silu", "silu") | ("gelu", "gelu_erf") | ("gelu", "gelu_tanh") => Ok(activation_id),
+            ("gelu_erf", "gelu_erf") | ("gelu_tanh", "gelu_tanh") => Ok(activation_id),
+            (activation, target) => Err(format!(
+                "activation {activation} conflicts with target_activation {target}"
+            )),
+        }
+    }
+
+    pub fn validate(&self) -> Result<(), String> {
+        self.activation_id()?;
+        if self.approximation != "cubic_hermite" {
+            return Err(format!(
+                "unsupported approximation {}; expected cubic_hermite",
+                self.approximation
+            ));
+        }
+        if let Some(layout) = &self.layout {
+            if layout != "packed4" {
+                return Err(format!("unsupported layout {layout}; expected packed4"));
+            }
+        }
+        if let Some(slots) = self.packed_slots {
+            if slots != 4 {
+                return Err(format!("packed_slots={slots}; expected 4"));
+            }
+        }
+        if self.scale_step.checked_pow(4).is_none() {
+            return Err("scale_step^4 exceeds the unsigned 64-bit limit".to_string());
+        }
+
+        self.validate_against_constants()
+    }
+
     pub fn validate_against_constants(&self) -> Result<(), String> {
         let checks = [
             ("scale_in", self.scale_in, SCALE_IN),
@@ -122,18 +172,22 @@ impl PublicInstances {
     }
 }
 
-#[derive(Debug, Deserialize, Serialize, Clone)]
+#[derive(Debug, Default, Deserialize, Serialize, Clone)]
 pub struct ProofMetadata {
     pub config_path: String,
     pub lut_path: String,
     pub witness_path: String,
     pub output_dir: String,
+    pub activation: String,
+    pub layout: String,
+    pub packed_slots: usize,
     pub k: u32,
     pub actual_rows: usize,
     pub required_rows: usize,
     pub lut_rows: usize,
     pub range_table_rows: usize,
     pub witness_rows: usize,
+    pub original_witness_count: usize,
     pub public_input_count: usize,
     pub public_output_count: usize,
     pub proof_size_bytes: usize,
@@ -146,16 +200,34 @@ pub struct ProofMetadata {
     pub proof_time_ms: u128,
     pub sanity_verify_time_ms: u128,
     pub total_time_ms: u128,
+    pub sanity_verification_succeeded: bool,
+    pub config_sha256: String,
+    pub lut_sha256: String,
+    pub witness_sha256: String,
+    pub params_sha256: String,
+    pub vk_sha256: String,
+    pub proof_sha256: String,
+    pub public_instances_sha256: String,
 }
 
-#[derive(Debug, Deserialize, Serialize, Clone)]
+#[derive(Debug, Default, Deserialize, Serialize, Clone)]
 pub struct VerifyMetadata {
     pub config_path: String,
     pub output_dir: String,
+    pub activation: String,
+    pub layout: String,
+    pub packed_slots: usize,
+    pub k: u32,
     pub public_input_count: usize,
     pub public_output_count: usize,
     pub proof_size_bytes: usize,
     pub verify_time_ms: u128,
+    pub verification_succeeded: bool,
+    pub config_sha256: String,
+    pub params_sha256: String,
+    pub vk_sha256: String,
+    pub proof_sha256: String,
+    pub public_instances_sha256: String,
 }
 
 // ==========================================
@@ -190,7 +262,7 @@ pub fn u64_to_field<F: PrimeField>(val: u64) -> F {
 }
 
 use std::fs::{File, OpenOptions};
-use std::io::{BufReader, Write};
+use std::io::{BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 
 /// 從 JSON 檔案載入 Lookup Table
@@ -207,11 +279,12 @@ pub fn load_witness(path: &str) -> Result<Vec<WitnessRow>, Box<dyn std::error::E
     Ok(witness)
 }
 
-pub fn load_config(path: &str) -> Result<ZkGeluConfig, Box<dyn std::error::Error>> {
-    let file = File::open(path)?;
-    let config: ZkGeluConfig = serde_json::from_reader(BufReader::new(file))?;
+pub fn load_config(path: &str) -> Result<ZkActivationConfig, Box<dyn std::error::Error>> {
+    let bytes = std::fs::read(path)?;
+    let json_bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
+    let config: ZkActivationConfig = serde_json::from_slice(json_bytes)?;
     config
-        .validate_against_constants()
+        .validate()
         .map_err(|msg| -> Box<dyn std::error::Error> { msg.into() })?;
     Ok(config)
 }
@@ -225,6 +298,20 @@ pub fn save_json<T: Serialize>(path: &str, value: &T) -> Result<(), Box<dyn std:
 pub fn save_text(path: &str, value: &str) -> Result<(), Box<dyn std::error::Error>> {
     std::fs::write(path, value)?;
     Ok(())
+}
+
+pub fn sha256_file(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
+    let mut file = File::open(path)?;
+    let mut hasher = Sha256::new();
+    let mut buffer = [0_u8; 1024 * 1024];
+    loop {
+        let count = file.read(&mut buffer)?;
+        if count == 0 {
+            break;
+        }
+        hasher.update(&buffer[..count]);
+    }
+    Ok(format!("{:x}", hasher.finalize()))
 }
 
 pub fn save_prover_run_records(

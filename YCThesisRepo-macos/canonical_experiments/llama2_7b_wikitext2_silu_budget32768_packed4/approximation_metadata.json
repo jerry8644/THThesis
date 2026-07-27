@@ -1,0 +1,29 @@
+{
+  "config_path": "canonical_experiments/llama2_7b_wikitext2_silu_budget32768_packed4/config.macos.json",
+  "lut_path": "canonical_experiments/llama2_7b_wikitext2_silu_budget32768_packed4/lut.json",
+  "input_path": "canonical_experiments/llama2_7b_wikitext2_silu_budget32768_packed4/input.npy",
+  "expected_output_path": null,
+  "witness_path": "canonical_experiments/llama2_7b_wikitext2_silu_budget32768_packed4/witness.json",
+  "scale_in": 4194304,
+  "scale_coeff": 1073741824,
+  "scale_step": 32768,
+  "bias": 536870912,
+  "step_size": 0.0078125,
+  "input_range": [
+    -128,
+    128
+  ],
+  "target_activation": "silu",
+  "sample_count": 176128,
+  "max_abs_error": 4.660365121589294e-07,
+  "mean_abs_error": 1.2251108049696607e-07,
+  "median_abs_error": 1.1250823489170059e-07,
+  "p95_abs_error": 2.7067473251235486e-07,
+  "p99_abs_error": 3.2291488927083193e-07,
+  "rmse": 1.4712151100845295e-07,
+  "engineering_error_guard": {
+    "threshold": 0.01,
+    "passed": true,
+    "classification": "non-research engineering guard"
+  }
+}

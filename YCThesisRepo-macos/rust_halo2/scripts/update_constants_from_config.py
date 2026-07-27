@@ -1,8 +1,17 @@
 #!/usr/bin/env python3
 import argparse
-import json
 import re
 from pathlib import Path
+import sys
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from python_pipeline.formal.zk_activation_config import (  # noqa: E402
+    load_zk_activation_config,
+)
 
 
 CONSTANT_PATTERNS = {
@@ -20,11 +29,6 @@ CONSTANT_NAMES = {
 }
 
 
-def load_json(path):
-    with path.open("r", encoding="utf-8-sig") as f:
-        return json.load(f)
-
-
 def replace_constant(content, config_key, value):
     const_name = CONSTANT_NAMES[config_key]
     pattern = CONSTANT_PATTERNS[config_key]
@@ -37,9 +41,12 @@ def replace_constant(content, config_key, value):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Update zk_gelu Rust constants in src/lib.rs from a config JSON file."
+        description=(
+            "Validate a canonical SiLU config and synchronize the compiled "
+            "activation/Hermite circuit constants."
+        )
     )
-    parser.add_argument("config", help="Path to config.wsl.json")
+    parser.add_argument("config", help="Path to the canonical activation config")
     parser.add_argument(
         "--lib",
         default="src/lib.rs",
@@ -60,7 +67,18 @@ def main():
     if not lib_path.is_file():
         raise SystemExit(f"lib.rs not found: {lib_path}")
 
-    config = load_json(config_path)
+    try:
+        config = load_zk_activation_config(config_path)
+        if config["target_activation"] != "silu":
+            raise ValueError(
+                "constant synchronization requires target_activation=silu"
+            )
+        if config["budget"] != 32768:
+            raise ValueError("budget must be exactly 32768")
+        if config["layout"] != "packed4":
+            raise ValueError("layout must be packed4")
+    except ValueError as error:
+        raise SystemExit(f"invalid activation config: {error}") from error
     original = lib_path.read_text(encoding="utf-8")
     updated = original
 

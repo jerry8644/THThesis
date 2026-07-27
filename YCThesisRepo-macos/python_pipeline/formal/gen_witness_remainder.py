@@ -8,9 +8,13 @@ from pathlib import Path
 import numpy as np
 
 try:
+    from formal.activation_spec import resolve_activation
+    from formal.gen_activation_params import validate_lut
     from formal.zk_gelu_config import load_zk_gelu_config
 except ModuleNotFoundError:
     sys.path.append(str(Path(__file__).resolve().parents[1]))
+    from formal.activation_spec import resolve_activation
+    from formal.gen_activation_params import validate_lut
     from formal.zk_gelu_config import load_zk_gelu_config
 
 
@@ -28,32 +32,6 @@ def apply_config(config):
     SCALE_SLOP = int(config["scale_coeff"])
     SCALE_STEP = int(config["scale_step"])
     BIAS = int(config["bias"])
-
-
-def resolve_activation(cli_activation, config):
-    activation = cli_activation or config.get("target_activation") or config.get("activation") or "tanh"
-    activation = str(activation).strip().lower().replace("_gelu", "").replace("-gelu", "")
-    if activation in {"tanh", "tanh_approx", "approximate_tanh"}:
-        return "tanh"
-    if activation in {"erf", "exact_erf", "exact"}:
-        return "erf"
-    raise ValueError(f"Unsupported GELU activation target: {activation}. Expected 'tanh' or 'erf'.")
-
-
-def gelu_tanh_scalar(x):
-    sqrt_2_over_pi = math.sqrt(2.0 / math.pi)
-    inner = sqrt_2_over_pi * (x + 0.044715 * (x**3))
-    return 0.5 * x * (1.0 + math.tanh(inner))
-
-
-def gelu_erf_scalar(x):
-    return 0.5 * x * (1.0 + math.erf(x / math.sqrt(2.0)))
-
-
-def gelu_array(values, activation):
-    fn = gelu_erf_scalar if activation == "erf" else gelu_tanh_scalar
-    flat = np.asarray(values, dtype=np.float64).reshape(-1)
-    return np.asarray([fn(float(x)) for x in flat], dtype=np.float64)
 
 
 def compute_hermite_with_remainder_py(v_l, m_l, v_r, m_r, offset, scale_step=None):
@@ -118,6 +96,8 @@ def get_witness_for_input(val, lut):
 
 def build_error_metadata(errors, config, paths, sample_count):
     errors_np = np.asarray(errors, dtype=np.float64)
+    max_abs_error = float(np.max(errors_np))
+    engineering_guard_threshold = 0.01
     return {
         "config_path": paths["config_path"],
         "lut_path": paths["lut_path"],
@@ -132,12 +112,17 @@ def build_error_metadata(errors, config, paths, sample_count):
         "input_range": config.get("input_range"),
         "target_activation": paths["target_activation"],
         "sample_count": sample_count,
-        "max_abs_error": float(np.max(errors_np)),
+        "max_abs_error": max_abs_error,
         "mean_abs_error": float(np.mean(errors_np)),
         "median_abs_error": float(np.median(errors_np)),
         "p95_abs_error": float(np.percentile(errors_np, 95)),
         "p99_abs_error": float(np.percentile(errors_np, 99)),
         "rmse": float(np.sqrt(np.mean(errors_np**2))),
+        "engineering_error_guard": {
+            "threshold": engineering_guard_threshold,
+            "passed": max_abs_error < engineering_guard_threshold,
+            "classification": "non-research engineering guard",
+        },
     }
 
 
@@ -201,7 +186,7 @@ def validate_input_range(input_data, config, process_limit):
     observed_max = float(np.max(values))
     out_count = int(np.count_nonzero(out_mask))
 
-    print(f"[Range] Configured GELU input domain: [{low}, {high})")
+    print(f"[Range] Configured activation input domain: [{low}, {high})")
     print(f"[Range] Observed input min/max: {observed_min:.8f} / {observed_max:.8f}")
 
     if out_count == 0:
@@ -215,7 +200,10 @@ def validate_input_range(input_data, config, process_limit):
     suggested_high = math.ceil(max(observed_max, high))
     symmetric_bound = _next_power_of_two_at_least(max(abs(suggested_low), abs(suggested_high)))
 
-    print("\n[Error] GELU input is outside the configured approximation range.")
+    print(
+        "\n[Error] Activation input is outside the configured "
+        "approximation range."
+    )
     print(f"configured domain: [{low}, {high})")
     print(f"observed min: {observed_min:.8f}")
     print(f"observed max: {observed_max:.8f}")
@@ -237,7 +225,7 @@ def validate_input_range(input_data, config, process_limit):
     raise SystemExit(1)
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default=None)
     parser.add_argument("--lut", default=None)
@@ -246,12 +234,12 @@ if __name__ == "__main__":
     parser.add_argument("--output", default=None)
     parser.add_argument("--metadata-output", default=None)
     parser.add_argument("--limit", type=int, default=None, help="Number of rows to process. Omit or set 0 to process all rows.")
-    parser.add_argument("--activation", choices=["tanh", "erf"], default=None)
-    args = parser.parse_args()
+    parser.add_argument("--activation", default=None)
+    args = parser.parse_args(argv)
 
     config = load_zk_gelu_config(args.config)
     apply_config(config)
-    target_activation = resolve_activation(args.activation, config)
+    activation_spec = resolve_activation(args.activation, config)
 
     lut_file = args.lut or config.get("python_lut_path") or config.get(
         "lut_path", "formal/table/new_gelu_lut_0.25.json"
@@ -266,11 +254,16 @@ if __name__ == "__main__":
 
     print(f"[Init] Loading LUT: {lut_file}")
     try:
-        with open(lut_file, "r") as f:
+        with open(lut_file, "r", encoding="utf-8") as f:
             lut = json.load(f)
     except FileNotFoundError:
         print(f"[Error] LUT not found: {lut_file}. Run gen_gelu_params.py first.")
         raise SystemExit(1)
+    try:
+        validate_lut(lut, config, activation_spec)
+    except ValueError as error:
+        print(f"[Error] Invalid LUT artifact: {error}")
+        raise SystemExit(1) from error
 
     print(f"[Init] Loading input: {input_file}")
     if not os.path.exists(input_file):
@@ -279,21 +272,22 @@ if __name__ == "__main__":
 
     input_data = np.load(input_file).reshape(-1)
     output_data = None
-    if args.expected_output:
-        output_data = np.load(expected_output_file).reshape(-1)
-    elif target_activation == "tanh" and expected_output_file and os.path.exists(expected_output_file):
+    if expected_output_file and os.path.exists(expected_output_file):
         output_data = np.load(expected_output_file).reshape(-1)
 
     total_count = len(input_data)
     process_limit = resolve_process_limit(args.limit, total_count)
     print(f"[Info] Total input rows: {total_count}")
     print(f"[Info] Processing rows: {process_limit}")
-    print(f"[Info] Target activation: {target_activation}")
+    print(f"[Info] Target activation: {activation_spec.id}")
     validate_input_range(input_data, config, process_limit)
 
     if output_data is None:
-        print(f"[Info] Computing expected output from input with {target_activation} GELU.")
-        output_data = gelu_array(input_data[:process_limit], target_activation)
+        print(
+            "[Info] Computing expected output from input with exact "
+            f"{activation_spec.id}."
+        )
+        output_data = activation_spec.value_array(input_data[:process_limit])
 
     witness_list = []
     errors = []
@@ -308,7 +302,9 @@ if __name__ == "__main__":
             est_val = witness["simulated_output"]
             errors.append(abs(real_val - est_val))
 
-    with open(output_json, "w") as f:
+    output_path = Path(output_json)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with output_path.open("w", encoding="utf-8") as f:
         json.dump(witness_list, f, indent=2)
 
     print(f"\n[Success] Witness saved: {output_json}")
@@ -321,7 +317,7 @@ if __name__ == "__main__":
             "input_path": input_file,
             "expected_output_path": expected_output_file,
             "witness_path": output_json,
-            "target_activation": target_activation,
+            "target_activation": activation_spec.id,
         }
         metadata = build_error_metadata(errors, config, paths, process_limit)
         print_error_report(metadata, input_data, output_data, witness_list)
@@ -330,13 +326,25 @@ if __name__ == "__main__":
         if metadata_output is None:
             metadata_output = os.path.splitext(output_json)[0] + "_approximation_metadata.json"
 
-        with open(metadata_output, "w") as f:
+        metadata_path = Path(metadata_output)
+        metadata_path.parent.mkdir(parents=True, exist_ok=True)
+        with metadata_path.open("w", encoding="utf-8") as f:
             json.dump(metadata, f, indent=2)
         print(f"\n[Saved] Approximation metadata: {metadata_output}")
 
-        if metadata["max_abs_error"] < 0.01:
-            print(f"\n[Pass] Max error is below 0.01 with SCALE_VALUE={SCALE_VALUE}")
+        if metadata["engineering_error_guard"]["passed"]:
+            print(
+                "\n[Engineering guard only — not a research threshold] "
+                f"Pass: max error is below 0.01 with SCALE_VALUE={SCALE_VALUE}"
+            )
         else:
-            print("\n[Warning] Max error is above 0.01; consider changing step size or scale parameters.")
+            print(
+                "\n[Engineering guard only — not a research threshold] "
+                "Warning: max error is at least 0.01."
+            )
     else:
         print("\n[Info] Expected output file not found; skipped approximation error metadata.")
+
+
+if __name__ == "__main__":
+    main()

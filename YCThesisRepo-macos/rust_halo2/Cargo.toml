@@ -9,6 +9,7 @@ rand = "0.8"
 
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+sha2 = "0.10"
 
 # 修正：將 branch 改為 tag，這是最穩定的 PSE 版本
 halo2_proofs = { git = "https://github.com/privacy-scaling-explorations/halo2.git", tag = "v0.3.0" }

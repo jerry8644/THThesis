@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Create self-contained canonical experiment config files.
-
-Run this from the research_handover/ workspace root.
-"""
+"""Create a self-contained activation experiment on macOS, Windows, or WSL."""
 
 from __future__ import annotations
 
@@ -10,147 +7,206 @@ import argparse
 import json
 import math
 from pathlib import Path
+import sys
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from python_pipeline.formal.derive_silu_experiment import build_silu_config
+from python_pipeline.formal.zk_activation_config import (
+    validate_activation_config,
+)
 
 
-def normalize_path(path: str) -> str:
-    return path.replace("\\", "/")
+def normalize_path(path: str | Path) -> str:
+    return str(path).replace("\\", "/")
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Create config.windows.json and config.wsl.json for a canonical experiment."
+        description=(
+            "Create canonical config files. SiLU experiments derive their "
+            "domain and fixed-point scales from --scan."
+        )
     )
     parser.add_argument("--experiment-id", required=True)
+    parser.add_argument("--input-path", required=True)
+    parser.add_argument(
+        "--activation",
+        choices=["silu", "gelu_erf", "gelu_tanh"],
+        default="silu",
+    )
+    parser.add_argument(
+        "--scan",
+        help="scan.json from collect_llama_silu_inputs.py; required for SiLU",
+    )
     parser.add_argument("--step-size", type=float, default=0.25)
     parser.add_argument("--scale-in-power", type=int, default=11)
     parser.add_argument("--scale-coeff-power", type=int, default=18)
     parser.add_argument("--input-range-low", type=float, default=-64.0)
     parser.add_argument("--input-range-high", type=float, default=64.0)
-    parser.add_argument("--input-path", required=True)
-    parser.add_argument("--expected-output-path", default=None)
-    parser.add_argument("--target-activation", choices=["tanh", "erf"], default="erf")
+    parser.add_argument("--expected-output-path")
     parser.add_argument("--sample-count", default="all")
     parser.add_argument("--experiments-root", default="canonical_experiments")
     parser.add_argument("--overwrite", action="store_true")
     return parser
 
 
-def main() -> None:
-    args = build_parser().parse_args()
+def _parse_sample_count(value: str):
+    try:
+        return int(value)
+    except ValueError:
+        return value
 
-    exp_dir = Path(args.experiments_root) / args.experiment_id
-    if exp_dir.exists() and not args.overwrite:
-        raise SystemExit(
-            f"Experiment already exists: {exp_dir}. Re-run with --overwrite to update config files."
-        )
-    exp_dir.mkdir(parents=True, exist_ok=True)
 
+def _build_legacy_gelu_config(args, exp_dir: Path):
     scale_in = 2**args.scale_in_power
     scale_coeff = 2**args.scale_coeff_power
     scale_step = round(scale_in * args.step_size)
-    bias = round(abs(args.input_range_low) * scale_in)
-
     if scale_step <= 0:
-        raise SystemExit("scale_step must be positive. Check --step-size and --scale-in-power.")
-
+        raise ValueError("scale_step must be positive")
     actual_step = scale_step / scale_in
-    if not math.isclose(actual_step, args.step_size, rel_tol=0.0, abs_tol=1e-12):
-        print(
-            f"[Warning] step_size={args.step_size} is not exactly representable with "
-            f"scale_in={scale_in}; using scale_step={scale_step}, actual step={actual_step}."
+    if not math.isclose(
+        actual_step,
+        args.step_size,
+        rel_tol=0.0,
+        abs_tol=1e-12,
+    ):
+        raise ValueError(
+            "step_size is not exactly representable by scale_step/scale_in"
         )
 
-    lut_path = normalize_path(str(exp_dir / "lut.json"))
-    witness_path = normalize_path(str(exp_dir / "witness.json"))
-    approximation_metadata_path = normalize_path(str(exp_dir / "approximation_metadata.json"))
+    target = "erf" if args.activation == "gelu_erf" else "tanh"
+    artifact_path = lambda name: normalize_path(exp_dir / name)
+    return validate_activation_config(
+        {
+            "schema_version": "zk-activation-config-v1",
+            "experiment_id": args.experiment_id,
+            "activation": "gelu",
+            "target_activation": target,
+            "approximation": "cubic_hermite",
+            "scale_in": scale_in,
+            "scale_step": scale_step,
+            "scale_coeff": scale_coeff,
+            "bias": round(abs(args.input_range_low) * scale_in),
+            "input_range": [
+                args.input_range_low,
+                args.input_range_high,
+            ],
+            "lut_path": artifact_path("lut.json"),
+            "witness_path": artifact_path("witness.json"),
+            "python_lut_path": artifact_path("lut.json"),
+            "python_witness_path": artifact_path("witness.json"),
+            "approximation_metadata_path": artifact_path(
+                "approximation_metadata.json"
+            ),
+            "input_path": normalize_path(args.input_path),
+            "expected_output_path": (
+                normalize_path(args.expected_output_path)
+                if args.expected_output_path
+                else None
+            ),
+            "sample_count": _parse_sample_count(args.sample_count),
+        }
+    )
 
-    sample_count: int | str
-    try:
-        sample_count = int(args.sample_count)
-    except ValueError:
-        sample_count = args.sample_count
 
-    config = {
-        "scale_in": scale_in,
-        "scale_step": scale_step,
-        "bias": bias,
-        "scale_coeff": scale_coeff,
-        "lut_path": lut_path,
-        "witness_path": witness_path,
-        "python_lut_path": lut_path,
-        "python_witness_path": witness_path,
-        "approximation_metadata_path": approximation_metadata_path,
-        "input_path": normalize_path(args.input_path),
-        "expected_output_path": (
-            normalize_path(args.expected_output_path) if args.expected_output_path else None
-        ),
-        "input_range": [args.input_range_low, args.input_range_high],
-        "activation": "gelu",
-        "target_activation": args.target_activation,
-        "approximation": "cubic_hermite",
-        "sample_count": sample_count,
-        "experiment_id": args.experiment_id,
-    }
+def _readme(config: dict, exp_dir: Path) -> str:
+    config_path = normalize_path(exp_dir / "config.json")
+    mac_python = ".venv/bin/python"
+    lut_command = (
+        f"{mac_python} python_pipeline/formal/gen_activation_params.py "
+        f"--config {config_path}"
+    )
+    witness_command = (
+        f"{mac_python} python_pipeline/formal/gen_witness_remainder.py "
+        f"--config {config_path}"
+    )
+    windows_config = str(exp_dir / "config.windows.json").replace("/", "\\")
+    return f"""# {config['experiment_id']}
 
-    for name in ("config.windows.json", "config.wsl.json"):
-        (exp_dir / name).write_text(
-            json.dumps(config, indent=2, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-        )
-
-    readme = f"""# {args.experiment_id}
-
-Generated by:
-
-```bash
-python scripts/new_canonical_experiment.py
-```
-
-Parameters:
+This directory is generated by `scripts/new_canonical_experiment.py`.
 
 ```text
-target_activation = {args.target_activation}
-step_size = {args.step_size}
-scale_in = 2^{args.scale_in_power} = {scale_in}
-scale_step = {scale_step}
-scale_coeff = 2^{args.scale_coeff_power} = {scale_coeff}
-bias = {bias}
-input_range = [{args.input_range_low}, {args.input_range_high}]
-input_path = {normalize_path(args.input_path)}
-sample_count = {sample_count}
+activation = {config['target_activation']}
+input_range = {config['input_range']}
+budget = {config['budget']}
+layout = {config['layout']}
+step_size = {config['step_size']}
+scale_in = {config['scale_in']}
+scale_step = {config['scale_step']}
+scale_coeff = {config['scale_coeff']}
+bias = {config['bias']}
+input_path = {config['input_path']}
 ```
 
-Generate LUT:
+macOS / Linux:
 
-```powershell
-E:\\Anaconda3\\envs\\torch\\python.exe python_pipeline\\formal\\gen_gelu_params.py --config {exp_dir}\\config.windows.json --output {exp_dir}\\lut.json
+```bash
+{lut_command}
+{witness_command}
 ```
 
-Generate witness:
+Windows compatibility:
 
 ```powershell
-E:\\Anaconda3\\envs\\torch\\python.exe python_pipeline\\formal\\gen_witness_remainder.py --config {exp_dir}\\config.windows.json --output {exp_dir}\\witness.json --metadata-output {exp_dir}\\approximation_metadata.json
+E:\\Anaconda3\\envs\\torch\\python.exe python_pipeline\\formal\\gen_activation_params.py --config {windows_config}
+E:\\Anaconda3\\envs\\torch\\python.exe python_pipeline\\formal\\gen_witness_remainder.py --config {windows_config}
 ```
 """
-    (exp_dir / "README.md").write_text(readme, encoding="utf-8")
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    exp_dir = Path(args.experiments_root) / args.experiment_id
+    if exp_dir.exists() and not args.overwrite:
+        raise SystemExit(
+            f"Experiment already exists: {exp_dir}. "
+            "Re-run with --overwrite to update configuration files."
+        )
+    exp_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.activation == "silu":
+        if not args.scan:
+            raise SystemExit("--scan is required for a SiLU experiment")
+        scan_path = Path(args.scan)
+        with scan_path.open("r", encoding="utf-8") as handle:
+            scan = json.load(handle)
+        config = build_silu_config(
+            scan,
+            experiment_id=args.experiment_id,
+            input_path=args.input_path,
+            experiment_dir=exp_dir,
+            source_scan_path=scan_path,
+        )
+    else:
+        config = _build_legacy_gelu_config(args, exp_dir)
+
+    serialized = json.dumps(config, indent=2, ensure_ascii=False) + "\n"
+    for name in ("config.json", "config.windows.json", "config.wsl.json"):
+        (exp_dir / name).write_text(serialized, encoding="utf-8")
+    (exp_dir / "README.md").write_text(
+        _readme(config, exp_dir),
+        encoding="utf-8",
+    )
 
     print(f"Created canonical experiment: {args.experiment_id}")
     print(f"Directory: {exp_dir}")
-    print(f"Windows config: {exp_dir / 'config.windows.json'}")
-    print(f"WSL config: {exp_dir / 'config.wsl.json'}")
-    print()
+    print(f"Activation: {config['target_activation']}")
+    print(f"Domain: {config['input_range']}")
+    print(f"Budget/layout: {config['budget']}/{config['layout']}")
     print("Next commands:")
     print(
-        "E:\\Anaconda3\\envs\\torch\\python.exe "
-        f"python_pipeline\\formal\\gen_gelu_params.py --config {exp_dir}\\config.windows.json "
-        f"--output {exp_dir}\\lut.json"
+        ".venv/bin/python python_pipeline/formal/gen_activation_params.py "
+        f"--config {exp_dir / 'config.json'}"
     )
     print(
-        "E:\\Anaconda3\\envs\\torch\\python.exe "
-        f"python_pipeline\\formal\\gen_witness_remainder.py --config {exp_dir}\\config.windows.json "
-        f"--output {exp_dir}\\witness.json --metadata-output {exp_dir}\\approximation_metadata.json"
+        ".venv/bin/python python_pipeline/formal/gen_witness_remainder.py "
+        f"--config {exp_dir / 'config.json'}"
     )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -1,10 +1,13 @@
 use halo2_proofs::{
     halo2curves::bn256::{Bn256, Fr, G1Affine},
     plonk::{verify_proof, VerifyingKey},
-    poly::kzg::{
-        commitment::{KZGCommitmentScheme, ParamsKZG},
-        multiopen::VerifierSHPLONK,
-        strategy::SingleStrategy,
+    poly::{
+        commitment::Params,
+        kzg::{
+            commitment::{KZGCommitmentScheme, ParamsKZG},
+            multiopen::VerifierSHPLONK,
+            strategy::SingleStrategy,
+        },
     },
     transcript::{Blake2bRead, Challenge255, TranscriptReadBuffer},
     SerdeFormat,
@@ -18,8 +21,8 @@ use std::{
 
 use zk_gelu::circuits::FullCircuitPacked4;
 use zk_gelu::{
-    load_config, load_public_instances, save_json, save_text, VerifyMetadata, DEFAULT_CONFIG_PATH,
-    DEFAULT_OUTPUT_DIR,
+    load_config, load_public_instances, save_json, save_text, sha256_file, VerifyMetadata,
+    DEFAULT_CONFIG_PATH, DEFAULT_OUTPUT_DIR,
 };
 
 const PACKED_SLOTS: usize = 4;
@@ -36,11 +39,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .unwrap_or(DEFAULT_OUTPUT_DIR);
 
     println!("========================================");
-    println!("ZK-GELU packed4 production verifier");
+    println!("ZK activation/Hermite packed4 production verifier");
     println!("========================================\n");
 
     println!("1. Loading config and proof artifacts...");
-    let _config = load_config(config_path)?;
+    let config = load_config(config_path)?;
+    let activation = config.activation_id()?.to_string();
     let public_path = Path::new(output_dir).join("public_instances.json");
     let params_path = Path::new(output_dir).join("params.bin");
     let vk_path = Path::new(output_dir).join("vk.bin");
@@ -60,6 +64,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let proof = read(&proof_path)?;
 
     println!("   Config: {}", config_path);
+    println!("   Activation: {}", activation);
     println!("   Params: {}", params_path.display());
     println!("   VK: {}", vk_path.display());
     println!("   Proof: {} ({} bytes)", proof_path.display(), proof.len());
@@ -95,10 +100,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let metadata = VerifyMetadata {
         config_path: config_path.to_string(),
         output_dir: output_dir.to_string(),
+        activation,
+        layout: "packed4".to_string(),
+        packed_slots: PACKED_SLOTS,
+        k: params.k(),
         public_input_count: public.input.len(),
         public_output_count: public.output.len(),
         proof_size_bytes: proof.len(),
         verify_time_ms: verify_time.as_millis(),
+        verification_succeeded: true,
+        config_sha256: sha256_file(Path::new(config_path))?,
+        params_sha256: sha256_file(&params_path)?,
+        vk_sha256: sha256_file(&vk_path)?,
+        proof_sha256: sha256_file(&proof_path)?,
+        public_instances_sha256: sha256_file(&public_path)?,
     };
     let metadata_path = Path::new(output_dir).join("verify_metadata.json");
     save_json(&metadata_path.to_string_lossy(), &metadata)?;
@@ -106,7 +121,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let run_summary = format!(
         "\n3. Summary:\n\
            Verification: succeeded\n\
-           Layout: packed, {} GELU witnesses per row\n\
+           Layout: packed, {} activation witnesses per row\n\
            Public instance columns: {} input slots + {} output slots\n\
            Public input count: {}\n\
            Public output count: {}\n\

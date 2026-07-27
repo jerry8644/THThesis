@@ -24,9 +24,8 @@ use std::{
 
 use zk_gelu::circuits::FullCircuit;
 use zk_gelu::{
-    compute_circuit_size, load_config, load_lut, load_witness, save_json,
-    save_prover_run_records, ProofMetadata, PublicInstances, DEFAULT_CONFIG_PATH,
-    DEFAULT_OUTPUT_DIR, SCALE_STEP,
+    compute_circuit_size, load_config, load_lut, load_witness, save_json, save_prover_run_records,
+    ProofMetadata, PublicInstances, DEFAULT_CONFIG_PATH, DEFAULT_OUTPUT_DIR, SCALE_STEP,
 };
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -61,8 +60,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         config.witness_path
     );
     println!("   Layout: 1 GELU witness per Halo2 row");
-    println!(
-        "   Public instance columns: 1 input column + 1 output column");
+    println!("   Public instance columns: 1 input column + 1 output column");
     println!(
         "   Public instance rows: {} input + {} output\n",
         input_instances.len(),
@@ -204,6 +202,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         proof_time_ms: proof_time.as_millis(),
         sanity_verify_time_ms: sanity_verify_time.as_millis(),
         total_time_ms: total_start.elapsed().as_millis(),
+        ..ProofMetadata::default()
     };
     let metadata_path = Path::new(output_dir).join("proof_metadata.json");
     let run_summary_path = Path::new(output_dir).join("run_summary.txt");

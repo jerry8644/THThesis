@@ -25,8 +25,8 @@ use std::{
 use zk_gelu::circuits::FullCircuitPacked4;
 use zk_gelu::{
     compute_packed_circuit_size, load_config, load_lut, load_witness, save_json,
-    save_prover_run_records, ProofMetadata,
-    PublicInstances, DEFAULT_CONFIG_PATH, DEFAULT_OUTPUT_DIR, SCALE_STEP,
+    save_prover_run_records, sha256_file, ProofMetadata, PublicInstances, DEFAULT_CONFIG_PATH,
+    DEFAULT_OUTPUT_DIR,
 };
 
 const PACKED_SLOTS: usize = 4;
@@ -44,11 +44,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .unwrap_or(DEFAULT_OUTPUT_DIR);
 
     println!("========================================");
-    println!("ZK-GELU packed4 production prover");
+    println!("ZK activation/Hermite packed4 production prover");
     println!("========================================\n");
 
     println!("1. Loading config/data...");
     let config = load_config(config_path)?;
+    let activation = config.activation_id()?.to_string();
     let lut = load_lut(&config.lut_path)?;
     let witness = load_witness(&config.witness_path)?;
     let public_instances = PublicInstances::from_witness(&witness);
@@ -57,6 +58,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let witness_opt: Vec<Option<_>> = witness.iter().map(|w| Some(w.clone())).collect();
 
     println!("   Config: {}", config_path);
+    println!("   Activation: {}", activation);
     println!("   LUT: {} rows from {}", lut.len(), config.lut_path);
     println!(
         "   Witness: {} values from {}",
@@ -79,7 +81,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let circuit = FullCircuitPacked4::new(lut.clone(), witness_opt);
     let lut_rows = lut.len();
-    let range_table_rows = SCALE_STEP as usize;
+    let range_table_rows = config.scale_step as usize;
     let (k, actual_rows, required_rows, packed_witness_rows) =
         compute_packed_circuit_size(lut_rows, range_table_rows, witness.len(), PACKED_SLOTS);
 
@@ -183,12 +185,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         lut_path: config.lut_path.clone(),
         witness_path: config.witness_path.clone(),
         output_dir: output_dir.to_string(),
+        activation,
+        layout: "packed4".to_string(),
+        packed_slots: PACKED_SLOTS,
         k,
         actual_rows,
         required_rows,
         lut_rows,
         range_table_rows,
         witness_rows: packed_witness_rows,
+        original_witness_count: witness.len(),
         public_input_count: public_instances.input.len(),
         public_output_count: public_instances.output.len(),
         proof_size_bytes: proof.len(),
@@ -201,6 +207,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         proof_time_ms: proof_time.as_millis(),
         sanity_verify_time_ms: sanity_verify_time.as_millis(),
         total_time_ms: total_start.elapsed().as_millis(),
+        sanity_verification_succeeded: true,
+        config_sha256: sha256_file(Path::new(config_path))?,
+        lut_sha256: sha256_file(Path::new(&config.lut_path))?,
+        witness_sha256: sha256_file(Path::new(&config.witness_path))?,
+        params_sha256: sha256_file(&params_path)?,
+        vk_sha256: sha256_file(&vk_path)?,
+        proof_sha256: sha256_file(&proof_path)?,
+        public_instances_sha256: sha256_file(&public_instances_path)?,
     };
     let metadata_path = Path::new(output_dir).join("proof_metadata.json");
     let run_summary_path = Path::new(output_dir).join("run_summary.txt");
@@ -211,7 +225,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let run_history_path = Path::new(output_dir).join("prover_run_history.jsonl");
     let run_summary = format!(
         "7. Summary:\n\
-           Layout: packed, {} GELU witnesses per row\n\
+           Layout: packed, {} activation witnesses per row\n\
            k: {}\n\
            Actual rows: {}\n\
            Required rows: {}\n\

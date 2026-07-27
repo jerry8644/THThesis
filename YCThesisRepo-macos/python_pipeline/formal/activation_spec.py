@@ -11,10 +11,22 @@ class ActivationSpec:
         raise NotImplementedError
 
     def value_array(self, values):
-        return np.asarray([self.value_scalar(float(x)) for x in values])
+        values_array = np.asarray(values, dtype=np.float64)
+        flat_values = values_array.reshape(-1)
+        result = np.asarray(
+            [self.value_scalar(float(x)) for x in flat_values],
+            dtype=np.float64,
+        )
+        return result.reshape(values_array.shape)
 
     def derivative_array(self, values):
-        return np.asarray([self.derivative_scalar(float(x)) for x in values])
+        values_array = np.asarray(values, dtype=np.float64)
+        flat_values = values_array.reshape(-1)
+        result = np.asarray(
+            [self.derivative_scalar(float(x)) for x in flat_values],
+            dtype=np.float64,
+        )
+        return result.reshape(values_array.shape)
 
 
 class SiluActivationSpec(ActivationSpec):
@@ -87,11 +99,20 @@ class TanhGeluActivationSpec(ActivationSpec):
 
 def resolve_activation(name, config):
     if name is None:
-        name = config.get("target_activation")
+        name = config.get("target_activation") or config.get("activation")
+    if name is None:
+        raise ValueError(
+            "Missing activation identity. "
+            "Supported canonical activations: silu, gelu_erf, gelu_tanh."
+        )
+    name = str(name).strip().lower()
     if name == "silu":
         return SiluActivationSpec()
     if name in {"gelu_erf", "erf", "exact_erf", "exact"}:
         return ExactErfGeluActivationSpec()
-    if name == "tanh":
+    if name in {"gelu_tanh", "tanh", "tanh_approx", "approximate_tanh"}:
         return TanhGeluActivationSpec()
-    raise ValueError(f"Unsupported activation: {name}")
+    raise ValueError(
+        f"Unsupported activation: {name}. "
+        "Supported canonical activations: silu, gelu_erf, gelu_tanh."
+    )

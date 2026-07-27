@@ -99,6 +99,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         public_output_count: public.output.len(),
         proof_size_bytes: proof.len(),
         verify_time_ms: verify_time.as_millis(),
+        ..VerifyMetadata::default()
     };
     let metadata_path = Path::new(output_dir).join("verify_metadata.json");
     save_json(&metadata_path.to_string_lossy(), &metadata)?;

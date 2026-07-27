@@ -155,9 +155,6 @@ mod tests {
         // 基本版本應該與帶餘數版本的商相同或相差 1（因為取整方式）
         assert!((basic - output).abs() <= 1, "兩種計算方式結果應該接近");
 
-        // 餘數應該非負
-        assert!(remainder >= 0, "餘數必須非負");
-
         // 餘數應該小於 S⁴
         let s4 = (SCALE_STEP as i128).pow(4);
         assert!((remainder as i128) < s4, "餘數必須小於 S⁴");

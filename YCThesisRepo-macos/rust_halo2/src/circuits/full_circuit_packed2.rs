@@ -13,7 +13,7 @@ use crate::{i64_to_field, u64_to_field, LutRow, WitnessRow, BIAS, SCALE_STEP};
 
 #[derive(Clone, Debug)]
 pub struct PackedSlotConfig {
-    pub q_gelu: Selector,
+    pub q_activation: Selector,
     pub q_lookup: Selector,
     pub q_range: Selector,
     pub q_remainder_range: Selector,
@@ -98,7 +98,7 @@ impl<F: PrimeField, const PACKED_SLOTS: usize> Circuit<F> for FullCircuitPacked<
             let adv_rem_byte1 = meta.advice_column();
             let adv_rem_byte2 = meta.advice_column();
             let adv_rem_byte3 = meta.advice_column();
-            let q_gelu = meta.selector();
+            let q_activation = meta.selector();
             let q_lookup = meta.complex_selector();
             let q_range = meta.complex_selector();
             let q_remainder_range = meta.complex_selector();
@@ -109,7 +109,7 @@ impl<F: PrimeField, const PACKED_SLOTS: usize> Circuit<F> for FullCircuitPacked<
             meta.enable_equality(adv_output);
 
             let slot = PackedSlotConfig {
-                q_gelu,
+                q_activation,
                 q_lookup,
                 q_range,
                 q_remainder_range,
@@ -188,7 +188,7 @@ impl<F: PrimeField, const PACKED_SLOTS: usize> Circuit<F> for FullCircuitPacked<
             });
 
             meta.create_gate("packed input decomposition", |meta| {
-                let s = meta.query_selector(slot.q_gelu);
+                let s = meta.query_selector(slot.q_activation);
                 let input = meta.query_advice(slot.adv_input, Rotation::cur());
                 let index = meta.query_advice(slot.adv_index, Rotation::cur());
                 let offset = meta.query_advice(slot.adv_offset, Rotation::cur());
@@ -198,7 +198,7 @@ impl<F: PrimeField, const PACKED_SLOTS: usize> Circuit<F> for FullCircuitPacked<
             });
 
             meta.create_gate("packed Hermite interpolation", |meta| {
-                let s = meta.query_selector(slot.q_gelu);
+                let s = meta.query_selector(slot.q_activation);
                 let output = meta.query_advice(slot.adv_output, Rotation::cur());
                 let remainder = meta.query_advice(slot.adv_remainder, Rotation::cur());
                 let offset = meta.query_advice(slot.adv_offset, Rotation::cur());
@@ -215,16 +215,16 @@ impl<F: PrimeField, const PACKED_SLOTS: usize> Circuit<F> for FullCircuitPacked<
                 let d = offset;
                 let d2 = d.clone() * d.clone();
                 let d3 = d2.clone() * d.clone();
-                let h00 = d3.clone() * two.clone()
-                    - d2.clone() * step.clone() * three.clone()
+                let h00 = d3.clone() * two.clone() - d2.clone() * step.clone() * three.clone()
                     + step_3.clone();
                 let h01 = d2.clone() * step.clone() * three.clone() - d3.clone() * two.clone();
-                let poly_l = d3.clone()
-                    - d2.clone() * step.clone() * two.clone()
+                let poly_l = d3.clone() - d2.clone() * step.clone() * two.clone()
                     + d.clone() * step_sq.clone();
                 let poly_r = d3 - d2 * step.clone();
-                let rhs =
-                    v_l * step.clone() * h00 + v_r * step.clone() * h01 + m_l * poly_l + m_r * poly_r;
+                let rhs = v_l * step.clone() * h00
+                    + v_r * step.clone() * h01
+                    + m_l * poly_l
+                    + m_r * poly_r;
                 let lhs_with_remainder = output * step_4 + remainder;
                 vec![s * (lhs_with_remainder - rhs)]
             });
@@ -252,11 +252,36 @@ impl<F: PrimeField, const PACKED_SLOTS: usize> Circuit<F> for FullCircuitPacked<
             || "Load LUT",
             |mut table| {
                 for (i, row) in self.lut_data.iter().enumerate() {
-                    table.assign_cell(|| "idx", config.tab_idx, i, || Value::known(F::from_u128(row.index as u128)))?;
-                    table.assign_cell(|| "v_l", config.tab_v_l, i, || Value::known(i64_to_field::<F>(row.fixed_val_l)))?;
-                    table.assign_cell(|| "m_l", config.tab_m_l, i, || Value::known(i64_to_field::<F>(row.fixed_slope_l)))?;
-                    table.assign_cell(|| "v_r", config.tab_v_r, i, || Value::known(i64_to_field::<F>(row.fixed_val_r)))?;
-                    table.assign_cell(|| "m_r", config.tab_m_r, i, || Value::known(i64_to_field::<F>(row.fixed_slope_r)))?;
+                    table.assign_cell(
+                        || "idx",
+                        config.tab_idx,
+                        i,
+                        || Value::known(F::from_u128(row.index as u128)),
+                    )?;
+                    table.assign_cell(
+                        || "v_l",
+                        config.tab_v_l,
+                        i,
+                        || Value::known(i64_to_field::<F>(row.fixed_val_l)),
+                    )?;
+                    table.assign_cell(
+                        || "m_l",
+                        config.tab_m_l,
+                        i,
+                        || Value::known(i64_to_field::<F>(row.fixed_slope_l)),
+                    )?;
+                    table.assign_cell(
+                        || "v_r",
+                        config.tab_v_r,
+                        i,
+                        || Value::known(i64_to_field::<F>(row.fixed_val_r)),
+                    )?;
+                    table.assign_cell(
+                        || "m_r",
+                        config.tab_m_r,
+                        i,
+                        || Value::known(i64_to_field::<F>(row.fixed_slope_r)),
+                    )?;
                 }
                 Ok(())
             },
@@ -266,7 +291,12 @@ impl<F: PrimeField, const PACKED_SLOTS: usize> Circuit<F> for FullCircuitPacked<
             || "Load Range Check Table",
             |mut table| {
                 for i in 0..(SCALE_STEP as usize) {
-                    table.assign_cell(|| "val", config.tab_byte, i, || Value::known(F::from_u128(i as u128)))?;
+                    table.assign_cell(
+                        || "val",
+                        config.tab_byte,
+                        i,
+                        || Value::known(F::from_u128(i as u128)),
+                    )?;
                 }
                 Ok(())
             },
@@ -287,7 +317,7 @@ impl<F: PrimeField, const PACKED_SLOTS: usize> Circuit<F> for FullCircuitPacked<
                         };
 
                         let slot = &config.slots[slot_idx];
-                        slot.q_gelu.enable(&mut region, row_idx)?;
+                        slot.q_activation.enable(&mut region, row_idx)?;
                         slot.q_lookup.enable(&mut region, row_idx)?;
                         slot.q_range.enable(&mut region, row_idx)?;
                         slot.q_remainder_range.enable(&mut region, row_idx)?;
@@ -307,12 +337,42 @@ impl<F: PrimeField, const PACKED_SLOTS: usize> Circuit<F> for FullCircuitPacked<
                             || Value::known(i64_to_field::<F>(row.input_int)),
                         )?;
                         input_cells[slot_idx].push(input_cell.cell());
-                        region.assign_advice(|| "idx", slot.adv_index, row_idx, || Value::known(F::from_u128(row.index as u128)))?;
-                        region.assign_advice(|| "offset", slot.adv_offset, row_idx, || Value::known(F::from_u128(row.offset as u128)))?;
-                        region.assign_advice(|| "v_l", slot.adv_v_l, row_idx, || Value::known(i64_to_field::<F>(row.v_l)))?;
-                        region.assign_advice(|| "m_l", slot.adv_m_l, row_idx, || Value::known(i64_to_field::<F>(row.m_l)))?;
-                        region.assign_advice(|| "v_r", slot.adv_v_r, row_idx, || Value::known(i64_to_field::<F>(row.v_r)))?;
-                        region.assign_advice(|| "m_r", slot.adv_m_r, row_idx, || Value::known(i64_to_field::<F>(row.m_r)))?;
+                        region.assign_advice(
+                            || "idx",
+                            slot.adv_index,
+                            row_idx,
+                            || Value::known(F::from_u128(row.index as u128)),
+                        )?;
+                        region.assign_advice(
+                            || "offset",
+                            slot.adv_offset,
+                            row_idx,
+                            || Value::known(F::from_u128(row.offset as u128)),
+                        )?;
+                        region.assign_advice(
+                            || "v_l",
+                            slot.adv_v_l,
+                            row_idx,
+                            || Value::known(i64_to_field::<F>(row.v_l)),
+                        )?;
+                        region.assign_advice(
+                            || "m_l",
+                            slot.adv_m_l,
+                            row_idx,
+                            || Value::known(i64_to_field::<F>(row.m_l)),
+                        )?;
+                        region.assign_advice(
+                            || "v_r",
+                            slot.adv_v_r,
+                            row_idx,
+                            || Value::known(i64_to_field::<F>(row.v_r)),
+                        )?;
+                        region.assign_advice(
+                            || "m_r",
+                            slot.adv_m_r,
+                            row_idx,
+                            || Value::known(i64_to_field::<F>(row.m_r)),
+                        )?;
                         let output_cell = region.assign_advice(
                             || "output",
                             slot.adv_output,
@@ -320,11 +380,36 @@ impl<F: PrimeField, const PACKED_SLOTS: usize> Circuit<F> for FullCircuitPacked<
                             || Value::known(i64_to_field::<F>(out)),
                         )?;
                         output_cells[slot_idx].push(output_cell.cell());
-                        region.assign_advice(|| "remainder", slot.adv_remainder, row_idx, || Value::known(u64_to_field::<F>(rem)))?;
-                        region.assign_advice(|| "rem_byte0", slot.adv_rem_byte0, row_idx, || Value::known(F::from_u128(limb0 as u128)))?;
-                        region.assign_advice(|| "rem_byte1", slot.adv_rem_byte1, row_idx, || Value::known(F::from_u128(limb1 as u128)))?;
-                        region.assign_advice(|| "rem_byte2", slot.adv_rem_byte2, row_idx, || Value::known(F::from_u128(limb2 as u128)))?;
-                        region.assign_advice(|| "rem_byte3", slot.adv_rem_byte3, row_idx, || Value::known(F::from_u128(limb3 as u128)))?;
+                        region.assign_advice(
+                            || "remainder",
+                            slot.adv_remainder,
+                            row_idx,
+                            || Value::known(u64_to_field::<F>(rem)),
+                        )?;
+                        region.assign_advice(
+                            || "rem_byte0",
+                            slot.adv_rem_byte0,
+                            row_idx,
+                            || Value::known(F::from_u128(limb0 as u128)),
+                        )?;
+                        region.assign_advice(
+                            || "rem_byte1",
+                            slot.adv_rem_byte1,
+                            row_idx,
+                            || Value::known(F::from_u128(limb1 as u128)),
+                        )?;
+                        region.assign_advice(
+                            || "rem_byte2",
+                            slot.adv_rem_byte2,
+                            row_idx,
+                            || Value::known(F::from_u128(limb2 as u128)),
+                        )?;
+                        region.assign_advice(
+                            || "rem_byte3",
+                            slot.adv_rem_byte3,
+                            row_idx,
+                            || Value::known(F::from_u128(limb3 as u128)),
+                        )?;
                     }
                 }
 

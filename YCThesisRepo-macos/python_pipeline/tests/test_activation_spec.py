@@ -39,6 +39,14 @@ class ActivationSpecTests(unittest.TestCase):
             atol=1e-15,
         )
 
+    def test_canonical_silu_preserves_multidimensional_array_shape(self):
+        activation = resolve_activation("silu", {})
+        values = np.asarray([[-1.0, 0.0], [1.0, 2.0]])
+
+        result = activation.value_array(values)
+
+        self.assertEqual(result.shape, values.shape)
+
     def test_canonical_silu_derivative_agrees_with_central_finite_difference(self):
         activation = resolve_activation("silu", {})
         points = [-1.0, 0.0, 1.0]
@@ -151,6 +159,13 @@ class ActivationSpecTests(unittest.TestCase):
         resolved_ids = [resolve_activation(name, {}).id for name in names]
 
         self.assertEqual(resolved_ids, ["gelu_tanh"] * 4)
+
+    def test_invalid_activation_reports_supported_canonical_ids(self):
+        with self.assertRaisesRegex(
+            ValueError,
+            r"unknown_activation.*silu.*gelu_erf.*gelu_tanh",
+        ):
+            resolve_activation("unknown_activation", {})
 
 
 if __name__ == "__main__":
