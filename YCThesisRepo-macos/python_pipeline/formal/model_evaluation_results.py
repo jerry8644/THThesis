@@ -31,7 +31,7 @@ except ImportError:
 
 
 RECORD_SCHEMA_VERSION = "silu-swiglu-sample-v2"
-SUMMARY_SCHEMA_VERSION = "silu-swiglu-summary-v2"
+SUMMARY_SCHEMA_VERSION = "silu-swiglu-summary-v3"
 
 
 def sha256_bytes(value: bytes) -> str:
@@ -371,9 +371,9 @@ def aggregate_records(
             ),
         },
         "stability_gate": {
-            "absolute_relative_ppl_change_percent_max": 0.1,
+            "relative_ppl_increase_percent_max": 0.1,
             "last_token_top1_agreement_min": 0.99,
-            "source": "YCRepo inherited inference-stability gate",
+            "source": "project model-quality non-degradation gate",
         },
         "arms": {},
     }
@@ -493,7 +493,7 @@ def aggregate_records(
                 else (0,)
             ),
         )
-        pass_ppl = abs(relative_ppl) <= 0.1
+        pass_ppl = relative_ppl <= 0.1
         pass_top1 = top1_agreement >= 0.99
         arm_summary = {
             "budget": int(budget),
@@ -877,7 +877,7 @@ def write_chinese_report(path: Path, summary: dict[str, Any]) -> None:
             f"{summary['baseline']['perplexity']:.8f}"
         ),
         (
-            "- 判定門檻：`|相對 PPL 變化| ≤ 0.1%` 且 "
+            "- 判定門檻：`相對 PPL 變化 ≤ +0.1%` 且 "
             "`last-token Top-1 agreement ≥ 0.99`"
         ),
         "",

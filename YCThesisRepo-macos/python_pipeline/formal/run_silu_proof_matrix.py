@@ -100,6 +100,8 @@ def _verify_hash(
 def _validate_completed_proof(
     project_root: Path,
     experiment: dict[str, Any],
+    *,
+    expected_activation: str = "silu",
 ) -> dict[str, Any]:
     experiment_dir = project_root / experiment["experiment_dir"]
     config_path = project_root / experiment["config_path"]
@@ -134,8 +136,11 @@ def _validate_completed_proof(
         mock.get("activation"),
         proof.get("activation"),
         verify.get("activation"),
-    } != {"silu"}:
-        raise ValueError("proof stages do not all target SiLU")
+    } != {expected_activation}:
+        raise ValueError(
+            "proof stages do not all target "
+            f"{expected_activation}"
+        )
     if {
         mock.get("layout"),
         proof.get("layout"),
@@ -221,8 +226,112 @@ def _validate_completed_proof(
             "verify_time_ms": int(verify["verify_time_ms"]),
         },
         "artifact_hashes": observed_hashes,
-        "claim_scope": "standalone SiLU only",
+        "claim_scope": f"standalone {expected_activation} only",
     }
+
+
+def run_proof_experiment(
+    config_path: Path,
+    experiment_dir: Path,
+    *,
+    project_root: Path,
+    cargo: str = "cargo",
+    force: bool = False,
+) -> dict[str, Any]:
+    """Run the existing packed4 proof boundary for one activation config."""
+
+    config = _load_json(config_path)
+    target = config.get("target_activation", config.get("activation"))
+    expected_activation = {
+        "gelu": "gelu_erf",
+        "erf": "gelu_erf",
+        "exact": "gelu_erf",
+        "exact_erf": "gelu_erf",
+    }.get(str(target), str(target))
+    experiment_dir.mkdir(parents=True, exist_ok=True)
+    proof_dir = experiment_dir / "proof"
+    log_path = experiment_dir / "proof_matrix.log"
+    experiment = {
+        "budget": int(config["budget"]),
+        "experiment_dir": experiment_dir.as_posix(),
+        "config_path": config_path.as_posix(),
+    }
+    if not force:
+        try:
+            return _validate_completed_proof(
+                project_root,
+                experiment,
+                expected_activation=expected_activation,
+            )
+        except (OSError, KeyError, TypeError, ValueError):
+            pass
+    commands = {}
+    commands["constant_sync"] = _run_logged(
+        [
+            sys.executable,
+            "rust_halo2/scripts/update_constants_from_config.py",
+            config_path.as_posix(),
+            "--lib",
+            "rust_halo2/src/lib.rs",
+        ],
+        cwd=project_root,
+        log_path=log_path,
+    )
+    commands["mock_prover"] = _run_logged(
+        [
+            cargo,
+            "run",
+            "--release",
+            "--manifest-path",
+            "rust_halo2/Cargo.toml",
+            "--bin",
+            "mock_prover_packed4",
+            "--",
+            config_path.as_posix(),
+            (experiment_dir / "mock_prover_metadata.json").as_posix(),
+        ],
+        cwd=project_root,
+        log_path=log_path,
+    )
+    commands["production_prover"] = _run_logged(
+        [
+            cargo,
+            "run",
+            "--release",
+            "--manifest-path",
+            "rust_halo2/Cargo.toml",
+            "--bin",
+            "production_prover_packed4",
+            "--",
+            config_path.as_posix(),
+            proof_dir.as_posix(),
+        ],
+        cwd=project_root,
+        log_path=log_path,
+    )
+    commands["independent_verifier"] = _run_logged(
+        [
+            cargo,
+            "run",
+            "--release",
+            "--manifest-path",
+            "rust_halo2/Cargo.toml",
+            "--bin",
+            "production_verify_packed4",
+            "--",
+            config_path.as_posix(),
+            proof_dir.as_posix(),
+        ],
+        cwd=project_root,
+        log_path=log_path,
+    )
+    result = _validate_completed_proof(
+        project_root,
+        experiment,
+        expected_activation=expected_activation,
+    )
+    result["external_command_seconds"] = commands
+    return result
 
 
 def _already_complete(

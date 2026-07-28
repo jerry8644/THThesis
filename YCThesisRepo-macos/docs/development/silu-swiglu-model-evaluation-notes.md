@@ -267,16 +267,17 @@ python_pipeline/formal/model_evaluation_results.py
 python_pipeline/formal/assemble_silu_swiglu_result_bundle.py
 ```
 
-主要 gate 沿用 YCRepo：
+主要 model-quality non-degradation gate：
 
 ```text
-abs(relative perplexity change) <= 0.1%
+relative perplexity change      <= +0.1%
 last-token Top-1 agreement      >= 0.99
 ```
 
 PPL 使用所有有效 next-token labels 的 token-weighted NLL，不是先算每句
 PPL 再平均。補充指標包含 KL divergence、Top-10 overlap、paired
-bootstrap 95% CI，以及 LAMBADA last-word exact-match accuracy。
+bootstrap 95% CI，以及 LAMBADA last-word exact-match accuracy。負的
+relative PPL change 通過 PPL gate，但不解讀為模型被 approximation 改善。
 
 ## Issue #16 — 三-budget standalone SiLU proof matrix
 
@@ -416,7 +417,8 @@ results/llama_silu_swiglu_eval/
 
 這裡 PPL 的微小下降不代表 Hermite 讓模型普遍變好；它只表示在這批固定
 樣本上，近似誤差碰巧讓 aggregate NLL 稍低。判斷近似是否穩定時，仍要
-同時看變化絕對值、信賴區間、Top-1 agreement 和 boundary errors。
+同時看 PPL 變化方向、是否上升超過門檻、信賴區間、Top-1 agreement 和
+boundary errors。
 
 ### 誤差怎麼從 SiLU 傳到 logits？
 
@@ -429,7 +431,8 @@ results/llama_silu_swiglu_eval/
 | 32,768 | 1.443e-7 | 7.817e-7 | 6.788e-8 | 1.620e-6 | 1.145e-5 |
 
 誤差會經過後續 layers 放大，所以不能只報 standalone SiLU error；
-不過三個 budgets 在完整模型輸出都仍通過 YCRepo-aligned gate。
+不過三個 budgets 在完整模型輸出都仍通過 model-quality
+non-degradation gate。
 
 這裡的 `SwiGLU product` 刻意固定同一個 patched `up_proj` branch，只把
 Hermite gate activation 換回 exact SiLU 作配對比較。因此它回答的是

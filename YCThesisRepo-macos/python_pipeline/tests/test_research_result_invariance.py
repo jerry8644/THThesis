@@ -103,7 +103,7 @@ def _write_result(
         encoding="utf-8",
     )
     summary = {
-        "schema_version": "silu-swiglu-summary-v2",
+        "schema_version": "silu-swiglu-summary-v3",
         "experiment_sha256": "research-identity",
         "sample_count": 1,
         "baseline": {

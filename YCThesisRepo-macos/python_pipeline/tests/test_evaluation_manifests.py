@@ -7,6 +7,7 @@ from pathlib import Path
 
 from python_pipeline.formal.evaluation_manifests import (
     build_lambada_manifest,
+    build_ptb_manifest,
     build_wikitext_manifest,
     validate_manifest,
 )
@@ -89,6 +90,37 @@ class EvaluationManifestTests(unittest.TestCase):
         ]
         with self.assertRaisesRegex(ValueError, "duplicate sample_id"):
             validate_manifest(duplicated)
+
+    def test_ptb_manifest_has_seeded_stable_selection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "ptb.test.txt"
+            source.write_text(
+                "\n".join(f"sentence number {index}" for index in range(20)),
+                encoding="utf-8",
+            )
+            first = build_ptb_manifest(
+                source,
+                max_samples=10,
+                selection_seed=19,
+                dataset_revision="fixture",
+            )
+            second = build_ptb_manifest(
+                source,
+                max_samples=10,
+                selection_seed=19,
+                dataset_revision="fixture",
+            )
+            changed = build_ptb_manifest(
+                source,
+                max_samples=10,
+                selection_seed=20,
+                dataset_revision="fixture",
+            )
+            self.assertEqual(first, second)
+            self.assertNotEqual(
+                first["samples_sha256"], changed["samples_sha256"]
+            )
+            self.assertEqual(validate_manifest(first), first)
 
 
 if __name__ == "__main__":

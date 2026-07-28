@@ -1,0 +1,7 @@
+activation,budget,warm_prove_median_seconds
+gelu_erf,512,0.585
+silu,512,0.577
+gelu_erf,8192,2.432
+silu,8192,2.477
+gelu_erf,32768,7.443
+silu,32768,7.481

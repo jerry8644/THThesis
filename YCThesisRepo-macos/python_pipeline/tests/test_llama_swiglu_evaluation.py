@@ -18,6 +18,7 @@ from transformers import PreTrainedTokenizerFast
 
 from python_pipeline.formal.activation_spec import resolve_activation
 from python_pipeline.formal.assemble_silu_swiglu_result_bundle import (
+    _frontier,
     _proof_costs,
     _validate_local_proof_artifacts,
     _validate_proof_family_binding,
@@ -27,6 +28,11 @@ from python_pipeline.formal.assemble_silu_swiglu_result_bundle import (
 from python_pipeline.formal.evaluation_manifests import (
     build_wikitext_manifest,
     write_manifest,
+)
+from python_pipeline.formal.evaluation_metrics import (
+    BOUNDARY_NAMES,
+    LAYER_BOUNDARY_NAMES,
+    empty_error_state,
 )
 from python_pipeline.formal.evaluate_llama_swiglu import (
     _load_execution_checkpoint,
@@ -38,6 +44,8 @@ from python_pipeline.formal.evaluate_llama_swiglu import (
 from python_pipeline.formal.gen_activation_params import generate_lut
 from python_pipeline.formal.model_evaluation_results import (
     _mean_kl_divergence,
+    aggregate_records,
+    finish_record,
 )
 from python_pipeline.formal.research_result_invariance import (
     research_result_digest,
@@ -57,6 +65,127 @@ COMMAND = (
 
 
 class LlamaSwiGLUMetricTests(unittest.TestCase):
+    def test_ppl_quality_gate_only_rejects_increases_over_threshold(self):
+        def error_state() -> dict:
+            state = empty_error_state()
+            state["count"] = 1
+            return state
+
+        layer_boundaries = {
+            name: error_state() for name in LAYER_BOUNDARY_NAMES
+        }
+        boundaries = {
+            name: error_state() for name in BOUNDARY_NAMES
+        }
+        relative_changes = {
+            "512": -0.24,
+            "8192": 0.05,
+            "32768": 0.15,
+            "65536": 0.05,
+        }
+        baseline_nll = 1.0
+        arms = {}
+        for budget, relative_change_percent in relative_changes.items():
+            patched_nll = baseline_nll + np.log1p(
+                relative_change_percent / 100.0
+            )
+            arms[budget] = {
+                "config_sha256": f"config-{budget}",
+                "lut_sha256": f"lut-{budget}",
+                "loss_sum": patched_nll,
+                "label_count": 1,
+                "runtime_seconds": 1.0,
+                "peak_rss_bytes": 1,
+                "boundaries": boundaries,
+                "layer_boundaries": {"0": layer_boundaries},
+                "last_token_top1_match": budget != "65536",
+                "kl_count": 1,
+                "kl_sum": 0.0,
+                "kl_max": 0.0,
+                "last_token_kl": 0.0,
+                "kl_raw_minimum": 0.0,
+                "kl_negative_roundoff_count": 0,
+                "top10_overlap_count": 1,
+                "top10_overlap_sum": 1.0,
+            }
+        record = finish_record(
+            {
+                "schema_version": "silu-swiglu-sample-v2",
+                "experiment_sha256": "quality-gate-fixture",
+                "identity": {"corpus_id": "fixture"},
+                "manifest_index": 0,
+                "sample_id": "fixture-0",
+                "text_sha256": "text",
+                "input_ids": [1, 2],
+                "input_ids_sha256": "tokens",
+                "token_count": 2,
+                "patched_layers": [0],
+                "baseline": {
+                    "loss_sum": baseline_nll,
+                    "label_count": 1,
+                    "last_token_top1": 2,
+                    "runtime_seconds": 1.0,
+                    "peak_rss_bytes": 1,
+                },
+                "arms": arms,
+                "lambada_task": None,
+            }
+        )
+        summary = aggregate_records(
+            [record],
+            {
+                "experiment_sha256": "quality-gate-fixture",
+                "corpus_id": "fixture",
+                "configs": [
+                    {
+                        "budget": int(budget),
+                        "config_sha256": f"config-{budget}",
+                        "lut_sha256": f"lut-{budget}",
+                    }
+                    for budget in relative_changes
+                ],
+            },
+        )
+
+        self.assertTrue(summary["arms"]["512"]["stability_gate"]["passed"])
+        self.assertTrue(summary["arms"]["8192"]["stability_gate"]["passed"])
+        self.assertFalse(
+            summary["arms"]["32768"]["stability_gate"]["passed"]
+        )
+        self.assertFalse(
+            summary["arms"]["65536"]["stability_gate"]["passed"]
+        )
+
+    def test_quality_cost_frontier_uses_ppl_increase_not_magnitude(self):
+        changes = {
+            "512": (-0.24, -0.10),
+            "8192": (0.05, 0.04),
+            "32768": (0.01, 0.01),
+        }
+        corpora = {
+            corpus: {
+                "summary": {
+                    "arms": {
+                        budget: {
+                            "relative_ppl_change_percent": values[index]
+                        }
+                        for budget, values in changes.items()
+                    }
+                }
+            }
+            for index, corpus in enumerate(("wiki", "lambada"))
+        }
+        costs = {
+            budget: {"total_prover_seconds": cost}
+            for budget, cost in zip(
+                ("512", "8192", "32768"),
+                (1.0, 2.0, 3.0),
+                strict=True,
+            )
+        }
+
+        self.assertEqual(_frontier(corpora, costs), ["512"])
+
     @staticmethod
     def _proof_matrix() -> dict:
         return {

@@ -231,14 +231,15 @@ def _frontier(
     points: dict[str, tuple[float, float]] = {}
     for budget in EXPECTED_BUDGETS:
         worst_quality = max(
-            abs(
+            0.0,
+            max(
                 float(
                     result["summary"]["arms"][budget][
                         "relative_ppl_change_percent"
                     ]
                 )
-            )
-            for result in corpora.values()
+                for result in corpora.values()
+            ),
         )
         points[budget] = (
             worst_quality,
@@ -407,17 +408,17 @@ def _write_chart(
         "32768": "#7570b3",
     }
     values = [
-        abs(
-            float(
-                result["summary"]["arms"][budget][
-                    "relative_ppl_change_percent"
-                ]
-            )
+        float(
+            result["summary"]["arms"][budget][
+                "relative_ppl_change_percent"
+            ]
         )
         for result in corpora.values()
         for budget in EXPECTED_BUDGETS
     ]
-    maximum = max(0.1, *values)
+    maximum = max(0.1, *(abs(value) for value in values))
+    zero_y = 255
+    half_height = 145
     lines = [
         (
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" '
@@ -429,7 +430,7 @@ def _write_chart(
             'font-weight="700">SiLU Hermite-LUT: relative perplexity change</text>'
         ),
         (
-            '<line x1="90" y1="410" x2="940" y2="410" '
+            f'<line x1="90" y1="{zero_y}" x2="940" y2="{zero_y}" '
             'stroke="#333" stroke-width="1"/>'
         ),
     ]
@@ -442,10 +443,15 @@ def _write_chart(
         )
         for budget_index, budget in enumerate(EXPECTED_BUDGETS):
             arm = corpora[corpus]["summary"]["arms"][budget]
-            value = abs(float(arm["relative_ppl_change_percent"]))
-            bar_height = value / maximum * 300
+            value = float(arm["relative_ppl_change_percent"])
+            bar_height = abs(value) / maximum * half_height
             x = center - 105 + budget_index * 80
-            y = 410 - bar_height
+            y = zero_y - bar_height if value >= 0.0 else zero_y
+            label_y = (
+                max(82, y - 8)
+                if value >= 0.0
+                else min(420, y + bar_height + 16)
+            )
             lines.extend(
                 [
                     (
@@ -458,7 +464,7 @@ def _write_chart(
                         f'font-size="12">{budget}</text>'
                     ),
                     (
-                        f'<text x="{x - 8}" y="{max(82, y - 8):.2f}" '
+                        f'<text x="{x - 8}" y="{label_y:.2f}" '
                         f'font-family="monospace" font-size="11">'
                         f'{float(arm["relative_ppl_change_percent"]):+.5f}%'
                         "</text>"
@@ -466,7 +472,8 @@ def _write_chart(
                 ]
             )
     lines.append(
-        '<line x1="90" y1="110" x2="940" y2="110" '
+        f'<line x1="90" y1="{zero_y - 0.1 / maximum * half_height:.2f}" '
+        f'x2="940" y2="{zero_y - 0.1 / maximum * half_height:.2f}" '
         'stroke="#b94a48" stroke-dasharray="7 5"/>'
     )
     lines.append(
@@ -486,14 +493,15 @@ def _write_quality_cost_chart(
     points = {}
     for budget in EXPECTED_BUDGETS:
         worst_change = max(
-            abs(
+            0.0,
+            max(
                 float(
                     result["summary"]["arms"][budget][
                         "relative_ppl_change_percent"
                     ]
                 )
-            )
-            for result in corpora.values()
+                for result in corpora.values()
+            ),
         )
         points[budget] = (
             costs[budget]["total_prover_seconds"],
@@ -530,7 +538,7 @@ def _write_quality_cost_chart(
         ),
         (
             '<text x="18" y="240" font-family="sans-serif" font-size="14" '
-            'transform="rotate(-90 18 240)">worst absolute PPL change (%)</text>'
+            'transform="rotate(-90 18 240)">maximum PPL increase (%)</text>'
         ),
     ]
     for budget, (cost, quality) in points.items():
@@ -597,7 +605,7 @@ def _write_final_report(
     lines.extend(
         [
             "",
-            "## NLL／PPL 絕對與相對變化",
+            "## NLL／PPL 差值與相對變化",
             "",
             "| corpus | budget | ΔNLL | ΔNLL% | ΔPPL | ΔPPL% |",
             "|---|---:|---:|---:|---:|---:|",
@@ -728,7 +736,7 @@ def _write_final_report(
             "## Quality／proof-cost frontier",
             "",
             (
-                "在「兩個 corpus 中較大的絕對 PPL 變化」與「prover total "
+                "在「兩個 corpus 中最大的 PPL 上升」與「prover total "
                 "time」兩個軸上，沒有被另一個 budget 同時超越的設定為："
                 + "、".join(
                     f"`{budget}`"
@@ -835,7 +843,7 @@ def assemble(
     costs = _proof_costs(proof_matrix)
     frontier = _frontier(corpora, costs)
     bundle = {
-        "schema_version": "silu-swiglu-final-result-bundle-v1",
+        "schema_version": "silu-swiglu-final-result-bundle-v2",
         "status": "complete",
         "experimental_completion": True,
         "research_outcomes": {

@@ -5,11 +5,14 @@ from __future__ import annotations
 import ctypes
 from dataclasses import dataclass
 import hashlib
+from importlib import metadata
 import json
 import os
 from pathlib import Path
 import platform
+import shutil
 import subprocess
+import sys
 from typing import Any
 
 import numpy as np
@@ -71,6 +74,68 @@ def _compile_native_library(output: Path) -> None:
         command.extend(["-shared", "-o", str(temporary)])
     subprocess.run(command, check=True, capture_output=True, text=True)
     temporary.replace(output)
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def native_evaluator_runtime_identity() -> dict[str, Any]:
+    """Identify the runtime and exact native evaluator used for measurements."""
+
+    library_path = _native_library_path()
+    if not library_path.is_file():
+        _compile_native_library(library_path)
+    compiler = os.environ.get("CXX", "clang++")
+    resolved_compiler = shutil.which(compiler) or compiler
+    compiler_version = subprocess.run(
+        [compiler, "--version"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.splitlines()[0]
+    packages = {
+        package: metadata.version(package)
+        for package in ("numpy", "torch", "transformers")
+    }
+    payload = {
+        "schema_version": "native-hermite-runtime-identity-v1",
+        "python": {
+            "implementation": platform.python_implementation(),
+            "version": platform.python_version(),
+            "executable": str(Path(sys.executable).resolve()),
+        },
+        "platform": {
+            "system": platform.system(),
+            "release": platform.release(),
+            "machine": platform.machine(),
+        },
+        "packages": packages,
+        "compiler": {
+            "requested": compiler,
+            "resolved": str(Path(resolved_compiler).resolve()),
+            "version": compiler_version,
+        },
+        "native_evaluator": {
+            "source_sha256": _sha256(NATIVE_SOURCE),
+            "library_path": library_path.relative_to(PROJECT_ROOT).as_posix(),
+            "library_sha256": _sha256(library_path),
+        },
+    }
+    encoded = json.dumps(
+        payload,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")
+    return {
+        **payload,
+        "sha256": hashlib.sha256(encoded).hexdigest(),
+    }
 
 
 def _load_native_functions():

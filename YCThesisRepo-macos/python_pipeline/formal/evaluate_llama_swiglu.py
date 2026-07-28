@@ -25,6 +25,7 @@ import transformers
 from transformers import AutoTokenizer, LlamaForCausalLM
 
 try:
+    from .cross_model_metrics import distribution_metrics
     from .evaluation_manifests import load_manifest
     from .evaluation_metrics import (
         BOUNDARY_NAMES,
@@ -56,6 +57,7 @@ try:
         validate_candidate_output,
     )
 except ImportError:
+    from cross_model_metrics import distribution_metrics
     from evaluation_manifests import load_manifest
     from evaluation_metrics import (
         BOUNDARY_NAMES,
@@ -821,64 +823,11 @@ def _distribution_metrics(
     baseline_logits: torch.Tensor,
     patched_logits: torch.Tensor,
 ) -> dict[str, Any]:
-    log_p = F.log_softmax(
-        baseline_logits.to(torch.float64),
-        dim=-1,
+    metrics = distribution_metrics(baseline_logits, patched_logits)
+    metrics["last_token_top1"] = int(
+        patched_logits[0, -1, :].argmax().item()
     )
-    log_q = F.log_softmax(
-        patched_logits.to(torch.float64),
-        dim=-1,
-    )
-    p = log_p.exp()
-    raw_kl = (p * (log_p - log_q)).sum(dim=-1)
-    raw_minimum = float(raw_kl.min().item())
-    if raw_minimum < -1e-10:
-        raise ValueError(
-            "KL divergence is materially negative; "
-            f"minimum={raw_minimum}"
-        )
-    negative_roundoff_count = int(
-        torch.count_nonzero(raw_kl < 0.0).item()
-    )
-    kl = raw_kl.clamp_min(0.0)
-    k = min(10, baseline_logits.shape[-1])
-    baseline_top = torch.topk(
-        baseline_logits,
-        k,
-        dim=-1,
-    ).indices
-    patched_top = torch.topk(
-        patched_logits,
-        k,
-        dim=-1,
-    ).indices
-    overlap = (
-        baseline_top.unsqueeze(-1)
-        .eq(patched_top.unsqueeze(-2))
-        .any(dim=-1)
-        .sum(dim=-1)
-        .to(torch.float32)
-        / k
-    )
-    return {
-        "kl_sum": float(kl.sum().item()),
-        "kl_count": int(kl.numel()),
-        "kl_max": float(kl.max().item()),
-        "last_token_kl": float(kl[:, -1].mean().item()),
-        "kl_raw_minimum": raw_minimum,
-        "kl_negative_roundoff_count": negative_roundoff_count,
-        "top10_overlap_sum": float(overlap.sum().item()),
-        "top10_overlap_count": int(overlap.numel()),
-        "last_token_top1_match": bool(
-            torch.equal(
-                baseline_logits[:, -1, :].argmax(dim=-1),
-                patched_logits[:, -1, :].argmax(dim=-1),
-            )
-        ),
-        "last_token_top1": int(
-            patched_logits[0, -1, :].argmax().item()
-        ),
-    }
+    return metrics
 
 
 def _target_token_ids(tokenizer, target: str) -> list[int]:

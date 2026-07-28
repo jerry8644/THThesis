@@ -136,6 +136,86 @@ _Avoid_: three baselines, automatic budget search, canonical budget
 The fixed four-arm comparison of one Native SwiGLU Baseline with Hermite-LUT Patched Models at 512, 8,192, and 32,768 intervals, excluding other approximation families.
 _Avoid_: ZKTorch comparison, activation-method benchmark
 
+**Cross-Model Transferability**:
+Evidence that the same Hermite-LUT method and Model-Quality Non-Degradation Gate remain usable when moving from GPT-2 with exact-erf GELU to LLaMA-2 with native SiLU inside SwiGLU. It does not mean that raw error magnitudes from the two models are directly comparable or that either activation is inherently better.
+_Avoid_: cross-model superiority, SiLU beats GELU, architecture-independent behavior
+
+**Architecture-Conditioned Error Propagation**:
+The way a local activation-approximation error changes as it passes through the model-specific MLP structure and reaches logits or model-quality outcomes. The GPT-2 GELU MLP and LLaMA SwiGLU gated MLP provide different propagation paths, so equal local error need not produce equal Model-Level Drift.
+_Avoid_: activation approximation accuracy, raw logits-RMSE comparison, proof cost
+
+**Matched Cross-Model Evaluation**:
+A controlled extension of the existing GPT-2/GELU and LLaMA-2/SiLU/SwiGLU studies that fills the missing GPT-2 model-level budgets, recomputes shared metrics with the same numerical definitions, reports normalized output-drift metrics, and compares standalone activation approximation on a shared grid. Tokenization, parameter count, depth, and native MLP structure remain model-specific and must be treated as limitations rather than controlled variables.
+_Avoid_: identical-model comparison, causal activation comparison, raw historical-result comparison
+
+**GPT-2 Baseline Sensitivity Arm**:
+An auxiliary comparison between GPT-2's native tanh-approximate GELU path and the exact-erf GELU path used by YCRepo's stored formal evaluation. It measures activation-replacement drift so that this drift is not attributed to the subsequent Hermite approximation. The exact-erf path remains the primary historical baseline.
+_Avoid_: Hermite approximation effect, native exact-erf GPT-2, SiLU comparison arm
+
+**Controlled Activation-Function Comparison**:
+A standalone GELU-versus-SiLU approximation experiment using the same `[-128, 128]` domain, input grid, budgets, fixed-point scales, and circuit-faithful arithmetic. It isolates approximation behavior under equal numerical resources but does not represent either model's complete inference behavior.
+_Avoid_: model-quality comparison, native operating conditions, proof of activation superiority
+
+**Native Operating-Condition Comparison**:
+A practical comparison that preserves each model study's coverage-derived activation domain: `[-64, 64]` for GPT-2/GELU and `[-128, 128]` for LLaMA-2/SiLU. It measures the resources and effects required by each actual model setting but does not isolate activation-function identity.
+_Avoid_: controlled function comparison, equal interval width, causal activation comparison
+
+**Cross-Model Metric Hierarchy**:
+The interpretation order for the Matched Cross-Model Evaluation. Token-weighted NLL, relative perplexity change, Top-1 agreement, Top-10 overlap, FP64 KL divergence, and LAMBADA last-word accuracy describe model behavior; paired bootstrap intervals describe uncertainty; relative L2 and cosine similarity support scale-aware cross-model propagation analysis; raw RMSE supports only within-model and within-boundary diagnosis. Normalized RMSE is not reported separately because, over the same elements, RMSE divided by reference RMS is mathematically identical to relative L2.
+_Avoid_: composite score, raw-RMSE model ranking, independent NLL and perplexity evidence
+
+**Normalized Propagation Gain**:
+The ratio of a downstream boundary's relative L2 error to the corresponding local activation relative L2 error. It is a dimensionless diagnostic of architecture-conditioned attenuation or amplification, not proof that the architecture alone caused the observed change.
+_Avoid_: raw RMSE ratio, causal gain, model-quality metric
+
+**Mechanism Evidence Interpretation**:
+Factorial and propagation outcomes are reported as continuous effect sizes with paired-seed confidence intervals and robustness across matching designs, budgets, and up-branch conditions. They do not use an arbitrary percentage pass/fail threshold. The Model-Quality Non-Degradation Gate remains the only model-level stability acceptance criterion.
+_Avoid_: ten-percent mechanism gate, significance-only conclusion, replacing the model-quality gate
+
+**Factorial MLP Propagation Experiment**:
+A controlled `2 × 2` block-level comparison of activation identity and gating structure: ungated GELU MLP, ungated SiLU MLP, gated GELU MLP (GEGLU), and gated SiLU MLP (SwiGLU). The arms use matched inputs, dimensions, numerical settings, weight treatment, budgets, and repeated seeds so that activation effects, gating effects, and their interaction can be estimated separately. It is not a comparison of four pretrained language models.
+_Avoid_: GPT-2 versus LLaMA comparison, four-model benchmark, model-quality evaluation
+
+**Dual MLP Matching Design**:
+The Factorial MLP Propagation Experiment's two complementary fairness controls. Its primary parameter-matched design reduces gated intermediate width so gated and ungated arms have approximately equal parameter counts; its width-matched sensitivity design holds intermediate activation width equal while allowing gated arms to contain the additional projection parameters. A mechanism result is considered more robust when its direction persists under both designs.
+_Avoid_: single fairness definition, identical parameter count and width, model-capacity conclusion
+
+**Gated Error-Scaling Identity**:
+When the native and Hermite paths share the same up-projection value, the SwiGLU Product Error is exactly the SiLU Local Error multiplied elementwise by that up value. Consequently, product-to-local RMSE below one is a property of the error-weighted up-branch distribution in the observed run, not an unconditional property of gating.
+_Avoid_: inherent SwiGLU attenuation, empirical coincidence without mechanism, full-MLP error identity
+
+**Up-Branch Sensitivity Analysis**:
+The combination of real-model per-layer up-branch statistics and controlled gated-block sweeps over up scale and its alignment with large activation-error locations. It determines the conditions under which gating attenuates or amplifies Hermite error and checks whether the aggregate LLaMA-2 ratio is consistent across layers.
+_Avoid_: single aggregate ratio, unconditional attenuation claim, down-projection analysis
+
+**Corpus-Conditioned Signed Bias**:
+The possibility that small signed Hermite approximation errors interact with corpus-specific activation and token-loss distributions so aggregate NLL or perplexity moves in different directions across corpora. A negative delta is reported as directional bias, not evidence that approximation improved the pretrained model.
+_Avoid_: Hermite model improvement, random-noise dismissal, activation RMSE
+
+**PTB-1000 Validation Set**:
+A deterministic 1,000-text subset of the Penn Treebank test split, stored as a versioned manifest with stable order and content hash, used as the third corpus for Corpus-Conditioned Signed Bias evaluation. GPT-2 and LLaMA-2 receive the same source texts under the existing 64-token cap, while tokenizer-specific label counts remain model-specific.
+_Avoid_: full Penn Treebank, random PTB sample, cross-model baseline-perplexity comparison
+
+**Aligned Layerwise MLP Output Trace**:
+Per-layer measurement of local activation error, accumulated activation drift, MLP output drift, and downstream logits drift using the same metric definitions in the GPT-2/GELU and LLaMA-2/SiLU/SwiGLU evaluators. For GPT-2 this adds the missing post-MLP-projection boundary rather than treating activation drift as MLP output drift.
+_Avoid_: final-layer-only error, raw-RMSE model ranking, standalone block benchmark
+
+**Native-Architecture Full-Model Rule**:
+Full-model evaluation keeps GPT-2's pretrained GELU MLP and LLaMA-2's pretrained SiLU/SwiGLU architecture intact, changing only exact activation evaluation to its matching Hermite-LUT approximation. Counterfactual GELU-to-SwiGLU or SwiGLU-to-GELU surgery is excluded because the pretrained weights were not trained for the replacement structure.
+_Avoid_: four-arm full-model experiment, architecture replacement, retraining experiment
+
+**Matched Activation Proof-Cost Benchmark**:
+A GELU-versus-SiLU standalone proof benchmark that holds the input tensor and count, `[-128, 128]` domain, fixed-point scales, budgets, packed4 layout, circuit size, and runtime measurement protocol constant while changing only activation-specific LUT contents and witnesses. It isolates whether activation identity affects proving cost rather than comparing historical runs with different input shapes.
+_Avoid_: historical runtime ratio, full-model proof comparison, proof-size-only conclusion
+
+**ZKTorch Historical Context Only**:
+Existing GPT-2/exact-erf GELU ZKTorch-style SF8 results may appear in background tables to contextualize YCRepo, but the Matched Cross-Model Evaluation does not implement or claim a ZKTorch-style SiLU arm. Method-ranking claims across GELU and SiLU therefore remain out of scope.
+_Avoid_: ZKTorch-style SiLU, matched method comparison, Hermite-versus-ZKTorch superiority claim
+
+**Budget Transferability Analysis**:
+Evaluation of whether the quality-versus-cost behavior of 512, 8,192, and 32,768 Hermite intervals has the same shape in GPT-2/GELU and LLaMA-2/SiLU/SwiGLU. It reports diminishing returns and use-case-specific Pareto choices rather than presuming that 8,192 or any other budget is universally optimal.
+_Avoid_: universal sweet spot, precision-only ranking, proof-cost-only ranking
+
 **Canonical Proof Layout**:
 The row-packing configuration used for the Production Proof Run. The current SiLU Engineering Port uses packed4 to align with YCThesis's principal high-precision comparison.
 _Avoid_: universally fastest layout, maximum packing
@@ -184,12 +264,12 @@ _Avoid_: approximation error, proof soundness
 The paired changes in token-weighted NLL, perplexity, next-token ranking, and LAMBADA last-word exact-match accuracy used to state the practical effect of the Hermite-LUT Patched Model.
 _Avoid_: activation error, proof result, engineering guard
 
-**YCRepo Inference Stability Gate**:
-The inherited primary criterion requiring absolute relative perplexity change no greater than 0.1% and last-token Top-1 agreement of at least 0.99 against the native baseline on each evaluation corpus.
+**Model-Quality Non-Degradation Gate**:
+The project criterion requiring signed relative perplexity change no greater than +0.1% and last-token Top-1 agreement of at least 0.99 against the native baseline on each evaluation corpus. A perplexity decrease passes the PPL component but is not interpreted as evidence that approximation improved the pretrained model.
 _Avoid_: statistical equivalence, proof acceptance, engineering error guard
 
 **Statistical Evaluation Supplement**:
-Paired bootstrap confidence intervals and standard LAMBADA last-word accuracy reported alongside, but not substituted for, the YCRepo Inference Stability Gate.
+Paired bootstrap confidence intervals and standard LAMBADA last-word accuracy reported alongside, but not substituted for, the Model-Quality Non-Degradation Gate.
 _Avoid_: replacement acceptance gate, significance proof
 
 **Model Evaluation Result Bundle**:
@@ -201,7 +281,7 @@ The state in which every planned evaluation, validation, proof, and result artif
 _Avoid_: favourable result, all budgets pass
 
 **Research Outcome**:
-The observed pass or failure of each dataset-and-budget pair against the YCRepo Inference Stability Gate, reported without changing the experiment to obtain a preferred result.
+The observed pass or failure of each dataset-and-budget pair against the Model-Quality Non-Degradation Gate, reported without changing the experiment to obtain a preferred result.
 _Avoid_: implementation status, engineering success
 
 **Diagnostic Drift Metrics**:

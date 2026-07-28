@@ -7,12 +7,16 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import random
 from typing import Any, Iterable, Mapping
 
 
 SCHEMA_VERSION = "paired-evaluation-manifest-v1"
 DEFAULT_WIKITEXT_REVISION = "b08601e04326c79dfdd32d625aee71d232d685c3"
 DEFAULT_LAMBADA_REVISION = "5953bd97664b64b95754f299b2309ecfbfbe81b9"
+DEFAULT_PTB_REVISION = (
+    "wojzaremba/lstm@76870253cfca069477f06b7056af87f98490b6eb"
+)
 
 
 def sha256_bytes(value: bytes) -> str:
@@ -170,6 +174,66 @@ def build_lambada_manifest(
     )
 
 
+def build_ptb_manifest(
+    source_path: str | Path,
+    *,
+    max_samples: int = 1000,
+    selection_seed: int = 20260728,
+    dataset_revision: str = DEFAULT_PTB_REVISION,
+) -> dict[str, Any]:
+    source = Path(source_path)
+    candidates = []
+    for source_line_index, raw_line in enumerate(
+        source.read_text(encoding="utf-8").splitlines()
+    ):
+        text = normalize_text(raw_line)
+        if text:
+            candidates.append((source_line_index, text))
+    if len(candidates) < max_samples:
+        raise ValueError(
+            f"Expected at least {max_samples} PTB rows, found {len(candidates)}"
+        )
+    order = list(range(len(candidates)))
+    random.Random(selection_seed).shuffle(order)
+    selected = order[:max_samples]
+    samples = []
+    for selection_index, candidate_index in enumerate(selected):
+        source_line_index, text = candidates[candidate_index]
+        samples.append(
+            {
+                "manifest_index": selection_index,
+                "sample_id": f"ptb-test-line-{source_line_index:06d}",
+                "source_line_index": source_line_index,
+                "selection_index": selection_index,
+                "text": text,
+                "text_sha256": sha256_bytes(text.encode("utf-8")),
+            }
+        )
+    return _finish_manifest(
+        {
+            "schema_version": SCHEMA_VERSION,
+            "corpus_id": f"ptb{max_samples}",
+            "dataset": {
+                "id": "Penn Treebank preprocessed test split",
+                "source_repository": "wojzaremba/lstm",
+                "split": "test",
+                "revision": dataset_revision,
+                "source_path": source.as_posix(),
+                "source_sha256": sha256_file(source),
+                "selection_seed": selection_seed,
+                "selection_rule": (
+                    "normalize whitespace; exclude empty rows; seeded "
+                    "permutation without replacement; first "
+                    f"{max_samples:,}"
+                ),
+            },
+            "max_length": 64,
+            "truncation_side": "right",
+            "samples": samples,
+        }
+    )
+
+
 def validate_manifest(manifest: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(manifest, dict):
         raise ValueError("manifest must be a JSON object")
@@ -257,6 +321,13 @@ def build_parser() -> argparse.ArgumentParser:
     lambada.add_argument("--max-samples", type=int, default=1000)
     lambada.add_argument("--min-chars", type=int, default=20)
 
+    ptb = commands.add_parser("build-ptb")
+    ptb.add_argument("--source", required=True)
+    ptb.add_argument("--max-samples", type=int, default=1000)
+    ptb.add_argument("--selection-seed", type=int, default=20260728)
+    ptb.add_argument("--dataset-revision", default=DEFAULT_PTB_REVISION)
+    ptb.add_argument("--output", required=True)
+
     validate = commands.add_parser("validate")
     validate.add_argument("--manifest", required=True)
     return parser
@@ -285,6 +356,14 @@ def main(argv=None) -> int:
             min_chars=args.min_chars,
             dataset_revision=args.dataset_revision,
             dataset_fingerprint=getattr(rows, "_fingerprint", None),
+        )
+        write_manifest(args.output, manifest)
+    elif args.command == "build-ptb":
+        manifest = build_ptb_manifest(
+            args.source,
+            max_samples=args.max_samples,
+            selection_seed=args.selection_seed,
+            dataset_revision=args.dataset_revision,
         )
         write_manifest(args.output, manifest)
     else:

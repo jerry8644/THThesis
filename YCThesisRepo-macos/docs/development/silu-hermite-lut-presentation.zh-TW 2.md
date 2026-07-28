@@ -166,7 +166,7 @@ Proof 不包含：
 - 所有 32 層都改成 circuit-faithful Hermite evaluator
 - budgets：512、8,192、32,768
 - 三組都完成 standalone SiLU proof 與 independent verification
-- 三組在兩個 corpora 都通過 YCRepo-aligned stability gate
+- 三組在兩個 corpora 都通過 model-quality non-degradation gate
 
 ## 第 12 頁｜模型評估回答了什麼？
 

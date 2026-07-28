@@ -89,8 +89,8 @@ form one auditable Model Evaluation Result Bundle.
 21. As a thesis researcher, I want token-weighted NLL and perplexity for every
     arm, so that language-model quality uses all valid next-token labels.
 22. As a thesis researcher, I want relative perplexity change and last-token
-    Top-1 agreement, so that every result can be judged by YCRepo's original
-    stability gate.
+    Top-1 agreement, so that every result can be judged by the model-quality
+    non-degradation gate.
 23. As a thesis researcher, I want KL divergence and Top-10 overlap, so that
     distribution and ranking drift remain visible even when the primary gate
     passes.
@@ -121,7 +121,7 @@ form one auditable Model Evaluation Result Bundle.
 33. As a thesis researcher, I want a machine-readable summary and hashes, so
     that the human report can be checked against source artifacts.
 34. As a thesis researcher, I want each dataset-and-budget pair marked as
-    passing or failing the inherited gate, so that no result is hidden behind
+    passing or failing the model-quality gate, so that no result is hidden behind
     an overall average.
 35. As a thesis researcher, I want an unfavorable budget result preserved, so
     that Experimental Completion does not depend on obtaining a preferred
@@ -161,9 +161,11 @@ form one auditable Model Evaluation Result Bundle.
   configuration, domain, budget, precision, or metric schema.
 - Compute aggregate metrics from per-sample records rather than maintaining a
   second independent calculation path.
-- Apply the inherited stability gate independently to every dataset and
-  budget: absolute relative perplexity change no greater than 0.1%, and
+- Apply the model-quality non-degradation gate independently to every dataset
+  and budget: signed relative perplexity change no greater than +0.1%, and
   last-token Top-1 agreement at least 0.99.
+- Treat a perplexity decrease as passing the PPL component without claiming
+  that approximation improved the pretrained model.
 - Treat paired confidence intervals and standard LAMBADA accuracy as
   supplements rather than replacement acceptance criteria.
 - Generate one standalone-SiLU MockProver result, production proof, and

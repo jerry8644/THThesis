@@ -153,21 +153,22 @@ changes error magnitude.
 - LUT, config, witness, proof, and verification hashes;
 - proof time, verification time, proof size, and circuit sizing.
 
-## 8. YCRepo-aligned interpretation
+## 8. Model-quality non-degradation interpretation
 
-Each dataset-and-budget result retains YCRepo's two primary stability
-criteria:
+Each dataset-and-budget result uses two model-quality stability criteria:
 
-1. absolute relative perplexity change is no greater than `0.1%`;
+1. signed relative perplexity change is no greater than `+0.1%`;
 2. last-token Top-1 agreement is at least `0.99`.
 
-Passing both permits the YCRepo-aligned description that the approximation
-caused no obvious inference degradation under the fixed evaluation setting.
-It is not a proof of model equivalence.
+Passing both permits the description that the approximation caused no
+obvious inference degradation under the fixed evaluation setting. A
+perplexity decrease passes the first criterion but is not evidence that the
+approximation improved the pretrained model. Passing is not a proof of model
+equivalence.
 
 Mean and last-token KL divergence and Top-k overlap remain diagnostic metrics.
 Paired bootstrap 95% confidence intervals and standard LAMBADA last-word
-accuracy are statistical supplements; they do not replace the inherited gate.
+accuracy are statistical supplements; they do not replace the gate.
 
 The report exposes measured values, uncertainty, and the non-dominated
 quality/proof-cost frontier. It does not declare one budget universally best.

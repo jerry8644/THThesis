@@ -347,6 +347,7 @@ def summarize_error_state(state: dict[str, Any]) -> dict[str, Any]:
         "median_abs": _histogram_percentile(state, 50.0),
         "max_abs": float(state["max_abs"]),
         "rmse": math.sqrt(sum_squared_error / count),
+        "reference_rms": math.sqrt(reference_norm_squared / count),
         "p95_abs": _histogram_percentile(state, 95.0),
         "p99_abs": _histogram_percentile(state, 99.0),
         "p999_abs": _histogram_percentile(state, 99.9),

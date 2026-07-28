@@ -15,6 +15,7 @@ from python_pipeline.formal.gen_witness_remainder import (
 from python_pipeline.formal.hermite_batch_evaluator import (
     CircuitFaithfulHermiteEvaluator,
     ModelActivationValue,
+    native_evaluator_runtime_identity,
 )
 from python_pipeline.formal.zk_activation_config import (
     validate_activation_config,
@@ -47,6 +48,19 @@ def silu_config(root: Path, budget: int) -> dict:
 
 
 class HermiteBatchEvaluatorTests(unittest.TestCase):
+    def test_runtime_identity_binds_compiled_native_library(self):
+        identity = native_evaluator_runtime_identity()
+
+        self.assertEqual(
+            identity["schema_version"],
+            "native-hermite-runtime-identity-v1",
+        )
+        self.assertEqual(len(identity["native_evaluator"]["library_sha256"]), 64)
+        self.assertEqual(
+            set(identity["packages"]),
+            {"numpy", "torch", "transformers"},
+        )
+
     def test_batched_outputs_match_scalar_witness_for_all_budgets(self):
         values = np.asarray(
             [-2.0, -1.875, -0.5, -0.125, 0.0, 0.125, 1.5, 1.999],

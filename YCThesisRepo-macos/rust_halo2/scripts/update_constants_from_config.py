@@ -42,7 +42,7 @@ def replace_constant(content, config_key, value):
 def main():
     parser = argparse.ArgumentParser(
         description=(
-            "Validate a canonical SiLU config and synchronize the compiled "
+            "Validate a canonical activation config and synchronize the compiled "
             "activation/Hermite circuit constants."
         )
     )
@@ -69,9 +69,10 @@ def main():
 
     try:
         config = load_zk_activation_config(config_path)
-        if config["target_activation"] != "silu":
+        if config["target_activation"] not in {"silu", "gelu_erf"}:
             raise ValueError(
-                "constant synchronization requires target_activation=silu"
+                "constant synchronization requires target_activation "
+                "silu or gelu_erf"
             )
         if config["budget"] not in {512, 8192, 32768}:
             raise ValueError(
