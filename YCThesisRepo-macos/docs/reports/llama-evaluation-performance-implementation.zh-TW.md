@@ -12,6 +12,7 @@ CPU-first 實作、研究資料不變性護欄、Fast Iteration Path、Performan
 - Formal Invariance Gate 會展開並逐值比較 sample、budget、layer、boundary 與 metric；runtime、memory、record hash 與 storage reference 不參與研究資料等同性。
 - candidate output 不得與 accepted reference 相同、互為父子目錄或在其中續跑。
 - Formal Run Identity 包含程式 hashes、model/corpus/numerical identity、環境、workers、activation path、diagnostics 與 warm-up 狀態；不相同即拒絕續跑。
+- execution checkpoint 與 Formal Run Identity 綁定，每筆 durable record 與普通中斷時累加各次 process segment 的 wall time、setup/warm-up 及 peak RSS；resume 不會重設正式效能時鐘。
 - formal mode 只接受完整 manifest、`workers=8`、`activation-path=model`、accepted-reference manifest，且禁止 development warm-up。
 
 ## 已實作的加速
@@ -51,4 +52,4 @@ Repo 沒有額外的 coding-standard 文件；變更通過 `git diff --check`、
 
 ### Spec
 
-程式需求已實作。Review 發現並修正兩點：qualification resume 現在會驗證 code/worker/path/warm-up identity；implementation hash 只包含實際存在的 evaluator dependencies，乾淨 checkout 不會因相鄰未追蹤模組而失敗。Warmed qualification 與 LAMBADA task batching 全量 preflight 已補齊；尚缺在無其他重型實驗競爭時完成兩-corpus formal candidate。
+程式需求已實作。Review 發現並修正三點：qualification resume 現在會驗證 code/worker/path/warm-up identity；implementation hash 只包含實際存在的 evaluator dependencies，乾淨 checkout 不會因相鄰未追蹤模組而失敗；formal evaluator 的 execution checkpoint 會跨 resume 累加成本，不會只報告最後一段時間。Warmed qualification 與 LAMBADA task batching 全量 preflight 已補齊；尚缺在無其他重型實驗競爭時完成兩-corpus formal candidate。

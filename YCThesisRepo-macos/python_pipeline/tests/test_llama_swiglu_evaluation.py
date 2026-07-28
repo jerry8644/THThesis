@@ -29,6 +29,8 @@ from python_pipeline.formal.evaluation_manifests import (
     write_manifest,
 )
 from python_pipeline.formal.evaluate_llama_swiglu import (
+    _load_execution_checkpoint,
+    _merge_execution_checkpoint,
     _run_batched_lambada_task,
     _run_lambada_task,
     _validate_evaluator_matrix,
@@ -220,6 +222,40 @@ class LlamaSwiGLUMetricTests(unittest.TestCase):
                 for budget, arm in batched["arms"].items()
             },
         )
+
+    def test_execution_checkpoint_accumulates_resume_segments(self):
+        first = _merge_execution_checkpoint(
+            None,
+            formal_run_sha256="formal-run",
+            wall_time_seconds=12.5,
+            setup_and_warmup_seconds=2.0,
+            peak_rss=100,
+            peak_rss_unit="bytes",
+        )
+        resumed = _merge_execution_checkpoint(
+            first,
+            formal_run_sha256="formal-run",
+            wall_time_seconds=3.25,
+            setup_and_warmup_seconds=0.0,
+            peak_rss=120,
+            peak_rss_unit="bytes",
+        )
+
+        self.assertEqual(resumed["wall_time_seconds"], 15.75)
+        self.assertEqual(resumed["setup_and_warmup_seconds"], 2.0)
+        self.assertEqual(resumed["peak_rss"], 120)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "execution_checkpoint.json"
+            path.write_text(json.dumps(resumed), encoding="utf-8")
+            with self.assertRaisesRegex(
+                ValueError,
+                "checkpoint identity mismatch",
+            ):
+                _load_execution_checkpoint(
+                    path,
+                    formal_run_sha256="different-run",
+                    peak_rss_unit="bytes",
+                )
 
     def test_final_bundle_requires_model_runtime_and_memory(self):
         execution = _validated_execution(

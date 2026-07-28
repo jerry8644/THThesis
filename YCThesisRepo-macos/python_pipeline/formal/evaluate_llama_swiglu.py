@@ -89,6 +89,7 @@ except ImportError:
 CANONICAL_MODEL_ID = "meta-llama/Llama-2-7b-hf"
 EXPECTED_BUDGETS = (512, 8192, 32768)
 FORMAL_WORKERS = 8
+EXECUTION_CHECKPOINT_SCHEMA_VERSION = "evaluation-execution-checkpoint-v1"
 FORMAL_IMPLEMENTATION_PATHS = tuple(
     path
     for path in (
@@ -142,6 +143,115 @@ def _measure_call(call: Callable[[], Any]) -> tuple[Any, dict[str, Any]]:
             "maximum process RSS sampled every 10 ms during this call"
         ),
     }
+
+
+def _merge_execution_checkpoint(
+    previous: dict[str, Any] | None,
+    *,
+    formal_run_sha256: str,
+    wall_time_seconds: float,
+    setup_and_warmup_seconds: float,
+    peak_rss: int,
+    peak_rss_unit: str,
+) -> dict[str, Any]:
+    if previous is not None:
+        if (
+            previous.get("schema_version")
+            != EXECUTION_CHECKPOINT_SCHEMA_VERSION
+            or previous.get("formal_run_sha256") != formal_run_sha256
+            or previous.get("peak_rss_unit") != peak_rss_unit
+        ):
+            raise ValueError("execution checkpoint identity mismatch")
+    return {
+        "schema_version": EXECUTION_CHECKPOINT_SCHEMA_VERSION,
+        "formal_run_sha256": formal_run_sha256,
+        "wall_time_seconds": float(
+            (previous or {}).get("wall_time_seconds", 0.0)
+        )
+        + wall_time_seconds,
+        "setup_and_warmup_seconds": float(
+            (previous or {}).get("setup_and_warmup_seconds", 0.0)
+        )
+        + setup_and_warmup_seconds,
+        "peak_rss": max(
+            int((previous or {}).get("peak_rss", 0)),
+            peak_rss,
+        ),
+        "peak_rss_unit": peak_rss_unit,
+    }
+
+
+def _load_execution_checkpoint(
+    path: Path,
+    *,
+    formal_run_sha256: str,
+    peak_rss_unit: str,
+) -> dict[str, Any] | None:
+    if not path.is_file():
+        return None
+    value = json.loads(path.read_text(encoding="utf-8"))
+    return _merge_execution_checkpoint(
+        value,
+        formal_run_sha256=formal_run_sha256,
+        wall_time_seconds=0.0,
+        setup_and_warmup_seconds=0.0,
+        peak_rss=0,
+        peak_rss_unit=peak_rss_unit,
+    )
+
+
+def _checkpoint_to_execution(
+    checkpoint: dict[str, Any],
+) -> dict[str, Any]:
+    return {
+        key: checkpoint[key]
+        for key in (
+            "wall_time_seconds",
+            "setup_and_warmup_seconds",
+            "peak_rss",
+            "peak_rss_unit",
+        )
+    }
+
+
+@contextmanager
+def _execution_checkpoint_context(
+    path: Path,
+    *,
+    previous: dict[str, Any] | None,
+    formal_run_sha256: str,
+    measurement_started: float,
+    setup_and_warmup_seconds: float,
+    peak_rss_unit: str,
+    enabled: bool,
+) -> Iterator[Callable[[], None]]:
+    checkpoint = previous
+    segment_started = measurement_started
+    setup_remaining = setup_and_warmup_seconds
+
+    def save() -> None:
+        nonlocal checkpoint, segment_started, setup_remaining
+        if not enabled:
+            return
+        now = time.perf_counter()
+        checkpoint = _merge_execution_checkpoint(
+            checkpoint,
+            formal_run_sha256=formal_run_sha256,
+            wall_time_seconds=now - segment_started,
+            setup_and_warmup_seconds=setup_remaining,
+            peak_rss=int(
+                resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            ),
+            peak_rss_unit=peak_rss_unit,
+        )
+        setup_remaining = 0.0
+        segment_started = now
+        write_json(path, checkpoint)
+
+    try:
+        yield save
+    finally:
+        save()
 
 
 def _package_version(name: str) -> str:
@@ -1224,6 +1334,14 @@ def main(argv=None) -> int:
         output_dir / "run_metadata.json",
         expected_metadata,
     )
+    execution_checkpoint_path = (
+        output_dir / "execution_checkpoint.json"
+    )
+    execution_checkpoint = _load_execution_checkpoint(
+        execution_checkpoint_path,
+        formal_run_sha256=run_metadata["formal_run_sha256"],
+        peak_rss_unit=run_metadata["environment"]["ru_maxrss_unit"],
+    )
     records_path = output_dir / "samples.jsonl"
     records = load_records(
         records_path,
@@ -1263,6 +1381,19 @@ def main(argv=None) -> int:
         measurement_started = time.perf_counter()
         setup_and_warmup_seconds = measurement_started - started
     with ExitStack() as stack:
+        checkpoint_execution = stack.enter_context(
+            _execution_checkpoint_context(
+                execution_checkpoint_path,
+                previous=execution_checkpoint,
+                formal_run_sha256=run_metadata["formal_run_sha256"],
+                measurement_started=measurement_started,
+                setup_and_warmup_seconds=setup_and_warmup_seconds,
+                peak_rss_unit=run_metadata["environment"][
+                    "ru_maxrss_unit"
+                ],
+                enabled=previous_execution is None,
+            )
+        )
         handle = stack.enter_context(
             records_path.open("a", encoding="utf-8")
         )
@@ -1338,6 +1469,7 @@ def main(argv=None) -> int:
             handle.flush()
             os.fsync(handle.fileno())
             records.append(record)
+            checkpoint_execution()
             if (
                 args.progress_every > 0
                 and (
@@ -1350,15 +1482,17 @@ def main(argv=None) -> int:
                     f"[Progress] {index + 1}/{len(samples)}; "
                     f"sample {time.perf_counter() - sample_started:.2f}s"
                 )
+    execution_checkpoint = _load_execution_checkpoint(
+        execution_checkpoint_path,
+        formal_run_sha256=run_metadata["formal_run_sha256"],
+        peak_rss_unit=run_metadata["environment"]["ru_maxrss_unit"],
+    )
+    if previous_execution is None and execution_checkpoint is None:
+        raise RuntimeError("execution checkpoint was not written")
     summary = aggregate_records(records, run_metadata)
-    summary["execution"] = previous_execution or {
-        "wall_time_seconds": time.perf_counter() - measurement_started,
-        "setup_and_warmup_seconds": setup_and_warmup_seconds,
-        "peak_rss": int(
-            resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        ),
-        "peak_rss_unit": run_metadata["environment"]["ru_maxrss_unit"],
-    }
+    summary["execution"] = previous_execution or _checkpoint_to_execution(
+        execution_checkpoint
+    )
     write_result_files(output_dir, summary, records)
     if accepted_reference is not None:
         invariance_report = compare_result_directories(
