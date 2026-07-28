@@ -95,6 +95,7 @@ class MatchedStudyRunnerCommandTests(unittest.TestCase):
                     {
                         "cells": [
                             {
+                                "model": "gpt2",
                                 "budget": 512,
                                 "relative_perplexity_change": -0.0024,
                                 "last_token_top1_agreement": 0.99,
@@ -146,6 +147,15 @@ class MatchedStudyRunnerCommandTests(unittest.TestCase):
             self.assertEqual(
                 summary["recommendations"]["smallest_stable_budget"],
                 512,
+            )
+            self.assertEqual(
+                summary["rows"][0]["model_pass_counts"],
+                {"gpt2": {"passed": 1, "total": 1}},
+            )
+            self.assertTrue(
+                summary["model_quality_gate"][
+                    "relative_perplexity_change_is_signed"
+                ]
             )
 
     def test_production_protocol_requires_complete_signed_sources(self):

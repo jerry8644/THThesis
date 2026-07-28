@@ -72,6 +72,18 @@ per-layer 結果在 `model_evaluation/summary.json`。
 | llama2 | wikitext2 | 8192 | 2185/2185 | -9.92828e-06% | [-3.32877e-05%, 1.452e-05%] | 1.000000 | 5.13774e-10 | — | 1.88122 | 2.16767 |
 | llama2 | wikitext2 | 32768 | 2185/2185 | -7.98815e-06% | [-1.36665e-05%, -2.58462e-06%] | 1.000000 | 3.66741e-11 | — | 3.87052 | 5.03224 |
 
+Model-Quality Non-Degradation Gate 使用單邊判定
+`relative ΔPPL ≤ +0.1%` 且 `Top-1 ≥ 0.99`：
+
+| Budget | GPT-2 | LLaMA-2 | 全部 cells |
+| --- | --- | --- | --- |
+| 512 | 3/3 | 3/3 | 6/6 |
+| 8192 | 3/3 | 3/3 | 6/6 |
+| 32768 | 3/3 | 3/3 | 6/6 |
+
+負 ΔPPL 代表 PPL 下降，因此可以通過 non-degradation gate；但本研究不把
+負值直接宣稱為模型品質改善。最小全數通過 budget 為 `512`。
+
 ## 7. GPT-2／LLaMA aligned layerwise propagation
 
 兩模型依 normalized depth 對齊；完整 `relative_l2`、cosine、reference RMS、

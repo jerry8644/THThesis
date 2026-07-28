@@ -12,8 +12,23 @@ except ImportError:
     from matched_study_protocol import canonical_json_bytes
 
 
+RELATIVE_PPL_INCREASE_LIMIT = 0.001
+TOP1_AGREEMENT_MINIMUM = 0.99
+
+
 def _load(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _passes_model_quality_gate(cell: dict[str, Any]) -> bool:
+    """Apply the one-sided non-degradation gate to one model/corpus cell."""
+
+    return (
+        float(cell["relative_perplexity_change"])
+        <= RELATIVE_PPL_INCREASE_LIMIT
+        and float(cell["last_token_top1_agreement"])
+        >= TOP1_AGREEMENT_MINIMUM
+    )
 
 
 def _boundary_relative_l2(
@@ -44,11 +59,18 @@ def run_budget_frontier(
         model_cells = [
             cell for cell in models["cells"] if cell["budget"] == budget
         ]
-        passes = [
-            float(cell["relative_perplexity_change"]) <= 0.001
-            and float(cell["last_token_top1_agreement"]) >= 0.99
-            for cell in model_cells
-        ]
+        passes = [_passes_model_quality_gate(cell) for cell in model_cells]
+        model_pass_counts = {}
+        for model in sorted({str(cell["model"]) for cell in model_cells}):
+            selected = [
+                cell for cell in model_cells if cell["model"] == model
+            ]
+            model_pass_counts[model] = {
+                "passed": sum(
+                    _passes_model_quality_gate(cell) for cell in selected
+                ),
+                "total": len(selected),
+            }
         proof_gelu = proof["aggregates"][f"gelu_erf|{budget}"]
         proof_silu = proof["aggregates"][f"silu|{budget}"]
         propagation_values = [
@@ -103,6 +125,8 @@ def run_budget_frontier(
                     passes and all(passes)
                 ),
                 "model_cell_count": len(model_cells),
+                "passing_model_cell_count": sum(passes),
+                "model_pass_counts": model_pass_counts,
                 "maximum_relative_perplexity_increase": max(
                     0.0,
                     max(
@@ -328,8 +352,19 @@ def run_budget_frontier(
         else None
     )
     result = {
-        "schema_version": "budget-transferability-v3",
+        "schema_version": "budget-transferability-v4",
         "protocol_sha256": identity,
+        "model_quality_gate": {
+            "relative_perplexity_change_maximum": (
+                RELATIVE_PPL_INCREASE_LIMIT
+            ),
+            "last_token_top1_agreement_minimum": TOP1_AGREEMENT_MINIMUM,
+            "relative_perplexity_change_is_signed": True,
+            "negative_change_interpretation": (
+                "passes the non-degradation gate but is not evidence "
+                "that model quality improved"
+            ),
+        },
         "rows": rows,
         "recommendations": {
             "smallest_stable_budget": min(passing) if passing else None,

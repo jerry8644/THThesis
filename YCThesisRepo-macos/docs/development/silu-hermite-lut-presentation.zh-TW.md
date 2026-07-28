@@ -127,6 +127,8 @@ Top-1 agreement ≥ 0.99
 | 8192 | 3／3 corpora 通過 | 3／3 corpora 通過 |
 | 32768 | 3／3 corpora 通過 | 3／3 corpora 通過 |
 
+**最小全數通過 budget：512。**
+
 **實驗解讀：**在目前兩個模型與三個 corpora 的範圍內，SiLU／SwiGLU 沒有破壞 Hermite-LUT 的 model-level non-degradation 結果。
 
 > 負的 ΔPPL 只代表變化方向，不解讀成 Hermite-LUT 改善了 pretrained model。

@@ -266,8 +266,9 @@ def _model_quality_svg(cells: list[dict[str, Any]]) -> str:
         for cell in cells
         for value in cell["relative_perplexity_change_ci95"]
     ]
-    minimum = min(intervals)
-    maximum = max(intervals)
+    gate_limit = 0.001
+    minimum = min(min(intervals), 0.0)
+    maximum = max(max(intervals), gate_limit)
     span = maximum - minimum or 1.0
     colors = (
         "#175cd3",
@@ -290,6 +291,18 @@ def _model_quality_svg(cells: list[dict[str, Any]]) -> str:
         )
 
     elements = []
+    gate_y = y_position(gate_limit)
+    elements.extend(
+        (
+            f'<line x1="{margin}" y1="{gate_y:.1f}" '
+            f'x2="{width - margin}" y2="{gate_y:.1f}" '
+            'stroke="#d92d20" stroke-width="1.5" '
+            'stroke-dasharray="6 4"/>',
+            f'<text x="{width - margin - 160}" y="{gate_y - 6:.1f}" '
+            'font-size="10" fill="#d92d20">'
+            "one-sided +0.1% PPL gate</text>",
+        )
+    )
     if minimum <= 0.0 <= maximum:
         zero_y = y_position(0.0)
         elements.append(
@@ -318,6 +331,10 @@ def _model_quality_svg(cells: list[dict[str, Any]]) -> str:
                 ]
             )
             points.append(f"{x:.1f},{y_position(value):.1f}")
+            passed = (
+                value <= gate_limit
+                and float(cell["last_token_top1_agreement"]) >= 0.99
+            )
             elements.extend(
                 (
                     f'<line x1="{x:.1f}" y1="{y_position(low):.1f}" '
@@ -326,7 +343,8 @@ def _model_quality_svg(cells: list[dict[str, Any]]) -> str:
                     f'<circle cx="{x:.1f}" cy="{y_position(value):.1f}" '
                     f'r="3" fill="{color}"><title>{html.escape(identity)} '
                     f'b{cell["budget"]}: {value:.6g} '
-                    f'[{low:.6g}, {high:.6g}]</title></circle>',
+                    f'[{low:.6g}, {high:.6g}]; '
+                    f'gate={"PASS" if passed else "FAIL"}</title></circle>',
                 )
             )
         elements.append(
@@ -349,6 +367,9 @@ def _model_quality_svg(cells: list[dict[str, Any]]) -> str:
         '<rect width="100%" height="100%" fill="white"/>'
         '<text x="20" y="28" font-size="18">'
         "Own-baseline relative perplexity change with paired 95% CI</text>"
+        '<text x="20" y="46" font-size="11" fill="#475467">'
+        "Gate uses signed Delta PPL &lt;= +0.1%; negative values are not "
+        "evidence of improvement</text>"
         + "".join(elements)
         + "</svg>\n"
     )
@@ -698,6 +719,12 @@ def run_assemble_matched_study(
     frontier_fields = (
         "budget",
         "all_model_cells_pass_stability_gate",
+        "passing_model_cell_count",
+        "model_cell_count",
+        "gpt2_passing_model_cells",
+        "gpt2_total_model_cells",
+        "llama2_passing_model_cells",
+        "llama2_total_model_cells",
         "maximum_relative_perplexity_increase",
         "maximum_absolute_relative_perplexity_change",
         "minimum_last_token_top1_agreement",
@@ -735,7 +762,24 @@ def run_assemble_matched_study(
         writer = _csv_dict_writer(handle, fieldnames=frontier_fields)
         writer.writeheader()
         for row in rows:
-            writer.writerow({key: row[key] for key in frontier_fields})
+            flattened = {
+                **row,
+                "gpt2_passing_model_cells": row["model_pass_counts"][
+                    "gpt2"
+                ]["passed"],
+                "gpt2_total_model_cells": row["model_pass_counts"][
+                    "gpt2"
+                ]["total"],
+                "llama2_passing_model_cells": row["model_pass_counts"][
+                    "llama2"
+                ]["passed"],
+                "llama2_total_model_cells": row["model_pass_counts"][
+                    "llama2"
+                ]["total"],
+            }
+            writer.writerow(
+                {key: flattened[key] for key in frontier_fields}
+            )
     factorial_path = data_dir / "factorial_effects.csv"
     with factorial_path.open(
         "w", encoding="utf-8", newline=""
@@ -921,6 +965,7 @@ def run_assemble_matched_study(
             "relative_perplexity_change_ci95_low",
             "relative_perplexity_change_ci95_high",
             "last_token_top1_agreement",
+            "passes_model_quality_gate",
             "mean_kl_fp64",
         )
         writer = _csv_dict_writer(handle, fieldnames=fields)
@@ -940,6 +985,10 @@ def run_assemble_matched_study(
                     "last_token_top1_agreement": cell[
                         "last_token_top1_agreement"
                     ],
+                    "passes_model_quality_gate": (
+                        float(cell["relative_perplexity_change"]) <= 0.001
+                        and float(cell["last_token_top1_agreement"]) >= 0.99
+                    ),
                     "mean_kl_fp64": cell["mean_kl_fp64"],
                 }
             )
@@ -1153,7 +1202,11 @@ def run_assemble_matched_study(
             (
                 float(row[f"{activation}_warm_prove_seconds"]),
                 float(row[f"{activation}_total_rmse"]),
-                f"b{row['budget']}",
+                (
+                    f"b{row['budget']} gate "
+                    f"{row['passing_model_cell_count']}/"
+                    f"{row['model_cell_count']}"
+                ),
             )
             for row in rows
         ]
@@ -1172,6 +1225,27 @@ def run_assemble_matched_study(
         "product_to_local_rms_ratio"
     ]
     smallest = frontier["recommendations"]["smallest_stable_budget"]
+    gate_count_table = _markdown_table(
+        ["Budget", "GPT-2", "LLaMA-2", "全部 cells"],
+        [
+            [
+                row["budget"],
+                (
+                    f"{row['model_pass_counts']['gpt2']['passed']}/"
+                    f"{row['model_pass_counts']['gpt2']['total']}"
+                ),
+                (
+                    f"{row['model_pass_counts']['llama2']['passed']}/"
+                    f"{row['model_pass_counts']['llama2']['total']}"
+                ),
+                (
+                    f"{row['passing_model_cell_count']}/"
+                    f"{row['model_cell_count']}"
+                ),
+            ]
+            for row in rows
+        ],
+    )
     controlled_table = _markdown_table(
         ["Budget", "GELU total RMSE", "SiLU total RMSE", "GELU/SiLU"],
         [
@@ -1501,6 +1575,14 @@ per-layer 結果在 `model_evaluation/summary.json`。
 
 {model_table}
 
+Model-Quality Non-Degradation Gate 使用單邊判定
+`relative ΔPPL ≤ +0.1%` 且 `Top-1 ≥ 0.99`：
+
+{gate_count_table}
+
+負 ΔPPL 代表 PPL 下降，因此可以通過 non-degradation gate；但本研究不把
+負值直接宣稱為模型品質改善。最小全數通過 budget 為 `{stable_budget_text}`。
+
 ## 7. GPT-2／LLaMA aligned layerwise propagation
 
 兩模型依 normalized depth 對齊；完整 `relative_l2`、cosine、reference RMS、
@@ -1807,6 +1889,21 @@ instrumentation 條件下的觀察；不能據此宣稱 SwiGLU 永遠優於 GELU
     summary = {
         "schema_version": "matched-study-bundle-v1",
         "protocol_sha256": identity,
+        "model_quality_gate": frontier["model_quality_gate"],
+        "model_gate_by_budget": {
+            str(row["budget"]): {
+                "all_model_cells_pass": row[
+                    "all_model_cells_pass_stability_gate"
+                ],
+                "passing_model_cell_count": row[
+                    "passing_model_cell_count"
+                ],
+                "model_cell_count": row["model_cell_count"],
+                "model_pass_counts": row["model_pass_counts"],
+            }
+            for row in rows
+        },
+        "smallest_stable_budget": smallest,
         "artifact_index": STAGE_ARTIFACTS,
         "report": "bundle/REPORT.zh-TW.md",
         "charts": [
