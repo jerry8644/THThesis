@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="424" viewBox="0 0 920 424">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="36" y="42" font-family="sans-serif" font-size="22" font-weight="700">Hermite-LUT model-quality comparison</text>
+<text x="36" y="70" font-family="sans-serif" font-size="14" fill="#555">Corpus: wikitext2; bars show relative perplexity change</text>
+<line x1="420" y1="90" x2="420" y2="394" stroke="#222"/>
+<text x="36" y="136" font-family="sans-serif" font-size="16">budget 512</text>
+<rect x="420.00" y="118" width="29.71" height="24" fill="#207567"/>
+<text x="742" y="136" font-family="monospace" font-size="14">+0.009903% | top1 0.997254</text>
+<text x="36" y="224" font-family="sans-serif" font-size="16">budget 8192</text>
+<rect x="419.97" y="206" width="0.03" height="24" fill="#207567"/>
+<text x="742" y="224" font-family="monospace" font-size="14">-0.000010% | top1 1.000000</text>
+<text x="36" y="312" font-family="sans-serif" font-size="16">budget 32768</text>
+<rect x="419.98" y="294" width="0.02" height="24" fill="#207567"/>
+<text x="742" y="312" font-family="monospace" font-size="14">-0.000008% | top1 1.000000</text>
+</svg>

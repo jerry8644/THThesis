@@ -73,8 +73,11 @@ def main():
             raise ValueError(
                 "constant synchronization requires target_activation=silu"
             )
-        if config["budget"] != 32768:
-            raise ValueError("budget must be exactly 32768")
+        if config["budget"] not in {512, 8192, 32768}:
+            raise ValueError(
+                "budget must be one of the evaluation budgets: "
+                "512, 8192, 32768"
+            )
         if config["layout"] != "packed4":
             raise ValueError("layout must be packed4")
     except ValueError as error:

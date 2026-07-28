@@ -24,6 +24,18 @@ _Avoid_: LLaMA training corpus, C4
 The fixed, reproducible text source used to generate activation inputs for the experiment that determines whether the SiLU Engineering Port is complete. For the current scope, this is WikiText-2.
 _Avoid_: representative LLaMA pretraining distribution, multi-corpus evaluation
 
+**Model Evaluation Suite**:
+The paired corpus set used to measure Model-Level Drift: the complete filtered WikiText-2 test evaluation and a fixed 1,000-sample LAMBADA evaluation, both capped at 64 tokens per sample.
+_Avoid_: Canonical Experiment Corpus, activation scan, training data
+
+**WikiText-2 Model Evaluation Set**:
+All 2,185 non-empty, non-heading WikiText-2 raw-v1 test samples used by the existing YCRepo model comparison.
+_Avoid_: 2,891-sample activation scan, WikiText training split
+
+**LAMBADA Model Evaluation Set**:
+The fixed 1,000-sample LAMBADA subset used as the second YCRepo-aligned language-model evaluation corpus.
+_Avoid_: random LAMBADA sample, full LAMBADA corpus
+
 **Observed-Range Stress Input**:
 The sample-and-layer activation tensor whose observed scalar range, defined as maximum minus minimum, is widest among all candidates scanned from the Canonical Experiment Corpus. It stresses the approximation domain but is not necessarily representative or the input with maximum approximation error.
 _Avoid_: typical input, worst approximation-error input
@@ -32,9 +44,25 @@ _Avoid_: typical input, worst approximation-error input
 The symmetric power-of-two interval chosen after input scanning as the smallest such interval that contains the global minimum and maximum observed across the Canonical Experiment Corpus. It is derived from native model observations rather than inherited from the GELU experiment.
 _Avoid_: fixed GELU range, unbounded SiLU domain
 
+**Evaluation LUT Domain**:
+The symmetric power-of-two interval used by the Hermite-LUT Patched Model, accepted only when it covers every observed gate-projection value in the Model Evaluation Suite.
+_Avoid_: clamped LUT range, best-effort range
+
+**Evaluation Domain Coverage**:
+The measured share of Model Evaluation Suite gate-projection values contained in the Evaluation LUT Domain. A formal evaluation requires complete coverage with no clamping, exact-SiLU fallback, or discarded values.
+_Avoid_: approximate coverage, activation accuracy
+
 **Canonical LUT Budget**:
 The number of equal Hermite intervals, and therefore Hermite parameter rows, used by the Production Proof Run. The current SiLU Engineering Port uses 32,768 to carry forward YCThesis's principal high-precision setting.
 _Avoid_: universally optimal budget, automatically selected budget
+
+**Evaluation Budget Matrix**:
+The YCRepo-aligned set of Hermite-LUT configurations with 512, 8,192, and 32,768 intervals used to measure the Research Trade-off Frontier against one shared native baseline.
+_Avoid_: three baselines, automatic budget search, canonical budget
+
+**Hermite Effect Comparison**:
+The fixed four-arm comparison of one Native SwiGLU Baseline with Hermite-LUT Patched Models at 512, 8,192, and 32,768 intervals, excluding other approximation families.
+_Avoid_: ZKTorch comparison, activation-method benchmark
 
 **Canonical Proof Layout**:
 The row-packing configuration used for the Production Proof Run. The current SiLU Engineering Port uses packed4 to align with YCThesis's principal high-precision comparison.
@@ -43,6 +71,70 @@ _Avoid_: universally fastest layout, maximum packing
 **Hermite-LUT SiLU Approximation**:
 A piecewise cubic Hermite approximation of SiLU whose interval endpoint values and derivatives are supplied by a lookup table for verifiable evaluation.
 _Avoid_: exact SiLU, SiLU replacement
+
+**Circuit-Faithful Hermite Evaluation**:
+Evaluation that applies the same input quantization, LUT parameters, integer cubic identity, quotient, and output scaling as the witness generator and Halo2 circuit before returning an FP32 model value.
+_Avoid_: floating-point cubic approximation, LUT-shaped surrogate
+
+**Native SwiGLU Baseline**:
+The unmodified Native SiLU Model path in which exact SiLU gates the matching up-projection branch before the model continues. It is the reference for every paired model-level comparison.
+_Avoid_: no-activation baseline, floating-point LUT baseline
+
+**Hermite-LUT Patched Model**:
+The same checkpoint and inputs as the Native SwiGLU Baseline, with only exact SiLU replaced by the Hermite-LUT SiLU Approximation in the evaluated layers.
+_Avoid_: retrained model, quantized LLaMA, Hermite SwiGLU model
+
+**All-Layer Hermite Intervention**:
+The formal model comparison in which every one of the Native SiLU Model's 32 transformer layers uses the same Hermite-LUT configuration.
+_Avoid_: single-layer ablation, mixed-budget model
+
+**SiLU Local Error**:
+The difference between exact SiLU and the Hermite-LUT SiLU Approximation on the same gate-projection values before SwiGLU multiplication.
+_Avoid_: model drift, SwiGLU error
+
+**Accumulated Layer Drift**:
+The difference at one layer between the Hermite-LUT Patched Model and Native SwiGLU Baseline after upstream Hermite interventions have already affected the patched hidden state.
+_Avoid_: SiLU Local Error, single-layer effect
+
+**SwiGLU Product Error**:
+The difference between native and patched gated products when both paths share the same up-projection values and differ only in the SiLU calculation.
+_Avoid_: SiLU Local Error, full MLP error
+
+**MLP Output Drift**:
+The paired difference at a transformer layer's down-projection output after a Hermite-induced SwiGLU Product Error passes through that layer's remaining MLP computation.
+_Avoid_: SwiGLU Product Error, final logits drift
+
+**Model-Level Drift**:
+The paired difference in downstream model outputs and language-model quality between the Native SwiGLU Baseline and Hermite-LUT Patched Model.
+_Avoid_: approximation error, proof soundness
+
+**Primary Model-Quality Outcomes**:
+The paired changes in token-weighted NLL, perplexity, next-token ranking, and LAMBADA last-word exact-match accuracy used to state the practical effect of the Hermite-LUT Patched Model.
+_Avoid_: activation error, proof result, engineering guard
+
+**YCRepo Inference Stability Gate**:
+The inherited primary criterion requiring absolute relative perplexity change no greater than 0.1% and last-token Top-1 agreement of at least 0.99 against the native baseline on each evaluation corpus.
+_Avoid_: statistical equivalence, proof acceptance, engineering error guard
+
+**Statistical Evaluation Supplement**:
+Paired bootstrap confidence intervals and standard LAMBADA last-word accuracy reported alongside, but not substituted for, the YCRepo Inference Stability Gate.
+_Avoid_: replacement acceptance gate, significance proof
+
+**Model Evaluation Result Bundle**:
+The Traditional Chinese report, machine-readable summary, comparison table, charts, per-sample records, provenance, and proof references that together support an auditable Hermite Effect Comparison.
+_Avoid_: console output, single aggregate JSON, proof bundle
+
+**Experimental Completion**:
+The state in which every planned evaluation, validation, proof, and result artifact is complete and auditable, regardless of whether any Hermite configuration passes the inference-stability gate.
+_Avoid_: favourable result, all budgets pass
+
+**Research Outcome**:
+The observed pass or failure of each dataset-and-budget pair against the YCRepo Inference Stability Gate, reported without changing the experiment to obtain a preferred result.
+_Avoid_: implementation status, engineering success
+
+**Diagnostic Drift Metrics**:
+Layerwise SiLU Local Error, SwiGLU Product Error, MLP Output Drift, logits error, KL divergence, and Top-k overlap used to explain the Primary Model-Quality Outcomes.
+_Avoid_: model-quality conclusion, acceptance threshold
 
 **Approximation Error**:
 The difference between exact SiLU and the Hermite-LUT SiLU Approximation under the same inputs, excluding any error caused by changing a model's native activation.
@@ -67,6 +159,14 @@ _Avoid_: model-level inference stability, full-model proof
 **Production Proof Run**:
 The config-driven Halo2 workflow that generates a cryptographic proof, verifies it against public inputs and outputs, and records reproducibility and cost metadata. A successful Production Proof Run is the proof-level completion criterion for the SiLU Engineering Port.
 _Avoid_: MockProver run, simulation
+
+**SwiGLU Model-Level Evaluation**:
+Measurement of how a Hermite-induced SiLU difference changes the gated product, MLP output, and downstream language-model behavior without claiming those larger computations are proved.
+_Avoid_: SwiGLU proof, full-model proof
+
+**Standalone SiLU Proof Boundary**:
+The proof scope covering the fixed-point Hermite-LUT SiLU computation but excluding the up-projection, SwiGLU multiplication, down-projection, and remaining LLaMA inference.
+_Avoid_: SwiGLU proof, LLaMA proof
 
 **Mock Constraint Check**:
 A non-cryptographic Halo2 development check used to diagnose whether lookup, decomposition, interpolation, and remainder constraints are satisfied. It supports debugging but is not a proof artifact or an independent research result.

@@ -1,0 +1,125 @@
+{
+  "schema_version": "silu-swiglu-final-result-bundle-v1",
+  "status": "complete",
+  "experimental_completion": true,
+  "research_outcomes": {
+    "wikitext2": {
+      "512": {
+        "perplexity_pass": true,
+        "top1_pass": true,
+        "passed": true
+      },
+      "8192": {
+        "perplexity_pass": true,
+        "top1_pass": true,
+        "passed": true
+      },
+      "32768": {
+        "perplexity_pass": true,
+        "top1_pass": true,
+        "passed": true
+      }
+    },
+    "lambada1000": {
+      "512": {
+        "perplexity_pass": true,
+        "top1_pass": true,
+        "passed": true
+      },
+      "8192": {
+        "perplexity_pass": true,
+        "top1_pass": true,
+        "passed": true
+      },
+      "32768": {
+        "perplexity_pass": true,
+        "top1_pass": true,
+        "passed": true
+      }
+    }
+  },
+  "corpora": {
+    "wikitext2": {
+      "sample_count": 2185,
+      "summary_path": "wikitext2/summary.json",
+      "summary_sha256": "0c8b42db5eee2ab90c44c56da95adf8404c990b38389f3e4f7c98e72fbd69fc7",
+      "samples_path": "wikitext2/samples.jsonl",
+      "samples_sha256": "6505c6817e7dc1da0620f0212993bbd4fe2f6d93100c363d3e06ea84e728e7c8",
+      "execution": {
+        "wall_time_seconds": 10028.388531707926,
+        "peak_rss_bytes": 3975102464
+      }
+    },
+    "lambada1000": {
+      "sample_count": 1000,
+      "summary_path": "lambada1000/summary.json",
+      "summary_sha256": "bf1139c05b16e5906cfc2888475d7e2f0c07a8e60c4019648162a30e71c13a27",
+      "samples_path": "lambada1000/samples.jsonl",
+      "samples_sha256": "affeb2973ab4c7a997b2528a395a6a434750405b1b7275d16b7f30af5169ff8f",
+      "execution": {
+        "wall_time_seconds": 7694.971512500197,
+        "peak_rss_bytes": 1945223168
+      }
+    }
+  },
+  "domain": {
+    "global_extrema": {
+      "minimum": -66.123291015625,
+      "maximum": 43.894954681396484
+    },
+    "shared_domain": [
+      -128,
+      128
+    ],
+    "coverage": true,
+    "total_value_count": 86963904512,
+    "in_domain_value_count": 86963904512,
+    "out_of_domain_value_count": 0,
+    "coverage_ratio": 1.0,
+    "scan_path": "domain_scan.json",
+    "scan_sha256": "e57e468340819a52dabe69c990267b2021cd5ab990786ec068596d261291e018"
+  },
+  "proof_matrix": {
+    "path": "proof_matrix.json",
+    "sha256": "c0691a72ab01a76d794ca6532a32d5d86abf3b97b8af81042e283e0105c24483",
+    "scope": "standalone SiLU only; no proof claim for SwiGLU, projections, attention, or full-model inference"
+  },
+  "proof_costs": {
+    "512": {
+      "proof_time_seconds": 9.168,
+      "total_prover_seconds": 14.848,
+      "verify_seconds": 0.146,
+      "proof_size_bytes": 11680.0,
+      "params_size_bytes": 4194436.0,
+      "vk_size_bytes": 132295.0,
+      "public_instances_size_bytes": 3332428.0,
+      "k": 16.0
+    },
+    "8192": {
+      "proof_time_seconds": 9.828,
+      "total_prover_seconds": 15.558,
+      "verify_seconds": 0.143,
+      "proof_size_bytes": 11680.0,
+      "params_size_bytes": 4194436.0,
+      "vk_size_bytes": 132295.0,
+      "public_instances_size_bytes": 4164160.0,
+      "k": 16.0
+    },
+    "32768": {
+      "proof_time_seconds": 10.39,
+      "total_prover_seconds": 16.374,
+      "verify_seconds": 0.143,
+      "proof_size_bytes": 11680.0,
+      "params_size_bytes": 4194436.0,
+      "vk_size_bytes": 132295.0,
+      "public_instances_size_bytes": 4598715.0,
+      "k": 16.0
+    }
+  },
+  "non_dominated_budgets": [
+    "512",
+    "8192",
+    "32768"
+  ],
+  "interpretation": "gate failure is a preserved research outcome and does not make an otherwise complete experiment incomplete"
+}

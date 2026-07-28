@@ -33,6 +33,7 @@ canonical_experiments/**/public_instances.json
 *.log
 *.tmp
 *.bak
+results/llama_silu_swiglu_eval/domain_scan.json.records.jsonl
 
 # OS / editor noise
 .DS_Store

@@ -1,0 +1,60 @@
+{
+  "schema_version": "zk-activation-config-v1",
+  "experiment_id": "llama2_7b_silu_evaluation_budget32768_packed4",
+  "activation": "silu",
+  "target_activation": "silu",
+  "approximation": "cubic_hermite",
+  "budget": 32768,
+  "layout": "packed4",
+  "packed_slots": 4,
+  "input_range": [
+    -128,
+    128
+  ],
+  "domain_width": 256,
+  "scale_in": 4194304,
+  "scale_step": 32768,
+  "scale_coeff": 1073741824,
+  "bias": 536870912,
+  "step_size": 0.0078125,
+  "lut_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget32768_packed4/lut.json",
+  "witness_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget32768_packed4/witness.json",
+  "python_lut_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget32768_packed4/lut.json",
+  "python_witness_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget32768_packed4/witness.json",
+  "approximation_metadata_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget32768_packed4/approximation_metadata.json",
+  "input_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget32768_packed4/input.npy",
+  "expected_output_path": null,
+  "sample_count": 176128,
+  "source_scan_path": "results/llama_silu_swiglu_eval/domain_scan.json",
+  "source_selection": {
+    "scan_input_index": 273,
+    "corpus_id": "wikitext2",
+    "protocol": "primary_right_truncated",
+    "manifest_index": 273,
+    "sample_id": "wikitext2-test-line-000566",
+    "layer_index": 30,
+    "minimum": -65.10951232910156,
+    "maximum": 32.75922393798828,
+    "value_count": 704512,
+    "tensor_shape": [
+      1,
+      64,
+      11008
+    ]
+  },
+  "derivation": {
+    "observed_global_extrema": {
+      "minimum": -66.123291015625,
+      "maximum": 43.894954681396484
+    },
+    "symmetric_radius": 128,
+    "formulae": {
+      "domain": "[-R, R], smallest power-of-two R containing extrema",
+      "scale_in": "budget^2 / (2 * R)",
+      "scale_step": "budget",
+      "scale_coeff": "budget^2",
+      "bias": "R * scale_in",
+      "step_size": "scale_step / scale_in"
+    }
+  }
+}

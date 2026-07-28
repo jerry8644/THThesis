@@ -34,7 +34,13 @@ def smallest_symmetric_power_of_two(
         raise ValueError("Observed minimum must not exceed maximum")
     bound = max(abs(values[0]), abs(values[1]), 1.0)
     exponent = math.ceil(math.log2(bound))
-    return 2**exponent
+    radius = 2**exponent
+    # The LUT domain is [-R, R): its negative endpoint is included but the
+    # positive endpoint is not. An observed value exactly equal to +R
+    # therefore requires the next radius.
+    if values[1] >= radius:
+        radius *= 2
+    return radius
 
 
 def build_silu_config(
@@ -44,6 +50,8 @@ def build_silu_config(
     input_path: str | Path,
     experiment_dir: str | Path,
     source_scan_path: str | Path | None = None,
+    budget: int = CANONICAL_BUDGET,
+    sample_count: int | str | None = None,
 ) -> dict[str, Any]:
     try:
         minimum = float(scan["global_extrema"]["minimum"])
@@ -55,7 +63,9 @@ def build_silu_config(
 
     radius = smallest_symmetric_power_of_two(minimum, maximum)
     width = 2 * radius
-    budget = CANONICAL_BUDGET
+    budget = int(budget)
+    if budget <= 0 or budget & (budget - 1):
+        raise ValueError("budget must be a positive power of two")
     scale_squared = budget**2
     if scale_squared % width:
         raise ValueError(
@@ -91,7 +101,11 @@ def build_silu_config(
         ),
         "input_path": normalize_path(input_path),
         "expected_output_path": None,
-        "sample_count": selection.get("flattened_count", "all"),
+        "sample_count": (
+            sample_count
+            if sample_count is not None
+            else selection.get("flattened_count", "all")
+        ),
         "source_scan_path": (
             normalize_path(source_scan_path)
             if source_scan_path is not None
@@ -128,6 +142,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output", required=True)
     parser.add_argument("--experiment-id", required=True)
     parser.add_argument("--input-path")
+    parser.add_argument(
+        "--budget",
+        type=int,
+        default=CANONICAL_BUDGET,
+    )
+    parser.add_argument("--sample-count", type=int)
     return parser
 
 
@@ -145,6 +165,8 @@ def main(argv=None) -> int:
         input_path=input_path,
         experiment_dir=experiment_dir,
         source_scan_path=scan_path,
+        budget=args.budget,
+        sample_count=args.sample_count,
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(
@@ -156,7 +178,7 @@ def main(argv=None) -> int:
         f"Observed extrema: [{scan['global_extrema']['minimum']}, "
         f"{scan['global_extrema']['maximum']}]"
     )
-    print(f"Canonical domain: {config['input_range']}")
+    print(f"Shared evaluation domain: {config['input_range']}")
     print(f"Budget/layout: {config['budget']}/{config['layout']}")
     return 0
 

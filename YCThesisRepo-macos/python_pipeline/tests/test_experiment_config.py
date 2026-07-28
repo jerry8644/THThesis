@@ -56,6 +56,12 @@ class SiluExperimentDerivationTests(unittest.TestCase):
             64,
         )
 
+    def test_domain_expands_an_exact_positive_upper_boundary(self):
+        self.assertEqual(
+            smallest_symmetric_power_of_two(-12.0, 64.0),
+            128,
+        )
+
     def test_canonical_scale_equations_are_exact(self):
         config = build_silu_config(
             scan_fixture(),
@@ -93,14 +99,42 @@ class SiluExperimentDerivationTests(unittest.TestCase):
         )
         config["scale_step"] = 65536
         config["budget"] = 65536
-        config["scale_in"] = 65536**2 // 2
+        width = config["input_range"][1] - config["input_range"][0]
+        radius = config["input_range"][1]
+        config["scale_in"] = 65536**2 // width
         config["scale_coeff"] = 65536**2
-        config["bias"] = config["scale_in"]
+        config["bias"] = radius * config["scale_in"]
         config["step_size"] = config["scale_step"] / config["scale_in"]
 
         self.assertGreater(config["scale_step"] ** 4, UINT64_MAX)
         with self.assertRaisesRegex(ValueError, r"scale_step\^4"):
             validate_activation_config(config)
+
+    def test_three_evaluation_budgets_share_one_derived_domain(self):
+        configs = [
+            build_silu_config(
+                scan_fixture(),
+                experiment_id=f"fixture-{budget}",
+                input_path="input.npy",
+                experiment_dir=f"canonical_experiments/fixture-{budget}",
+                budget=budget,
+                sample_count=123,
+            )
+            for budget in (512, 8192, 32768)
+        ]
+
+        self.assertEqual(
+            [config["budget"] for config in configs],
+            [512, 8192, 32768],
+        )
+        self.assertEqual(
+            {tuple(config["input_range"]) for config in configs},
+            {(-128, 128)},
+        )
+        self.assertEqual(
+            [config["sample_count"] for config in configs],
+            [123, 123, 123],
+        )
 
     def test_malformed_canonical_configs_are_rejected(self):
         config = build_silu_config(

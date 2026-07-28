@@ -1,0 +1,149 @@
+{
+  "schema_version": "silu-swiglu-run-v1",
+  "experiment_sha256": "8545bde273e1876667cda67ee4d5f953b713deaaa7cb1102b9b378eb4098db2c",
+  "identity": {
+    "manifest_sha256": "926d850096a60d3e02bcb9ef83309ea518a0d2aaf825996d21a0c544289d78f5",
+    "corpus_id": "lambada1000",
+    "selected_sample_count": 1000,
+    "model": {
+      "requested_id": "meta-llama/Llama-2-7b-hf",
+      "resolved_revision": "01c7f73d771dfac7d292323805ebc428287df4f9",
+      "config_sha256": "0aac4bfbe04581fba6805904fec66ffee74815db674592d23ed34734f5879402",
+      "tokenizer_requested_id": "meta-llama/Llama-2-7b-hf",
+      "tokenizer_resolved_revision": "01c7f73d771dfac7d292323805ebc428287df4f9",
+      "local_files_only": true,
+      "layer_count": 32,
+      "hidden_act": "silu",
+      "dtype": "float32"
+    },
+    "configs": [
+      {
+        "budget": 512,
+        "config_sha256": "ef2dd4ade9b78e478db411b39006d3f2611ec2f309850ab601c643d04fa97730",
+        "lut_sha256": "7b821463cbd8483e571fae0cb1c2f406919534cd682f26e4a977b7d418959bba",
+        "domain": [
+          -128,
+          128
+        ],
+        "scale_in": 1024,
+        "scale_step": 512,
+        "scale_coeff": 262144,
+        "bias": 131072,
+        "config_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget512_packed4/config.macos.json",
+        "lut_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget512_packed4/lut.json"
+      },
+      {
+        "budget": 8192,
+        "config_sha256": "74cfdfbb16b8cd59983d3ae5211c68d0842369c70099c5107d876e5bc18db029",
+        "lut_sha256": "f119eea0d5b82096942c75d78b24ac28874209dee6e840fd806b8395859ddcde",
+        "domain": [
+          -128,
+          128
+        ],
+        "scale_in": 262144,
+        "scale_step": 8192,
+        "scale_coeff": 67108864,
+        "bias": 33554432,
+        "config_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget8192_packed4/config.macos.json",
+        "lut_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget8192_packed4/lut.json"
+      },
+      {
+        "budget": 32768,
+        "config_sha256": "f6498997a3293a919f7a231e3334a4113357a24950c1d43050f6e90a19358e3b",
+        "lut_sha256": "263f19654237568756083b73b439f2f1609920d2a26e4eaf6f6adfd3d30fec66",
+        "domain": [
+          -128,
+          128
+        ],
+        "scale_in": 4194304,
+        "scale_step": 32768,
+        "scale_coeff": 1073741824,
+        "bias": 536870912,
+        "config_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget32768_packed4/config.macos.json",
+        "lut_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget32768_packed4/lut.json"
+      }
+    ],
+    "max_length": 64,
+    "precision": "float32",
+    "patch_layers": "all",
+    "metric_schema_version": "silu-swiglu-metrics-v2",
+    "lambada_task_protocol": "left-truncated full text with retained final-word target"
+  },
+  "corpus_id": "lambada1000",
+  "manifest_path": "data/evaluation/lambada_validation_1000_manifest.json",
+  "manifest_sha256": "926d850096a60d3e02bcb9ef83309ea518a0d2aaf825996d21a0c544289d78f5",
+  "sample_count": 1000,
+  "model": {
+    "requested_id": "meta-llama/Llama-2-7b-hf",
+    "resolved_revision": "01c7f73d771dfac7d292323805ebc428287df4f9",
+    "config_sha256": "0aac4bfbe04581fba6805904fec66ffee74815db674592d23ed34734f5879402",
+    "tokenizer_requested_id": "meta-llama/Llama-2-7b-hf",
+    "tokenizer_resolved_revision": "01c7f73d771dfac7d292323805ebc428287df4f9",
+    "local_files_only": true,
+    "layer_count": 32,
+    "hidden_act": "silu",
+    "dtype": "float32"
+  },
+  "configs": [
+    {
+      "budget": 512,
+      "config_sha256": "ef2dd4ade9b78e478db411b39006d3f2611ec2f309850ab601c643d04fa97730",
+      "lut_sha256": "7b821463cbd8483e571fae0cb1c2f406919534cd682f26e4a977b7d418959bba",
+      "domain": [
+        -128,
+        128
+      ],
+      "scale_in": 1024,
+      "scale_step": 512,
+      "scale_coeff": 262144,
+      "bias": 131072,
+      "config_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget512_packed4/config.macos.json",
+      "lut_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget512_packed4/lut.json"
+    },
+    {
+      "budget": 8192,
+      "config_sha256": "74cfdfbb16b8cd59983d3ae5211c68d0842369c70099c5107d876e5bc18db029",
+      "lut_sha256": "f119eea0d5b82096942c75d78b24ac28874209dee6e840fd806b8395859ddcde",
+      "domain": [
+        -128,
+        128
+      ],
+      "scale_in": 262144,
+      "scale_step": 8192,
+      "scale_coeff": 67108864,
+      "bias": 33554432,
+      "config_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget8192_packed4/config.macos.json",
+      "lut_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget8192_packed4/lut.json"
+    },
+    {
+      "budget": 32768,
+      "config_sha256": "f6498997a3293a919f7a231e3334a4113357a24950c1d43050f6e90a19358e3b",
+      "lut_sha256": "263f19654237568756083b73b439f2f1609920d2a26e4eaf6f6adfd3d30fec66",
+      "domain": [
+        -128,
+        128
+      ],
+      "scale_in": 4194304,
+      "scale_step": 32768,
+      "scale_coeff": 1073741824,
+      "bias": 536870912,
+      "config_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget32768_packed4/config.macos.json",
+      "lut_path": "canonical_experiments/llama2_7b_silu_evaluation_family/budget32768_packed4/lut.json"
+    }
+  ],
+  "environment": {
+    "python": "3.11.13",
+    "pytorch": "2.12.1",
+    "transformers": "5.13.0",
+    "datasets": "5.0.0",
+    "numpy": "2.4.6",
+    "os": "macOS-26.5.2-arm64-arm-64bit",
+    "device": "mps",
+    "seed": 0,
+    "ru_maxrss_unit": "bytes"
+  },
+  "claim_scope": {
+    "model_evaluation": "all-layer LLaMA SiLU/SwiGLU empirical evaluation",
+    "proof": "standalone SiLU only"
+  }
+}

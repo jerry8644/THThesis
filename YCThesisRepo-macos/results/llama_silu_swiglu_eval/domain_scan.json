@@ -1,0 +1,1047 @@
+{
+  "schema_version": "silu-evaluation-domain-scan-v1",
+  "artifact_kind": "llama_silu_formal_evaluation_domain_scan",
+  "scan_identity": "a37f86e148de93a19d47c1545ae5e70c9a5426b5d4a21655fcb2b899be2d4a00",
+  "model": {
+    "requested_id": "meta-llama/Llama-2-7b-hf",
+    "resolved_revision": "01c7f73d771dfac7d292323805ebc428287df4f9",
+    "config_sha256": "0aac4bfbe04581fba6805904fec66ffee74815db674592d23ed34734f5879402",
+    "tokenizer_requested_id": "meta-llama/Llama-2-7b-hf",
+    "tokenizer_resolved_revision": "01c7f73d771dfac7d292323805ebc428287df4f9",
+    "local_files_only": true,
+    "layer_count": 32,
+    "hidden_act": "silu",
+    "dtype": "float32"
+  },
+  "manifests": [
+    {
+      "path": "data/evaluation/wikitext2_test_manifest.json",
+      "corpus_id": "wikitext2",
+      "manifest_sha256": "5ecf65d817ac3b58d1dcb0954c91dec2dc6a264534475ccaa2f844d3040f2883"
+    },
+    {
+      "path": "data/evaluation/lambada_validation_1000_manifest.json",
+      "corpus_id": "lambada1000",
+      "manifest_sha256": "926d850096a60d3e02bcb9ef83309ea518a0d2aaf825996d21a0c544289d78f5"
+    }
+  ],
+  "execution": {
+    "dtype": "float32",
+    "hook": "model.layers[*].mlp.gate_proj output (pre-SiLU)",
+    "layer_count": 32,
+    "scan_input_count": 4185,
+    "sample_layer_record_count": 133920,
+    "protocols": [
+      "primary_right_truncated",
+      "lambada_task_left_truncated"
+    ],
+    "wall_time_seconds": 5.736358500085771
+  },
+  "global_extrema": {
+    "minimum": -66.123291015625,
+    "maximum": 43.894954681396484
+  },
+  "coverage": {
+    "existing_domain": [
+      -128.0,
+      128.0
+    ],
+    "covered": true,
+    "total_value_count": 86963904512,
+    "in_domain_value_count": 86963904512,
+    "out_of_domain_value_count": 0,
+    "violation_count": 0,
+    "coverage_ratio": 1.0,
+    "affected_scan_input_count": 0,
+    "affected_scan_input_indices": [],
+    "affected_layer_record_count": 0,
+    "affected_layers": [],
+    "final_shared_domain": [
+      -128,
+      128
+    ],
+    "final_domain_covered": true,
+    "final_domain_coverage_ratio": 1.0,
+    "final_domain_out_of_domain_value_count": 0,
+    "derivation": "smallest symmetric power-of-two interval containing every scanned evaluation value"
+  },
+  "selection": {
+    "scan_input_index": 273,
+    "corpus_id": "wikitext2",
+    "protocol": "primary_right_truncated",
+    "manifest_index": 273,
+    "sample_id": "wikitext2-test-line-000566",
+    "layer_index": 30,
+    "minimum": -65.10951232910156,
+    "maximum": 32.75922393798828,
+    "value_count": 704512,
+    "tensor_shape": [
+      1,
+      64,
+      11008
+    ]
+  },
+  "grouped_layer_extrema": [
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 0,
+      "minimum": -3.0640549659729004,
+      "maximum": 3.4121367931365967,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 1,
+      "minimum": -15.68291187286377,
+      "maximum": 43.808135986328125,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 2,
+      "minimum": -4.554341793060303,
+      "maximum": 3.73299503326416,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 3,
+      "minimum": -6.386955738067627,
+      "maximum": 6.337283611297607,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 4,
+      "minimum": -5.7964324951171875,
+      "maximum": 4.7714924812316895,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 5,
+      "minimum": -6.101187705993652,
+      "maximum": 5.617164134979248,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 6,
+      "minimum": -6.06498384475708,
+      "maximum": 6.838768482208252,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 7,
+      "minimum": -6.5420732498168945,
+      "maximum": 7.694906711578369,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 8,
+      "minimum": -10.700343132019043,
+      "maximum": 9.832634925842285,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 9,
+      "minimum": -6.16087532043457,
+      "maximum": 8.485947608947754,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 10,
+      "minimum": -6.6544647216796875,
+      "maximum": 8.514867782592773,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 11,
+      "minimum": -6.478774070739746,
+      "maximum": 8.57657527923584,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 12,
+      "minimum": -8.071969032287598,
+      "maximum": 7.236608028411865,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 13,
+      "minimum": -6.707757949829102,
+      "maximum": 7.317597389221191,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 14,
+      "minimum": -6.8508782386779785,
+      "maximum": 7.967016220092773,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 15,
+      "minimum": -7.336207389831543,
+      "maximum": 10.268274307250977,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 16,
+      "minimum": -8.34875202178955,
+      "maximum": 12.409982681274414,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 17,
+      "minimum": -8.85659122467041,
+      "maximum": 8.961458206176758,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 18,
+      "minimum": -10.001971244812012,
+      "maximum": 11.277948379516602,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 19,
+      "minimum": -7.974398612976074,
+      "maximum": 11.520822525024414,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 20,
+      "minimum": -8.752265930175781,
+      "maximum": 11.822269439697266,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 21,
+      "minimum": -9.212953567504883,
+      "maximum": 12.628290176391602,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 22,
+      "minimum": -10.852782249450684,
+      "maximum": 13.202882766723633,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 23,
+      "minimum": -10.042280197143555,
+      "maximum": 11.084327697753906,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 24,
+      "minimum": -12.013973236083984,
+      "maximum": 17.766996383666992,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 25,
+      "minimum": -10.03769302368164,
+      "maximum": 19.101078033447266,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 26,
+      "minimum": -10.906454086303711,
+      "maximum": 13.156815528869629,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 27,
+      "minimum": -11.186713218688965,
+      "maximum": 12.857095718383789,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 28,
+      "minimum": -15.466042518615723,
+      "maximum": 13.905787467956543,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 29,
+      "minimum": -17.759408950805664,
+      "maximum": 12.487311363220215,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 30,
+      "minimum": -66.123291015625,
+      "maximum": 35.975460052490234,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "wikitext2",
+      "protocol": "primary_right_truncated",
+      "layer_index": 31,
+      "minimum": -21.47364616394043,
+      "maximum": 34.03854751586914,
+      "value_count": 1308620032,
+      "in_domain_value_count": 1308620032,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 0,
+      "minimum": -3.013838529586792,
+      "maximum": 3.2763421535491943,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 1,
+      "minimum": -16.5998592376709,
+      "maximum": 43.894954681396484,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 2,
+      "minimum": -4.675451755523682,
+      "maximum": 2.9755756855010986,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 3,
+      "minimum": -6.398446559906006,
+      "maximum": 5.9689621925354,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 4,
+      "minimum": -6.004841327667236,
+      "maximum": 4.771543502807617,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 5,
+      "minimum": -5.157767295837402,
+      "maximum": 4.503759384155273,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 6,
+      "minimum": -5.996834754943848,
+      "maximum": 5.834047794342041,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 7,
+      "minimum": -7.3031206130981445,
+      "maximum": 6.429529666900635,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 8,
+      "minimum": -9.805006980895996,
+      "maximum": 8.630180358886719,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 9,
+      "minimum": -6.408114433288574,
+      "maximum": 8.277377128601074,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 10,
+      "minimum": -7.139710903167725,
+      "maximum": 7.2849507331848145,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 11,
+      "minimum": -6.773214817047119,
+      "maximum": 7.329278469085693,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 12,
+      "minimum": -6.8422017097473145,
+      "maximum": 9.163177490234375,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 13,
+      "minimum": -6.976982593536377,
+      "maximum": 7.839289665222168,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 14,
+      "minimum": -8.318509101867676,
+      "maximum": 8.472601890563965,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 15,
+      "minimum": -6.870387554168701,
+      "maximum": 10.287137031555176,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 16,
+      "minimum": -7.479118347167969,
+      "maximum": 9.187478065490723,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 17,
+      "minimum": -6.900949954986572,
+      "maximum": 10.697525024414062,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 18,
+      "minimum": -8.104326248168945,
+      "maximum": 10.277976036071777,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 19,
+      "minimum": -8.607447624206543,
+      "maximum": 12.359807968139648,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 20,
+      "minimum": -8.085597038269043,
+      "maximum": 12.562949180603027,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 21,
+      "minimum": -8.27723503112793,
+      "maximum": 11.752690315246582,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 22,
+      "minimum": -9.426704406738281,
+      "maximum": 12.739051818847656,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 23,
+      "minimum": -9.055502891540527,
+      "maximum": 11.523482322692871,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 24,
+      "minimum": -9.388012886047363,
+      "maximum": 16.047060012817383,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 25,
+      "minimum": -10.413617134094238,
+      "maximum": 16.53688621520996,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 26,
+      "minimum": -11.176599502563477,
+      "maximum": 12.935626983642578,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 27,
+      "minimum": -12.02929401397705,
+      "maximum": 12.600956916809082,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 28,
+      "minimum": -13.937671661376953,
+      "maximum": 11.883964538574219,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 29,
+      "minimum": -17.9191837310791,
+      "maximum": 16.802274703979492,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 30,
+      "minimum": -60.08734130859375,
+      "maximum": 35.27850341796875,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "primary_right_truncated",
+      "layer_index": 31,
+      "minimum": -18.519567489624023,
+      "maximum": 33.65607452392578,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 0,
+      "minimum": -3.1729884147644043,
+      "maximum": 3.33095121383667,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 1,
+      "minimum": -15.665112495422363,
+      "maximum": 43.81471252441406,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 2,
+      "minimum": -4.665163516998291,
+      "maximum": 2.968489646911621,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 3,
+      "minimum": -6.869271755218506,
+      "maximum": 5.51771354675293,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 4,
+      "minimum": -5.794506549835205,
+      "maximum": 4.773059368133545,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 5,
+      "minimum": -5.1717143058776855,
+      "maximum": 5.018568992614746,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 6,
+      "minimum": -5.954916000366211,
+      "maximum": 6.0591349601745605,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 7,
+      "minimum": -6.96930456161499,
+      "maximum": 7.367755889892578,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 8,
+      "minimum": -11.129096031188965,
+      "maximum": 9.816636085510254,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 9,
+      "minimum": -5.839593410491943,
+      "maximum": 8.44528579711914,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 10,
+      "minimum": -7.406952857971191,
+      "maximum": 8.083556175231934,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 11,
+      "minimum": -6.968642711639404,
+      "maximum": 7.318242073059082,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 12,
+      "minimum": -7.219973564147949,
+      "maximum": 8.703736305236816,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 13,
+      "minimum": -7.1640448570251465,
+      "maximum": 7.310101509094238,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 14,
+      "minimum": -8.434163093566895,
+      "maximum": 8.540995597839355,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 15,
+      "minimum": -7.6158552169799805,
+      "maximum": 9.06062126159668,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 16,
+      "minimum": -6.57570743560791,
+      "maximum": 9.882731437683105,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 17,
+      "minimum": -7.1889424324035645,
+      "maximum": 9.891620635986328,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 18,
+      "minimum": -6.513194561004639,
+      "maximum": 11.311867713928223,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 19,
+      "minimum": -9.527053833007812,
+      "maximum": 12.492074012756348,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 20,
+      "minimum": -8.076804161071777,
+      "maximum": 13.04655647277832,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 21,
+      "minimum": -9.311013221740723,
+      "maximum": 11.601451873779297,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 22,
+      "minimum": -10.215469360351562,
+      "maximum": 11.320585250854492,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 23,
+      "minimum": -8.819835662841797,
+      "maximum": 12.600274085998535,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 24,
+      "minimum": -9.997331619262695,
+      "maximum": 16.500226974487305,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 25,
+      "minimum": -10.988248825073242,
+      "maximum": 16.979345321655273,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 26,
+      "minimum": -10.647614479064941,
+      "maximum": 12.795429229736328,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 27,
+      "minimum": -13.657450675964355,
+      "maximum": 11.727066040039062,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 28,
+      "minimum": -14.432962417602539,
+      "maximum": 11.63535213470459,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 29,
+      "minimum": -18.729896545410156,
+      "maximum": 14.819198608398438,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 30,
+      "minimum": -61.435428619384766,
+      "maximum": 35.1447868347168,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    },
+    {
+      "corpus_id": "lambada1000",
+      "protocol": "lambada_task_left_truncated",
+      "layer_index": 31,
+      "minimum": -20.74266815185547,
+      "maximum": 33.9281120300293,
+      "value_count": 704500992,
+      "in_domain_value_count": 704500992,
+      "out_of_domain_value_count": 0
+    }
+  ],
+  "records_sha256": "063ae7a36c7eb81dadccecb19ace41da057d1d2d6c7bf75477096f02d83b0f7c"
+}

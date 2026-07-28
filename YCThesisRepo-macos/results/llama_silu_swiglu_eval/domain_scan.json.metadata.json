@@ -1,0 +1,27 @@
+{
+  "schema_version": "silu-domain-scan-metadata-v1",
+  "scan_identity": "a37f86e148de93a19d47c1545ae5e70c9a5426b5d4a21655fcb2b899be2d4a00",
+  "model": {
+    "requested_id": "meta-llama/Llama-2-7b-hf",
+    "resolved_revision": "01c7f73d771dfac7d292323805ebc428287df4f9",
+    "config_sha256": "0aac4bfbe04581fba6805904fec66ffee74815db674592d23ed34734f5879402",
+    "tokenizer_requested_id": "meta-llama/Llama-2-7b-hf",
+    "tokenizer_resolved_revision": "01c7f73d771dfac7d292323805ebc428287df4f9",
+    "local_files_only": true,
+    "layer_count": 32,
+    "hidden_act": "silu",
+    "dtype": "float32"
+  },
+  "manifests": [
+    {
+      "path": "data/evaluation/wikitext2_test_manifest.json",
+      "corpus_id": "wikitext2",
+      "manifest_sha256": "5ecf65d817ac3b58d1dcb0954c91dec2dc6a264534475ccaa2f844d3040f2883"
+    },
+    {
+      "path": "data/evaluation/lambada_validation_1000_manifest.json",
+      "corpus_id": "lambada1000",
+      "manifest_sha256": "926d850096a60d3e02bcb9ef83309ea518a0d2aaf825996d21a0c544289d78f5"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": "silu-swiglu-artifacts-v1",
+  "artifacts": [
+    {
+      "path": "run_metadata.json",
+      "size_bytes": 5783,
+      "sha256": "03034f703a9ee8acc5da27b4b2645818602f0eb40fbbdd10bf70f1b68117d806"
+    },
+    {
+      "path": "samples.jsonl",
+      "size_bytes": 18130902,
+      "sha256": "affeb2973ab4c7a997b2528a395a6a434750405b1b7275d16b7f30af5169ff8f"
+    },
+    {
+      "path": "baseline.jsonl",
+      "size_bytes": 969048,
+      "sha256": "f3337c382bf421dcb4f9244a1a67c5b7a726bf3e37a260ef75b273ce365b95ca"
+    },
+    {
+      "path": "budget512.jsonl",
+      "size_bytes": 6104037,
+      "sha256": "95a7ddd2dd893e0d2afffb2bd9c555aba2495dda8c56250dcce2bbf1904b45be"
+    },
+    {
+      "path": "budget8192.jsonl",
+      "size_bytes": 6003808,
+      "sha256": "63459c34943ff870341cd7434773d7fb6f4fc1f6d5d5c8873674e7da1e0c6d00"
+    },
+    {
+      "path": "budget32768.jsonl",
+      "size_bytes": 5928330,
+      "sha256": "1322245113885f06c7bcf4b5aecb80021717aa57b095d602fedd5527ecd0f246"
+    },
+    {
+      "path": "layer_metrics_budget512.bin",
+      "size_bytes": 27098735,
+      "sha256": "fe96e767e90ff795e14aec9525e0539045adabeeed4b1b7e581f22f4e16c929a"
+    },
+    {
+      "path": "layer_metrics_budget8192.bin",
+      "size_bytes": 24880532,
+      "sha256": "5b47f96015d620ac5024afd3d1efd8f5c594be196cc53bcf9e3d924be19cc371"
+    },
+    {
+      "path": "layer_metrics_budget32768.bin",
+      "size_bytes": 22886247,
+      "sha256": "7c933eca2bfe31d6b883e0c7272999cfb6020b5db78f2b1f5521b8d6b04e6620"
+    },
+    {
+      "path": "summary.json",
+      "size_bytes": 249761,
+      "sha256": "bf1139c05b16e5906cfc2888475d7e2f0c07a8e60c4019648162a30e71c13a27"
+    },
+    {
+      "path": "comparison.csv",
+      "size_bytes": 1546,
+      "sha256": "4b6023e4886e3ee77a82816fc8262994ecfd3e38848407dd214bfadea0bf5cc3"
+    },
+    {
+      "path": "charts/model_quality.svg",
+      "size_bytes": 1189,
+      "sha256": "597a52a662387eee1a74ec8d699f2936cd80ce220601541c5fbde2eb187a1c01"
+    },
+    {
+      "path": "charts/layerwise_rmse.svg",
+      "size_bytes": 6919,
+      "sha256": "4dcacc83cd6d8d187ed62b9a8750e299b0f4c7a27fa889a7f72f7fd4225a3bed"
+    },
+    {
+      "path": "report.zh-TW.md",
+      "size_bytes": 2216,
+      "sha256": "7c4ad4c2df0907a9d995adf4f1b52d187b841406bf96e7e6c81b788f70a6096d"
+    }
+  ]
+}
