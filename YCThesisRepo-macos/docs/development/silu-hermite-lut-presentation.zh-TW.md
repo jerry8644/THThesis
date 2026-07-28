@@ -1,226 +1,220 @@
-# Hermite LUT 移植到 SiLU：成果報告簡報底稿
+# Hermite-LUT 從 GELU 移植到 SiLU／SwiGLU
 
-> 使用方式：每個 `##` 代表一頁投影片。頁面只放簡報需要的主訊息；完整數據與實作細節請回看 `silu-engineering-port-notes.md` 及 canonical experiment artifacts。
+> 用途：向老師報告目前研究進度與實作後的發現。每個 `##` 代表一頁投影片。
 >
-> 報告狀態：activation-level engineering port 與後續完整
-> LLaMA-2-7B／SwiGLU model-level evaluation 均已完成。模型結果詳見
-> `results/llama_silu_swiglu_eval/REPORT.zh-TW.md`。
+> 報告狀態：activation-level port 已完成；all-layer LLaMA／SwiGLU model-level evaluation 尚在進行。
 
-## 第 1 頁｜我們完成了什麼？
+## 第 1 頁｜這次進度的核心結論
 
-### 將既有的 Hermite-LUT／Halo2 流程移植到 SiLU
+### 我們不是只把 GELU 改名成 SiLU
 
-- 原本流程是為 GELU 設計
-- 現在改成可以處理原生 SiLU 模型的輸入
-- 已完成從輸入擷取、LUT、witness 到 proof verification 的 activation-level pipeline
+我們已經把原本的 Hermite-LUT／Halo2 流程接到 LLaMA 的 SiLU 上，完成了：
 
-**一句話重點：**不是只換一條公式，而是把整條可驗證計算流程接到 SiLU 上。
+- SiLU activation 的近似
+- 原生 LLaMA 輸入的取得
+- LUT 與 proof 流程
+- standalone SiLU 的驗證
 
-## 第 2 頁｜為什麼要做這個移植？
+目前正在確認：這個近似放回完整 SwiGLU／LLaMA 後，對模型輸出有什麼影響。
 
-### SiLU 是 LLaMA 類模型的重要 activation
+## 第 2 頁｜從 GELU 移植到 SiLU，真正多了什麼問題？
 
-- LLaMA 的 gated MLP 使用 SiLU
-- 若要研究 ZKML 中的 SiLU，不能直接沿用 GPT-2／GELU 的輸入與範圍假設
-- 因此需要用原生 SiLU 模型重新取得實際 activation input
+### 這不是只換一條 activation 公式
 
-**報告重點：**我們保留原本 Hermite-LUT 的證明架構，改寫 activation 相關部分。
+原本 GELU 實驗的輸入、範圍與模型架構，都不能直接假設適用於 SiLU。
 
-## 第 3 頁｜原本的流程與移植後的流程
+這次新增的問題主要有四個：
 
-### 原本：GELU pipeline
+1. SiLU 的真實輸入要從原生 LLaMA 重新取得
+2. LUT 的範圍要根據新的輸入分布重新決定
+3. SiLU 誤差會經過 SwiGLU 的乘法繼續傳遞
+4. standalone proof 的結果，不能直接當成完整模型效果
 
-```text
-GPT-2 input → GELU input → GELU LUT → witness → Halo2 proof
-```
+## 第 3 頁｜問題一：SiLU 的輸入和 GELU 不一樣
 
-### 現在：SiLU pipeline
+### LUT 必須建立在正確的模型輸入上
 
-```text
-LLaMA gate_proj output → SiLU LUT → witness → Halo2 proof
-```
-
-模型的 projection、attention 與其他運算沒有被改動；這次移植聚焦在 SiLU activation 本身。
-
-## 第 4 頁｜SiLU 在這裡怎麼被近似？
-
-### 先用精確 SiLU 產生 LUT，再用 Hermite interpolation 近似
+這次我們觀察的不是任意 activation input，而是：
 
 ```text
-SiLU(x) = x · sigmoid(x)
+LLaMA 的 gate projection
+        ↓
+      SiLU
 ```
 
-LUT 每一列記錄一個區間的：
+所以我們重新掃描原生 LLaMA 的 32 個 layers，取得真正進入 SiLU 前的數值範圍。
 
-- 左右端點函數值
-- 左右端點斜率
+**發現：**移植的第一步不是產生 LUT，而是先確認 LUT 要服務哪一批真實輸入。
 
-輸入落在某個區間後，電路只需要查表，並用三次 Hermite interpolation 算出近似值。
+## 第 4 頁｜問題二：SiLU 的誤差會進入 SwiGLU
 
-**一句話重點：**把複雜的非線性函數，轉成 LUT 加上可驗證的整數運算。
+### activation 的小誤差，不一定只停留在 activation
 
-## 第 5 頁｜這次主要改了哪些地方？
-
-### 把 activation 相關邏輯集中管理
-
-- 新增共用的 `ActivationSpec`
-- LUT generator 與 witness generator 使用同一份 SiLU 定義
-- 保留舊的 GELU command，避免破壞既有實驗
-- Rust circuit 改成 activation-neutral，不需要再做一套 SiLU circuit
-
-**解決的問題：**避免 LUT 產生的是 SiLU，但 witness 或驗證仍然偷偷使用 GELU。
-
-## 第 6 頁｜輸入不是隨便取的
-
-### 從原生 LLaMA 的 SiLU 前一層取得真實輸入
+LLaMA 的 gated MLP 會把 SiLU 結果和另一條 projection 相乘：
 
 ```text
-WikiText-2
-    ↓
-LLaMA-2-7B
-    ↓
-mlp.gate_proj output
-    ↓
-SiLU input
+SiLU(gate) × up branch
 ```
 
-- 掃描所有 32 個 transformer layers
-- 記錄每個 sample／layer 的輸入範圍
-- 選擇 range 最大的 tensor 作為 canonical proof input
-- extract 時重新 replay，確認輸入範圍一致
+因此我們需要分開看：
 
-**為什麼重要：**LUT 的 domain 必須來自真正的 SiLU input，而不是沿用 GELU 的假設。
+- SiLU 本身差多少
+- 乘法後差多少
+- 經過 MLP 後差多少
+- 最後模型輸出差多少
 
-## 第 7 頁｜目前完成的 canonical activation-level experiment
+**目前的研究問題：**activation-level 的小誤差，經過 32 層傳遞後還會不會影響模型行為？
 
-### 實驗設定
+## 第 5 頁｜問題三：Proof 能證明到哪裡？
 
-- Model：LLaMA-2-7B base checkpoint
-- Dataset：WikiText-2 raw-v1 test
-- Scan：2,891 個 usable samples、32 layers、每筆最多 16 tokens
-- SiLU input domain：`[-128, 128)`
-- LUT budget：32,768 intervals
-- Circuit layout：packed4
+### proof 和 model evaluation 是兩件事
 
-這一階段的目標是確認：SiLU 的 LUT、witness 與 Halo2 circuit 可以完整接通。
-
-## 第 8 頁｜Activation approximation 結果
-
-### Hermite-LUT 與精確 SiLU 的差異很小
-
-在 canonical input 上：
-
-- 最大絕對誤差：約 `4.66 × 10⁻⁷`
-- 平均絕對誤差：約 `1.23 × 10⁻⁷`
-- RMSE：約 `1.47 × 10⁻⁷`
-
-工程 guard `max error < 0.01` 通過。
-
-> 這個 guard 只是確認移植沒有明顯壞掉，不代表「最佳近似」或模型等價。
-
-## 第 9 頁｜Proof pipeline 已經接通
-
-### 同一份 SiLU witness 通過三層檢查
-
-1. MockProver：檢查 lookup、decomposition、Hermite identity 與 remainder
-2. Production prover：產生真正的 Halo2 proof
-3. Independent verifier：在另一個 process 重新驗證 proof artifacts
-
-canonical packed4 run 的結果：
-
-- circuit：`k = 16`
-- witness count：176,128
-- proof generation：約 10.6 秒
-- independent verification：約 0.14 秒
-- proof size：11,680 bytes
-
-## 第 10 頁｜這個 proof 到底證明什麼？
-
-### Proof 邊界是 standalone SiLU
-
-Proof 證明的是：
+目前的 proof 可以驗證：
 
 ```text
-fixed-point input
-→ LUT lookup
-→ Hermite integer computation
-→ quotient / remainder
-→ public input-output consistency
+輸入 → LUT → Hermite interpolation → 輸出
 ```
 
-Proof 不包含：
+但它沒有直接證明：
 
 - SwiGLU multiplication
-- up／down projection
+- LLaMA 的 projection
 - attention
-- 完整 LLaMA inference
+- 完整模型 inference
 
-**這個界線要講清楚：**模型層級影響需要另外做 empirical evaluation，不能直接說成被 proof 證明。
-
-## 第 11 頁｜完整 model-level evaluation 已完成
-
-### 同一個 LLaMA-2-7B baseline，比較三種 Hermite budgets
-
-- WikiText-2：完整 2,185 samples
-- LAMBADA：固定 1,000 samples
-- 所有 32 層都改成 circuit-faithful Hermite evaluator
-- budgets：512、8,192、32,768
-- 三組都完成 standalone SiLU proof 與 independent verification
-- 三組在兩個 corpora 都通過 YCRepo-aligned stability gate
-
-## 第 12 頁｜模型評估回答了什麼？
-
-### LUT 近似會影響模型，但 8,192 以上已非常接近 native
-
-| corpus | budget | 相對 PPL 變化 | Top-1 agreement |
-|---|---:|---:|---:|
-| WikiText-2 | 512 | +0.009903% | 0.997254 |
-| WikiText-2 | 8,192 | -0.000010% | 1.000000 |
-| WikiText-2 | 32,768 | -0.000008% | 1.000000 |
-| LAMBADA | 512 | -0.040973% | 0.995000 |
-| LAMBADA | 8,192 | -0.000201% | 1.000000 |
-| LAMBADA | 32,768 | -0.000023% | 1.000000 |
-
-LAMBADA 標準 last-word accuracy 在 native 與三組 Hermite arms 都是
-`0.46`。512 通過門檻但仍有可測差異；8,192 與 32,768 的模型品質已
-幾乎和 native 相同。
-
-## 第 13 頁｜現在可以下的結論
-
-### 工程主設定建議使用 budget 8,192
-
-- Hermite-LUT 的核心電路不必為 SiLU 重寫
-- 512 的 LUT 最小且通過 gate，但完整模型差異最明顯
-- 8,192 在兩個 corpora 都有 100% Top-1 agreement，品質／成本較平衡
-- 32,768 的 activation error 最小，但任務品質沒有顯示相對 8,192 的
-  實質收益
-- 這是固定模型、資料與 64-token protocol 下的結論，不宣稱普遍最佳
-- proof 仍只涵蓋 standalone SiLU；SwiGLU 與完整 LLaMA 是 empirical
-  evaluation，不是 proof claim
-
-## 第 14 頁｜收尾
-
-### 從 GELU 到 SiLU，完成的是一條可重用的 pipeline
+所以這次必須把兩條證據分開：
 
 ```text
-原生模型輸入
-→ activation-specific LUT
-→ circuit-faithful witness
-→ Halo2 proof
-→ model-level effect evaluation
+proof：這個 SiLU 近似計算是正確的
+evaluation：這個近似對模型行為有沒有影響
 ```
 
-五個步驟都已完成；model-level 結果、proof cost、逐層誤差與 hashes
-已整理成可重現的最終 result bundle。
+## 第 6 頁｜為什麼原本的方法可以移植？
 
-**最後一句：**這次工作的重點不是單純把 GELU 名稱改成 SiLU，而是把 SiLU 重新接進一條可重現、可驗證、可延伸的研究流程。
+### Hermite-LUT 的核心不是 GELU 公式
 
-## 附錄｜資料與程式位置
+原本的 proof 電路主要處理的是：
 
-- 移植開發筆記：`docs/development/silu-engineering-port-notes.md`
-- canonical experiment：`canonical_experiments/llama2_7b_wikitext2_silu_budget32768_packed4/`
-- SiLU activation spec：`python_pipeline/formal/activation_spec.py`
-- LUT generator：`python_pipeline/formal/gen_activation_params.py`
-- input capture：`python_pipeline/formal/collect_llama_silu_inputs.py`
-- proof runner：`rust_halo2/src/bin/production_prover_packed4.rs`
-- 後續 model evaluation 筆記：`docs/development/silu-swiglu-model-evaluation-notes.md`
+- LUT 裡的端點資料
+- 區間內的 Hermite interpolation
+- 整數運算的 quotient 與 remainder
+- 輸入與輸出的對應關係
+
+它不需要在 circuit 裡重新計算 GELU 或 SiLU 的複雜非線性函數。
+
+因此只要替換：
+
+1. activation 的函數值與導數
+2. 原生模型的輸入資料
+3. 對應的量化範圍與 LUT
+
+核心 proof 架構仍然可以共用。
+
+## 第 7 頁｜目前已完成的部分
+
+### 第一階段：activation-level port 已完成
+
+我們已經完成：
+
+- 用原生 LLaMA 取得 SiLU 前的輸入
+- 根據實際輸入建立 SiLU 的 LUT domain
+- 產生 Hermite-LUT 與 witness
+- 讓原本的 Halo2 circuit 接受 SiLU artifact
+- 產生 standalone SiLU proof
+- 用獨立 verifier 驗證 proof
+
+這代表「Hermite-LUT 可以移植到 SiLU」這件事，在 activation level 已經被驗證。
+
+## 第 8 頁｜目前看到的第一個發現
+
+### 在 activation level，Hermite-LUT 很接近 exact SiLU
+
+在目前的 canonical SiLU input 上：
+
+- 最大絕對誤差約為 `4.66 × 10⁻⁷`
+
+這個結果支持一個暫時性判斷：
+
+> Hermite-LUT 在 SiLU 本身的數值近似是可行的。
+
+但這只回答了 activation-level 問題，還沒有回答完整 SwiGLU／LLaMA 的模型問題。
+
+## 第 9 頁｜效果要怎麼公平比較？
+
+### 不能只看 Hermite-LUT 自己跑了幾秒
+
+我們使用的比較基準是：
+
+```text
+Native SwiGLU Baseline（exact SiLU）
+        vs
+Hermite-LUT Patched Model
+```
+
+比較時要固定：
+
+- 同一個模型
+- 同一組輸入 token
+- 同一個模型精度
+- 同樣介入所有 layers
+
+接著再觀察：
+
+- approximation error
+- model output drift
+- perplexity／Top-1
+- proof cost
+
+proof time 只有放在不同 Hermite budget 或 layout 的 cost comparison 裡才有意義；目前不把單獨的秒數說成優勢。
+
+## 第 10 頁｜目前進度與下一步
+
+### 已完成與進行中
+
+| 階段 | 狀態 |
+|---|---|
+| GELU → SiLU activation-level port | 已完成 |
+| SiLU LUT、witness、standalone proof | 已完成 |
+| independent verification | 已完成 |
+| Native SwiGLU Baseline（exact SiLU）建立 | 進行中 |
+| all-layer SwiGLU／LLaMA evaluation | 進行中 |
+| model-level quality 與 cost comparison | 尚未定稿 |
+
+下一步要回答的是：
+
+> SiLU 的局部近似誤差，經過 SwiGLU 和多層模型傳遞後，是否仍然不會造成明顯的模型輸出差異？
+
+## 第 11 頁｜目前可以下的結論
+
+### 目前已經證明的是「方法可行」，不是「模型沒有影響」
+
+目前可以說：
+
+- Hermite-LUT 的核心 proof 架構可以沿用到 SiLU
+- SiLU 的 LUT 與 witness 流程已經接通
+- standalone SiLU proof 可以產生並獨立驗證
+- activation-level approximation error 很小
+
+目前還不能說：
+
+- 完整 LLaMA／SwiGLU evaluation 已經完成
+- 某一個 LUT budget 是普遍最佳
+- 完整 SwiGLU 或 LLaMA inference 已被 proof 覆蓋
+
+## 第 12 頁｜收尾
+
+### 這次工作的研究價值
+
+我們把問題從：
+
+```text
+GELU 的 Hermite-LUT 能不能運作？
+```
+
+推進到：
+
+```text
+同一種可驗證近似方法，能不能服務原生 SiLU／SwiGLU 模型？
+```
+
+目前第一階段已經完成。接下來的 model-level evaluation，會決定這個方法不只「能不能 proof」，也能不能在模型行為上保留足夠好的效果。
