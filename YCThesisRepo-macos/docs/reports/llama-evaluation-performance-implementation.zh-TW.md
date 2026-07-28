@@ -1,0 +1,51 @@
+# LLaMA SiLU/SwiGLU 評估效能最佳化實作報告
+
+## 結論
+
+CPU-first 實作、研究資料不變性護欄、Fast Iteration Path、Performance Qualification runner 與完整 formal candidate 入口均已完成。Tiny Integration Check 的完整測試套件通過；Real-Model Smoke Check 在 M4 Pro/MPS 上以 canonical LLaMA-2-7B、32 layers、三 budgets 與完整 diagnostics 完成於 38.33 秒，通過 60 秒目標。
+
+正式 warmed qualification 與兩-corpus完整 candidate 尚未在乾淨資源環境執行。驗證時發現另一個既有 PTB-1000 CPU 評估正在其他 worktree 使用大量 CPU 與約四分之一記憶體；為避免產生不可解釋的 Execution Cost Data，本任務只停止自己尚未完成的 qualification，未中斷或修改該 PTB 工作。
+
+## 已實作的保護
+
+- 昨天的 WikiText-2 與 LAMBADA 結果已由靜態 Accepted Research Reference manifest 凍結；正規化研究資料 digests 分別為 `29bd035a...d93c6` 與 `181370ad...b7c8`。
+- Formal Invariance Gate 會展開並逐值比較 sample、budget、layer、boundary 與 metric；runtime、memory、record hash 與 storage reference 不參與研究資料等同性。
+- candidate output 不得與 accepted reference 相同、互為父子目錄或在其中續跑。
+- Formal Run Identity 包含程式 hashes、model/corpus/numerical identity、環境、workers、activation path、diagnostics 與 warm-up 狀態；不相同即拒絕續跑。
+- formal mode 只接受完整 manifest、`workers=8`、`activation-path=model`、accepted-reference manifest，且禁止 development warm-up。
+
+## 已實作的加速
+
+- Witness Evaluation Record 繼續取得 FP32 output、integer quotient 與 remainder。
+- Model Activation Value 使用相同的 C++ `__int128` arithmetic core，但不配置兩個未使用的整數 arrays。
+- Model Activation Value 採固定連續分片的八 worker kernel；不同 worker 數的 FP32 bit patterns 相同，多錯誤輸入仍回報最早 flat index。
+- diagnostics 的五個 FP64 sums 保留原有單執行緒累加順序；histogram、maximum 與 overflow 使用固定分片平行計算，完整 error state 在 workers 1/8 下逐欄相等。
+
+## 實測結果
+
+| 檢查 | Reference | Candidate | 結果 |
+|---|---:|---:|---:|
+| Hermite kernel，`64 × 11008` values，中位數 7 runs | 13.78 ms | 3.04 ms | 4.53× |
+| diagnostics，`64 × 11008` pairs，中位數 7 runs | 6.90 ms | 3.18 ms | 2.17× |
+| Real-Model Smoke Check | 60 秒目標 | 38.33 秒 | 通過 |
+| Python tests | — | 86 tests / 55.83 秒 | 全部通過 |
+
+第一版 3-trial qualification 的 6 個 pairs 全部通過 Research Result Invariance，且穩定的 per-budget measurements 顯示約 2–7× 加速；但兩個 candidate 的第一個 budget 發生 57–59 秒 cold MPS/JIT outliers，使 overall 95% CI 不可用。該 pilot 被保留但不作效能結論。runner 隨後改為每個 trial 在同一 process 完整暖機，再開始 wall-time measurement。
+
+## 操作入口
+
+- `scripts/run_silu_swiglu_real_model_smoke.sh`
+- `scripts/run_silu_swiglu_performance_qualification.sh`
+- `scripts/run_silu_swiglu_optimized_evaluation.sh`
+
+完整 candidate 預設寫入 `results/llama_silu_swiglu_eval_optimized_v1/`，不會覆寫 `results/llama_silu_swiglu_eval/`。完成後 `formal_acceptance.json` 同時要求兩個 invariance reports 通過，以及兩 corpus evaluator wall time 合計不超過 7,200 秒。
+
+## Code Review
+
+### Standards
+
+Repo 沒有額外的 coding-standard 文件；變更通過 `git diff --check`、Python compile、shell syntax 與完整 unittest suite。Fowler smell baseline 下，三個操作 scripts 重複 config arguments 屬於可接受的 Duplicated Code judgment call：每個腳本是獨立研究入口，抽象化目前會降低 command provenance 的可讀性。
+
+### Spec
+
+程式需求已實作。Review 發現並修正兩點：qualification resume 現在會驗證 code/worker/path/warm-up identity；implementation hash 只包含實際存在的 evaluator dependencies，乾淨 checkout 不會因相鄰未追蹤模組而失敗。尚缺的是在無其他重型實驗競爭時產生 warmed qualification 與完整 formal candidate 的實機證據。

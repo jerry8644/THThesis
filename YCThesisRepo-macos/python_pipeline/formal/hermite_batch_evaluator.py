@@ -37,6 +37,11 @@ class FixedHermiteResult:
     remainder_int: np.ndarray
 
 
+@dataclass(frozen=True)
+class ModelActivationValue:
+    output: np.ndarray
+
+
 def _native_library_path() -> Path:
     source_hash = hashlib.sha256(NATIVE_SOURCE.read_bytes()).hexdigest()[:16]
     suffix = ".dylib" if platform.system() == "Darwin" else ".so"
@@ -56,6 +61,7 @@ def _compile_native_library(output: Path) -> None:
         compiler,
         "-std=c++17",
         "-O3",
+        "-pthread",
         "-fPIC",
         str(NATIVE_SOURCE),
     ]
@@ -67,13 +73,13 @@ def _compile_native_library(output: Path) -> None:
     temporary.replace(output)
 
 
-def _load_native_function():
+def _load_native_functions():
     library_path = _native_library_path()
     if not library_path.is_file():
         _compile_native_library(library_path)
     library = ctypes.CDLL(str(library_path))
-    function = library.evaluate_hermite_fixed
-    function.argtypes = [
+    fixed_function = library.evaluate_hermite_fixed
+    fixed_function.argtypes = [
         ctypes.c_void_p,
         ctypes.c_uint64,
         ctypes.c_int64,
@@ -89,14 +95,40 @@ def _load_native_function():
         ctypes.c_void_p,
         ctypes.c_void_p,
     ]
-    function.restype = ctypes.c_int
-    return library, function
+    fixed_function.restype = ctypes.c_int
+    model_function = library.evaluate_hermite_model
+    model_function.argtypes = [
+        ctypes.c_void_p,
+        ctypes.c_uint64,
+        ctypes.c_int64,
+        ctypes.c_int64,
+        ctypes.c_int64,
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+        ctypes.c_uint64,
+        ctypes.c_void_p,
+        ctypes.c_uint32,
+        ctypes.c_void_p,
+    ]
+    model_function.restype = ctypes.c_int
+    return library, fixed_function, model_function
 
 
 class CircuitFaithfulHermiteEvaluator:
     """Evaluate a validated LUT using the circuit's exact integer identity."""
 
-    def __init__(self, config: dict[str, Any], lut: list[dict[str, Any]]):
+    def __init__(
+        self,
+        config: dict[str, Any],
+        lut: list[dict[str, Any]],
+        *,
+        workers: int = 1,
+    ):
+        if isinstance(workers, bool) or int(workers) != workers or workers <= 0:
+            raise ValueError("workers must be a positive integer")
+        self.workers = int(workers)
         self.config = validate_activation_config(config)
         activation = resolve_activation(
             self.config["target_activation"],
@@ -124,13 +156,19 @@ class CircuitFaithfulHermiteEvaluator:
             [row["fixed_slope_r"] for row in lut],
             dtype=np.int64,
         )
-        self._native_library, self._native_function = _load_native_function()
+        (
+            self._native_library,
+            self._native_fixed_function,
+            self._native_model_function,
+        ) = _load_native_functions()
 
     @classmethod
     def from_files(
         cls,
         config_path: str | Path,
         lut_path: str | Path | None = None,
+        *,
+        workers: int = 1,
     ) -> "CircuitFaithfulHermiteEvaluator":
         with Path(config_path).open("r", encoding="utf-8-sig") as handle:
             config = json.load(handle)
@@ -141,7 +179,7 @@ class CircuitFaithfulHermiteEvaluator:
         )
         with selected_lut.open("r", encoding="utf-8-sig") as handle:
             lut = json.load(handle)
-        return cls(config, lut)
+        return cls(config, lut, workers=workers)
 
     def evaluate_fixed(self, values: np.ndarray) -> FixedHermiteResult:
         original = np.asarray(values)
@@ -152,7 +190,7 @@ class CircuitFaithfulHermiteEvaluator:
         remainder_int = np.empty(flat.shape, dtype=np.uint64)
         bad_index = ctypes.c_uint64(0)
 
-        status = self._native_function(
+        status = self._native_fixed_function(
             flat.ctypes.data,
             flat.size,
             self.scale_in,
@@ -189,8 +227,62 @@ class CircuitFaithfulHermiteEvaluator:
             remainder_int=remainder_int.reshape(shape),
         )
 
+    def _raise_status(
+        self,
+        status: int,
+        bad_index: ctypes.c_uint64,
+        flat: np.ndarray,
+    ) -> None:
+        position = int(bad_index.value)
+        value = float(flat[position])
+        if status == 1:
+            raise ValueError(
+                f"input at flat index {position} ({value}) is outside "
+                f"LUT domain [{self.low}, {self.high})"
+            )
+        if status == 2:
+            raise ValueError(
+                f"input at flat index {position} is non-finite: {value}"
+            )
+        raise OverflowError(
+            f"fixed-point Hermite output overflow at flat index {position}"
+        )
+
+    def evaluate_model(self, values: np.ndarray) -> ModelActivationValue:
+        original = np.asarray(values)
+        shape = original.shape
+        flat = np.ascontiguousarray(original, dtype=np.float32).reshape(-1)
+        output = np.empty(flat.shape, dtype=np.float32)
+        bad_index = ctypes.c_uint64(0)
+        status = self._native_model_function(
+            flat.ctypes.data,
+            flat.size,
+            self.scale_in,
+            self.scale_step,
+            self.bias,
+            self._value_left.ctypes.data,
+            self._slope_left.ctypes.data,
+            self._value_right.ctypes.data,
+            self._slope_right.ctypes.data,
+            len(self.lut),
+            output.ctypes.data,
+            self.workers,
+            ctypes.byref(bad_index),
+        )
+        if status:
+            self._raise_status(status, bad_index, flat)
+        return ModelActivationValue(output=output.reshape(shape))
+
+    def evaluate_model_via_witness(
+        self,
+        values: np.ndarray,
+    ) -> ModelActivationValue:
+        """Historical model path retained only as a timing reference."""
+
+        return ModelActivationValue(output=self.evaluate_fixed(values).output)
+
     def evaluate_numpy(self, values: np.ndarray) -> np.ndarray:
-        return self.evaluate_fixed(values).output
+        return self.evaluate_model(values).output
 
     def evaluate_tensor(self, values):
         import torch

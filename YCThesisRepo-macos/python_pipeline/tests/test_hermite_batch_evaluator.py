@@ -14,6 +14,7 @@ from python_pipeline.formal.gen_witness_remainder import (
 )
 from python_pipeline.formal.hermite_batch_evaluator import (
     CircuitFaithfulHermiteEvaluator,
+    ModelActivationValue,
 )
 from python_pipeline.formal.zk_activation_config import (
     validate_activation_config,
@@ -127,6 +128,93 @@ class HermiteBatchEvaluatorTests(unittest.TestCase):
             self.assertEqual(result.output.shape, values.shape)
             self.assertEqual(result.output_int.shape, values.shape)
             self.assertEqual(result.remainder_int.shape, values.shape)
+
+    def test_model_activation_value_is_bit_exact_without_witness_fields(self):
+        values = np.asarray(
+            [[-1.999, -0.5, 0.0], [0.125, 1.5, 1.999]],
+            dtype=np.float32,
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for budget in (512, 8192, 32768):
+                with self.subTest(budget=budget):
+                    config = silu_config(root, budget)
+                    lut = generate_lut(
+                        config,
+                        resolve_activation("silu", config),
+                    )
+                    evaluator = CircuitFaithfulHermiteEvaluator(config, lut)
+
+                    witness = evaluator.evaluate_fixed(values)
+                    model = evaluator.evaluate_model(values)
+
+                    self.assertIsInstance(model, ModelActivationValue)
+                    self.assertFalse(hasattr(model, "output_int"))
+                    self.assertFalse(hasattr(model, "remainder_int"))
+                    np.testing.assert_array_equal(
+                        model.output.view(np.uint32),
+                        witness.output.view(np.uint32),
+                    )
+
+    def test_model_workers_preserve_bits_and_first_error_index(self):
+        random_source = np.random.default_rng(20260728)
+        values = random_source.uniform(
+            -1.999,
+            1.999,
+            size=(257, 33),
+        ).astype(np.float32)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = silu_config(root, 8192)
+            lut = generate_lut(
+                config,
+                resolve_activation("silu", config),
+            )
+            serial = CircuitFaithfulHermiteEvaluator(
+                config,
+                lut,
+                workers=1,
+            )
+            parallel = CircuitFaithfulHermiteEvaluator(
+                config,
+                lut,
+                workers=8,
+            )
+
+            serial_output = serial.evaluate_model(values).output
+            parallel_output = parallel.evaluate_model(values).output
+
+            np.testing.assert_array_equal(
+                parallel_output.view(np.uint32),
+                serial_output.view(np.uint32),
+            )
+            invalid = values.copy().reshape(-1)
+            invalid[100] = 2.0
+            invalid[5000] = np.nan
+            with self.assertRaisesRegex(
+                ValueError,
+                r"flat index 100 .*outside LUT domain",
+            ):
+                parallel.evaluate_model(invalid)
+
+    def test_witness_compatible_model_reference_has_identical_bits(self):
+        values = np.linspace(-1.999, 1.999, 1025, dtype=np.float32)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = silu_config(root, 512)
+            lut = generate_lut(
+                config,
+                resolve_activation("silu", config),
+            )
+            evaluator = CircuitFaithfulHermiteEvaluator(config, lut)
+
+            reference = evaluator.evaluate_model_via_witness(values)
+            candidate = evaluator.evaluate_model(values)
+
+            np.testing.assert_array_equal(
+                candidate.output.view(np.uint32),
+                reference.output.view(np.uint32),
+            )
 
 if __name__ == "__main__":
     unittest.main()

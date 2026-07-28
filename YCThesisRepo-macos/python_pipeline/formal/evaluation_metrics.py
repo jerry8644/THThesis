@@ -63,6 +63,7 @@ def _native_function():
             compiler,
             "-std=c++17",
             "-O3",
+            "-pthread",
             "-fPIC",
             str(NATIVE_SOURCE),
         ]
@@ -89,6 +90,7 @@ def _native_function():
         ctypes.c_void_p,
         ctypes.c_void_p,
         ctypes.c_void_p,
+        ctypes.c_uint32,
         ctypes.c_void_p,
     ]
     function.restype = ctypes.c_int
@@ -208,7 +210,11 @@ def update_error_state(
     state: dict[str, Any],
     candidate: np.ndarray,
     reference: np.ndarray,
+    *,
+    workers: int = 1,
 ) -> None:
+    if isinstance(workers, bool) or int(workers) != workers or workers <= 0:
+        raise ValueError("workers must be a positive integer")
     candidate_array = np.asarray(candidate, dtype=np.float32).reshape(-1)
     reference_array = np.asarray(reference, dtype=np.float32).reshape(-1)
     if candidate_array.shape != reference_array.shape:
@@ -243,6 +249,7 @@ def update_error_state(
         ctypes.byref(maximum),
         histogram.ctypes.data,
         ctypes.byref(overflow),
+        int(workers),
         ctypes.byref(bad_index),
     )
     if status == 1:

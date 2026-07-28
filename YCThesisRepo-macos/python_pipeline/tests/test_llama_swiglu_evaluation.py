@@ -33,6 +33,9 @@ from python_pipeline.formal.gen_activation_params import generate_lut
 from python_pipeline.formal.model_evaluation_results import (
     _mean_kl_divergence,
 )
+from python_pipeline.formal.research_result_invariance import (
+    research_result_digest,
+)
 from python_pipeline.formal.zk_activation_config import (
     validate_activation_config,
 )
@@ -432,6 +435,108 @@ class LlamaSwiGLUEvaluationCommandTests(unittest.TestCase):
             self.assertEqual(
                 resumed_summary["execution"],
                 summary["execution"],
+            )
+
+    def test_formal_command_requires_eight_workers_and_exact_reference(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            command, reference = self._command(root)
+            reference_run = subprocess.run(
+                command,
+                cwd=PROJECT_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(
+                reference_run.returncode,
+                0,
+                reference_run.stderr,
+            )
+            accepted_manifest = root / "accepted-reference.json"
+            accepted_manifest.write_text(
+                json.dumps(
+                    {
+                        "schema_version": "accepted-research-reference-v1",
+                        "reference_id": "fixture-v1",
+                        "root": root.as_posix(),
+                        "corpora": {
+                            "wikitext2": {
+                                "relative_path": "results",
+                                "sample_count": 2,
+                                "research_sha256": research_result_digest(
+                                    reference
+                                ),
+                            }
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            candidate = root / "candidate"
+            formal = list(command)
+            formal[formal.index(str(reference))] = str(candidate)
+            formal.extend(
+                [
+                    "--formal",
+                    "--workers",
+                    "8",
+                    "--accepted-reference",
+                    str(accepted_manifest),
+                ]
+            )
+
+            completed = subprocess.run(
+                formal,
+                cwd=PROJECT_ROOT,
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            invariance = json.loads(
+                (candidate / "invariance_report.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertTrue(invariance["passed"])
+            metadata = json.loads(
+                (candidate / "run_metadata.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(
+                metadata["formal_run_identity"]["workers"],
+                8,
+            )
+            self.assertIn("formal_run_sha256", metadata)
+
+            wrong_workers = list(formal)
+            wrong_workers[wrong_workers.index("8")] = "4"
+            rejected = subprocess.run(
+                wrong_workers,
+                cwd=PROJECT_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn(
+                "formal evaluation requires --workers 8",
+                rejected.stderr,
+            )
+            witness_compatible = list(formal)
+            witness_compatible.extend(
+                ["--activation-path", "witness-compatible"]
+            )
+            rejected_path = subprocess.run(
+                witness_compatible,
+                cwd=PROJECT_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(rejected_path.returncode, 0)
+            self.assertIn(
+                "formal evaluation requires --activation-path model",
+                rejected_path.stderr,
             )
 
     def test_corrupt_resume_record_is_rejected(self):

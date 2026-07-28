@@ -97,6 +97,21 @@ class NativeEvaluationMetricsTests(unittest.TestCase):
                 np.asarray([0.0], dtype=np.float32),
             )
 
+    def test_parallel_order_independent_metrics_preserve_complete_state(self):
+        random_source = np.random.default_rng(20260728)
+        reference = random_source.normal(size=200_003).astype(np.float32)
+        candidate = (
+            reference
+            + random_source.normal(scale=0.01, size=reference.size)
+        ).astype(np.float32)
+        serial = empty_error_state()
+        parallel = empty_error_state()
+
+        update_error_state(serial, candidate, reference, workers=1)
+        update_error_state(parallel, candidate, reference, workers=8)
+
+        self.assertEqual(parallel, serial)
+
     def test_cosine_similarity_is_clamped_to_its_physical_range(self):
         state = empty_error_state()
         state.update(

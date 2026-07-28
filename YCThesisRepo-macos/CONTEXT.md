@@ -28,6 +28,78 @@ _Avoid_: representative LLaMA pretraining distribution, multi-corpus evaluation
 The paired corpus set used to measure Model-Level Drift: the complete filtered WikiText-2 test evaluation and a fixed 1,000-sample LAMBADA evaluation, both capped at 64 tokens per sample.
 _Avoid_: Canonical Experiment Corpus, activation scan, training data
 
+**Fast Iteration Path**:
+The development path that rapidly checks engineering correctness against fixed reference fixtures. Its reduced inputs cannot support model-quality conclusions or replace a Formal Evidence Run.
+_Avoid_: smoke test as formal result, reduced formal evaluation
+
+**Tiny Integration Check**:
+The first Fast Iteration Path layer, using a deterministic local miniature model and fixed fixtures to exercise the complete evaluation contract without depending on full-model behavior.
+_Avoid_: model-quality experiment, real-model validation
+
+**Real-Model Smoke Check**:
+The second Fast Iteration Path layer, using the canonical LLaMA checkpoint and one fixed bounded input to validate real-device, all-layer, and formal-configuration integration without producing research evidence.
+_Avoid_: Formal Evidence Run, tiny-model test, reduced research result
+
+**Formal Evidence Path**:
+The complete, reproducible path whose outputs may support thesis claims and therefore preserve the required datasets, comparison arms, diagnostic boundaries, and circuit-faithful semantics.
+_Avoid_: development run, smoke evaluation, best-effort evaluation
+
+**Research Result Data**:
+The model-quality, approximation-error, drift, ranking, and acceptance measurements that support the study's findings. Performance optimization must not change these values from the accepted reference result.
+_Avoid_: execution timing, peak memory, artifact hash
+
+**Execution Cost Data**:
+The runtime and resource measurements that describe the cost of producing a result and are expected to change when the implementation is optimized.
+_Avoid_: model-quality result, approximation result, stability outcome
+
+**Performance Qualification**:
+A repeated, warmed, paired comparison of the reference and candidate implementations that reports execution-time effect size and uncertainty. It establishes whether acceleration is reproducible but does not relax Research Result Invariance or replace the end-to-end turnaround target.
+_Avoid_: fastest observed run, arbitrary percentage gate, model-quality evidence
+
+**Performance Qualification Workload**:
+A frozen, representative subset covering both Model Evaluation Suite corpora and all three evaluated LUT budgets with all-layer intervention and formal diagnostics. It uses bounded fixed samples for repeated Performance Qualification, supports timing inference only, and cannot produce or replace Research Result Data.
+_Avoid_: reduced formal result, full-suite timing, research sample
+
+**Formal Execution Configuration**:
+The explicitly recorded hardware and concurrency settings under which Execution Cost Data for a Formal Evidence Run is measured.
+_Avoid_: auto-detected runtime settings, research-result identity
+
+**Formal Run Identity**:
+The complete provenance that identifies one Formal Evidence Run, including code, model, datasets, numerical configuration, LUT budget, diagnostics, and Formal Execution Configuration. An interrupted run may resume only when this identity is unchanged.
+_Avoid_: result-directory name, partial configuration, research outcome
+
+**Research Result Invariance**:
+The requirement that optimizing the Formal Evidence Path leave Research Result Data exactly unchanged while permitting Execution Cost Data and derived artifact hashes to be regenerated.
+_Avoid_: tolerance-based result equivalence, unchanged runtime
+
+**Formal Invariance Gate**:
+The fail-closed comparison that blocks a Formal Evidence Run when any Research Result Data differs from its accepted reference.
+_Avoid_: warning-only comparison, tolerance gate, stability gate
+
+**Accepted Research Reference**:
+The immutable, versioned Research Result Data snapshot against which an optimized Formal Evidence Run must pass the Formal Invariance Gate. It excludes Execution Cost Data and cannot be regenerated automatically.
+_Avoid_: latest run output, performance baseline, auto-updated snapshot
+
+**Candidate Formal Result**:
+The isolated output of a new Formal Evidence Run awaiting comparison with the Accepted Research Reference. It cannot overwrite, append to, or resume inside the accepted reference's storage location.
+_Avoid_: updated reference, in-place rerun, accepted result
+
+**Deterministic Exact-Kernel Optimization**:
+An evaluation optimization that preserves circuit-faithful integer outputs and Research Result Data exactly by keeping a fixed work partition and result order.
+_Avoid_: approximate acceleration, tolerance-based optimization, reduced-precision execution
+
+**Order-Sensitive Research Metric**:
+A Research Result Data measurement whose stored value depends on the established floating-point accumulation order. Its reduction order is part of Research Result Invariance.
+_Avoid_: order-independent count, execution-cost metric, tolerance-equivalent metric
+
+**Witness Evaluation Record**:
+The complete circuit-faithful fixed-point result needed to construct and audit a standalone SiLU witness, including the integer output and division remainder.
+_Avoid_: model activation output, model-quality result
+
+**Model Activation Value**:
+The circuit-faithful FP32 value consumed by the Hermite-LUT Patched Model after the same fixed-point quotient calculation used for witness evaluation. It is not a witness or proof artifact.
+_Avoid_: Witness Evaluation Record, floating-point approximation shortcut
+
 **WikiText-2 Model Evaluation Set**:
 All 2,185 non-empty, non-heading WikiText-2 raw-v1 test samples used by the existing YCRepo model comparison.
 _Avoid_: 2,891-sample activation scan, WikiText training split

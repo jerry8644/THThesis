@@ -50,6 +50,11 @@ try:
         write_json,
         write_result_files,
     )
+    from .research_result_invariance import (
+        compare_result_directories,
+        load_accepted_reference,
+        validate_candidate_output,
+    )
 except ImportError:
     from evaluation_manifests import load_manifest
     from evaluation_metrics import (
@@ -74,10 +79,29 @@ except ImportError:
         write_json,
         write_result_files,
     )
+    from research_result_invariance import (
+        compare_result_directories,
+        load_accepted_reference,
+        validate_candidate_output,
+    )
 
 
 CANONICAL_MODEL_ID = "meta-llama/Llama-2-7b-hf"
 EXPECTED_BUDGETS = (512, 8192, 32768)
+FORMAL_WORKERS = 8
+FORMAL_IMPLEMENTATION_PATHS = tuple(
+    path
+    for path in (
+        Path(__file__).resolve(),
+        Path(__file__).with_name("hermite_batch_evaluator.py"),
+        Path(__file__).with_name("evaluation_metrics.py"),
+        Path(__file__).with_name("model_evaluation_results.py"),
+        Path(__file__).with_name("cross_model_metrics.py"),
+        Path(__file__).resolve().parents[1] / "native" / "hermite_eval.cpp",
+        Path(__file__).resolve().parents[1] / "native" / "error_metrics.cpp",
+    )
+    if path.is_file()
+)
 
 
 def _measure_call(call: Callable[[], Any]) -> tuple[Any, dict[str, Any]]:
@@ -168,12 +192,17 @@ def _load_model_and_tokenizer(
 
 def _load_evaluators(
     config_paths: list[str],
+    *,
+    workers: int = 1,
 ) -> list[dict[str, Any]]:
     entries: list[dict[str, Any]] = []
     budgets: set[int] = set()
     for config_value in config_paths:
         config_path = Path(config_value)
-        evaluator = CircuitFaithfulHermiteEvaluator.from_files(config_path)
+        evaluator = CircuitFaithfulHermiteEvaluator.from_files(
+            config_path,
+            workers=workers,
+        )
         budget = int(evaluator.config["budget"])
         if budget in budgets:
             raise ValueError(f"duplicate Hermite budget: {budget}")
@@ -272,6 +301,8 @@ def _environment_metadata(device: str, seed: int) -> dict[str, Any]:
         "datasets": _package_version("datasets"),
         "numpy": np.__version__,
         "os": platform.platform(),
+        "machine": platform.machine(),
+        "processor": platform.processor(),
         "device": device,
         "seed": seed,
         "ru_maxrss_unit": peak_unit,
@@ -321,9 +352,26 @@ def _build_run_metadata(
             else None
         ),
     }
-    return {
-        "schema_version": "silu-swiglu-run-v1",
+    environment = _environment_metadata(args.device, args.seed)
+    formal_run_identity = {
         "experiment_sha256": sha256_json(identity),
+        "formal": bool(args.formal),
+        "workers": int(args.workers or 1),
+        "evaluator_mode": args.activation_path,
+        "diagnostics": "all-layer-silu-swiglu-v2",
+        "warmup": bool(args.warmup),
+        "environment": environment,
+        "implementation_sha256": {
+            path.relative_to(Path(__file__).resolve().parents[2]).as_posix():
+                sha256_file(path)
+            for path in FORMAL_IMPLEMENTATION_PATHS
+        },
+    }
+    return {
+        "schema_version": "silu-swiglu-run-v2",
+        "experiment_sha256": sha256_json(identity),
+        "formal_run_sha256": sha256_json(formal_run_identity),
+        "formal_run_identity": formal_run_identity,
         "identity": identity,
         "corpus_id": manifest["corpus_id"],
         "manifest_path": Path(args.manifest).as_posix(),
@@ -331,7 +379,7 @@ def _build_run_metadata(
         "sample_count": selected_count,
         "model": model_metadata,
         "configs": configs,
-        "environment": _environment_metadata(args.device, args.seed),
+        "environment": environment,
         "claim_scope": {
             "model_evaluation": (
                 "all-layer LLaMA SiLU/SwiGLU empirical evaluation"
@@ -347,10 +395,9 @@ def _load_or_write_metadata(
 ) -> dict[str, Any]:
     if path.is_file():
         observed = json.loads(path.read_text(encoding="utf-8"))
-        if (
-            observed.get("experiment_sha256")
-            != expected["experiment_sha256"]
-        ):
+        if observed.get("formal_run_sha256") != expected[
+            "formal_run_sha256"
+        ]:
             raise ValueError("existing run metadata identity mismatch")
         return observed
     write_json(path, expected)
@@ -391,6 +438,18 @@ def _to_numpy(value: torch.Tensor) -> np.ndarray:
 def _remove_handles(handles: list[Any]) -> None:
     for handle in handles:
         handle.remove()
+
+
+def _model_activation(
+    evaluator: CircuitFaithfulHermiteEvaluator,
+    values: np.ndarray,
+    activation_path: str,
+):
+    if activation_path == "model":
+        return evaluator.evaluate_model(values)
+    if activation_path == "witness-compatible":
+        return evaluator.evaluate_model_via_witness(values)
+    raise ValueError(f"unsupported activation path: {activation_path}")
 
 
 def _baseline_forward(
@@ -454,6 +513,8 @@ def _patched_forward(
     encoded: dict[str, torch.Tensor],
     evaluator: CircuitFaithfulHermiteEvaluator,
     baseline: dict[str, list[np.ndarray]],
+    *,
+    activation_path: str,
 ) -> tuple[
     torch.Tensor,
     dict[str, Any],
@@ -486,23 +547,29 @@ def _patched_forward(
                     torch.stack((inputs[0], exact_output), dim=0)
                 )
                 gate_cpu = gate_and_exact[0]
-                fixed = evaluator.evaluate_fixed(gate_cpu)
+                model_activation = _model_activation(
+                    evaluator,
+                    gate_cpu,
+                    activation_path,
+                )
                 exact_cpu = gate_and_exact[1]
                 local_activations[index] = (
-                    fixed.output,
+                    model_activation.output,
                     exact_cpu,
                 )
                 update_error_state(
                     layer_states[index]["silu_local"],
-                    fixed.output,
+                    model_activation.output,
                     exact_cpu,
+                    workers=evaluator.workers,
                 )
                 update_error_state(
                     layer_states[index]["silu_accumulated"],
-                    fixed.output,
+                    model_activation.output,
                     baseline["silu"][index],
+                    workers=evaluator.workers,
                 )
-                return torch.from_numpy(fixed.output).to(
+                return torch.from_numpy(model_activation.output).to(
                     device=inputs[0].device,
                     dtype=torch.float32,
                 )
@@ -537,6 +604,7 @@ def _patched_forward(
                     layer_states[index]["swiglu_product"],
                     candidate_product,
                     reference_product,
+                    workers=evaluator.workers,
                 )
                 local_activations[index] = None
                 shared_up_projections[index] = None
@@ -550,6 +618,7 @@ def _patched_forward(
                     layer_states[index]["mlp_output"],
                     output_cpu,
                     baseline["mlp_output"][index],
+                    workers=evaluator.workers,
                 )
 
             return hook
@@ -598,12 +667,23 @@ def _patched_forward(
 def _hermite_activation_hooks(
     model,
     evaluator: CircuitFaithfulHermiteEvaluator,
+    *,
+    activation_path: str,
 ) -> Iterator[None]:
     handles = []
     for layer in model.model.layers:
 
         def hook(_module, inputs, _output):
-            return evaluator.evaluate_tensor(inputs[0])
+            cpu_values = _to_numpy(inputs[0])
+            evaluated = _model_activation(
+                evaluator,
+                cpu_values,
+                activation_path,
+            )
+            return torch.from_numpy(evaluated.output).to(
+                device=inputs[0].device,
+                dtype=torch.float32,
+            )
 
         handles.append(layer.mlp.act_fn.register_forward_hook(hook))
     try:
@@ -735,6 +815,7 @@ def _run_lambada_task(
     *,
     max_length: int,
     device: torch.device,
+    activation_path: str,
 ) -> dict[str, Any]:
     encoded = _encode(
         tokenizer,
@@ -771,7 +852,11 @@ def _run_lambada_task(
     }
     for entry in evaluator_entries:
         def patched_call():
-            with _hermite_activation_hooks(model, entry["evaluator"]):
+            with _hermite_activation_hooks(
+                model,
+                entry["evaluator"],
+                activation_path=activation_path,
+            ):
                 with torch.inference_mode():
                     return model(
                         **encoded,
@@ -802,6 +887,7 @@ def evaluate_sample(
     *,
     max_length: int,
     device: torch.device,
+    activation_path: str = "model",
 ) -> dict[str, Any]:
     encoded = _encode(
         tokenizer,
@@ -865,6 +951,7 @@ def evaluate_sample(
                 encoded,
                 entry["evaluator"],
                 baseline_captures,
+                activation_path=activation_path,
             )
         )
         patched_loss, patched_label_count = _loss_metrics(
@@ -877,6 +964,7 @@ def evaluate_sample(
             states["logits"],
             _to_numpy(patched_logits),
             _to_numpy(baseline_logits),
+            workers=entry["evaluator"].workers,
         )
         distribution = _distribution_metrics(
             baseline_logits,
@@ -903,6 +991,7 @@ def evaluate_sample(
             evaluator_entries,
             max_length=max_length,
             device=device,
+            activation_path=activation_path,
         )
     return record
 
@@ -933,12 +1022,65 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--progress-every", type=int, default=10)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=None,
+        help="Explicit CPU workers for model activation evaluation.",
+    )
+    parser.add_argument(
+        "--formal",
+        action="store_true",
+        help="Enforce the Formal Evidence Path execution contract.",
+    )
+    parser.add_argument(
+        "--accepted-reference",
+        help="Immutable Accepted Research Reference manifest.",
+    )
+    parser.add_argument(
+        "--activation-path",
+        choices=["model", "witness-compatible"],
+        default="model",
+        help=(
+            "Use model for candidate evaluation; witness-compatible is a "
+            "development-only historical timing reference."
+        ),
+    )
+    parser.add_argument(
+        "--warmup",
+        action="store_true",
+        help=(
+            "Development-only: run one unrecorded complete sample before "
+            "starting execution-cost measurement."
+        ),
+    )
     return parser
 
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     started = time.perf_counter()
+    if args.workers is not None and args.workers <= 0:
+        raise ValueError("--workers must be a positive integer")
+    if args.formal:
+        if args.workers != FORMAL_WORKERS:
+            raise ValueError(
+                f"formal evaluation requires --workers {FORMAL_WORKERS}"
+            )
+        if args.max_samples != 0:
+            raise ValueError(
+                "formal evaluation requires the complete manifest"
+            )
+        if not args.accepted_reference:
+            raise ValueError(
+                "formal evaluation requires --accepted-reference"
+            )
+        if args.activation_path != "model":
+            raise ValueError(
+                "formal evaluation requires --activation-path model"
+            )
+        if args.warmup:
+            raise ValueError("formal evaluation does not permit --warmup")
     _set_seed(args.seed)
     manifest = load_manifest(args.manifest)
     samples = manifest["samples"]
@@ -946,8 +1088,21 @@ def main(argv=None) -> int:
         samples = samples[: args.max_samples]
     if not samples:
         raise ValueError("selected manifest prefix is empty")
+    accepted_reference = None
+    if args.formal:
+        accepted_reference = load_accepted_reference(
+            args.accepted_reference,
+            manifest["corpus_id"],
+        )
+        validate_candidate_output(
+            accepted_reference["result_dir"],
+            args.output_dir,
+        )
     tokenizer_reference = args.tokenizer or args.model
-    evaluator_entries = _load_evaluators(args.config)
+    evaluator_entries = _load_evaluators(
+        args.config,
+        workers=int(args.workers or 1),
+    )
     model, tokenizer = _load_model_and_tokenizer(
         args.model,
         tokenizer_reference,
@@ -994,6 +1149,22 @@ def main(argv=None) -> int:
         f"[Resume] {len(records)}/{len(samples)} samples already complete"
     )
     device = torch.device(args.device)
+    measurement_started = started
+    setup_and_warmup_seconds = 0.0
+    if args.warmup and len(records) < len(samples):
+        print("[Warmup] running one unrecorded complete sample")
+        evaluate_sample(
+            model,
+            tokenizer,
+            samples[0],
+            evaluator_entries,
+            run_metadata,
+            max_length=int(manifest["max_length"]),
+            device=device,
+            activation_path=args.activation_path,
+        )
+        measurement_started = time.perf_counter()
+        setup_and_warmup_seconds = measurement_started - started
     with ExitStack() as stack:
         handle = stack.enter_context(
             records_path.open("a", encoding="utf-8")
@@ -1036,6 +1207,7 @@ def main(argv=None) -> int:
                 run_metadata,
                 max_length=int(manifest["max_length"]),
                 device=device,
+                activation_path=args.activation_path,
             )
             for budget, arm in record["arms"].items():
                 layer_ids = sorted(arm["layer_boundaries"], key=int)
@@ -1083,13 +1255,37 @@ def main(argv=None) -> int:
                 )
     summary = aggregate_records(records, run_metadata)
     summary["execution"] = previous_execution or {
-        "wall_time_seconds": time.perf_counter() - started,
+        "wall_time_seconds": time.perf_counter() - measurement_started,
+        "setup_and_warmup_seconds": setup_and_warmup_seconds,
         "peak_rss": int(
             resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         ),
         "peak_rss_unit": run_metadata["environment"]["ru_maxrss_unit"],
     }
     write_result_files(output_dir, summary, records)
+    if accepted_reference is not None:
+        invariance_report = compare_result_directories(
+            accepted_reference["result_dir"],
+            output_dir,
+        )
+        invariance_report["reference_id"] = accepted_reference[
+            "reference_id"
+        ]
+        invariance_report["corpus_id"] = manifest["corpus_id"]
+        write_json(
+            output_dir / "invariance_report.json",
+            invariance_report,
+        )
+        if not invariance_report["passed"]:
+            print(
+                json.dumps(
+                    invariance_report,
+                    indent=2,
+                    ensure_ascii=False,
+                ),
+                file=sys.stderr,
+            )
+            return 1
     print(
         json.dumps(
             {
