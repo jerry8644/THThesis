@@ -80,4 +80,4 @@ Fast Iteration Path 提供 Tiny Integration Check 與一分鐘內的 Real-Model 
 - 昨天的完整 wall time 約為 17,708 秒：WikiText-2 約 10,028 秒，LAMBADA 約 7,693 秒；達成 7,200 秒目標需要整體約 59% 的時間降低。
 - 先前 M4 Pro 原型顯示八 worker Hermite kernel 約 6.55×、patched forward 約 3.62×，且 logits bit-exact，因此 CPU-first 有合理機會達標。
 - MLX 目前沒有直接的 128-bit integer dtype；若 CPU-first 未達標，Metal 路徑必須自行實作並驗證相同多精度整數語意。
-- 本規格受 ADR-0019 與 ADR-0023 至 ADR-0036 約束。
+- 本規格受 ADR-0019、ADR-0023 至 ADR-0035，以及 ADR-0037 約束。
