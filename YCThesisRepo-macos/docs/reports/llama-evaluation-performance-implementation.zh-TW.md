@@ -4,7 +4,7 @@
 
 CPU-first 實作、研究資料不變性護欄、Fast Iteration Path、Performance Qualification runner 與完整 formal candidate 入口均已完成。Tiny Integration Check 的完整測試套件通過；Real-Model Smoke Check 在 M4 Pro/MPS 上以 canonical LLaMA-2-7B、32 layers、三 budgets 與完整 diagnostics 完成於 38.33 秒，通過 60 秒目標。
 
-乾淨資源環境的 warmed qualification 已完成，6/6 paired trials 均通過 Research Result Invariance；整體中位數加速為 2.316×，95% CI 為 2.155×–2.621×。另以完整 LAMBADA-1000 對 accepted reference 驗證離散 task batching，baseline 與三 budgets 共 4,000 個 exact-match 值全部逐值相同。兩-corpus完整 candidate 尚待最後正式執行。
+乾淨資源環境的 warmed qualification 已完成，6/6 paired trials 均通過 Research Result Invariance；整體中位數加速為 2.316×，95% CI 為 2.155×–2.621×。另以完整 LAMBADA-1000 對 accepted reference 驗證離散 task batching，baseline 與三 budgets 共 4,000 個 exact-match 值全部逐值相同。兩-corpus完整 candidate 尚待最後正式執行；同一主機的 matched-study pipeline 持續自動重啟 model evaluation、7B capture 與 proof stages，目前無法取得足夠長的無競爭窗口。
 
 ## 已實作的保護
 
@@ -53,3 +53,5 @@ Repo 沒有額外的 coding-standard 文件；變更通過 `git diff --check`、
 ### Spec
 
 程式需求已實作。Review 發現並修正三點：qualification resume 現在會驗證 code/worker/path/warm-up identity；implementation hash 只包含實際存在的 evaluator dependencies，乾淨 checkout 不會因相鄰未追蹤模組而失敗；formal evaluator 的 execution checkpoint 會跨 resume 累加成本，不會只報告最後一段時間。Warmed qualification 與 LAMBADA task batching 全量 preflight 已補齊；尚缺在無其他重型實驗競爭時完成兩-corpus formal candidate。
+
+Formal candidate v3 曾完成 WikiText 534/2,185，但新的外部 7B capture 導致 swap，該執行已停止且不作 wall-time acceptance。外部 pipeline 隨後又從 0 重算 GPT-2 WikiText，顯示阻擋不是短暫尾端作業。為保留 Execution Cost Data 的公信力，本報告不使用中斷或受競爭影響的 candidate 宣稱 7,200 秒目標通過，也未中斷或暫停另一項研究程序。
