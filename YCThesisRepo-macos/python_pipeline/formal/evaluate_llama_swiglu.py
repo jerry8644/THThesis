@@ -878,6 +878,103 @@ def _run_lambada_task(
     return result
 
 
+def _run_batched_lambada_task(
+    model,
+    tokenizer,
+    sample: dict[str, Any],
+    evaluator_entries: list[dict[str, Any]],
+    *,
+    max_length: int,
+    device: torch.device,
+    activation_path: str,
+) -> dict[str, Any]:
+    """Evaluate native and Hermite LAMBADA arms in one shared forward."""
+
+    encoded = _encode(
+        tokenizer,
+        sample["text"],
+        max_length=max_length,
+        truncation_side="left",
+        device=device,
+    )
+    target_ids = _target_token_ids(tokenizer, sample["target"])
+    batch_size = len(evaluator_entries) + 1
+    batched = {
+        key: value.repeat(
+            (batch_size,) + (1,) * (value.ndim - 1)
+        )
+        for key, value in encoded.items()
+    }
+    handles = []
+    for layer in model.model.layers:
+
+        def hook(_module, inputs, exact_output):
+            outputs = [exact_output[:1]]
+            for row, entry in enumerate(evaluator_entries, start=1):
+                evaluated = _model_activation(
+                    entry["evaluator"],
+                    _to_numpy(inputs[0][row : row + 1]),
+                    activation_path,
+                )
+                outputs.append(
+                    torch.from_numpy(evaluated.output).to(
+                        device=inputs[0].device,
+                        dtype=torch.float32,
+                    )
+                )
+            return torch.cat(outputs, dim=0)
+
+        handles.append(layer.mlp.act_fn.register_forward_hook(hook))
+    try:
+        def batched_call():
+            with torch.inference_mode():
+                return model(
+                    **batched,
+                    use_cache=False,
+                ).logits.detach().to(
+                    device="cpu",
+                    dtype=torch.float32,
+                )
+
+        logits, shared_cost = _measure_call(batched_call)
+    finally:
+        _remove_handles(handles)
+
+    allocated_cost = {
+        **shared_cost,
+        "runtime_seconds": (
+            float(shared_cost["runtime_seconds"]) / batch_size
+        ),
+    }
+    result = {
+        "protocol": (
+            "left-truncated full text; exact match over every final-word token"
+        ),
+        "target": sample["target"],
+        "target_token_ids": target_ids,
+        "target_token_count": len(target_ids),
+        "baseline": {
+            "exact_match": _last_word_exact_match(
+                logits[:1],
+                encoded["input_ids"],
+                target_ids,
+            ),
+            **allocated_cost,
+        },
+        "arms": {},
+    }
+    for row, entry in enumerate(evaluator_entries, start=1):
+        result["arms"][str(entry["budget"])] = {
+            "exact_match": _last_word_exact_match(
+                logits[row : row + 1],
+                encoded["input_ids"],
+                target_ids,
+            ),
+            **allocated_cost,
+        }
+    return result
+
+
 def evaluate_sample(
     model,
     tokenizer,
@@ -984,7 +1081,7 @@ def evaluate_sample(
             **distribution,
         }
     if run_metadata["corpus_id"] == "lambada1000":
-        record["lambada_task"] = _run_lambada_task(
+        record["lambada_task"] = _run_batched_lambada_task(
             model,
             tokenizer,
             sample,

@@ -5,8 +5,10 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 
+import numpy as np
 import torch
 from tokenizers import Tokenizer
 from tokenizers.models import WordLevel
@@ -27,6 +29,8 @@ from python_pipeline.formal.evaluation_manifests import (
     write_manifest,
 )
 from python_pipeline.formal.evaluate_llama_swiglu import (
+    _run_batched_lambada_task,
+    _run_lambada_task,
     _validate_evaluator_matrix,
 )
 from python_pipeline.formal.gen_activation_params import generate_lut
@@ -110,6 +114,112 @@ class LlamaSwiGLUMetricTests(unittest.TestCase):
         entries[-1]["domain"] = [-8, 8]
         with self.assertRaisesRegex(ValueError, "share one input domain"):
             _validate_evaluator_matrix(entries)
+
+    def test_batched_lambada_task_preserves_results_with_one_forward(self):
+        class ToyTokenizer:
+            truncation_side = "right"
+
+            def __call__(
+                self,
+                text,
+                *,
+                return_tensors=None,
+                truncation=False,
+                max_length=None,
+                add_special_tokens=True,
+            ):
+                ids = (
+                    [4, 5, 6]
+                    if text == "alpha beta gamma"
+                    else [6]
+                )
+                if truncation and max_length is not None:
+                    ids = (
+                        ids[-max_length:]
+                        if self.truncation_side == "left"
+                        else ids[:max_length]
+                    )
+                if return_tensors == "pt":
+                    tensor = torch.tensor([ids])
+                    return {
+                        "input_ids": tensor,
+                        "attention_mask": torch.ones_like(tensor),
+                    }
+                return {"input_ids": ids}
+
+        class ToyModel(torch.nn.Module):
+            def __init__(self):
+                super().__init__()
+                activation = torch.nn.SiLU()
+                self.model = SimpleNamespace(
+                    layers=[
+                        SimpleNamespace(
+                            mlp=SimpleNamespace(act_fn=activation)
+                        )
+                    ]
+                )
+                self.forward_calls = 0
+
+            def forward(self, input_ids, attention_mask, use_cache):
+                del attention_mask, use_cache
+                self.forward_calls += 1
+                activated = self.model.layers[0].mlp.act_fn(
+                    input_ids.to(torch.float32).unsqueeze(-1)
+                )
+                logits = torch.zeros(
+                    (*input_ids.shape, 9),
+                    dtype=torch.float32,
+                )
+                logits[:, :-1].scatter_(
+                    2,
+                    input_ids[:, 1:].unsqueeze(-1),
+                    10.0 + activated[:, :-1],
+                )
+                return SimpleNamespace(logits=logits)
+
+        class IdentityEvaluator:
+            def evaluate_model(self, values):
+                return SimpleNamespace(
+                    output=np.asarray(values, dtype=np.float32)
+                )
+
+        entries = [
+            {"budget": budget, "evaluator": IdentityEvaluator()}
+            for budget in (512, 8192, 32768)
+        ]
+        kwargs = {
+            "model": ToyModel(),
+            "tokenizer": ToyTokenizer(),
+            "sample": {
+                "text": "alpha beta gamma",
+                "target": "gamma",
+            },
+            "evaluator_entries": entries,
+            "max_length": 64,
+            "device": torch.device("cpu"),
+            "activation_path": "model",
+        }
+
+        sequential = _run_lambada_task(**kwargs)
+        self.assertEqual(kwargs["model"].forward_calls, 4)
+        kwargs["model"].forward_calls = 0
+        batched = _run_batched_lambada_task(**kwargs)
+
+        self.assertEqual(kwargs["model"].forward_calls, 1)
+        self.assertEqual(
+            sequential["baseline"]["exact_match"],
+            batched["baseline"]["exact_match"],
+        )
+        self.assertEqual(
+            {
+                budget: arm["exact_match"]
+                for budget, arm in sequential["arms"].items()
+            },
+            {
+                budget: arm["exact_match"]
+                for budget, arm in batched["arms"].items()
+            },
+        )
 
     def test_final_bundle_requires_model_runtime_and_memory(self):
         execution = _validated_execution(

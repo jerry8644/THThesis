@@ -4,7 +4,7 @@
 
 CPU-first 實作、研究資料不變性護欄、Fast Iteration Path、Performance Qualification runner 與完整 formal candidate 入口均已完成。Tiny Integration Check 的完整測試套件通過；Real-Model Smoke Check 在 M4 Pro/MPS 上以 canonical LLaMA-2-7B、32 layers、三 budgets 與完整 diagnostics 完成於 38.33 秒，通過 60 秒目標。
 
-正式 warmed qualification 與兩-corpus完整 candidate 尚未在乾淨資源環境執行。驗證時發現另一個既有 PTB-1000 CPU 評估正在其他 worktree 使用大量 CPU 與約四分之一記憶體；為避免產生不可解釋的 Execution Cost Data，本任務只停止自己尚未完成的 qualification，未中斷或修改該 PTB 工作。
+乾淨資源環境的 warmed qualification 已完成，6/6 paired trials 均通過 Research Result Invariance；整體中位數加速為 2.316×，95% CI 為 2.155×–2.621×。另以完整 LAMBADA-1000 對 accepted reference 驗證離散 task batching，baseline 與三 budgets 共 4,000 個 exact-match 值全部逐值相同。兩-corpus完整 candidate 尚待最後正式執行。
 
 ## 已實作的保護
 
@@ -20,6 +20,7 @@ CPU-first 實作、研究資料不變性護欄、Fast Iteration Path、Performan
 - Model Activation Value 使用相同的 C++ `__int128` arithmetic core，但不配置兩個未使用的整數 arrays。
 - Model Activation Value 採固定連續分片的八 worker kernel；不同 worker 數的 FP32 bit patterns 相同，多錯誤輸入仍回報最早 flat index。
 - diagnostics 的五個 FP64 sums 保留原有單執行緒累加順序；histogram、maximum 與 overflow 使用固定分片平行計算，完整 error state 在 workers 1/8 下逐欄相等。
+- LAMBADA 額外 task 將 native 與三個 Hermite arms 合併為一次四列 model batch，只回收 exact-match 布林值；loss、KL、boundary 與 per-layer diagnostics 維持原本逐 arm forward。完整 1,000 筆 preflight 已確認 4,000 個布林值與 accepted reference 完全相同。
 
 ## 實測結果
 
@@ -29,8 +30,10 @@ CPU-first 實作、研究資料不變性護欄、Fast Iteration Path、Performan
 | diagnostics，`64 × 11008` pairs，中位數 7 runs | 6.90 ms | 3.18 ms | 2.17× |
 | Real-Model Smoke Check | 60 秒目標 | 38.33 秒 | 通過 |
 | Python tests | — | 86 tests / 55.83 秒 | 全部通過 |
+| Warmed paired qualification，6 pairs | 7.578 秒中位數 | 3.294 秒中位數 | 2.316×；95% CI 2.155×–2.621× |
+| LAMBADA task batching preflight | 1,000 samples × 4 arms | 4,000 exact-match 值 | 全部與 accepted reference 相同 |
 
-第一版 3-trial qualification 的 6 個 pairs 全部通過 Research Result Invariance，且穩定的 per-budget measurements 顯示約 2–7× 加速；但兩個 candidate 的第一個 budget 發生 57–59 秒 cold MPS/JIT outliers，使 overall 95% CI 不可用。該 pilot 被保留但不作效能結論。runner 隨後改為每個 trial 在同一 process 完整暖機，再開始 wall-time measurement。
+第一版 3-trial qualification 的 6 個 pairs 全部通過 Research Result Invariance，且穩定的 per-budget measurements 顯示約 2–7× 加速；但兩個 candidate 的第一個 budget 發生 57–59 秒 cold MPS/JIT outliers，使 overall 95% CI 不可用。該 pilot 被保留但不作效能結論。runner 隨後改為每個 trial 在同一 process 完整暖機，再開始 wall-time measurement；乾淨重跑的 wall-time reduction 中位數為 56.79%，95% CI 為 53.57%–61.85%。
 
 ## 操作入口
 
@@ -48,4 +51,4 @@ Repo 沒有額外的 coding-standard 文件；變更通過 `git diff --check`、
 
 ### Spec
 
-程式需求已實作。Review 發現並修正兩點：qualification resume 現在會驗證 code/worker/path/warm-up identity；implementation hash 只包含實際存在的 evaluator dependencies，乾淨 checkout 不會因相鄰未追蹤模組而失敗。尚缺的是在無其他重型實驗競爭時產生 warmed qualification 與完整 formal candidate 的實機證據。
+程式需求已實作。Review 發現並修正兩點：qualification resume 現在會驗證 code/worker/path/warm-up identity；implementation hash 只包含實際存在的 evaluator dependencies，乾淨 checkout 不會因相鄰未追蹤模組而失敗。Warmed qualification 與 LAMBADA task batching 全量 preflight 已補齊；尚缺在無其他重型實驗競爭時完成兩-corpus formal candidate。

@@ -8,7 +8,7 @@
 
 建立由不變性護欄保護的 CPU-first 最佳化流程。先凍結昨天完成的 WikiText-2 與 LAMBADA 結果為 Accepted Research Reference，所有新結果只能寫入隔離的 Candidate Formal Result。模型評估與 witness 生成共用同一精確運算核心，但分別回傳 Model Activation Value 與 Witness Evaluation Record；正式模型路徑固定使用八個 CPU workers，加速逐元素精確運算及順序不敏感的 diagnostics，同時維持 Order-Sensitive Research Metric 的既有累加順序。
 
-Fast Iteration Path 提供 Tiny Integration Check 與一分鐘內的 Real-Model Smoke Check。Performance Qualification 在凍結的兩個 corpus × 三個 budgets 小型 workload 上交錯重複測量 reference 與 candidate，報告加速比及 95% 信賴區間。最後只執行一次完整 Candidate Formal Result；它必須逐值通過 Formal Invariance Gate，且 M4 Pro 上的完整 wall time 不超過兩小時。CPU-first 方案仍未達標時，才另行評估具相同精確整數語意的 MLX／custom Metal 核心。
+Fast Iteration Path 提供 Tiny Integration Check 與一分鐘內的 Real-Model Smoke Check。Performance Qualification 在凍結的兩個 corpus × 三個 budgets 小型 workload 上交錯重複測量 reference 與 candidate，報告加速比及 95% 信賴區間。LAMBADA 額外 task 的完整研究輸出只有各 arm 的 exact-match 布林值，因此允許把 native 與三個 Hermite arms 合併成一次 model batch；loss、KL、per-layer diagnostics 與其他浮點研究資料一律不得使用此方式。最後只執行一次完整 Candidate Formal Result；它必須逐值通過 Formal Invariance Gate，且 M4 Pro 上的完整 wall time 不超過兩小時。上述受控路徑仍未達標時，才另行評估具相同精確整數語意的 MLX／custom Metal 核心。
 
 ## User Stories
 
@@ -34,6 +34,7 @@ Fast Iteration Path 提供 Tiny Integration Check 與一分鐘內的 Real-Model 
 20. 身為研究者，我希望縮短版 workload 明確禁止產生模型品質結論，以維持正式證據邊界。
 21. 身為研究者，我希望完整 Formal Evidence Path 在 M4 Pro 上不超過兩小時，以提升後續實驗迭代效率。
 22. 身為維護者，我希望 MLX／Metal 是 CPU-first 未達標後的受控升級，而不是以近似浮點捷徑取代精確計算。
+23. 身為研究者，我只允許離散 exact-match task 合併 model batch，且 1,000 筆輸出必須與 Accepted Research Reference 逐值相同；任何浮點研究欄位都維持原本的單樣本 forward。
 
 ## Implementation Decisions
 
@@ -48,6 +49,8 @@ Fast Iteration Path 提供 Tiny Integration Check 與一分鐘內的 Real-Model 
 - Tiny Integration Check 沿用本地 miniature LLaMA fixture，從評估 CLI 驗證所有 layers、三個 budgets、resume 與結果 bundle。
 - Real-Model Smoke Check 使用 canonical checkpoint、一筆固定 64-token sample、所有 layers、三個 budgets 及正式 worker 設定，但標示為非研究證據。
 - Performance Qualification 使用凍結 sample IDs；每個 paired trial 先暖機，再交錯 reference/candidate 順序，保存各次時間、加速比與 95% 信賴區間。
+- LAMBADA task 可在一個 batch 的四列分別執行 native、budget 512、8,192、32,768；此路徑只產生 exact-match 布林值，且必須以完整 1,000 筆 accepted reference 驗證。共享 batch runtime 平均分配至四個 Execution Cost Data 欄位，使其加總仍為實際 task wall time。
+- LAMBADA 以外的 model forward，以及 LAMBADA 的 loss、KL、boundary 與 layer diagnostics，保持原本單樣本、單 arm 執行；batch 與逐筆 logits 即使只有極小浮點差異也不得視為相同。
 - 完整 Candidate Formal Result 每個正式 corpus 執行一次；只有通過 exact invariance 且總 wall time 不超過 7,200 秒才算效能任務完成。
 - 不採用固定 10% 的單項門檻；小幅效果依重複測量的不確定性與維護成本如實報告。
 
@@ -57,6 +60,7 @@ Fast Iteration Path 提供 Tiny Integration Check 與一分鐘內的 Real-Model 
 - 第二個 public seam 是模型評估 CLI：正式模式的 worker/reference/output/resume 契約、完整 tiny-model bundle，以及 fail-closed invariance 行為皆從 CLI 觀察。
 - Accepted Research Reference 是 invariance tests 的獨立來源；測試不得用 candidate implementation 重算 expected values。
 - 效能測試不以固定秒數作單元測試 assertion；單元測試驗證配對統計、manifest coverage 與報告格式，實機 qualification 才量測 wall time。
+- LAMBADA task batching 測試必須證明四個 sequential forwards 可縮為一個 forward，並比較相同 target metadata 與各 arm exact-match；正式採納仍以完整 1,000 筆 Formal Invariance Gate 為準。
 - 既有 Hermite batch evaluator tests、LLaMA/SwiGLU command integration tests、resume corruption tests 與 layer-metric blob validation 是優先沿用的 prior art。
 - 每個 tracer-bullet ticket 採一個 failing public-behavior test、最小 production change、局部測試通過的 TDD cycle；完成全部 tickets 後才跑完整 Python test suite。
 
@@ -65,7 +69,7 @@ Fast Iteration Path 提供 Tiny Integration Check 與一分鐘內的 Real-Model 
 - 不改變模型 checkpoint、tokenizer、corpus、sample order、64-token 上限、三個 LUT budgets、32-layer intervention 或 diagnostic definitions。
 - 不降低 FP32 model precision，不以 tolerance-based equality、近似 Hermite、普通浮點 cubic 或 exact-SiLU fallback 換取速度。
 - 不變更 Standalone SiLU Proof Boundary、witness schema、Halo2 constraints 或既有 proof artifacts。
-- 初始實作不包含 MLX、custom Metal、多精度 GPU arithmetic、模型量化、batch-size 研究或多台機器分散式執行。
+- 初始實作不包含 MLX、custom Metal、多精度 GPU arithmetic、模型量化、浮點研究指標的 batch-size 研究或多台機器分散式執行。唯一例外是上列受完整 exact gate 約束的 LAMBADA 離散 task batching。
 - Performance Qualification Workload 不得被用於 perplexity、stability gate 或模型品質結論。
 - 不自動升級或覆寫 Accepted Research Reference。
 
@@ -74,4 +78,4 @@ Fast Iteration Path 提供 Tiny Integration Check 與一分鐘內的 Real-Model 
 - 昨天的完整 wall time 約為 17,708 秒：WikiText-2 約 10,028 秒，LAMBADA 約 7,693 秒；達成 7,200 秒目標需要整體約 59% 的時間降低。
 - 先前 M4 Pro 原型顯示八 worker Hermite kernel 約 6.55×、patched forward 約 3.62×，且 logits bit-exact，因此 CPU-first 有合理機會達標。
 - MLX 目前沒有直接的 128-bit integer dtype；若 CPU-first 未達標，Metal 路徑必須自行實作並驗證相同多精度整數語意。
-- 本規格受 ADR-0019 與 ADR-0023 至 ADR-0034 約束。
+- 本規格受 ADR-0019 與 ADR-0023 至 ADR-0035 約束。
