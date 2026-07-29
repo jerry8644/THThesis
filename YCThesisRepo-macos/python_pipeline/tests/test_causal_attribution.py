@@ -65,6 +65,13 @@ class CausalAttributionTests(unittest.TestCase):
                 expected_sample_ids=["sample-0"],
             )
             self.assertEqual(records[0]["sample_id"], "sample-0")
+            with self.assertRaisesRegex(ValueError, "schema"):
+                load_hashed_records(
+                    records_path,
+                    run_identity_sha256=identity_hash,
+                    expected_sample_ids=["sample-0"],
+                    expected_schema_version="causal-attribution-record-v2",
+                )
             records_path.write_text(
                 records_path.read_text(encoding="utf-8").replace(
                     '"value":1.0', '"value":2.0'
@@ -258,18 +265,18 @@ class CausalAttributionTests(unittest.TestCase):
         ).eval()
         encoded = {"input_ids": torch.tensor([[1, 4, 8, 2, 7]])}
 
+        activation_modules = [
+            block.mlp.act for block in model.transformer.h
+        ]
+        evaluator = AdditiveHermiteEvaluator(0.05)
         result = collect_ordered_token_loss_paths(
             model,
             encoded,
-            activation_modules=[
-                block.mlp.act for block in model.transformer.h
-            ],
+            activation_modules=activation_modules,
             exact_activation=lambda values: torch.nn.functional.gelu(
                 values, approximate="none"
             ),
-            hermite_activation=AdditiveHermiteEvaluator(
-                0.05
-            ).evaluate_tensor,
+            hermite_activation=evaluator.evaluate_tensor,
         )
 
         self.assertEqual(result["layer_count"], 2)
@@ -278,6 +285,51 @@ class CausalAttributionTests(unittest.TestCase):
         self.assertEqual(np.asarray(result["reverse_losses"]).shape, (3, 4))
         self.assertEqual(result["forward_layer_sets"], [[], [0], [0, 1]])
         self.assertEqual(result["reverse_layer_sets"], [[], [1], [0, 1]])
+
+        def independently_run_subset(layer_set):
+            handles = []
+            for index, module in enumerate(activation_modules):
+
+                def replace(_module, inputs, _output, *, layer=index):
+                    values = inputs[0]
+                    if layer in layer_set:
+                        return evaluator.evaluate_tensor(values)
+                    return torch.nn.functional.gelu(
+                        values, approximate="none"
+                    )
+
+                handles.append(module.register_forward_hook(replace))
+            try:
+                with torch.inference_mode():
+                    logits = model(**encoded, use_cache=False).logits
+                losses = torch.nn.functional.cross_entropy(
+                    logits[:, :-1, :].reshape(-1, logits.shape[-1]),
+                    encoded["input_ids"][:, 1:].reshape(-1),
+                    reduction="none",
+                )
+                return losses.detach().cpu().numpy()
+            finally:
+                for handle in handles:
+                    handle.remove()
+
+        for losses, layer_set in zip(
+            result["forward_losses"], result["forward_layer_sets"]
+        ):
+            np.testing.assert_allclose(
+                losses,
+                independently_run_subset(set(layer_set)),
+                rtol=1e-6,
+                atol=1e-6,
+            )
+        for losses, layer_set in zip(
+            result["reverse_losses"], result["reverse_layer_sets"]
+        ):
+            np.testing.assert_allclose(
+                losses,
+                independently_run_subset(set(layer_set)),
+                rtol=1e-6,
+                atol=1e-6,
+            )
         attribution = ordered_layer_attribution(
             result["forward_losses"],
             result["reverse_losses"],
@@ -329,8 +381,14 @@ class CausalAttributionTests(unittest.TestCase):
                 }
             )
         anchors = {
-            "gpt2|corpus": {"relative_perplexity_change": -0.1},
-            "llama2|corpus": {"relative_perplexity_change": 0.1},
+            "gpt2|corpus": {
+                "relative_perplexity_change": -0.1,
+                "sample_count": 10,
+            },
+            "llama2|corpus": {
+                "relative_perplexity_change": 0.1,
+                "sample_count": 12,
+            },
         }
 
         summary = summarize_causal_attribution(records, anchors)

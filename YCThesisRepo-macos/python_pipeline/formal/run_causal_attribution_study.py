@@ -119,6 +119,7 @@ def load_hashed_records(
     *,
     run_identity_sha256: str,
     expected_sample_ids: Iterable[str],
+    expected_schema_version: str | None = None,
 ) -> list[dict[str, Any]]:
     """Load an append-only resume prefix and validate identity and hashes."""
 
@@ -137,6 +138,11 @@ def load_hashed_records(
             raise ValueError(f"resume identity mismatch in {path}")
         if record.get("sample_id") != expected[index]:
             raise ValueError(f"resume sample order mismatch in {path}")
+        if (
+            expected_schema_version is not None
+            and record.get("schema_version") != expected_schema_version
+        ):
+            raise ValueError(f"resume record schema mismatch in {path}")
         if record.get("record_sha256") != _record_hash(record):
             raise ValueError(f"resume record hash mismatch in {path}")
     return records
@@ -619,6 +625,7 @@ def _run_model(
                 expected_sample_ids=[
                     sample["sample_id"] for sample in samples
                 ],
+                expected_schema_version="causal-attribution-record-v2",
             )
             for position in range(len(records), len(samples)):
                 sample = samples[position]
@@ -646,8 +653,15 @@ def _run_model(
                 label_tokens = tokenizer.convert_ids_to_tokens(
                     paths["label_token_ids"]
                 )
+                path_schema_version = paths["schema_version"]
+                path_payload = {
+                    key: value
+                    for key, value in paths.items()
+                    if key != "schema_version"
+                }
                 record = {
                     "schema_version": "causal-attribution-record-v2",
+                    "path_schema_version": path_schema_version,
                     "model": model_name,
                     "corpus": corpus,
                     "source_device": device,
@@ -668,7 +682,7 @@ def _run_model(
                         str(value) for value in label_tokens
                     ],
                     "execution_seconds": time.perf_counter() - started,
-                    **paths,
+                    **path_payload,
                 }
                 value = append_hashed_record(
                     records_path,
@@ -716,6 +730,7 @@ def _all_records(
                 expected_sample_ids=[
                     sample["sample_id"] for sample in samples
                 ],
+                expected_schema_version="causal-attribution-record-v2",
             )
             if len(cell_records) != len(samples):
                 raise ValueError(f"incomplete causal records for {model}|{corpus}")

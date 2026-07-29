@@ -149,13 +149,22 @@ def select_causal_attribution_cohort(
         ]
         take("direction_driver", directional)
         take("counter_driver", counter)
-        near_zero_population = near_zero_threshold
+        control_exclusions = set(chosen)
+        near_zero_selection_pool = [
+            row
+            for row in near_zero_threshold
+            if int(row["sample_index"]) not in control_exclusions
+        ]
         near_zero_basis = "absolute delta-NLL threshold"
-        take("near_zero", near_zero_threshold)
+        take("near_zero", near_zero_selection_pool)
         if sum(row["stratum"] == "near_zero" for row in selected) < per_stratum:
-            near_zero_population = near_zero
+            near_zero_selection_pool = [
+                row
+                for row in near_zero
+                if int(row["sample_index"]) not in control_exclusions
+            ]
             near_zero_basis = "absolute delta-NLL ranking fallback"
-            take("near_zero", near_zero)
+            take("near_zero", near_zero_selection_pool)
 
         stratum_counts = {
             stratum: sum(
@@ -198,14 +207,25 @@ def select_causal_attribution_cohort(
                     "basis": "opposite sign to population aggregate",
                 },
                 "near_zero": {
-                    "candidate_count": len(near_zero_population),
+                    "candidate_count": len(near_zero_threshold),
                     "token_weighted_signed_mass": float(
                         sum(
                             row["_contribution"]
-                            for row in near_zero_population
+                            for row in near_zero_threshold
                         )
                     ),
-                    "basis": near_zero_basis,
+                    "basis": "strict absolute delta-NLL threshold",
+                    "selection_pool_candidate_count": len(
+                        near_zero_selection_pool
+                    ),
+                    "selection_pool_token_weighted_signed_mass": float(
+                        sum(
+                            row["_contribution"]
+                            for row in near_zero_selection_pool
+                        )
+                    ),
+                    "selection_pool_basis": near_zero_basis,
+                    "selection_pool_excludes_selected_drivers": True,
                 },
             },
             "selected": selected,
@@ -667,9 +687,10 @@ def render_causal_attribution_report(
         "",
         "## Population Direction Anchors 與 causal cohort",
         "",
-        "| Model／Corpus | Anchor device | Full-corpus relative ΔPPL | "
+        "| Model／Corpus | Anchor N | Anchor device | "
+        "Full-corpus relative ΔPPL | "
         "Cohort mean ΔNLL | Cohort direction | Direction match |",
-        "|---|---|---:|---:|:---:|:---:|",
+        "|---|---:|---|---:|---:|:---:|:---:|",
     ]
     for key, cell in sorted(cells.items()):
         anchor = cell["population_anchor"]
@@ -681,7 +702,8 @@ def render_causal_attribution_report(
             else "zero"
         )
         lines.append(
-            f"| {key} | {anchor.get('source_device', 'unknown')} | "
+            f"| {key} | {int(anchor['sample_count'])} | "
+            f"{anchor.get('source_device', 'unknown')} | "
             f"{_percent(float(anchor['relative_perplexity_change']))} | "
             f"{_scientific(float(cell['cohort_mean_delta_nll']))} | "
             f"{cell['cohort_direction']} | "
@@ -699,8 +721,9 @@ def render_causal_attribution_report(
             "",
             "### Population-level identification boundary",
             "",
-            "Full-corpus 符號由 1,000-sample Population Direction Anchor "
-            "確立；layer attribution 則只在依 outcome strata 挑選的 6 個 "
+            "Full-corpus 符號由各 cell 的完整 evaluation Population "
+            "Direction Anchor 確立；layer attribution 則只在依 outcome "
+            "strata 挑選的 6 個 "
             "examples 上執行。因此下列 layer/token 結果是可重現各方向的"
             "局部因果機制例證，**不能估計 full-corpus layer shares，也不能"
             "單獨證明 early layers 決定 population aggregate**。要識別後者"
@@ -710,8 +733,9 @@ def render_causal_attribution_report(
             "### Cohort coverage 與 population signed mass",
             "",
             "| Model／Corpus | Direction candidates／mass | "
-            "Counter candidates／mass | Near-zero candidates／mass |",
-            "|---|---:|---:|---:|",
+            "Counter candidates／mass | Strict near-zero／mass | "
+            "Control selection pool／mass／basis |",
+            "|---|---:|---:|---:|---:|",
         ]
     )
     for key, cohort_cell in sorted(cohort["cells"].items()):
@@ -725,7 +749,10 @@ def render_causal_attribution_report(
             f"{int(counter['candidate_count'])}／"
             f"{_scientific(float(counter['token_weighted_signed_mass']))} | "
             f"{int(near_zero['candidate_count'])}／"
-            f"{_scientific(float(near_zero['token_weighted_signed_mass']))} |"
+            f"{_scientific(float(near_zero['token_weighted_signed_mass']))} | "
+            f"{int(near_zero['selection_pool_candidate_count'])}／"
+            f"{_scientific(float(near_zero['selection_pool_token_weighted_signed_mass']))}"
+            f"／{near_zero['selection_pool_basis']} |"
         )
     lines.extend(
         [
@@ -807,7 +834,7 @@ def render_causal_attribution_report(
                 "PTB 三個 regions 都為負；"
                 "WikiText-2 的 early 為正，但 middle 與 late 的負向總和"
                 "反超。共同點是 exact-erf GELU→Hermite perturbation 經各自 "
-                "token-loss gradients 後，負向 layer mass 最終都略占上風。"
+                "token-loss responses 後，負向 layer mass 最終都略占上風。"
                 "這說明『GPT-2 都負』是三個 cancellation outcomes 的共同"
                 "終點，不是一個 corpus-independent constant bias；"
                 "full-corpus 貢獻比例仍未由這個 cohort 識別。",

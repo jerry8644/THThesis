@@ -12,31 +12,31 @@
 
 ## Population Direction Anchors 與 causal cohort
 
-| Model／Corpus | Anchor device | Full-corpus relative ΔPPL | Cohort mean ΔNLL | Cohort direction | Direction match |
-|---|---|---:|---:|:---:|:---:|
-| gpt2|lambada1000 | cpu | -0.240693% | -1.920082e-03 | negative | yes |
-| gpt2|ptb1000 | cpu | -0.139443% | -1.541197e-03 | negative | yes |
-| gpt2|wikitext2 | cpu | -0.108636% | -2.651356e-04 | negative | yes |
-| llama2|lambada1000 | mps | -0.040973% | -6.332505e-04 | negative | yes |
-| llama2|ptb1000 | cpu | +0.063083% | +6.278434e-03 | positive | yes |
-| llama2|wikitext2 | mps | +0.009903% | +3.992376e-04 | positive | yes |
+| Model／Corpus | Anchor N | Anchor device | Full-corpus relative ΔPPL | Cohort mean ΔNLL | Cohort direction | Direction match |
+|---|---:|---|---:|---:|:---:|:---:|
+| gpt2|lambada1000 | 1000 | cpu | -0.240693% | -1.920082e-03 | negative | yes |
+| gpt2|ptb1000 | 1000 | cpu | -0.139443% | -1.541197e-03 | negative | yes |
+| gpt2|wikitext2 | 2179 | cpu | -0.108636% | -2.651356e-04 | negative | yes |
+| llama2|lambada1000 | 1000 | mps | -0.040973% | -6.332505e-04 | negative | yes |
+| llama2|ptb1000 | 1000 | cpu | +0.063083% | +6.278434e-03 | positive | yes |
+| llama2|wikitext2 | 2185 | mps | +0.009903% | +3.992376e-04 | positive | yes |
 
 每個 model × corpus cell 固定選取 2 個 direction drivers、2 個 counter-drivers 與 2 個 near-zero controls。這是 purposive Causal Attribution Cohort，只用於 mechanism diagnosis，不替代 full-corpus estimator。
 
 ### Population-level identification boundary
 
-Full-corpus 符號由 1,000-sample Population Direction Anchor 確立；layer attribution 則只在依 outcome strata 挑選的 6 個 examples 上執行。因此下列 layer/token 結果是可重現各方向的局部因果機制例證，**不能估計 full-corpus layer shares，也不能單獨證明 early layers 決定 population aggregate**。要識別後者仍需 outcome-independent representative sampling 或 full-corpus interventions。
+Full-corpus 符號由各 cell 的完整 evaluation Population Direction Anchor 確立；layer attribution 則只在依 outcome strata 挑選的 6 個 examples 上執行。因此下列 layer/token 結果是可重現各方向的局部因果機制例證，**不能估計 full-corpus layer shares，也不能單獨證明 early layers 決定 population aggregate**。要識別後者仍需 outcome-independent representative sampling 或 full-corpus interventions。
 
 ### Cohort coverage 與 population signed mass
 
-| Model／Corpus | Direction candidates／mass | Counter candidates／mass | Near-zero candidates／mass |
-|---|---:|---:|---:|
-| gpt2|lambada1000 | 851／-1.646139e+02 | 149／+1.283057e+01 | 1000／-1.517833e+02 |
-| gpt2|ptb1000 | 636／-5.509411e+01 | 364／+2.013920e+01 | 1000／-3.495491e+01 |
-| gpt2|wikitext2 | 1503／-1.739908e+02 | 676／+5.039239e+01 | 2179／-1.235984e+02 |
-| llama2|lambada1000 | 661／-3.886590e+01 | 339／+1.304823e+01 | 1000／-2.581767e+01 |
-| llama2|ptb1000 | 603／+3.065080e+01 | 397／-1.360037e+01 | 1000／+1.705043e+01 |
-| llama2|wikitext2 | 1177／+4.973828e+01 | 1007／-3.818283e+01 | 2185／+1.155545e+01 |
+| Model／Corpus | Direction candidates／mass | Counter candidates／mass | Strict near-zero／mass | Control selection pool／mass／basis |
+|---|---:|---:|---:|---:|
+| gpt2|lambada1000 | 851／-1.646139e+02 | 149／+1.283057e+01 | 0／+0.000000e+00 | 996／-1.510583e+02／absolute delta-NLL ranking fallback |
+| gpt2|ptb1000 | 636／-5.509411e+01 | 364／+2.013920e+01 | 0／+0.000000e+00 | 996／-3.464551e+01／absolute delta-NLL ranking fallback |
+| gpt2|wikitext2 | 1503／-1.739908e+02 | 676／+5.039239e+01 | 0／+0.000000e+00 | 2175／-1.235122e+02／absolute delta-NLL ranking fallback |
+| llama2|lambada1000 | 661／-3.886590e+01 | 339／+1.304823e+01 | 0／+0.000000e+00 | 996／-2.557882e+01／absolute delta-NLL ranking fallback |
+| llama2|ptb1000 | 603／+3.065080e+01 | 397／-1.360037e+01 | 0／+0.000000e+00 | 996／+1.589515e+01／absolute delta-NLL ranking fallback |
+| llama2|wikitext2 | 1177／+4.973828e+01 | 1007／-3.818283e+01 | 1／+0.000000e+00 | 2181／+1.140464e+01／absolute delta-NLL ranking fallback |
 
 ## Layer-region causal decomposition
 
@@ -63,7 +63,7 @@ Cancellation 定義為 `1 − |net signed mass| / absolute signed mass`。高 ca
 
 ### 為什麼 GPT-2／GELU 三個 corpora 都為負？
 
-GPT-2 的 selected examples 不是三個 corpus 都由同一層造成。LAMBADA 的 early 與 middle 都為負、late 略正；PTB 三個 regions 都為負；WikiText-2 的 early 為正，但 middle 與 late 的負向總和反超。共同點是 exact-erf GELU→Hermite perturbation 經各自 token-loss gradients 後，負向 layer mass 最終都略占上風。這說明『GPT-2 都負』是三個 cancellation outcomes 的共同終點，不是一個 corpus-independent constant bias；full-corpus 貢獻比例仍未由這個 cohort 識別。
+GPT-2 的 selected examples 不是三個 corpus 都由同一層造成。LAMBADA 的 early 與 middle 都為負、late 略正；PTB 三個 regions 都為負；WikiText-2 的 early 為正，但 middle 與 late 的負向總和反超。共同點是 exact-erf GELU→Hermite perturbation 經各自 token-loss responses 後，負向 layer mass 最終都略占上風。這說明『GPT-2 都負』是三個 cancellation outcomes 的共同終點，不是一個 corpus-independent constant bias；full-corpus 貢獻比例仍未由這個 cohort 識別。
 
 ### GPT-2 與 LLaMA-2 為何會不同？
 
@@ -151,6 +151,6 @@ GPT-2 的 GELU error 經一般 MLP projection 傳播；LLaMA-2 的 SiLU error �
 ```
 
 - records：36
-- recorded execution seconds：400.372
+- recorded execution seconds：400.786
 - protocol SHA-256：`2fcd935b92c34154b1cb4dda9c3e76c8e0e3df30e78ed039369f66322f438177`
-- run identity SHA-256：`62f218f525411fa84cd7f2a130b4e512d8d8ab311251a0a2dc06b7d14df9d4b6`
+- run identity SHA-256：`96283c5741ddb7844c0aafc3a5a4cb7011f30edce360a3d23535865c68f69627`

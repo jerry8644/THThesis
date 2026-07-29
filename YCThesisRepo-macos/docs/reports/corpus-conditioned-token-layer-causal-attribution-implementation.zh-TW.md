@@ -46,7 +46,7 @@ disagreement 常大於 mean attribution，表示 layer interactions 強；報告
 
 這些 layers/tokens 是局部因果機制例證，不是 full-corpus layer estimator。
 因為每格 6 個 samples 是依既有 outcome strata 選取，研究不能單獨證明
-early layers 決定 1,000-sample population aggregate；要識別 population
+early layers 決定完整 evaluation 的 population aggregate；要識別 population
 layer shares 仍需 outcome-independent representative sampling 或
 full-corpus interventions。
 
