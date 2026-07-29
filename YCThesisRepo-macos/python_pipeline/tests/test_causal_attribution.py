@@ -1,0 +1,329 @@
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+import tempfile
+
+import numpy as np
+import torch
+from transformers import GPT2Config, GPT2LMHeadModel
+
+from python_pipeline.formal.causal_attribution import (
+    collect_ordered_token_loss_paths,
+    ordered_layer_attribution,
+    select_causal_attribution_cohort,
+    summarize_causal_attribution,
+)
+from python_pipeline.formal.causal_attribution import (
+    render_causal_attribution_report,
+)
+from python_pipeline.formal.run_causal_attribution_study import (
+    append_hashed_record,
+    load_hashed_records,
+    validate_or_write_identity,
+)
+
+
+class AdditiveHermiteEvaluator:
+    def __init__(self, offset: float):
+        self.offset = offset
+
+    def evaluate_tensor(self, values: torch.Tensor) -> torch.Tensor:
+        return torch.nn.functional.gelu(
+            values, approximate="none"
+        ) + self.offset
+
+
+class CausalAttributionTests(unittest.TestCase):
+    def test_resume_contract_rejects_identity_drift_and_corruption(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            identity_path = root / "identity.json"
+            records_path = root / "records.jsonl"
+            identity = {"protocol_sha256": "a", "model": "model"}
+            identity_hash = validate_or_write_identity(
+                identity_path, identity
+            )
+            self.assertEqual(
+                identity_hash,
+                validate_or_write_identity(identity_path, identity),
+            )
+            with self.assertRaisesRegex(ValueError, "identity"):
+                validate_or_write_identity(
+                    identity_path,
+                    {"protocol_sha256": "b", "model": "model"},
+                )
+            append_hashed_record(
+                records_path,
+                {"sample_id": "sample-0", "value": 1.0},
+                run_identity_sha256=identity_hash,
+            )
+            records = load_hashed_records(
+                records_path,
+                run_identity_sha256=identity_hash,
+                expected_sample_ids=["sample-0"],
+            )
+            self.assertEqual(records[0]["sample_id"], "sample-0")
+            records_path.write_text(
+                records_path.read_text(encoding="utf-8").replace(
+                    '"value":1.0', '"value":2.0'
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "hash"):
+                load_hashed_records(
+                    records_path,
+                    run_identity_sha256=identity_hash,
+                    expected_sample_ids=["sample-0"],
+                )
+
+    def test_cohort_selection_is_deterministic_and_stratified(self):
+        rows = [
+            {
+                "model": "model",
+                "corpus": "corpus",
+                "budget": 512,
+                "sample_index": index,
+                "delta_nll": delta,
+                "label_count": labels,
+            }
+            for index, (delta, labels) in enumerate(
+                (
+                    (-0.5, 2),
+                    (-0.3, 1),
+                    (-0.1, 1),
+                    (-1e-9, 8),
+                    (0.02, 8),
+                    (0.1, 1),
+                    (0.3, 1),
+                    (0.5, 2),
+                )
+            )
+        ]
+
+        first = select_causal_attribution_cohort(
+            rows,
+            budget=512,
+            per_stratum=2,
+            near_zero_delta_nll=1e-6,
+        )
+        second = select_causal_attribution_cohort(
+            list(reversed(rows)),
+            budget=512,
+            per_stratum=2,
+            near_zero_delta_nll=1e-6,
+        )
+
+        self.assertEqual(first, second)
+        cell = first["cells"]["model|corpus"]
+        self.assertEqual(cell["population_direction"], "positive")
+        self.assertEqual(
+            set(row["stratum"] for row in cell["selected"]),
+            {"direction_driver", "counter_driver", "near_zero"},
+        )
+        selected_ids = [
+            row["sample_index"] for row in cell["selected"]
+        ]
+        self.assertEqual(len(selected_ids), len(set(selected_ids)))
+        self.assertEqual(
+            cell["stratum_counts"],
+            {
+                "direction_driver": 2,
+                "counter_driver": 2,
+                "near_zero": 2,
+            },
+        )
+        self.assertIn("source_records_sha256", first)
+
+    def test_ordered_attribution_reconstructs_each_token(self):
+        forward = np.asarray(
+            [
+                [1.0, 2.0],
+                [1.2, 1.9],
+                [1.5, 2.4],
+            ]
+        )
+        reverse = np.asarray(
+            [
+                [1.0, 2.0],
+                [1.4, 2.3],
+                [1.5, 2.4],
+            ]
+        )
+
+        result = ordered_layer_attribution(forward, reverse)
+
+        np.testing.assert_allclose(
+            result["forward"],
+            [[0.2, -0.1], [0.3, 0.5]],
+        )
+        np.testing.assert_allclose(
+            result["reverse"],
+            [[0.1, 0.1], [0.4, 0.3]],
+        )
+        np.testing.assert_allclose(
+            np.sum(result["mean"], axis=0),
+            [0.5, 0.4],
+        )
+        self.assertLess(result["maximum_completeness_residual"], 1e-12)
+
+    def test_ordered_attribution_rejects_mismatched_endpoints(self):
+        with self.assertRaisesRegex(ValueError, "endpoint"):
+            ordered_layer_attribution(
+                [[1.0], [1.1]],
+                [[1.0], [1.2]],
+            )
+
+    def test_public_model_seam_collects_complete_layer_paths(self):
+        torch.manual_seed(29)
+        model = GPT2LMHeadModel(
+            GPT2Config(
+                vocab_size=31,
+                n_positions=16,
+                n_ctx=16,
+                n_embd=12,
+                n_layer=2,
+                n_head=2,
+                activation_function="gelu_new",
+                use_cache=False,
+                bos_token_id=1,
+                eos_token_id=2,
+            )
+        ).eval()
+        encoded = {"input_ids": torch.tensor([[1, 4, 8, 2, 7]])}
+
+        result = collect_ordered_token_loss_paths(
+            model,
+            encoded,
+            activation_modules=[
+                block.mlp.act for block in model.transformer.h
+            ],
+            exact_activation=lambda values: torch.nn.functional.gelu(
+                values, approximate="none"
+            ),
+            hermite_activation=AdditiveHermiteEvaluator(
+                0.05
+            ).evaluate_tensor,
+        )
+
+        self.assertEqual(result["layer_count"], 2)
+        self.assertEqual(len(result["label_token_ids"]), 4)
+        self.assertEqual(np.asarray(result["forward_losses"]).shape, (3, 4))
+        self.assertEqual(np.asarray(result["reverse_losses"]).shape, (3, 4))
+        attribution = ordered_layer_attribution(
+            result["forward_losses"],
+            result["reverse_losses"],
+        )
+        self.assertLess(
+            attribution["maximum_completeness_residual"], 1e-6
+        )
+        self.assertGreater(
+            float(
+                np.max(
+                    np.abs(
+                        np.asarray(result["all_layer_token_nll"])
+                        - np.asarray(result["baseline_token_nll"])
+                    )
+                )
+            ),
+            0.0,
+        )
+
+    def test_summary_keeps_population_anchor_separate(self):
+        records = []
+        for model, layer_count in (("gpt2", 2), ("llama2", 4)):
+            records.append(
+                {
+                    "model": model,
+                    "corpus": "corpus",
+                    "sample_index": 0,
+                    "sample_id": f"{model}-0",
+                    "selection": {"delta_nll": 0.05},
+                    "label_token_ids": [3, 4],
+                    "label_tokens": ["a", "b"],
+                    "baseline_token_nll": [1.0, 2.0],
+                    "all_layer_token_nll": [1.2, 1.9],
+                    "attribution": {
+                        "mean": (
+                            [
+                                [
+                                    0.2 / layer_count,
+                                    -0.1 / layer_count,
+                                ]
+                            ]
+                            * layer_count
+                        ),
+                        "order_disagreement": (
+                            [[0.02, 0.01]] * layer_count
+                        ),
+                        "maximum_completeness_residual": 0.0,
+                    },
+                }
+            )
+        anchors = {
+            "gpt2|corpus": {"relative_perplexity_change": -0.1},
+            "llama2|corpus": {"relative_perplexity_change": 0.1},
+        }
+
+        summary = summarize_causal_attribution(records, anchors)
+
+        self.assertEqual(
+            summary["cells"]["gpt2|corpus"]["population_anchor"],
+            anchors["gpt2|corpus"],
+        )
+        self.assertEqual(
+            len(
+                summary["cells"]["llama2|corpus"][
+                    "layer_contribution_mean"
+                ]
+            ),
+            4,
+        )
+        self.assertIn(
+            "early",
+            summary["cells"]["llama2|corpus"]["layer_regions"],
+        )
+        self.assertLess(
+            summary["cells"]["llama2|corpus"][
+                "maximum_source_delta_nll_mismatch"
+            ],
+            1e-12,
+        )
+        report = render_causal_attribution_report(
+            summary,
+            {"per_stratum": 2, "cells": {}},
+        )
+        self.assertIn("Population Direction Anchor", report)
+        self.assertIn("Bidirectional Ordered", report)
+        self.assertIn("不是 pretrained model 改善", report)
+
+    def test_summary_rejects_source_endpoint_drift(self):
+        record = {
+            "model": "model",
+            "corpus": "corpus",
+            "sample_index": 0,
+            "sample_id": "sample",
+            "selection": {"delta_nll": 0.0},
+            "label_token_ids": [3],
+            "label_tokens": ["token"],
+            "baseline_token_nll": [1.0],
+            "all_layer_token_nll": [1.01],
+            "attribution": {
+                "mean": [[0.01]],
+                "order_disagreement": [[0.0]],
+                "maximum_completeness_residual": 0.0,
+            },
+        }
+        with self.assertRaisesRegex(ValueError, "source delta"):
+            summarize_causal_attribution(
+                [record],
+                {
+                    "model|corpus": {
+                        "relative_perplexity_change": 0.0
+                    }
+                },
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

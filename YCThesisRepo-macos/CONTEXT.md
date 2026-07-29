@@ -192,6 +192,22 @@ _Avoid_: single aggregate ratio, unconditional attenuation claim, down-projectio
 The possibility that small signed Hermite approximation errors interact with corpus-specific activation and token-loss distributions so aggregate NLL or perplexity moves in different directions across corpora. A negative delta is reported as directional bias, not evidence that approximation improved the pretrained model.
 _Avoid_: Hermite model improvement, random-noise dismissal, activation RMSE
 
+**Population Direction Anchor**:
+The complete-corpus, all-layer, budget-specific signed change in token-weighted NLL or perplexity that a causal attribution cohort is intended to explain. It fixes the population-level observation but is not itself a layer or token mechanism.
+_Avoid_: attribution-cohort estimate, causal mechanism, significance threshold
+
+**Token/Layer Causal Attribution Matrix**:
+For a fixed model, corpus sample, and Hermite budget, the matrix whose rows are transformer layers and whose columns are next-token losses, with each cell measuring the loss change assigned to switching that layer from exact activation evaluation to its matching circuit-faithful Hermite evaluation. Its layer sum must reconstruct the observed all-layer delta for every token.
+_Avoid_: activation-error correlation, attention attribution, raw layer drift
+
+**Bidirectional Ordered Layer Attribution**:
+The average of two telescoping intervention paths: adding Hermite layers from input to output and adding them from output to input. Each path changes only the selected activation layers and exactly reconstructs the all-layer token-loss delta; their disagreement records order-dependent layer interaction rather than being discarded.
+_Avoid_: exact Shapley value, independent single-layer effect, gradient attribution
+
+**Causal Attribution Cohort**:
+A deterministic, provenance-bound subset of corpus samples on which Token/Layer Causal Attribution is computationally feasible. Its results explain mechanisms within the selected samples and must be checked against, but never substituted for, the Population Direction Anchor.
+_Avoid_: full evaluation corpus, random convenience sample, population estimate
+
 **PTB-1000 Validation Set**:
 A deterministic 1,000-text subset of the Penn Treebank test split, stored as a versioned manifest with stable order and content hash, used as the third corpus for Corpus-Conditioned Signed Bias evaluation. GPT-2 and LLaMA-2 receive the same source texts under the existing 64-token cap, while tokenizer-specific label counts remain model-specific.
 _Avoid_: full Penn Treebank, random PTB sample, cross-model baseline-perplexity comparison
