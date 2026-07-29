@@ -146,10 +146,11 @@ Top-1 agreement ≥ 0.99
 - GPT-2／GELU 在三個 corpora 上方向一致
 - LLaMA-2／SiLU／SwiGLU 在 LAMBADA 為負，在 WikiText-2 與 PTB 為正
 - 六格都通過 non-degradation gate，但誤差對資料的反應不相同
+- Activation error 與 ΔNLL 的 Spearman 只約落在 `−0.088` 到 `+0.080`
 
 **這是觀察，不是因果結論：**模型、tokenizer、架構與 activation 同時不同。
 
-**值得追問：**哪些 token 或 activation pattern 讓 LLaMA 的變化方向隨 corpus 改變？
+**值得追問：**除了 activation error 大小，哪些 token、layer 或資料分布會決定 ΔPPL 方向？
 
 ## 第 10 頁｜觀察六：SiLU／SwiGLU 路徑的 normalized propagation 較大
 
@@ -168,7 +169,7 @@ Top-1 agreement ≥ 0.99
 
 **值得追問：**高 gain 集中在哪些 layers、tokens 與 up-branch 狀態？
 
-## 第 11 頁｜觀察七：真實 SwiGLU trace 中，local error 被縮小
+## 第 11 頁｜觀察七：三個 corpus 都看到縮小，但比例不是常數
 
 ### SiLU local error 進入 SwiGLU 後
 
@@ -177,15 +178,17 @@ SwiGLU product error
 = SiLU local error × up-branch value
 ```
 
-在目前擷取的真實 LLaMA trace 中：
+| Corpus | Product RMSE／local RMSE |
+|---|---:|
+| LAMBADA-1000 | 0.462× |
+| PTB-1000 | 0.427× |
+| WikiText-2 | 0.447× |
+| 三語料 pooled | 0.445× |
 
-```text
-product RMSE／local RMSE = 0.427×
-```
+三個 corpus 各擷取 8 筆真實 trace；觀察值落在 `0.427×–0.462×`，pooled
+結果約為 `0.445×`。
 
-也就是說，這批資料上的 product error 約為 local error 的 42.7%。
-
-**但這只是 observed behavior：**它反映目前資料中 up values 的大小與對齊方式，不是 SwiGLU 固有的誤差折扣。
+**但這只是 observed behavior：**它反映目前資料中 up values 的大小與對齊方式，不是 SwiGLU 固有的 55% 誤差折扣。
 
 ## 第 12 頁｜觀察八：改變 up branch，SwiGLU 可抑制也可放大
 
@@ -193,11 +196,11 @@ product RMSE／local RMSE = 0.427×
 
 | Up-branch condition | Ratio |
 |---|---:|
-| 真實 LLaMA trace | 0.427× |
-| Shuffle | 0.447× |
-| 誤差對齊大 up values | 1.345× |
-| 誤差對齊小 up values | 0.027× |
-| Up branch 放大 4 倍 | 1.708× |
+| 三語料 pooled trace | 0.445× |
+| Shuffle | 0.454× |
+| 誤差對齊大 up values | 1.376× |
+| 誤差對齊小 up values | 0.028× |
+| Up branch 放大 4 倍 | 1.781× |
 
 - 同一批 local error，只改變 up branch，就能從強烈抑制變成放大
 - SwiGLU 的效果同時取決於 up-value scale 與 error alignment
@@ -215,28 +218,49 @@ product RMSE／local RMSE = 0.427×
 | 32768 | −4.48×10⁻⁹ | 小於 0 | 很小的反向 effect |
 
 - interaction point estimate 會隨 numerical regime 改變符號
-- effect size 很小，而且 budget 512 的區間跨過 0
+- 跨兩種 matching designs × 三種 input scales：
+  - 512：2／6 為正、4／6 跨過 0
+  - 8192：1／6 為正、5／6 跨過 0
+  - 32768：5／6 為負、1／6 跨過 0
 - 因此不能建立「SwiGLU 一定抑制」或「一定放大」的通則
 
 **值得追問：**這個 sign change 是穩定機制，還是 scale、seed 與 normalization 造成的數值現象？
 
-## 第 14 頁｜觀察十：移植到 SiLU 沒有帶來主要 proof overhead
+## 第 14 頁｜觀察十：Standalone activation proof 沒有主要 overhead
 
-### Matched production proving time
+### Matched standalone activation proving time
 
 | Budget | GELU | SiLU | SiLU 相對差異 |
 |---:|---:|---:|---:|
-| 512 | 0.615 s | 0.651 s | +5.85% |
-| 8192 | 2.819 s | 2.918 s | +3.51% |
-| 32768 | 8.244 s | 8.687 s | +5.37% |
+| 512 | 0.585 s | 0.577 s | −1.37% |
+| 8192 | 2.432 s | 2.477 s | +1.85% |
+| 32768 | 7.443 s | 7.481 s | +0.51% |
 
-- 同 budget 下，SiLU 比 GELU 慢約 `3.5%–5.9%`
-- 相較之下，budget 8192 → 32768 讓較慢一側的時間變成 `2.98×`
-- peak memory 也從約 `0.55 GB` 增至 `1.81 GB`
+- 同 budget 下，GELU／SiLU 差異只有約 `0.5%–1.9%`，方向也不固定
+- 相較之下，budget 8192 → 32768 讓較慢一側的時間變成 `3.02×`
+- peak memory 也從約 `0.55 GB` 增至 `1.83 GB`
 
 **比較結論：**activation identity 只有小幅成本差異，budget 才是目前主要的 proof-cost 變因。
 
-## 第 15 頁｜把目前觀察放在一起
+> 這裡只證明 standalone activation；不包含 SwiGLU multiplication、MLP 或 full-model proof。
+
+## 第 15 頁｜觀察十一：三種 budget 都有合理用途
+
+### 全部通過 gate，不代表成本與 fidelity 相同
+
+| Budget | 最大 \|ΔPPL\| | 較慢的 warm prove | Peak RSS | 適合的讀法 |
+|---:|---:|---:|---:|---|
+| 512 | 0.2407% | 0.585 s | 0.55 GB | 最小穩定、成本敏感 |
+| 8192 | 0.000855% | 2.477 s | 0.55 GB | 中間成本、漂移已接近零 |
+| 32768 | 0.000049% | 7.481 s | 1.83 GB | 最高 numerical fidelity |
+
+- 三個 budget 都是 Pareto non-dominated
+- 512 已讓六個 model／corpus cells 全部通過
+- 增加 budget 的主要價值是降低 numerical drift，不是讓 gate 從失敗變通過
+
+**決策方式：**依成本與 fidelity 需求選擇，不宣稱存在 universal winner。
+
+## 第 16 頁｜把目前觀察放在一起
 
 ### 可移植的部分，和需要重新研究的部分
 
@@ -248,10 +272,11 @@ product RMSE／local RMSE = 0.427×
 | Metric | Absolute function RMSE 與 MLP relative L2 的排名不同 |
 | Error propagation | SwiGLU 會依 up scale 與 alignment 抑制或放大 |
 | Proof cost | GELU／SiLU 差異小，主要由 budget 決定 |
+| Budget choice | 三種 budget 都通過，但對應不同成本與 fidelity |
 
 **整體判斷：**Hermite-LUT 的 transferability 得到支持，但最佳 numerical design 與誤差傳遞模型不能直接從 GELU 搬到 SiLU／SwiGLU。
 
-## 第 16 頁｜下一步研究：會議上需要決定什麼？
+## 第 17 頁｜下一步研究：會議上需要決定什麼？
 
 ### 建議優先討論的五個問題
 
@@ -265,14 +290,14 @@ product RMSE／local RMSE = 0.427×
 
 5. **Transferability boundary：**下一個 activation／gated architecture 要選哪一個，才能驗證這不是 GELU 與 SiLU 的特例？
 
-## 第 17 頁｜這次可以帶走的結論
+## 第 18 頁｜這次可以帶走的結論
 
 ### 移植成功，但新的研究問題比「能不能跑」更重要
 
 - Hermite-LUT 在 SiLU／SwiGLU 上仍通過目前的模型品質門檻
 - GELU 與 SiLU 的差異會被 fixed-point 設計與評估指標放大或反轉
 - SwiGLU 的誤差傳遞不是固定方向，而是由資料與 up branch 共同決定
-- proof cost 對 activation 不敏感，但精度設計不能直接照搬 GELU
+- proof cost 對 activation 不敏感，三種 budget 則提供不同成本／fidelity 選擇
 
 **下一階段核心：**找出哪些 activation-specific 與 architecture-specific 因素，真正決定 Hermite-LUT 的誤差與模型影響。
 
@@ -300,3 +325,18 @@ product RMSE／local RMSE = 0.427×
 | 32768 | −4.4773×10⁻⁹ | [−5.0530×10⁻⁹, −3.9123×10⁻⁹] |
 
 這些結果只描述目前 protocol 下的 interaction effect，不代表所有模型、資料與 numerical setting 都會出現相同方向。
+
+## 附錄 C｜數據來源
+
+| 內容 | Final machine-readable source |
+|---|---|
+| 受控 GELU／SiLU 誤差 | `results/matched_gpt2_llama_hermite/controlled_activation/summary.json` |
+| Model quality／propagation | `results/matched_gpt2_llama_hermite/model_evaluation/summary.json` |
+| Corpus direction／correlation | `results/matched_gpt2_llama_hermite/signed_bias/summary.json` |
+| SwiGLU up-branch | `results/matched_gpt2_llama_hermite/up_branch/summary.json` |
+| Factorial interaction | `results/matched_gpt2_llama_hermite/factorial_mlp/summary.json` |
+| Matched proof cost | `results/matched_gpt2_llama_hermite/proof_cost/summary.json` |
+| Budget／Pareto | `results/matched_gpt2_llama_hermite/budget_frontier/summary.json` |
+
+Protocol SHA-256：
+`76e421eadc01c98a17b618728f1af82f87fc3a0b4eee37c4dbf21355ece36605`
