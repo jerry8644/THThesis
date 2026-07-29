@@ -142,38 +142,77 @@ def select_causal_attribution_cohort(
                 int(row["sample_index"]),
             ),
         )
+        near_zero_threshold = [
+            row
+            for row in near_zero
+            if abs(float(row["delta_nll"])) <= near_zero_delta_nll
+        ]
         take("direction_driver", directional)
         take("counter_driver", counter)
-        take(
-            "near_zero",
-            [
-                row
-                for row in near_zero
-                if abs(float(row["delta_nll"]))
-                <= near_zero_delta_nll
-            ],
-        )
+        near_zero_population = near_zero_threshold
+        near_zero_basis = "absolute delta-NLL threshold"
+        take("near_zero", near_zero_threshold)
         if sum(row["stratum"] == "near_zero" for row in selected) < per_stratum:
+            near_zero_population = near_zero
+            near_zero_basis = "absolute delta-NLL ranking fallback"
             take("near_zero", near_zero)
+
+        stratum_counts = {
+            stratum: sum(
+                row["stratum"] == stratum for row in selected
+            )
+            for stratum in (
+                "direction_driver",
+                "counter_driver",
+                "near_zero",
+            )
+        }
+        incomplete = {
+            stratum: count
+            for stratum, count in stratum_counts.items()
+            if count != per_stratum
+        }
+        if incomplete:
+            raise ValueError(
+                f"cohort stratum contract unsatisfied for {key}: "
+                f"expected {per_stratum} per stratum, got {incomplete}"
+            )
 
         cells[key] = {
             "population_record_count": len(group),
             "population_token_weighted_delta_nll_sum": net,
             "population_direction": population_direction,
-            "selected": selected,
-            "stratum_counts": {
-                stratum: sum(
-                    row["stratum"] == stratum for row in selected
-                )
-                for stratum in (
-                    "direction_driver",
-                    "counter_driver",
-                    "near_zero",
-                )
+            "population_strata": {
+                "direction_driver": {
+                    "candidate_count": len(directional),
+                    "token_weighted_signed_mass": float(
+                        sum(row["_contribution"] for row in directional)
+                    ),
+                    "basis": "same sign as population aggregate",
+                },
+                "counter_driver": {
+                    "candidate_count": len(counter),
+                    "token_weighted_signed_mass": float(
+                        sum(row["_contribution"] for row in counter)
+                    ),
+                    "basis": "opposite sign to population aggregate",
+                },
+                "near_zero": {
+                    "candidate_count": len(near_zero_population),
+                    "token_weighted_signed_mass": float(
+                        sum(
+                            row["_contribution"]
+                            for row in near_zero_population
+                        )
+                    ),
+                    "basis": near_zero_basis,
+                },
             },
+            "selected": selected,
+            "stratum_counts": stratum_counts,
         }
     return {
-        "schema_version": "causal-attribution-cohort-v1",
+        "schema_version": "causal-attribution-cohort-v2",
         "budget": int(budget),
         "per_stratum": int(per_stratum),
         "near_zero_delta_nll": float(near_zero_delta_nll),
@@ -339,9 +378,18 @@ def collect_ordered_token_loss_paths(
             handle.remove()
 
     attribution = ordered_layer_attribution(forward, reverse)
+    forward_layer_sets = [
+        list(range(step)) for step in range(len(modules) + 1)
+    ]
+    reverse_layer_sets = [
+        list(range(len(modules) - step, len(modules)))
+        for step in range(len(modules) + 1)
+    ]
     return {
-        "schema_version": "ordered-token-loss-paths-v1",
+        "schema_version": "ordered-token-loss-paths-v2",
         "layer_count": len(modules),
+        "forward_layer_sets": forward_layer_sets,
+        "reverse_layer_sets": reverse_layer_sets,
         "label_token_ids": [
             int(value)
             for value in encoded["input_ids"][0, 1:]
@@ -564,6 +612,33 @@ def render_causal_attribution_report(
     """Render a Traditional Chinese report directly from accepted summary."""
 
     cells = summary["cells"]
+    direction_mismatches = []
+    for key, cell in sorted(cells.items()):
+        relative_change = float(
+            cell["population_anchor"]["relative_perplexity_change"]
+        )
+        anchor_direction = (
+            "positive"
+            if relative_change > 0
+            else "negative"
+            if relative_change < 0
+            else "zero"
+        )
+        if cell["cohort_direction"] != anchor_direction:
+            direction_mismatches.append(key)
+    if direction_mismatches:
+        direction_result = (
+            f"{len(cells) - len(direction_mismatches)}/{len(cells)} 個 "
+            "mechanistic cohort 重現 Population Direction Anchor；未重現的 "
+            f"cells 為 {', '.join(direction_mismatches)}。此不利結果保留為 "
+            "purposive cohort 的 selection limitation，不改寫 selection "
+            "protocol。"
+        )
+    else:
+        direction_result = (
+            f"{len(cells)} 個 mechanistic cohort 的 signed direction 全部"
+            "重現既有完整語料 Population Direction Anchor。"
+        )
     lines = [
         "# Corpus-conditioned token/layer causal attribution study",
         "",
@@ -576,17 +651,17 @@ def render_causal_attribution_report(
         "兩條 telescoping intervention paths 分解；主要結果是兩路平均的 "
         "**Bidirectional Ordered Layer Attribution**，不是 exact Shapley。",
         "",
-        "六個 mechanistic cohort 的 signed direction 全部重現既有完整語料 "
-        "Population Direction Anchor。結果支持的解釋不是「某 corpus 的 "
+        direction_result + "在這個 outcome-stratified cohort 中，結果"
+        "支持的機制不是「某 corpus 的 "
         "activation error 比較大」，而是：**activation-dependent signed "
         "approximation error 經過 architecture-conditioned MLP path 後，"
         "與 corpus-specific token loss sensitivity 交互作用；正負 token "
         "effects 大量抵銷，少數 layer/token signed mass 決定最後方向。**",
         "",
-        "LLaMA-2 的符號翻轉主要集中在 early layers：LAMBADA 的 early "
-        "contribution 為負；WikiText-2 與 PTB 為正。GPT-2 三個 corpus "
-        "雖然 layer pattern 不相同，但 middle/late 或跨區域的負向 mass "
-        "最終都大於正向 mass，因此三者 aggregate 都為負。",
+        "在被選出的 LLaMA-2 examples 中，符號差異主要集中在 early "
+        "layers：LAMBADA 的 early contribution 為負；WikiText-2 與 PTB "
+        "為正。被選出的 GPT-2 examples 雖然 layer pattern 不相同，但 "
+        "middle/late 或跨區域的負向 mass 最終都大於正向 mass。",
         "",
         "負 ΔPPL 只表示 directional bias，**不是 pretrained model 改善**。",
         "",
@@ -621,6 +696,39 @@ def render_causal_attribution_report(
             f"{int(cohort.get('per_stratum', 0))} 個 near-zero controls。"
             "這是 purposive Causal Attribution Cohort，只用於 mechanism "
             "diagnosis，不替代 full-corpus estimator。",
+            "",
+            "### Population-level identification boundary",
+            "",
+            "Full-corpus 符號由 1,000-sample Population Direction Anchor "
+            "確立；layer attribution 則只在依 outcome strata 挑選的 6 個 "
+            "examples 上執行。因此下列 layer/token 結果是可重現各方向的"
+            "局部因果機制例證，**不能估計 full-corpus layer shares，也不能"
+            "單獨證明 early layers 決定 population aggregate**。要識別後者"
+            "仍需 outcome-independent representative sampling 或 full-"
+            "corpus interventions。",
+            "",
+            "### Cohort coverage 與 population signed mass",
+            "",
+            "| Model／Corpus | Direction candidates／mass | "
+            "Counter candidates／mass | Near-zero candidates／mass |",
+            "|---|---:|---:|---:|",
+        ]
+    )
+    for key, cohort_cell in sorted(cohort["cells"].items()):
+        strata = cohort_cell["population_strata"]
+        direction = strata["direction_driver"]
+        counter = strata["counter_driver"]
+        near_zero = strata["near_zero"]
+        lines.append(
+            f"| {key} | {int(direction['candidate_count'])}／"
+            f"{_scientific(float(direction['token_weighted_signed_mass']))} | "
+            f"{int(counter['candidate_count'])}／"
+            f"{_scientific(float(counter['token_weighted_signed_mass']))} | "
+            f"{int(near_zero['candidate_count'])}／"
+            f"{_scientific(float(near_zero['token_weighted_signed_mass']))} |"
+        )
+    lines.extend(
+        [
             "",
             "## Layer-region causal decomposition",
             "",
@@ -666,19 +774,22 @@ def render_causal_attribution_report(
             [
                 "### 為什麼 LLaMA-2／SiLU／SwiGLU 的 LAMBADA 為負？",
                 "",
-                "LAMBADA 的 early／middle／late contributions 分別為 "
+                "在 purposive cohort 中，LAMBADA 的 early／middle／late "
+                "contributions 分別為 "
                 f"`{_scientific(llama_lambada['layer_regions']['early'])}`、"
                 f"`{_scientific(llama_lambada['layer_regions']['middle'])}`、"
                 f"`{_scientific(llama_lambada['layer_regions']['late'])}`。"
                 "early negative mass 壓過 middle 的正向抵銷；其中 layer 1 "
                 f"的 mean contribution 是 "
                 f"`{_scientific(llama_lambada['layer_contribution_mean'][1])}`。"
-                "因此負方向是早期 SiLU/SwiGLU perturbations 對這批 token "
-                "losses 的淨結果，不是 local activation RMSE 本身的符號。",
+                "因此 cohort 的負方向是早期 SiLU/SwiGLU perturbations "
+                "對這批 token losses 的淨結果，不是 local activation RMSE "
+                "本身的符號；這不識別 full-corpus 的 layer share。",
                 "",
                 "### 為什麼 LLaMA-2 的 WikiText-2 與 PTB 為正？",
                 "",
-                "WikiText-2 的 early contribution 為 "
+                "在 purposive cohort 中，WikiText-2 的 early contribution "
+                "為 "
                 f"`{_scientific(llama_wiki['layer_regions']['early'])}`，"
                 "大於 middle 的負向抵銷；layers 2 與 0 是主要正向 layers。"
                 "PTB 更集中：early contribution 為 "
@@ -686,17 +797,20 @@ def render_causal_attribution_report(
                 f"layer 0 單層 mean contribution 為 "
                 f"`{_scientific(llama_ptb['layer_contribution_mean'][0])}`，"
                 "幾乎決定 cohort 的正向 signed mass。這是 token-specific "
-                "loss sensitivity 經 early SwiGLU path 放大的結果。",
+                "loss sensitivity 經 early SwiGLU path 放大的局部例證，"
+                "不是 population-wide layer estimator。",
                 "",
                 "### 為什麼 GPT-2／GELU 三個 corpora 都為負？",
                 "",
-                "GPT-2 不是三個 corpus 都由同一層造成。LAMBADA 的 early "
-                "與 middle 都為負、late 略正；PTB 三個 regions 都為負；"
+                "GPT-2 的 selected examples 不是三個 corpus 都由同一層"
+                "造成。LAMBADA 的 early 與 middle 都為負、late 略正；"
+                "PTB 三個 regions 都為負；"
                 "WikiText-2 的 early 為正，但 middle 與 late 的負向總和"
                 "反超。共同點是 exact-erf GELU→Hermite perturbation 經各自 "
                 "token-loss gradients 後，負向 layer mass 最終都略占上風。"
                 "這說明『GPT-2 都負』是三個 cancellation outcomes 的共同"
-                "終點，不是一個 corpus-independent constant bias。",
+                "終點，不是一個 corpus-independent constant bias；"
+                "full-corpus 貢獻比例仍未由這個 cohort 識別。",
                 "",
                 "### GPT-2 與 LLaMA-2 為何會不同？",
                 "",
@@ -705,8 +819,8 @@ def render_causal_attribution_report(
                 "再經 down projection。相同量級的 local error 因而會取得"
                 "不同符號與 gain。先前 activation-error／ΔNLL Spearman "
                 "接近零，只否定單一 magnitude explanation；本次 layer "
-                "intervention 則把差異定位到 early SwiGLU layers 與特定 "
-                "next-token losses。",
+                "intervention 則在 selected examples 中把差異定位到 early "
+                "SwiGLU layers 與特定 next-token losses。",
             ]
         )
     lines.extend(

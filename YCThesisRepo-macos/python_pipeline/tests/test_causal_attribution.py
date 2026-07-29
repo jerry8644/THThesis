@@ -18,6 +18,7 @@ from python_pipeline.formal.causal_attribution import (
     render_causal_attribution_report,
 )
 from python_pipeline.formal.run_causal_attribution_study import (
+    _model_run_identity,
     append_hashed_record,
     load_hashed_records,
     validate_or_write_identity,
@@ -134,6 +135,71 @@ class CausalAttributionTests(unittest.TestCase):
             },
         )
         self.assertIn("source_records_sha256", first)
+        self.assertEqual(
+            cell["population_strata"]["direction_driver"][
+                "candidate_count"
+            ],
+            4,
+        )
+        self.assertGreater(
+            cell["population_strata"]["direction_driver"][
+                "token_weighted_signed_mass"
+            ],
+            0.0,
+        )
+
+    def test_cohort_selection_fails_closed_for_all_same_sign_cell(self):
+        rows = [
+            {
+                "model": "model",
+                "corpus": "corpus",
+                "budget": 512,
+                "sample_index": index,
+                "delta_nll": 0.1 * (index + 1),
+                "label_count": 1,
+            }
+            for index in range(4)
+        ]
+
+        with self.assertRaisesRegex(ValueError, "stratum contract"):
+            select_causal_attribution_cohort(
+                rows,
+                budget=512,
+                per_stratum=1,
+                near_zero_delta_nll=1e-6,
+            )
+
+    def test_cohort_selection_breaks_signed_mass_ties_by_sample_index(self):
+        rows = [
+            {
+                "model": "model",
+                "corpus": "corpus",
+                "budget": 512,
+                "sample_index": sample_index,
+                "delta_nll": delta_nll,
+                "label_count": label_count,
+            }
+            for sample_index, delta_nll, label_count in (
+                (10, 0.2, 1),
+                (5, 0.1, 2),
+                (20, -0.1, 1),
+                (30, 0.0, 1),
+            )
+        ]
+
+        cohort = select_causal_attribution_cohort(
+            rows,
+            budget=512,
+            per_stratum=1,
+            near_zero_delta_nll=1e-6,
+        )
+
+        directional = next(
+            row
+            for row in cohort["cells"]["model|corpus"]["selected"]
+            if row["stratum"] == "direction_driver"
+        )
+        self.assertEqual(directional["sample_index"], 5)
 
     def test_ordered_attribution_reconstructs_each_token(self):
         forward = np.asarray(
@@ -210,6 +276,8 @@ class CausalAttributionTests(unittest.TestCase):
         self.assertEqual(len(result["label_token_ids"]), 4)
         self.assertEqual(np.asarray(result["forward_losses"]).shape, (3, 4))
         self.assertEqual(np.asarray(result["reverse_losses"]).shape, (3, 4))
+        self.assertEqual(result["forward_layer_sets"], [[], [0], [0, 1]])
+        self.assertEqual(result["reverse_layer_sets"], [[], [1], [0, 1]])
         attribution = ordered_layer_attribution(
             result["forward_losses"],
             result["reverse_losses"],
@@ -296,6 +364,22 @@ class CausalAttributionTests(unittest.TestCase):
         self.assertIn("Population Direction Anchor", report)
         self.assertIn("Bidirectional Ordered", report)
         self.assertIn("不是 pretrained model 改善", report)
+        self.assertIn("selection limitation", report)
+
+    def test_model_run_identity_distinguishes_execution_device(self):
+        common = {
+            "study_identity_sha256": "study",
+            "model_name": "llama2",
+            "model_identity": {"checkpoint": "revision"},
+            "evaluator_config_sha256": "config",
+        }
+
+        cpu = _model_run_identity(device="cpu", **common)
+        mps = _model_run_identity(device="mps", **common)
+
+        self.assertNotEqual(cpu, mps)
+        self.assertEqual(cpu["source_device"], "cpu")
+        self.assertEqual(mps["source_device"], "mps")
 
     def test_summary_rejects_source_endpoint_drift(self):
         record = {

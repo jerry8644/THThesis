@@ -191,12 +191,13 @@ def _load_protocol(path: Path) -> tuple[dict[str, Any], str]:
 def _load_anchors(
     root: Path,
     protocol: dict[str, Any],
+    *,
+    expected_sha256: str,
 ) -> dict[str, dict[str, Any]]:
-    source = json.loads(
-        _resolve(root, protocol["population_summary"]).read_text(
-            encoding="utf-8"
-        )
-    )
+    source_path = _resolve(root, protocol["population_summary"])
+    if _sha256(source_path) != expected_sha256:
+        raise ValueError("population summary identity mismatch")
+    source = json.loads(source_path.read_text(encoding="utf-8"))
     anchors = {}
     for cell in source["cells"]:
         if int(cell["budget"]) != int(protocol["budget"]):
@@ -308,8 +309,17 @@ def _study_identity(
 ) -> dict[str, Any]:
     implementation = (
         PROJECT_ROOT
+        / "python_pipeline/formal/causal_attribution.py",
+        PROJECT_ROOT
+        / "python_pipeline/formal/evaluation_manifests.py",
+        PROJECT_ROOT
         / "python_pipeline/formal/hermite_batch_evaluator.py",
+        PROJECT_ROOT
+        / "python_pipeline/formal/run_causal_attribution_study.py",
         PROJECT_ROOT / "python_pipeline/native/hermite_eval.cpp",
+    )
+    population_summary_path = _resolve(
+        PROJECT_ROOT, protocol["population_summary"]
     )
     configs = {}
     for model, entry in protocol["models"].items():
@@ -322,13 +332,17 @@ def _study_identity(
             "lut_sha256": _sha256(lut_path),
         }
     return {
-        "schema_version": "causal-attribution-study-identity-v1",
+        "schema_version": "causal-attribution-study-identity-v2",
         "protocol_path": str(protocol_path.relative_to(PROJECT_ROOT)),
         "protocol_sha256": protocol_sha256,
         "cohort_sha256": hashlib.sha256(
             _canonical_bytes(cohort)
         ).hexdigest(),
         "source_devices": protocol["source_devices"],
+        "population_summary": {
+            "path": protocol["population_summary"],
+            "sha256": _sha256(population_summary_path),
+        },
         "workers": workers,
         "configs": configs,
         "implementation": {
@@ -362,6 +376,26 @@ def _study_identity(
             ).encode("utf-8")
         ).hexdigest(),
         "runtime": _runtime_identity(),
+    }
+
+
+def _model_run_identity(
+    *,
+    study_identity_sha256: str,
+    model_name: str,
+    device: str,
+    model_identity: dict[str, Any],
+    evaluator_config_sha256: str,
+) -> dict[str, Any]:
+    """Bind a model run to its numerical backend and immutable inputs."""
+
+    return {
+        "schema_version": "causal-attribution-model-run-v2",
+        "study_identity_sha256": study_identity_sha256,
+        "model_name": model_name,
+        "source_device": device,
+        "model": model_identity,
+        "evaluator_config_sha256": evaluator_config_sha256,
     }
 
 
@@ -552,15 +586,15 @@ def _run_model(
     )
     if int(evaluator.config["budget"]) != int(protocol["budget"]):
         raise ValueError(f"{model_name} evaluator budget mismatch")
-    model_identity = {
-        "schema_version": "causal-attribution-model-run-v1",
-        "study_identity_sha256": study_identity_sha256,
-        "model_name": model_name,
-        "model": model_identity,
-        "evaluator_config_sha256": _sha256(
+    model_identity = _model_run_identity(
+        study_identity_sha256=study_identity_sha256,
+        model_name=model_name,
+        device=device,
+        model_identity=model_identity,
+        evaluator_config_sha256=_sha256(
             _resolve(PROJECT_ROOT, entry["config"])
         ),
-    }
+    )
     model_identity_sha256 = validate_or_write_identity(
         output_dir / f"{model_name}-{device}-run-identity.json",
         model_identity,
@@ -613,9 +647,10 @@ def _run_model(
                     paths["label_token_ids"]
                 )
                 record = {
-                    "schema_version": "causal-attribution-record-v1",
+                    "schema_version": "causal-attribution-record-v2",
                     "model": model_name,
                     "corpus": corpus,
+                    "source_device": device,
                     "budget": int(protocol["budget"]),
                     "sample_index": int(sample["manifest_index"]),
                     "sample_id": sample["sample_id"],
@@ -819,7 +854,11 @@ def main(argv: list[str] | None = None) -> int:
     records = _all_records(protocol, cohort, output_dir)
     summary = summarize_causal_attribution(
         records,
-        _load_anchors(PROJECT_ROOT, protocol),
+        _load_anchors(
+            PROJECT_ROOT,
+            protocol,
+            expected_sha256=identity["population_summary"]["sha256"],
+        ),
     )
     summary.update(
         {

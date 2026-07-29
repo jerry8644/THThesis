@@ -4,9 +4,9 @@
 
 本研究固定 Hermite-LUT budget 512、checkpoint、tokenizer、corpus input 與 FP32 numerical path，只把指定 transformer layers 的 exact activation evaluator 切換成 circuit-faithful Hermite evaluator。每個 next-token NLL 以 input→output 與 output→input 兩條 telescoping intervention paths 分解；主要結果是兩路平均的 **Bidirectional Ordered Layer Attribution**，不是 exact Shapley。
 
-六個 mechanistic cohort 的 signed direction 全部重現既有完整語料 Population Direction Anchor。結果支持的解釋不是「某 corpus 的 activation error 比較大」，而是：**activation-dependent signed approximation error 經過 architecture-conditioned MLP path 後，與 corpus-specific token loss sensitivity 交互作用；正負 token effects 大量抵銷，少數 layer/token signed mass 決定最後方向。**
+6 個 mechanistic cohort 的 signed direction 全部重現既有完整語料 Population Direction Anchor。在這個 outcome-stratified cohort 中，結果支持的機制不是「某 corpus 的 activation error 比較大」，而是：**activation-dependent signed approximation error 經過 architecture-conditioned MLP path 後，與 corpus-specific token loss sensitivity 交互作用；正負 token effects 大量抵銷，少數 layer/token signed mass 決定最後方向。**
 
-LLaMA-2 的符號翻轉主要集中在 early layers：LAMBADA 的 early contribution 為負；WikiText-2 與 PTB 為正。GPT-2 三個 corpus 雖然 layer pattern 不相同，但 middle/late 或跨區域的負向 mass 最終都大於正向 mass，因此三者 aggregate 都為負。
+在被選出的 LLaMA-2 examples 中，符號差異主要集中在 early layers：LAMBADA 的 early contribution 為負；WikiText-2 與 PTB 為正。被選出的 GPT-2 examples 雖然 layer pattern 不相同，但 middle/late 或跨區域的負向 mass 最終都大於正向 mass。
 
 負 ΔPPL 只表示 directional bias，**不是 pretrained model 改善**。
 
@@ -22,6 +22,21 @@ LLaMA-2 的符號翻轉主要集中在 early layers：LAMBADA 的 early contribu
 | llama2|wikitext2 | mps | +0.009903% | +3.992376e-04 | positive | yes |
 
 每個 model × corpus cell 固定選取 2 個 direction drivers、2 個 counter-drivers 與 2 個 near-zero controls。這是 purposive Causal Attribution Cohort，只用於 mechanism diagnosis，不替代 full-corpus estimator。
+
+### Population-level identification boundary
+
+Full-corpus 符號由 1,000-sample Population Direction Anchor 確立；layer attribution 則只在依 outcome strata 挑選的 6 個 examples 上執行。因此下列 layer/token 結果是可重現各方向的局部因果機制例證，**不能估計 full-corpus layer shares，也不能單獨證明 early layers 決定 population aggregate**。要識別後者仍需 outcome-independent representative sampling 或 full-corpus interventions。
+
+### Cohort coverage 與 population signed mass
+
+| Model／Corpus | Direction candidates／mass | Counter candidates／mass | Near-zero candidates／mass |
+|---|---:|---:|---:|
+| gpt2|lambada1000 | 851／-1.646139e+02 | 149／+1.283057e+01 | 1000／-1.517833e+02 |
+| gpt2|ptb1000 | 636／-5.509411e+01 | 364／+2.013920e+01 | 1000／-3.495491e+01 |
+| gpt2|wikitext2 | 1503／-1.739908e+02 | 676／+5.039239e+01 | 2179／-1.235984e+02 |
+| llama2|lambada1000 | 661／-3.886590e+01 | 339／+1.304823e+01 | 1000／-2.581767e+01 |
+| llama2|ptb1000 | 603／+3.065080e+01 | 397／-1.360037e+01 | 1000／+1.705043e+01 |
+| llama2|wikitext2 | 1177／+4.973828e+01 | 1007／-3.818283e+01 | 2185／+1.155545e+01 |
 
 ## Layer-region causal decomposition
 
@@ -40,19 +55,19 @@ Cancellation 定義為 `1 − |net signed mass| / absolute signed mass`。高 ca
 
 ### 為什麼 LLaMA-2／SiLU／SwiGLU 的 LAMBADA 為負？
 
-LAMBADA 的 early／middle／late contributions 分別為 `-7.468473e-04`、`+1.956948e-04`、`-8.209804e-05`。early negative mass 壓過 middle 的正向抵銷；其中 layer 1 的 mean contribution 是 `-5.324057e-04`。因此負方向是早期 SiLU/SwiGLU perturbations 對這批 token losses 的淨結果，不是 local activation RMSE 本身的符號。
+在 purposive cohort 中，LAMBADA 的 early／middle／late contributions 分別為 `-7.468473e-04`、`+1.956948e-04`、`-8.209804e-05`。early negative mass 壓過 middle 的正向抵銷；其中 layer 1 的 mean contribution 是 `-5.324057e-04`。因此 cohort 的負方向是早期 SiLU/SwiGLU perturbations 對這批 token losses 的淨結果，不是 local activation RMSE 本身的符號；這不識別 full-corpus 的 layer share。
 
 ### 為什麼 LLaMA-2 的 WikiText-2 與 PTB 為正？
 
-WikiText-2 的 early contribution 為 `+6.425778e-04`，大於 middle 的負向抵銷；layers 2 與 0 是主要正向 layers。PTB 更集中：early contribution 為 `+5.406094e-03`，layer 0 單層 mean contribution 為 `+6.069277e-03`，幾乎決定 cohort 的正向 signed mass。這是 token-specific loss sensitivity 經 early SwiGLU path 放大的結果。
+在 purposive cohort 中，WikiText-2 的 early contribution 為 `+6.425778e-04`，大於 middle 的負向抵銷；layers 2 與 0 是主要正向 layers。PTB 更集中：early contribution 為 `+5.406094e-03`，layer 0 單層 mean contribution 為 `+6.069277e-03`，幾乎決定 cohort 的正向 signed mass。這是 token-specific loss sensitivity 經 early SwiGLU path 放大的局部例證，不是 population-wide layer estimator。
 
 ### 為什麼 GPT-2／GELU 三個 corpora 都為負？
 
-GPT-2 不是三個 corpus 都由同一層造成。LAMBADA 的 early 與 middle 都為負、late 略正；PTB 三個 regions 都為負；WikiText-2 的 early 為正，但 middle 與 late 的負向總和反超。共同點是 exact-erf GELU→Hermite perturbation 經各自 token-loss gradients 後，負向 layer mass 最終都略占上風。這說明『GPT-2 都負』是三個 cancellation outcomes 的共同終點，不是一個 corpus-independent constant bias。
+GPT-2 的 selected examples 不是三個 corpus 都由同一層造成。LAMBADA 的 early 與 middle 都為負、late 略正；PTB 三個 regions 都為負；WikiText-2 的 early 為正，但 middle 與 late 的負向總和反超。共同點是 exact-erf GELU→Hermite perturbation 經各自 token-loss gradients 後，負向 layer mass 最終都略占上風。這說明『GPT-2 都負』是三個 cancellation outcomes 的共同終點，不是一個 corpus-independent constant bias；full-corpus 貢獻比例仍未由這個 cohort 識別。
 
 ### GPT-2 與 LLaMA-2 為何會不同？
 
-GPT-2 的 GELU error 經一般 MLP projection 傳播；LLaMA-2 的 SiLU error 先與 corpus-conditioned up branch 逐元素相乘，再經 down projection。相同量級的 local error 因而會取得不同符號與 gain。先前 activation-error／ΔNLL Spearman 接近零，只否定單一 magnitude explanation；本次 layer intervention 則把差異定位到 early SwiGLU layers 與特定 next-token losses。
+GPT-2 的 GELU error 經一般 MLP projection 傳播；LLaMA-2 的 SiLU error 先與 corpus-conditioned up branch 逐元素相乘，再經 down projection。相同量級的 local error 因而會取得不同符號與 gain。先前 activation-error／ΔNLL Spearman 接近零，只否定單一 magnitude explanation；本次 layer intervention 則在 selected examples 中把差異定位到 early SwiGLU layers 與特定 next-token losses。
 
 ## Top layer effects 與 order interaction
 
@@ -136,6 +151,6 @@ GPT-2 的 GELU error 經一般 MLP projection 傳播；LLaMA-2 的 SiLU error �
 ```
 
 - records：36
-- recorded execution seconds：402.251
+- recorded execution seconds：400.372
 - protocol SHA-256：`2fcd935b92c34154b1cb4dda9c3e76c8e0e3df30e78ed039369f66322f438177`
-- run identity SHA-256：`ed0e6681cd12c493b52d1f7096dc584c61bbb14b8279d1fb5207cf17bd3e2a30`
+- run identity SHA-256：`62f218f525411fa84cd7f2a130b4e512d8d8ab311251a0a2dc06b7d14df9d4b6`
