@@ -43,89 +43,92 @@ LLaMA-2：SiLU → SwiGLU
 
 | 改變 | 預期狀況 |
 |---|---|
-| GELU → SiLU | approximation error 與 fixed-point sensitivity 可能不同 |
+| GELU → SiLU | approximation error 與 fixed-point（circuit 把小數轉成整數計算的方式）可能不同 |
 | GPT-2 → LLaMA | 真實輸入分布與適合的 LUT domain 會改變 |
-| 一般 MLP → SwiGLU | local error 可能被 up branch 抑制或放大 |
+| 一般 MLP → SwiGLU | local error 可能被 up branch（和 SiLU output 相乘的另一條訊號）縮小或放大 |
 | Activation → 完整模型 | activation error 小，不代表模型影響一定小 |
 
-## 第 4 頁｜怎麼讓 GELU 與 SiLU 的比較有意義？
+## 第 4 頁｜我們不是一次做完所有比較，而是沿著疑問往下追
 
-### 分成「函數差異」與「完整模型差異」
+### 實驗路線：先找差異，再追原因，最後判斷品質與成本
 
-**受控函數比較**
+```text
+相同 LUT 資源下比較 GELU／SiLU
+→ 拆開函數近似與 circuit rounding
+→ 放進受控 MLP，再放回各自的 pretrained model
+→ 追蹤 SwiGLU 為什麼會縮小或放大 error
+→ 比較 proof cost，綜合選擇 budget
+```
 
-- GELU 與 SiLU 使用相同 `[-128,128]`、budget、fixed-point scale 與 Hermite 計算
-- 用來隔離 activation function 與量化後的差異
+- **前兩步使用相同條件**，隔離 GELU／SiLU 的 numerical difference
+- **完整模型各自比較自己的 exact baseline**，避免直接排名 GPT-2 與 LLaMA 的 raw PPL
+- 每個實驗都用前一個實驗留下的疑問，決定下一步要測什麼
 
-**完整模型比較**
+## 第 5 頁｜第一個差異：相同 LUT 資源下，SiLU 的誤差較大
 
-- GPT-2／GELU 與 LLaMA-2／SiLU／SwiGLU 各自和自己的 native baseline 比
-- 觀察 Hermite replacement 前後的相對變化
+**為什麼做：**先不碰 GPT-2 或 LLaMA，確認 Hermite-LUT 換成 SiLU 後，在相同資源下是否仍有不同表現。
 
-> 兩個模型的 raw PPL 與 raw logits error 不直接互相比大小。
+**怎麼測：**GELU 與 SiLU 使用相同 `[-128,128]`、測試點、三種 budget 與 circuit 整數化設定。RMSE 可先理解成「approximation output 平均差多少」。
 
-## 第 5 頁｜觀察一：相同資源下，SiLU 的 total RMSE 較高
+| Budget | GELU total RMSE | SiLU total RMSE |
+|---:|---:|---:|
+| 512 | 2.33×10⁻⁴ | 2.86×10⁻⁴ |
+| 8192 | 6.96×10⁻⁷ | 1.13×10⁻⁶ |
+| 32768 | 3.99×10⁻⁸ | 1.02×10⁻⁷ |
 
-### Controlled activation total RMSE
+**得到的答案：**Hermite-LUT 可以近似 SiLU，但三種 budget 下，SiLU 的 circuit 最終誤差都比較大。
 
-| Budget | GELU | SiLU | GELU／SiLU |
-|---:|---:|---:|---:|
-| 512 | 2.33×10⁻⁴ | 2.86×10⁻⁴ | 0.813× |
-| 8192 | 6.96×10⁻⁷ | 1.13×10⁻⁶ | 0.615× |
-| 32768 | 3.99×10⁻⁸ | 1.02×10⁻⁷ | 0.392× |
-
-- 三個 budget 下，SiLU 的 circuit-faithful total RMSE 都高於 GELU
-- budget 越大，兩者的相對差距反而越明顯
-- Hermite-LUT 能移植，但 SiLU 不一定和 GELU 一樣容易近似
-
-**值得追問：**差距來自函數形狀，還是 fixed-point 設定？
+**下一個疑問：**這代表 SiLU 函數比較難近似，還是 circuit 的整數化與 rounding 造成差距？
 
 > 完整數據：附錄 5（對應本頁）。
 
-## 第 6 頁｜觀察二：加入 fixed-point 後，誤差排名反轉
+## 第 6 頁｜差距不只來自函數：circuit rounding 讓排名反轉
 
-### Budget 512 的例子
+**為什麼做：**第 5 頁的 total error 混合了「Hermite 函數近似」與「circuit 整數運算」，所以還不能把差距歸因於 SiLU 本身。
 
-| 計算階段 | GELU RMSE | SiLU RMSE | 較低者 |
+**怎麼測：**使用同一批輸入，先看純浮點 cubic interpolation，再加入 circuit 真正使用的 fixed-point（整數化、除法與 rounding）。
+
+| Budget 512 | GELU RMSE | SiLU RMSE | 較低者 |
 |---|---:|---:|---|
-| 浮點 Hermite interpolation | 1.13×10⁻⁵ | 3.70×10⁻⁶ | SiLU |
-| Circuit-faithful total error | 2.33×10⁻⁴ | 2.86×10⁻⁴ | GELU |
+| 只看浮點函數近似 | 1.13×10⁻⁵ | 3.70×10⁻⁶ | SiLU |
+| 加入 circuit 整數運算 | 2.33×10⁻⁴ | 2.86×10⁻⁴ | GELU |
 
-只看 cubic interpolation 時，SiLU 的誤差較低；加入 circuit 使用的量化與 rounding 後，結果反而變成 GELU 較低。
+**得到的答案：**只看函數近似時是 SiLU 較低；加入 circuit 運算後卻變成 GELU 較低，而且三種 budget 都有相同反轉。
 
-**實驗解讀：**目前看到的 GELU／SiLU 差距，可能主要受 fixed-point scale 與 rounding 影響，不宜只歸因於 activation function。
-
-**下一步假設：**針對 SiLU 個別調整 scale／rounding，可能比單純增加 budget 更有效。
+**下一個疑問：**這種函數層的誤差排名，放進 MLP 後還會保留嗎？
 
 > 完整數據：附錄 6（對應本頁）。
 
-## 第 7 頁｜觀察三：換一種誤差指標，排名也會改變
+## 第 7 頁｜放進 MLP 後，函數層的排名不一定保留
 
-### 「誰比較好」取決於我們測量什麼
+**為什麼做：**Activation output 不會直接成為模型答案，它還會經過 MLP。第 6 頁的 function RMSE 不一定能代表後續 block output。
 
-| 實驗 | GELU | SiLU | 結果 |
+**怎麼測：**把 GELU 與 SiLU 放進相同 input scale、matched dimensions 與相同 weight treatment 的受控 MLP，重複 30 個 seeds。Relative L2 是「相對於原輸出尺度的整體誤差」。
+
+| Budget 512 | GELU | SiLU | 較低者 |
 |---|---:|---:|---|
-| Controlled total RMSE，budget 512 | 2.33×10⁻⁴ | 2.86×10⁻⁴ | GELU 較低 |
-| Parameter-matched MLP relative L2，budget 512 | 9.16×10⁻⁴ | 6.97×10⁻⁴ | SiLU 較低 |
+| 函數層 total RMSE | 2.33×10⁻⁴ | 2.86×10⁻⁴ | GELU |
+| MLP output relative L2 | 9.16×10⁻⁴ | 6.97×10⁻⁴ | SiLU |
 
-這兩個結果並不矛盾：
+**得到的答案：**Budget 512 在函數層是 GELU 較低，到了 MLP output 卻是 SiLU 較低；單一 local metric 不能直接預測 block effect。
 
-- absolute RMSE 看函數輸出的絕對差
-- relative L2 會受到 reference magnitude 與實際 operating distribution 影響
-- MLP 指標還包含後續結構的傳遞效果
-
-**值得追問：**哪一種指標最能預測最後的模型品質？
+**下一個疑問：**既然 local 與 MLP 指標可能給出不同排名，真正放回 pretrained model 後，品質會不會退化？
 
 > 完整數據：附錄 7（對應本頁）。
 
-## 第 8 頁｜觀察四：兩條模型路徑都通過品質門檻
+## 第 8 頁｜放回 pretrained model 後，兩條路徑都沒有超過退化門檻
 
-### Model-Quality Non-Degradation Gate
+**為什麼做：**前面只量到函數與 MLP error；最後仍要確認 Hermite replacement 會不會改壞模型輸出。
+
+**怎麼測：**以 GPT-2 的 exact GELU path 與 LLaMA-2 的 Native SwiGLU Baseline（原模型）為起點，建立只更換 activation 的 Hermite-LUT Patched Model，並做 All-Layer Hermite Intervention（每一層都換）。三個 corpora、三種 budgets，都和各自 baseline 成對比較。
 
 ```text
-relative ΔPPL ≤ +0.1%
-Top-1 agreement ≥ 0.99
+Model-Quality Non-Degradation Gate（模型品質不退化門檻）
+相對 PPL 增加不超過 0.1%
+而且 Top-1 agreement 至少 0.99
 ```
+
+Top-1 agreement 是「兩條路徑預測的第一名 token 相同的比例」。
 
 | Budget | GPT-2／GELU | LLaMA-2／SiLU／SwiGLU |
 |---:|:---:|:---:|
@@ -133,120 +136,123 @@ Top-1 agreement ≥ 0.99
 | 8192 | 3／3 corpora 通過 | 3／3 corpora 通過 |
 | 32768 | 3／3 corpora 通過 | 3／3 corpora 通過 |
 
-**最小全數通過 budget：512。**
+**得到的答案：**最小的 budget 512 已讓 18 個 model／corpus／budget cells 全部通過；目前證據支持 Hermite-LUT 可以移植到 SiLU／SwiGLU。
 
-**實驗解讀：**在目前兩個模型與三個 corpora 的範圍內，SiLU／SwiGLU 沒有破壞 Hermite-LUT 的 model-level non-degradation 結果。
+**下一個疑問：**全部通過只代表「沒有明顯退化」，不同 corpus 的變化方向也會一樣嗎？
 
-> 負的 ΔPPL 只代表變化方向，不解讀成 Hermite-LUT 改善了 pretrained model。
+> 負的 ΔPPL 只代表變化方向，不解讀成 Hermite-LUT 改善了 pretrained model。完整數據見附錄 8。
 
-> 完整數據：附錄 8（對應本頁）。
+## 第 9 頁｜都通過不代表反應相同：LLaMA 的 ΔPPL 會隨 corpus 變號
 
-## 第 9 頁｜觀察五：SiLU／SwiGLU 的 ΔPPL 方向會隨 corpus 改變
+**為什麼做：**第 8 頁只回答有沒有超過門檻；我們還想知道同一個 approximation 在不同資料上是否呈現一致方向。
 
-### Budget 512 的 relative ΔPPL
+**怎麼測：**逐一保留 model × corpus × budget 的 paired ΔPPL，並用 bootstrap（重複抽樣）檢查方向；另外測 activation error 與 token loss change 的順序關聯。
 
-| Corpus | GPT-2／GELU | LLaMA-2／SiLU／SwiGLU |
+| Budget 512 | GPT-2／GELU | LLaMA-2／SiLU／SwiGLU |
 |---|---:|---:|
 | WikiText-2 | −0.1086% | +0.0099% |
 | LAMBADA-1000 | −0.2407% | −0.0410% |
 | PTB-1000 | −0.1394% | +0.0631% |
 
-- GPT-2／GELU 在三個 corpora 上方向一致
-- LLaMA-2／SiLU／SwiGLU 在 LAMBADA 為負，在 WikiText-2 與 PTB 為正
-- 六格都通過 non-degradation gate，但誤差對資料的反應不相同
-- Activation error 與 ΔNLL 的 Spearman 只約落在 `−0.088` 到 `+0.080`
+**得到的答案：**LLaMA 在三個 corpus 出現不同方向；而 activation error 與 loss change 的關聯只有約 `−0.088` 到 `+0.080`，接近沒有穩定關係。
 
-**這是觀察，不是因果結論：**模型、tokenizer、架構與 activation 同時不同。
+**下一個疑問：**如果 activation error 大小不足以解釋 model behavior，error 在模型內部是怎麼被傳遞的？
 
-**值得追問：**除了 activation error 大小，哪些 token、layer 或資料分布會決定 ΔPPL 方向？
+> 這是 corpus-conditioned observation，不是 activation 的因果結論。完整數據見附錄 9。
 
-> 完整數據：附錄 9（對應本頁）。
+## 第 10 頁｜要解釋模型反應，必須看 error 在模型裡怎麼傳
 
-## 第 10 頁｜觀察六：SiLU／SwiGLU 路徑的 normalized propagation 較大
+**為什麼做：**第 9 頁顯示 local activation error 無法單獨解釋 ΔPPL，所以改看 error 經過 MLP 後如何到達 logits。
 
-### Local error 傳到 MLP 與 logits 的比例
+**怎麼測：**在同一次 model evaluation 中量三個位置：activation output、MLP output、final logits（模型最後的預測分數）。Normalized propagation gain 是「下游相對誤差 ÷ local 相對誤差」，表示 error 傳到下游後的相對倍率。
 
-| 模型路徑 | MLP／local gain 範圍 | Logits／local gain 範圍 |
+| 模型路徑 | MLP／local gain | Logits／local gain |
 |---|---:|---:|
 | GPT-2／GELU | 1.02×–1.64× | 0.82×–3.12× |
 | LLaMA-2／SiLU／SwiGLU | 1.62×–4.59× | 1.98×–5.41× |
 
-- 本次資料中，LLaMA 路徑的 normalized gain 範圍較高
-- 這可能和 SwiGLU、projection scale、layer structure 或分母大小有關
-- budget 32768 的 local error 更小，但 logits／local gain 仍可到 `5.41×`
+**得到的答案：**這批資料中，LLaMA／SwiGLU 路徑的相對倍率較高；這只告訴我們兩條 model paths 的傳遞結果不同，原因仍可能包含 model、tokenizer、SwiGLU、projection scale、layer structure 或分母大小。
 
-**注意：**gain 變大不代表 absolute logits error 變差；local error 變小也會讓比例上升。
+**下一個疑問：**SwiGLU 和一般 GELU MLP 最直接的結構差異，是 SiLU output 還要乘上 up branch；這個乘法扮演什麼角色？
 
-**值得追問：**高 gain 集中在哪些 layers、tokens 與 up-branch 狀態？
+> 這是路徑比較，不是 architecture 的因果結論；Normalized Propagation Gain 高也不代表 absolute logits error 較差。完整數據見附錄 10。
 
-> 完整數據：附錄 10（對應本頁）。
+## 第 11 頁｜SwiGLU 的乘法，在目前真實 traces 中會先縮小 SiLU error
 
-## 第 11 頁｜觀察七：三個 corpus 都看到縮小，但比例不是常數
+**為什麼做：**第 10 頁指出 architecture 可能影響 propagation；SwiGLU 新增的 up branch 是最直接、可以單獨驗證的機制。
 
-### SiLU local error 進入 SwiGLU 後
+**怎麼測：**使用 Gated Error-Scaling Identity（gating 的誤差乘法關係）。Exact 與 Hermite 路徑共用同一個 up value，因此逐元素：
 
 ```text
 SwiGLU product error
 = SiLU local error × up-branch value
 ```
 
-| Corpus | Product RMSE／local RMSE |
+我們擷取三個 corpora、三種 budgets、每個 corpus 8 samples × 32 layers 的真實 LLaMA traces。
+
+| Corpus（三 budgets pooled） | Product-to-local RMSE |
 |---|---:|
 | LAMBADA-1000 | 0.462× |
 | PTB-1000 | 0.427× |
 | WikiText-2 | 0.447× |
 | 三語料 pooled | 0.445× |
 
-三個 corpus 各擷取 8 筆真實 trace；觀察值落在 `0.427×–0.462×`，pooled
-結果約為 `0.445×`。
+**得到的答案：**目前 traces 中，SwiGLU Product Error 的整體 RMSE 約為 SiLU Local Error RMSE 的 `44.5%`；但三個 corpus 比例不同，這還不是固定機制。
 
-**但這只是 observed behavior：**它反映目前資料中 up values 的大小與對齊方式，不是 SwiGLU 固有的 55% 誤差折扣。
+**下一個疑問：**如果主動改變 up values，同一批 local error 仍然一定會被縮小嗎？
 
-> 完整數據：附錄 11（對應本頁）。
+> 完整 corpus × budget 數據：附錄 11。
 
-## 第 12 頁｜觀察八：改變 up branch，SwiGLU 可抑制也可放大
+## 第 12 頁｜只改 up branch，同一批 error 就能從縮小變成放大
 
-### Product／local RMSE sensitivity
+**為什麼做：**第 11 頁只看到真實資料中的結果，還不能判斷 `0.445×` 是 SwiGLU 的固定折扣，還是目前 up distribution 造成的。
 
-| Up-branch condition | Ratio |
+**怎麼測：**固定 local error 不變，只改 up values：調整大小、打亂位置，或讓大 error 對齊大／小 up values。
+
+| Up-branch condition | Product-to-local RMSE |
 |---|---:|
-| 三語料 pooled trace | 0.445× |
-| Shuffle | 0.454× |
-| 誤差對齊大 up values | 1.376× |
-| 誤差對齊小 up values | 0.028× |
-| Up branch 放大 4 倍 | 1.781× |
+| 真實 pooled trace | 0.445× |
+| 打亂 up values | 0.454× |
+| 大 error 對齊大 up values | 1.376× |
+| 大 error 對齊小 up values | 0.028× |
+| 所有 up values 放大 4 倍 | 1.781× |
 
-- 同一批 local error，只改變 up branch，就能從強烈抑制變成放大
-- SwiGLU 的效果同時取決於 up-value scale 與 error alignment
+**得到的答案：**SwiGLU Product Error 的整體 RMSE 可以小於，也可以大於 SiLU Local Error RMSE；關鍵是 up-value 的大小，以及大 error 是否對齊大 up values。
 
-**研究方向：**除了量 activation error，也要量每層的 up distribution，以及大誤差是否剛好對齊大 up values。
+**下一個疑問：**這個結論來自 LLaMA traces；換成完全受控的 MLP 組合後，gating effect 的方向仍然不固定嗎？
 
-> 完整數據：附錄 12（對應本頁）。
+> 完整 intervention × corpus × budget 數據：附錄 12。
 
-## 第 13 頁｜觀察九：Activation × gating interaction 不是固定方向
+## 第 13 頁｜受控四種 MLP 也找不到固定的 gating 方向
 
-### Parameter-matched、1× input 的 factorial observation
+**為什麼做：**第 12 頁驗證了 up branch 的作用，但仍來自一個 pretrained model；我們需要把 activation 與 gating 分開控制。
 
-| Budget | Mean interaction | 95% CI | 目前讀法 |
-|---:|---:|---:|---|
-| 512 | +7.34×10⁻⁷ | 跨過 0 | 無法確認非零 effect |
-| 8192 | +6.07×10⁻⁹ | 大於 0 | 很小的正向 effect |
-| 32768 | −4.48×10⁻⁹ | 小於 0 | 很小的反向 effect |
+**怎麼測：**做 factorial experiment（用四種受控組合拆開 activation 與 gating effect），比較：
 
-- interaction point estimate 會隨 numerical regime 改變符號
-- 跨兩種 matching designs × 三種 input scales：
-  - 512：2／6 為正、4／6 跨過 0
-  - 8192：1／6 為正、5／6 跨過 0
-  - 32768：5／6 為負、1／6 跨過 0
-- 因此不能建立「SwiGLU 一定抑制」或「一定放大」的通則
+```text
+GELU MLP        SiLU MLP
+GEGLU           SwiGLU
+```
 
-**值得追問：**這個 sign change 是穩定機制，還是 scale、seed 與 normalization 造成的數值現象？
+再跨兩種 matching 方法、三種 input scales、三種 budgets 與 30 個 paired seeds。Interaction 可理解成「加入 gating 後，SiLU 的額外變化是否和 GELU 不同」。
 
-> 完整數據：附錄 13（對應本頁）。
+| Parameter-matched、1× input | Interaction | 95% CI（不確定範圍） |
+|---:|---:|---:|
+| Budget 512 | +7.34×10⁻⁷ | 跨過 0 |
+| Budget 8192 | +6.07×10⁻⁹ | 大於 0 |
+| Budget 32768 | −4.48×10⁻⁹ | 小於 0 |
 
-## 第 14 頁｜觀察十：Standalone activation proof 沒有主要 overhead
+**得到的答案：**Interaction 會隨 budget、input scale 與 matching design 改變方向，因此不能建立「gating 一定抑制」或「一定放大」的通則。
 
-### Matched standalone activation proving time
+**下一個問題線：**品質與 mechanism 已確認；接下來要回答實務問題——移植到 SiLU 會不會讓 proof 更昂貴？
+
+> 18 組完整 interaction 與信賴區間：附錄 13。
+
+## 第 14 頁｜品質確認後的實務問題：SiLU proof 會不會更貴？
+
+**為什麼做：**Hermite-LUT 能移植且品質通過，還要確認更換 activation 是否額外增加 proving cost。
+
+**怎麼測：**GELU 與 SiLU 使用相同 input、`[-128,128]`、fixed-point scales、budgets、packed4 layout、circuit size 與 runtime protocol；只更換 activation-specific LUT 與 witness。每組排除首次啟動後量 5 次，取中位數。
 
 | Budget | GELU | SiLU | SiLU 相對差異 |
 |---:|---:|---:|---:|
@@ -254,74 +260,60 @@ SwiGLU product error
 | 8192 | 2.432 s | 2.477 s | +1.85% |
 | 32768 | 7.443 s | 7.481 s | +0.51% |
 
-- 同 budget 下，GELU／SiLU 差異只有約 `0.5%–1.9%`，方向也不固定
-- 相較之下，budget 8192 → 32768 讓較慢一側的時間變成 `3.02×`
-- peak memory 也從約 `0.55 GB` 增至 `1.83 GB`
+**得到的答案：**同 budget 的 GELU／SiLU 差異只有約 `0.5%–1.9%`，方向也不固定；相較之下，budget 才是 proving time 與 memory 的主要來源。
 
-**比較結論：**activation identity 只有小幅成本差異，budget 才是目前主要的 proof-cost 變因。
+**下一個疑問：**既然三種 budget 都通過品質門檻，但成本不同，實際上該怎麼選？
 
-> 這裡只證明 standalone activation；不包含 SwiGLU multiplication、MLP 或 full-model proof。
+> 這裡只比較 standalone activation proof，不包含 SwiGLU、MLP 或 full-model proof。完整數據見附錄 14。
 
-> 完整數據：附錄 14（對應本頁）。
+## 第 15 頁｜三種 budget 都能用，選擇取決於成本與 fidelity
 
-## 第 15 頁｜觀察十一：三種 budget 都有合理用途
+**為什麼做：**第 8 頁顯示三種 budget 全部通過；第 14 頁又顯示成本主要由 budget 決定，所以最後要把品質、誤差與成本放在一起。
 
-### 全部通過 gate，不代表成本與 fidelity 相同
+**怎麼測：**每個 budget 使用六個 model／corpus cells 中最大的 `|ΔPPL|`，再搭配較慢的 GELU／SiLU proving time 與較高 memory。
 
-| Budget | 最大 \|ΔPPL\| | 較慢的 warm prove | Peak RSS | 適合的讀法 |
+| Budget | 最大 \|ΔPPL\| | 較慢的 proving time | 最高記憶體 | 適合的情境 |
 |---:|---:|---:|---:|---|
-| 512 | 0.2407% | 0.585 s | 0.55 GB | 最小穩定、成本敏感 |
-| 8192 | 0.000855% | 2.477 s | 0.55 GB | 中間成本、漂移已接近零 |
-| 32768 | 0.000049% | 7.481 s | 1.83 GB | 最高 numerical fidelity |
+| 512 | 0.2407% | 0.585 s | 0.55 GB | 成本敏感、已通過 gate |
+| 8192 | 0.000855% | 2.477 s | 0.55 GB | 中間成本、漂移接近零 |
+| 32768 | 0.000049% | 7.481 s | 1.83 GB | 追求最接近 exact 的數值結果 |
 
-- 三個 budget 都是 Pareto non-dominated
-- 512 已讓六個 model／corpus cells 全部通過
-- 增加 budget 的主要價值是降低 numerical drift，不是讓 gate 從失敗變通過
+**得到的答案：**沒有一個 budget 能同時在成本與精度上完全取代另外兩個。增加 budget 的價值是降低 numerical drift，不是把結果從失敗變成通過。
 
-**決策方式：**依成本與 fidelity 需求選擇，不宣稱存在 universal winner。
+**決策：**依研究需求選擇，不宣稱存在所有情境都最好的 universal winner。
 
-> 完整數據：附錄 15（對應本頁）。
+> 各 model／corpus 數據與完整成本：附錄 15。
 
-## 第 16 頁｜把目前觀察放在一起
+## 第 16 頁｜這條實驗鏈回答了五個層次的疑問
 
-### 可移植的部分，和需要重新研究的部分
-
-| 面向 | 目前觀察 |
+| 我們原本不知道什麼 | 實驗給出的答案 |
 |---|---|
-| Model quality | GELU 與 SiLU／SwiGLU 的三種 budget 都通過 gate |
-| Controlled error | 相同 fixed-point 條件下，SiLU total RMSE 較高 |
-| Quantization | 浮點與 fixed-point 的 GELU／SiLU 排名會反轉 |
-| Metric | Absolute function RMSE 與 MLP relative L2 的排名不同 |
-| Error propagation | SwiGLU 會依 up scale 與 alignment 抑制或放大 |
-| Proof cost | GELU／SiLU 差異小，主要由 budget 決定 |
-| Budget choice | 三種 budget 都通過，但對應不同成本與 fidelity |
+| Hermite-LUT 能否換到 SiLU？ | 能；三種 budget 的 model-quality cells 全部通過 |
+| GELU／SiLU 誤差差在哪裡？ | Fixed-point design 會放大甚至反轉函數層排名 |
+| Local error 能否直接預測模型？ | 不能；MLP output、model path 與 corpus 呈現不同結果 |
+| SwiGLU 是否固定抑制 error？ | 不是；up scale 與 error alignment 可造成縮小或放大 |
+| 移植是否增加 proof cost？ | Matched standalone activation proof 的 activation 差異小，主要成本來自 budget |
 
-**整體判斷：**Hermite-LUT 的 transferability 得到支持，但最佳 numerical design 與誤差傳遞模型不能直接從 GELU 搬到 SiLU／SwiGLU。
+**整體判斷：**Hermite-LUT 的 transferability 得到支持，但 numerical design 與 error propagation 不能直接從 GELU 原樣搬到 SiLU／SwiGLU。
 
-## 第 17 頁｜下一步研究：會議上需要決定什麼？
+## 第 17 頁｜現在值得往下追的，是前面仍未解開的三個問題
 
-### 建議優先討論的五個問題
+1. **Numerical design：**SiLU total error 主要受 fixed-point 影響；是否先調整 scale／rounding，再增加 LUT budget？
 
-1. **SiLU-specific quantization：**是否先搜尋更合適的 scale／rounding，再增加 LUT budget？
+2. **Corpus direction：**Activation error 大小無法解釋 ΔPPL 正負；哪些 tokens、layers 與資料分布真正決定方向？
 
-2. **Corpus-conditioned behavior：**是否追蹤不同 corpus 的 token、layer 與 activation distribution，解釋 signed ΔPPL 方向？
+3. **SwiGLU mechanism：**Pooled intervention 已證明 up branch 可縮小或放大；真實模型中哪些 layers 會讓大 error 對齊大 up values？
 
-3. **SwiGLU error alignment：**是否做 layer-wise 分析，找出 local error 與大 up values 對齊的位置？
+後續再用新的 activation／gated architecture，檢查目前結論是否超出 GELU 與 SiLU 這兩個案例。
 
-4. **Metric-to-quality prediction：**Absolute RMSE、relative L2、KL 與 Top-1，哪個最能預測模型退化？
+## 第 18 頁｜這次的結論不是「SiLU 也能跑」，而是移植邊界已經更清楚
 
-5. **Transferability boundary：**下一個 activation／gated architecture 要選哪一個，才能驗證這不是 GELU 與 SiLU 的特例？
+- **品質：**Hermite-LUT 換到 SiLU／SwiGLU 後，仍通過目前的 non-degradation gate
+- **差異來源：**GELU／SiLU 的結果會隨 fixed-point design、downstream path 與 corpus 改變
+- **新機制：**SwiGLU 的 up branch 不是固定折扣，而是依 scale 與 alignment 決定縮小或放大
+- **成本：**Matched standalone activation proof 中沒有主要 activation overhead；這個結論不包含 SwiGLU、MLP 或 full-model proof
 
-## 第 18 頁｜這次可以帶走的結論
-
-### 移植成功，但新的研究問題比「能不能跑」更重要
-
-- Hermite-LUT 在 SiLU／SwiGLU 上仍通過目前的模型品質門檻
-- GELU 與 SiLU 的差異會被 fixed-point 設計與評估指標放大或反轉
-- SwiGLU 的誤差傳遞不是固定方向，而是由資料與 up branch 共同決定
-- proof cost 對 activation 不敏感，三種 budget 則提供不同成本／fidelity 選擇
-
-**下一階段核心：**找出哪些 activation-specific 與 architecture-specific 因素，真正決定 Hermite-LUT 的誤差與模型影響。
+**下一階段核心：**從「方法能否移植」進一步找出「哪些 numerical 與 architecture 條件決定移植後的表現」。
 
 ## 附錄 5｜第 5 頁的完整數據
 
