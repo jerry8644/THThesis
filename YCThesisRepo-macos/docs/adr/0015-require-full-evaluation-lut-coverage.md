@@ -1,3 +1,0 @@
-# Require complete LUT-domain coverage for model evaluation
-
-The Hermite-LUT Patched Model must never clamp out-of-domain gate values, silently fall back to exact SiLU, or discard violations. We first measure coverage over the complete Model Evaluation Suite; if the canonical `[-128, 128)` domain is insufficient, we expand to the smallest symmetric power-of-two domain that covers every observation, regenerate the Hermite artifacts, and repeat the MockProver and Production Proof Run before reporting model-level results. This costs an additional artifact and proof run when the corpus has outliers, but keeps the evaluated computation identical to the computation the circuit can verify.

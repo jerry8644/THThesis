@@ -1,49 +1,29 @@
-# Python cache
-__pycache__/
-*.py[cod]
-*$py.class
+# macOS and editors
+.DS_Store
+.vscode/
+.idea/
 
-# Virtual environments
+# Local environments and caches
 .venv/
 venv/
-env/
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-# Project-local model and dataset caches
-/.cache/huggingface/
+# Build output
+build/
+dist/
+target/
+node_modules/
 
-# Rust build output
-rust_halo2/target/
+# Local secrets
+.env
+.env.*
 
-# Generated Hermite-LUT / witness artifacts
-canonical_experiments/**/lut.json
-canonical_experiments/**/witness.json
-
-# Generated proof directories
-canonical_experiments/**/proof/
-canonical_experiments/**/proof_packed*/
-
-# Halo2 / KZG generated artifacts
-canonical_experiments/**/params.bin
-canonical_experiments/**/pk.bin
-canonical_experiments/**/vk.bin
-canonical_experiments/**/proof.bin
-canonical_experiments/**/public_instances.json
-
-# Logs and temporary files
-*.log
-*.tmp
-*.bak
-results/llama_silu_swiglu_eval/domain_scan.json.records.jsonl
-
-# OS / editor noise
-.DS_Store
-Thumbs.db
-.vscode/
-
-# Keep these tracked:
-# - config.windows.json
-# - config.wsl.json
-# - input.npy
-# - input.metadata.json
-# - approximation_metadata.json
-# - README / QUICKSTART / CONFIG_GENERATION docs
+# New experiment output belongs outside source control unless selected explicitly.
+/experiments/
+/results/
+/.scratch/

@@ -1,3 +1,0 @@
-# Require circuit-faithful Hermite model evaluation
-
-The Native SwiGLU Baseline executes LLaMA-2-7B in FP32, while every patched activation must reproduce the witness generator and Rust circuit's fixed-point input rounding, LUT row and offset selection, integer Hermite quotient, and output scaling before returning to FP32 model computation. We reject a faster ordinary floating-point cubic surrogate because its model-quality result would not describe the computation proved by Halo2. A batched evaluator must cross-check bit-exact outputs against the existing scalar witness path and Rust cases for every evaluated budget.
