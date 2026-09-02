@@ -1,0 +1,56 @@
+- iframe [ref=e2]:
+  - generic [ref=f1e2]:
+    - generic [ref=f1e3]:
+      - generic [ref=f1e4]:
+        - heading "Hermite LUT 思考實驗室" [level=2] [ref=f1e5]
+        - generic [ref=f1e6]: 決策 5 / 9
+      - progressbar "學習進度" [ref=f1e7]
+      - navigation "決策關卡" [ref=f1e8]:
+        - button "5" [ref=f1e9] [cursor=pointer]
+        - button "6" [disabled] [ref=f1e10]
+        - button "7" [disabled] [ref=f1e11]
+        - button "8" [disabled] [ref=f1e12]
+        - button "9" [disabled] [ref=f1e13]
+    - generic [ref=f1e14]:
+      - generic [ref=f1e15]:
+        - heading "5｜公平比較不同 LLM" [level=3] [ref=f1e16]
+        - generic [ref=f1e17]: 先選路徑，再把每個變因放到它真正控制的比較。
+      - generic [ref=f1e19]:
+        - group "選擇比較路徑" [ref=f1e20]:
+          - button "各自 baseline（基準,改動前的參考版本）" [ref=f1e21] [cursor=pointer]
+          - button "比較 activation（啟用函數,神經網路中的非線性轉換）" [ref=f1e22] [cursor=pointer]
+          - button "比較 proving cost（證明成本,產生 proof 所需資源）" [ref=f1e23] [cursor=pointer]
+        - generic "待分類變因" [ref=f1e24]:
+          - button "model" [ref=f1e25]
+          - button "activation" [ref=f1e26]
+          - button "input count" [ref=f1e27]
+          - button "LUT range" [ref=f1e28]
+          - button "budget" [ref=f1e29]
+          - button "tokenizer" [ref=f1e30]
+          - button "circuit layout" [ref=f1e31]
+          - button "dataset" [ref=f1e32]
+          - button "arithmetic" [ref=f1e33]
+        - generic [ref=f1e34]:
+          - heading "各自對照" [level=4] [ref=f1e36]
+          - heading "共享條件" [level=4] [ref=f1e39]
+          - heading "固定 proof shape" [level=4] [ref=f1e42]
+        - generic [ref=f1e44]:
+          - text: 哪個不能直接跨模型比較？
+          - combobox "哪個不能直接跨模型比較？" [ref=f1e45]:
+            - option "選一個" [selected]
+            - option "raw perplexity"
+            - option "relative ΔPPL"
+            - option "Top-1 agreement"
+            - option "paired ΔNLL"
+      - generic [ref=f1e46]:
+        - generic [ref=f1e47]:
+          - text: 少控制一個變因，會造成什麼錯誤結論？
+          - textbox "少控制一個變因，會造成什麼錯誤結論？" [disabled] [ref=f1e48]:
+            - /placeholder: 完成上方因果控制圖後才能回答
+        - generic [ref=f1e49]:
+          - button "送交 Codex 口試" [disabled] [ref=f1e50]
+          - generic [ref=f1e51]:
+            - text: 解鎖碼
+            - textbox "解鎖碼" [disabled] [ref=f1e52]
+          - button "解鎖 6" [disabled] [ref=f1e53]
+        - alert [ref=f1e54]

@@ -1,0 +1,245 @@
+{
+  "model": "gpt2",
+  "activation": "gelu_new",
+  "layer_count": 12,
+  "datasets": [
+    {
+      "path": "reference/zk-gelu-research-handover 2/dataset/wikitext-2-raw-v1/wikitext-2-raw/wiki.test.raw",
+      "sample_count": 1000
+    }
+  ],
+  "calibration": {
+    "sample_count": 1000,
+    "total_token_count": 42980,
+    "max_length": 64,
+    "longest_sample_token_count": 64,
+    "max_samples_per_dataset": 1000
+  },
+  "percentile_sampling": {
+    "method": "bottom_k_random_priority",
+    "sample_size_per_layer": 100000,
+    "seed": 0,
+    "quantiles": [
+      0.001,
+      0.999
+    ]
+  },
+  "layers": [
+    {
+      "layer_index": 0,
+      "layer_name": "transformer.h.0.mlp.act",
+      "exact_range": {
+        "min": -9.949565887451172,
+        "max": 13.008932113647461,
+        "range": 22.958498001098633
+      },
+      "percentile_range": {
+        "p0_1": -4.513951301574707,
+        "p99_9": 2.494755744934082,
+        "range": 7.008707046508789,
+        "coverage": 0.998
+      },
+      "range_difference": 15.949790954589844,
+      "range_reduction_percent": 69.47227538067429,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 1,
+      "layer_name": "transformer.h.1.mlp.act",
+      "exact_range": {
+        "min": -16.94051742553711,
+        "max": 18.188703536987305,
+        "range": 35.129220962524414
+      },
+      "percentile_range": {
+        "p0_1": -5.461753845214844,
+        "p99_9": 1.6695642471313477,
+        "range": 7.131318092346191,
+        "coverage": 0.998
+      },
+      "range_difference": 27.997902870178223,
+      "range_reduction_percent": 79.69975451504084,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 2,
+      "layer_name": "transformer.h.2.mlp.act",
+      "exact_range": {
+        "min": -36.88047409057617,
+        "max": 63.01179122924805,
+        "range": 99.89226531982422
+      },
+      "percentile_range": {
+        "p0_1": -5.926473617553711,
+        "p99_9": 1.5208525657653809,
+        "range": 7.447326183319092,
+        "coverage": 0.998
+      },
+      "range_difference": 92.44493913650513,
+      "range_reduction_percent": 92.54464181037936,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 3,
+      "layer_name": "transformer.h.3.mlp.act",
+      "exact_range": {
+        "min": -15.873828887939453,
+        "max": 10.985217094421387,
+        "range": 26.85904598236084
+      },
+      "percentile_range": {
+        "p0_1": -4.644463539123535,
+        "p99_9": 1.5900025367736816,
+        "range": 6.234466075897217,
+        "coverage": 0.998
+      },
+      "range_difference": 20.624579906463623,
+      "range_reduction_percent": 76.78820729525694,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 4,
+      "layer_name": "transformer.h.4.mlp.act",
+      "exact_range": {
+        "min": -9.415128707885742,
+        "max": 6.785894870758057,
+        "range": 16.2010235786438
+      },
+      "percentile_range": {
+        "p0_1": -4.4519429206848145,
+        "p99_9": 1.5728706121444702,
+        "range": 6.024813532829285,
+        "coverage": 0.998
+      },
+      "range_difference": 10.176210045814514,
+      "range_reduction_percent": 62.81214267985389,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 5,
+      "layer_name": "transformer.h.5.mlp.act",
+      "exact_range": {
+        "min": -8.719988822937012,
+        "max": 5.901907444000244,
+        "range": 14.621896266937256
+      },
+      "percentile_range": {
+        "p0_1": -4.186700344085693,
+        "p99_9": 1.705905556678772,
+        "range": 5.892605900764465,
+        "coverage": 0.998
+      },
+      "range_difference": 8.72929036617279,
+      "range_reduction_percent": 59.700125119279434,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 6,
+      "layer_name": "transformer.h.6.mlp.act",
+      "exact_range": {
+        "min": -9.562049865722656,
+        "max": 6.173423767089844,
+        "range": 15.7354736328125
+      },
+      "percentile_range": {
+        "p0_1": -3.888625144958496,
+        "p99_9": 1.716237187385559,
+        "range": 5.604862332344055,
+        "coverage": 0.998
+      },
+      "range_difference": 10.130611300468445,
+      "range_reduction_percent": 64.38072051001707,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 7,
+      "layer_name": "transformer.h.7.mlp.act",
+      "exact_range": {
+        "min": -8.420732498168945,
+        "max": 5.192166328430176,
+        "range": 13.612898826599121
+      },
+      "percentile_range": {
+        "p0_1": -4.00527286529541,
+        "p99_9": 1.7603087425231934,
+        "range": 5.7655816078186035,
+        "coverage": 0.998
+      },
+      "range_difference": 7.847317218780518,
+      "range_reduction_percent": 57.64618777190306,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 8,
+      "layer_name": "transformer.h.8.mlp.act",
+      "exact_range": {
+        "min": -7.354851245880127,
+        "max": 7.327389717102051,
+        "range": 14.682240962982178
+      },
+      "percentile_range": {
+        "p0_1": -3.8887319564819336,
+        "p99_9": 1.850071907043457,
+        "range": 5.738803863525391,
+        "coverage": 0.998
+      },
+      "range_difference": 8.943437099456787,
+      "range_reduction_percent": 60.913297377461404,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 9,
+      "layer_name": "transformer.h.9.mlp.act",
+      "exact_range": {
+        "min": -12.108463287353516,
+        "max": 8.487570762634277,
+        "range": 20.596034049987793
+      },
+      "percentile_range": {
+        "p0_1": -4.063796043395996,
+        "p99_9": 1.9396218061447144,
+        "range": 6.0034178495407104,
+        "coverage": 0.998
+      },
+      "range_difference": 14.592616200447083,
+      "range_reduction_percent": 70.85158319815329,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 10,
+      "layer_name": "transformer.h.10.mlp.act",
+      "exact_range": {
+        "min": -14.86693000793457,
+        "max": 15.4622163772583,
+        "range": 30.32914638519287
+      },
+      "percentile_range": {
+        "p0_1": -4.619638919830322,
+        "p99_9": 2.5507936477661133,
+        "range": 7.1704325675964355,
+        "coverage": 0.998
+      },
+      "range_difference": 23.158713817596436,
+      "range_reduction_percent": 76.35794797344792,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 11,
+      "layer_name": "transformer.h.11.mlp.act",
+      "exact_range": {
+        "min": -22.28557586669922,
+        "max": 29.3985595703125,
+        "range": 51.68413543701172
+      },
+      "percentile_range": {
+        "p0_1": -5.417209148406982,
+        "p99_9": 2.7485177516937256,
+        "range": 8.165726900100708,
+        "coverage": 0.998
+      },
+      "range_difference": 43.51840853691101,
+      "range_reduction_percent": 84.20070911304609,
+      "sampled_value_count": 100000
+    }
+  ]
+}

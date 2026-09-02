@@ -1,0 +1,317 @@
+{
+  "model": "meta-llama/Llama-3.2-1B",
+  "activation": "silu",
+  "layer_count": 16,
+  "datasets": [
+    {
+      "path": "reference/zk-gelu-research-handover 2/dataset/wikitext-2-raw-v1/wikitext-2-raw/wiki.test.raw",
+      "sample_count": 1000
+    }
+  ],
+  "calibration": {
+    "sample_count": 1000,
+    "total_token_count": 43593,
+    "max_length": 64,
+    "longest_sample_token_count": 64,
+    "max_samples_per_dataset": 1000
+  },
+  "percentile_sampling": {
+    "method": "bottom_k_random_priority",
+    "sample_size_per_layer": 100000,
+    "seed": 0,
+    "quantiles": [
+      0.001,
+      0.999
+    ]
+  },
+  "layers": [
+    {
+      "layer_index": 0,
+      "layer_name": "model.layers.0.mlp.act_fn",
+      "exact_range": {
+        "min": -5.25,
+        "max": 7.59375,
+        "range": 12.84375
+      },
+      "percentile_range": {
+        "p0_1": -1.3515625,
+        "p99_9": 0.72265625,
+        "range": 2.07421875,
+        "coverage": 0.998
+      },
+      "range_difference": 10.76953125,
+      "range_reduction_percent": 83.85036496350365,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 1,
+      "layer_name": "model.layers.1.mlp.act_fn",
+      "exact_range": {
+        "min": -13.25,
+        "max": 14.3125,
+        "range": 27.5625
+      },
+      "percentile_range": {
+        "p0_1": -1.4922029972076416,
+        "p99_9": 0.7421875,
+        "range": 2.2343904972076416,
+        "coverage": 0.998
+      },
+      "range_difference": 25.32810950279236,
+      "range_reduction_percent": 91.89336781058452,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 2,
+      "layer_name": "model.layers.2.mlp.act_fn",
+      "exact_range": {
+        "min": -5.9375,
+        "max": 4.40625,
+        "range": 10.34375
+      },
+      "percentile_range": {
+        "p0_1": -1.6562577486038208,
+        "p99_9": 0.875,
+        "range": 2.531257748603821,
+        "coverage": 0.998
+      },
+      "range_difference": 7.812492251396179,
+      "range_reduction_percent": 75.52862599537092,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 3,
+      "layer_name": "model.layers.3.mlp.act_fn",
+      "exact_range": {
+        "min": -6.84375,
+        "max": 7.90625,
+        "range": 14.75
+      },
+      "percentile_range": {
+        "p0_1": -2.15625,
+        "p99_9": 1.1171875,
+        "range": 3.2734375,
+        "coverage": 0.998
+      },
+      "range_difference": 11.4765625,
+      "range_reduction_percent": 77.8072033898305,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 4,
+      "layer_name": "model.layers.4.mlp.act_fn",
+      "exact_range": {
+        "min": -5.71875,
+        "max": 7.5625,
+        "range": 13.28125
+      },
+      "percentile_range": {
+        "p0_1": -2.1562654972076416,
+        "p99_9": 1.2421875,
+        "range": 3.3984529972076416,
+        "coverage": 0.998
+      },
+      "range_difference": 9.882797002792358,
+      "range_reduction_percent": 74.41164802102482,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 5,
+      "layer_name": "model.layers.5.mlp.act_fn",
+      "exact_range": {
+        "min": -6.1875,
+        "max": 8.125,
+        "range": 14.3125
+      },
+      "percentile_range": {
+        "p0_1": -2.1875154972076416,
+        "p99_9": 1.25,
+        "range": 3.4375154972076416,
+        "coverage": 0.998
+      },
+      "range_difference": 10.874984502792358,
+      "range_reduction_percent": 75.9824244736584,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 6,
+      "layer_name": "model.layers.6.mlp.act_fn",
+      "exact_range": {
+        "min": -8.75,
+        "max": 8.5,
+        "range": 17.25
+      },
+      "percentile_range": {
+        "p0_1": -2.15625,
+        "p99_9": 1.2890625,
+        "range": 3.4453125,
+        "coverage": 0.998
+      },
+      "range_difference": 13.8046875,
+      "range_reduction_percent": 80.02717391304348,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 7,
+      "layer_name": "model.layers.7.mlp.act_fn",
+      "exact_range": {
+        "min": -6.875,
+        "max": 8.0625,
+        "range": 14.9375
+      },
+      "percentile_range": {
+        "p0_1": -2.5625,
+        "p99_9": 1.4375,
+        "range": 4.0,
+        "coverage": 0.998
+      },
+      "range_difference": 10.9375,
+      "range_reduction_percent": 73.22175732217573,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 8,
+      "layer_name": "model.layers.8.mlp.act_fn",
+      "exact_range": {
+        "min": -8.75,
+        "max": 7.5625,
+        "range": 16.3125
+      },
+      "percentile_range": {
+        "p0_1": -2.78125,
+        "p99_9": 1.5234375,
+        "range": 4.3046875,
+        "coverage": 0.998
+      },
+      "range_difference": 12.0078125,
+      "range_reduction_percent": 73.61111111111111,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 9,
+      "layer_name": "model.layers.9.mlp.act_fn",
+      "exact_range": {
+        "min": -10.625,
+        "max": 9.5,
+        "range": 20.125
+      },
+      "percentile_range": {
+        "p0_1": -3.0625154972076416,
+        "p99_9": 1.6484375,
+        "range": 4.710952997207642,
+        "coverage": 0.998
+      },
+      "range_difference": 15.414047002792358,
+      "range_reduction_percent": 76.59153790207382,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 10,
+      "layer_name": "model.layers.10.mlp.act_fn",
+      "exact_range": {
+        "min": -7.75,
+        "max": 9.4375,
+        "range": 17.1875
+      },
+      "percentile_range": {
+        "p0_1": -2.5625,
+        "p99_9": 1.59375,
+        "range": 4.15625,
+        "coverage": 0.998
+      },
+      "range_difference": 13.03125,
+      "range_reduction_percent": 75.81818181818181,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 11,
+      "layer_name": "model.layers.11.mlp.act_fn",
+      "exact_range": {
+        "min": -8.6875,
+        "max": 17.25,
+        "range": 25.9375
+      },
+      "percentile_range": {
+        "p0_1": -2.6250154972076416,
+        "p99_9": 1.8671875,
+        "range": 4.492202997207642,
+        "coverage": 0.998
+      },
+      "range_difference": 21.44529700279236,
+      "range_reduction_percent": 82.68066314329585,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 12,
+      "layer_name": "model.layers.12.mlp.act_fn",
+      "exact_range": {
+        "min": -9.4375,
+        "max": 20.0,
+        "range": 29.4375
+      },
+      "percentile_range": {
+        "p0_1": -2.875,
+        "p99_9": 1.90625,
+        "range": 4.78125,
+        "coverage": 0.998
+      },
+      "range_difference": 24.65625,
+      "range_reduction_percent": 83.7579617834395,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 13,
+      "layer_name": "model.layers.13.mlp.act_fn",
+      "exact_range": {
+        "min": -12.875,
+        "max": 11.5625,
+        "range": 24.4375
+      },
+      "percentile_range": {
+        "p0_1": -2.6562654972076416,
+        "p99_9": 1.9921875,
+        "range": 4.648452997207642,
+        "coverage": 0.998
+      },
+      "range_difference": 19.78904700279236,
+      "range_reduction_percent": 80.97819745388178,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 14,
+      "layer_name": "model.layers.14.mlp.act_fn",
+      "exact_range": {
+        "min": -14.25,
+        "max": 23.125,
+        "range": 37.375
+      },
+      "percentile_range": {
+        "p0_1": -3.609375,
+        "p99_9": 2.1875,
+        "range": 5.796875,
+        "coverage": 0.998
+      },
+      "range_difference": 31.578125,
+      "range_reduction_percent": 84.48996655518395,
+      "sampled_value_count": 100000
+    },
+    {
+      "layer_index": 15,
+      "layer_name": "model.layers.15.mlp.act_fn",
+      "exact_range": {
+        "min": -43.75,
+        "max": 11.3125,
+        "range": 55.0625
+      },
+      "percentile_range": {
+        "p0_1": -3.6562654972076416,
+        "p99_9": 5.1875,
+        "range": 8.843765497207642,
+        "coverage": 0.998
+      },
+      "range_difference": 46.21873450279236,
+      "range_reduction_percent": 83.93867787113255,
+      "sampled_value_count": 100000
+    }
+  ]
+}
