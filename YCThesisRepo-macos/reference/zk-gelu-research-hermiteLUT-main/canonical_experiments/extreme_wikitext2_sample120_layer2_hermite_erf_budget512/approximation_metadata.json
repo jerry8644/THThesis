@@ -1,0 +1,24 @@
+{
+  "config_path": "experiments\\extreme_wikitext2_sample120_layer2\\config.hermite_erf_budget512.windows.json",
+  "lut_path": "experiments/hermite_erf_budget_512_step_0_25_scale_2_11_coeff_2_18_n_all/lut.json",
+  "input_path": "experiments/extreme_wikitext2_sample120_layer2/wikitext2_sample120_layer2_gelu_input.npy",
+  "expected_output_path": null,
+  "witness_path": "experiments/extreme_wikitext2_sample120_layer2/hermite_erf_budget512_witness.json",
+  "scale_in": 2048,
+  "scale_coeff": 262144,
+  "scale_step": 512,
+  "bias": 131072,
+  "step_size": 0.25,
+  "input_range": [
+    -64,
+    64
+  ],
+  "target_activation": "erf",
+  "sample_count": 196608,
+  "max_abs_error": 0.0007688685429103614,
+  "mean_abs_error": 0.00021335230693275538,
+  "median_abs_error": 0.00018979321161972929,
+  "p95_abs_error": 0.0004895728095680361,
+  "p99_abs_error": 0.0005975708245788448,
+  "rmse": 0.000260899996805527
+}

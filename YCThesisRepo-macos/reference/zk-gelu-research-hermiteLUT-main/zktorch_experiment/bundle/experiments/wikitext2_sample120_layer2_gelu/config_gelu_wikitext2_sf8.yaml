@@ -1,0 +1,27 @@
+task: gelu_wikitext2_sample120_layer2_sf8
+onnx:
+  model_path: experiments/wikitext2_sample120_layer2_gelu/gelu_layer0_1x256x768.onnx
+  input_path: experiments/wikitext2_sample120_layer2_gelu/wikitext2_sample120_layer2_gelu_input.json
+ptau:
+  ptau_path: challenge_0018
+  pow_len_log: 18
+  loaded_pow_len_log: 18
+sf:
+  scale_factor_log: 8
+  cq_range_log: 15
+  cq_range_lower_log: 14
+prover:
+  model_path: experiments/wikitext2_sample120_layer2_gelu/models_gelu_wikitext2_sf8
+  setup_path: experiments/wikitext2_sample120_layer2_gelu/setups_gelu_wikitext2_sf8
+  enc_model_path: experiments/wikitext2_sample120_layer2_gelu/modelsEnc_gelu_wikitext2_sf8
+  enc_input_path: experiments/wikitext2_sample120_layer2_gelu/inputsEnc_gelu_wikitext2_sf8
+  enc_output_path: experiments/wikitext2_sample120_layer2_gelu/outputsEnc_gelu_wikitext2_sf8
+  proof_path: experiments/wikitext2_sample120_layer2_gelu/proofs_gelu_wikitext2_sf8
+  acc_proof_path: experiments/wikitext2_sample120_layer2_gelu/acc_proofs_gelu_wikitext2_sf8
+  final_proof_path: experiments/wikitext2_sample120_layer2_gelu/final_proofs_gelu_wikitext2_sf8
+  enable_layer_setup: true
+verifier:
+  enc_model_path: experiments/wikitext2_sample120_layer2_gelu/modelsEnc_gelu_wikitext2_sf8
+  enc_input_path: experiments/wikitext2_sample120_layer2_gelu/inputsEnc_gelu_wikitext2_sf8
+  enc_output_path: experiments/wikitext2_sample120_layer2_gelu/outputsEnc_gelu_wikitext2_sf8
+  proof_path: experiments/wikitext2_sample120_layer2_gelu/proofs_gelu_wikitext2_sf8

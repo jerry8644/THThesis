@@ -1,0 +1,170 @@
+warning: unused variable: `iter`
+   --> src/util/fold.rs:301:17
+    |
+301 |         let mut iter = vec.iter();
+    |                 ^^^^ help: if this is intentional, prefix it with an underscore: `_iter`
+    |
+   ::: src/basic_block/mul.rs:16:1
+    |
+16  | define_acc_terms!(MulConstG2Terms, [], []);
+    | ------------------------------------------ in this macro invocation
+    |
+    = note: `#[warn(unused_variables)]` on by default
+    = note: this warning originates in the macro `define_acc_terms` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `iter`
+   --> src/util/fold.rs:301:17
+    |
+301 |         let mut iter = vec.iter();
+    |                 ^^^^ help: if this is intentional, prefix it with an underscore: `_iter`
+    |
+   ::: src/basic_block/mul.rs:17:1
+    |
+17  | define_acc_terms!(MulConstFrTerms, [], []);
+    | ------------------------------------------ in this macro invocation
+    |
+    = note: this warning originates in the macro `define_acc_terms` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `iter`
+   --> src/util/fold.rs:301:17
+    |
+301 |         let mut iter = vec.iter();
+    |                 ^^^^ help: if this is intentional, prefix it with an underscore: `_iter`
+    |
+   ::: src/basic_block/permute.rs:40:1
+    |
+40  | define_acc_terms!(PermuteFrTerms, [], []);
+    | ----------------------------------------- in this macro invocation
+    |
+    = note: this warning originates in the macro `define_acc_terms` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `iter`
+   --> src/util/fold.rs:301:17
+    |
+301 |         let mut iter = vec.iter();
+    |                 ^^^^ help: if this is intentional, prefix it with an underscore: `_iter`
+    |
+   ::: src/basic_block/sum.rs:18:1
+    |
+18  | define_acc_terms!(SumG2Terms, [], []);
+    | ------------------------------------- in this macro invocation
+    |
+    = note: this warning originates in the macro `define_acc_terms` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `iter`
+   --> src/util/fold.rs:301:17
+    |
+301 |         let mut iter = vec.iter();
+    |                 ^^^^ help: if this is intentional, prefix it with an underscore: `_iter`
+    |
+   ::: src/basic_block/sum.rs:19:1
+    |
+19  | define_acc_terms!(SumFrTerms, [], []);
+    | ------------------------------------- in this macro invocation
+    |
+    = note: this warning originates in the macro `define_acc_terms` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `iter`
+   --> src/util/fold.rs:301:17
+    |
+301 |         let mut iter = vec.iter();
+    |                 ^^^^ help: if this is intentional, prefix it with an underscore: `_iter`
+    |
+   ::: src/basic_block.rs:295:1
+    |
+295 | define_acc_terms!(TestG1Terms, [], []);
+    | -------------------------------------- in this macro invocation
+    |
+    = note: this warning originates in the macro `define_acc_terms` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `iter`
+   --> src/util/fold.rs:301:17
+    |
+301 |         let mut iter = vec.iter();
+    |                 ^^^^ help: if this is intentional, prefix it with an underscore: `_iter`
+    |
+   ::: src/basic_block.rs:296:1
+    |
+296 | define_acc_terms!(TestG2Terms, [], []);
+    | -------------------------------------- in this macro invocation
+    |
+    = note: this warning originates in the macro `define_acc_terms` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unused variable: `iter`
+   --> src/util/fold.rs:301:17
+    |
+301 |         let mut iter = vec.iter();
+    |                 ^^^^ help: if this is intentional, prefix it with an underscore: `_iter`
+    |
+   ::: src/basic_block.rs:297:1
+    |
+297 | define_acc_terms!(TestFrTerms, [], []);
+    | -------------------------------------- in this macro invocation
+    |
+    = note: this warning originates in the macro `define_acc_terms` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: value assigned to `epsilon` is never read
+  --> src/layer/norm.rs:53:13
+   |
+53 |     let mut epsilon = if let Some(x) = epsilon_attr {
+   |             ^^^^^^^
+   |
+   = help: maybe it is overwritten before being read?
+   = note: `#[warn(unused_assignments)]` on by default
+
+warning: unused variable: `attributes`
+   --> src/layer/norm.rs:647:5
+    |
+647 |     attributes: &Vec<&AttributeProto>,
+    |     ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_attributes`
+
+warning: unused variable: `gamma`
+  --> src/util/verifier.rs:37:7
+   |
+37 |   let gamma = Fr::rand(&mut rng);
+   |       ^^^^^ help: if this is intentional, prefix it with an underscore: `_gamma`
+
+warning: `zk_torch` (lib) generated 11 warnings
+    Finished `release` profile [optimized] target(s) in 0.09s
+     Running `target/release/zk_torch experiments/wikitext2_sample120_layer2_gelu/config_gelu_wikitext2_sf8.yaml`
+Compiling ONNX node: Gelu_layer0
+Determining skip-able nodes when encoding the circuit...
+  Iteration: 0
+Op Gelu_layer0 | running 0 GeLUBasicBlock { input_SF: 8, output_SF: 8 }
+Op Gelu_layer0 | running 1 RepeaterBasicBlock { basic_block: CQ2BasicBlock { n: 1024, setup: Some((GeLUBasicBlock { input_SF: 8, output_SF: 8 }, -16384, 32768)) }, N: 1 }
+CQs: Loading layer model from file: layer_setup/8_15_14/1726733220487296891.model
+setting up 0 GeLUBasicBlock { input_SF: 8, output_SF: 8 }
+setting up 1 RepeaterBasicBlock { basic_block: CQ2BasicBlock { n: 1024, setup: Some((GeLUBasicBlock { input_SF: 8, output_SF: 8 }, -16384, 32768)) }, N: 1 }
+CQ setup exists: Loading layer setup from file: layer_setup/8_15_14/1726733220487296891.setup
+Op Gelu_layer0 | encoding node 0 GeLUBasicBlock { input_SF: 8, output_SF: 8 }
+Op Gelu_layer0 | encoding node 1 RepeaterBasicBlock { basic_block: CQ2BasicBlock { n: 1024, setup: Some((GeLUBasicBlock { input_SF: 8, output_SF: 8 }, -16384, 32768)) }, N: 1 }
+Op Gelu_layer0 | proving 0 GeLUBasicBlock { input_SF: 8, output_SF: 8 }
+Op Gelu_layer0 | proving 1 RepeaterBasicBlock { basic_block: CQ2BasicBlock { n: 1024, setup: Some((GeLUBasicBlock { input_SF: 8, output_SF: 8 }, -16384, 32768)) }, N: 1 }
+Op Gelu_layer0 | verifying 0 GeLUBasicBlock { input_SF: 8, output_SF: 8 }
+Op Gelu_layer0 | verifying 1 RepeaterBasicBlock { basic_block: CQ2BasicBlock { n: 1024, setup: Some((GeLUBasicBlock { input_SF: 8, output_SF: 8 }, -16384, 32768)) }, N: 1 }
+27
+8
+Is verification successful? true
+experiments/wikitext2_sample120_layer2_gelu/modelsEnc_gelu_wikitext2_sf8 size: 194 bytes
+experiments/wikitext2_sample120_layer2_gelu/inputsEnc_gelu_wikitext2_sf8 size: 12.04 KB
+experiments/wikitext2_sample120_layer2_gelu/outputsEnc_gelu_wikitext2_sf8 size: 12.06 KB
+experiments/wikitext2_sample120_layer2_gelu/proofs_gelu_wikitext2_sf8 size: 328.05 KB
+experiments/wikitext2_sample120_layer2_gelu/final_proofs_gelu_wikitext2_sf8 size: 2.13 KB
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] 54.9179s to root
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | 0.0492s to run witness generation
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | 8.7565s to setup and encode models
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | 0.7638s to encode inputs
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | 0.7693s to encode outputs
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | | 0.7593s to Op Gelu_layer0 | encoding node 0 GeLUBasicBlock { input_SF: 8, output_SF: 8 }
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | | 0.0099s to Op Gelu_layer0 | encoding node 1 RepeaterBasicBlock { basic_block: CQ2BasicBlock { n: 1024, setup: Some((GeLUBasicBlock { input_SF: 8, output_SF: 8 }, -16384, 32768)) }, N: 1 }
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | 34.5772s to prove
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | | 0.0000s to Op Gelu_layer0 | proving 0 GeLUBasicBlock { input_SF: 8, output_SF: 8 }
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | | 33.8736s to Op Gelu_layer0 | proving 1 RepeaterBasicBlock { basic_block: CQ2BasicBlock { n: 1024, setup: Some((GeLUBasicBlock { input_SF: 8, output_SF: 8 }, -16384, 32768)) }, N: 1 }
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | 0.2131s to verify
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | | 0.0000s to Op Gelu_layer0 | verifying 0 GeLUBasicBlock { input_SF: 8, output_SF: 8 }
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | | 0.0000s to Op Gelu_layer0 | acc verifying 0 GeLUBasicBlock { input_SF: 8, output_SF: 8 }
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | | 0.0360s to Op Gelu_layer0 | verifying 1 RepeaterBasicBlock { basic_block: CQ2BasicBlock { n: 1024, setup: Some((GeLUBasicBlock { input_SF: 8, output_SF: 8 }, -16384, 32768)) }, N: 1 }
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | | 0.1730s to Op Gelu_layer0 | acc verifying 1 RepeaterBasicBlock { basic_block: CQ2BasicBlock { n: 1024, setup: Some((GeLUBasicBlock { input_SF: 8, output_SF: 8 }, -16384, 32768)) }, N: 1 }
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | | 0.0002s to combine pairings
+[2026-07-19T20:08:56Z DEBUG plonky2::util::timing] | | 0.0023s to pairings
+Cargo run was successful.
