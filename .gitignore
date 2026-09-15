@@ -64,3 +64,5 @@ results/cloud_sandbox_repo/
 
 # Local app/workspace state (do not commit)
 **/.space/
+/YCThesisRepo-macos/reference/zkml
+/YCThesisRepo-macos/reference/zk-torch
