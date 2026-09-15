@@ -1,0 +1,1971 @@
+
+===== PAGE 1 =====
+
+arXiv:2507.07031v2 [cs.CR] 10 Jul 2025
+ZKTorch: Compiling ML Inference to Zero-Knowledge Proofs via
+Parallel Proof Accumulation
+Bing-Jyue Chen
+UIUC
+USA
+bjchen4@illinois.edu
+Lilia Tang
+UIUC
+USA
+liliat2@illinois.edu
+Daniel Kang
+UIUC
+USA
+ddkang@illinois.edu
+Abstract
+As AI models become ubiquitous in our daily lives, there has been
+an increasing demand for transparency in ML services. However,
+the model owner does not want to reveal the weights, as they are
+considered trade secrets. To solve this problem, researchers have
+turned to zero-knowledge proofs of ML model inference. These
+proofs convince the user that the ML model output is correct, with-
+out revealing the weights of the model to the user.
+Past work on these provers can be placed into two categories.
+The first method compiles the ML model into a low-level circuit,
+and proves the circuit using a ZK-SNARK. The second method uses
+custom cryptographic protocols designed only for a specific class of
+models. Unfortunately, the first method is highly inefficient, mak-
+ing it impractical for the large models used today, and the second
+method does not generalize well, making it difficult to update in
+the rapidly changing field of machine learning.
+To solve this, we propose ZKTorch, an open source end-to-end
+proving system that compiles ML models into base cryptographic
+operations called basic blocks, each proved using specialized pro-
+tocols. ZKTorch is built on top of a novel parallel extension to the
+Mira accumulation scheme, enabling succinct proofs with mini-
+mal accumulation overhead. These contributions allow ZKTorch
+to achieve at least a 3×reduction in the proof size compared to
+specialized protocols and up to a 6×speedup in proving time over
+a general-purpose ZKML framework.
+1 Introduction
+The widespread adoption of AI models, ranging from LLMs for
+text generation [33] to ResNet-50 [18] for image classification,
+has driven demand for transparent and accountable AI [5]. How-
+ever, there is a fundamental challenge of balancing transparency
+with protecting proprietary model weights. To address this, re-
+searchers have turned to zero-knowledge proofs (typically ZK-
+SNARKs) for ML model inference to perform trustless and weight
+privacy-preserving audits [10, 13, 19, 22, 23, 32, 34, 36]. These proofs
+allow model providers to demonstrate that a model passed an audit
+without revealing its weights.
+ZK-SNARK-based approaches transform ML model inference
+into cryptographic operations in two general ways. One class of
+techniques encodes the model’s computation as a general arithmetic
+or logical circuit using a general-purpose ZK-SNARK system [19],
+such as halo2 [37]. Another class designs bespoke cryptographic
+protocols for specific model types, such as convolutional neural
+networks (CNNs) or large language models (LLMs) [22, 23, 32, 36].
+Unfortunately, these methods either incur significant prover
+overhead or lack generality. General-purpose ZK-SNARK systems
+are not optimized for ML, leading to high overheads. Proving a sin-
+gle inference for a large model like Llama2-7B could take hundreds
+of hours, making this approach impractical. Bespoke cryptographic
+protocols, on the other hand, do not support a wide range of mod-
+ern ML models. For instance, zkCNN does not support LLMs [23],
+and zkLLM does not support CNNs [32].
+To resolve this tension, we propose ZKTorch, the first end-to-end
+proof generation for every model in the MLPerf Edge Inference
+suite v4.1 [25], surpassing the capabilities of prior ZKML systems.
+ZKTorch is an end-to-end system for compiling and proving ML
+model inference with both broad coverage and efficiency in mind. To
+support a wide variety of layers, ZKTorch adopts a modular design
+that compiles diverse ML models into a set of base cryptographic
+protocols designed to support common ML operations (referred
+to as basic blocks). However, this technique alone produces many
+small proofs for each basic block, resulting in large proof sizes.
+To address this issue, ZKTorch is built on top of the Mira accu-
+mulation scheme [4], a pairing-based recursive SNARK designed
+for efficient composition of proofs. Mira offers two key advantages
+over prior work such as ProtoStar [9] critical to ZKTorch: 1) it sup-
+ports small recursive proofs for pairing-based arguments which
+enables scalable verification and succinct proofs and 2) it integrates
+naturally with efficient cryptographic primitives such as the KZG
+commitment scheme [20] and state-of-the-art table lookup schemes
+[11] which are often used to prove nonlinearities in prior work
+[10, 32]. These properties make Mira an ideal foundation for scal-
+able ZKML systems, maintaining succinct proofs with minimal
+accumulation prover overhead.
+However, Mira only provides the accumulation protocol for three
+basic blocks in ZKTorch. We extend Mira to support pairing-based
+arguments for more basic blocks to further reap its benefits. Build-
+ing on this foundation, ZKTorch provides a transpiler that maps
+high-level ML layers to basic blocks and a compiler that reorganizes
+models to optimize proving performance. As a result, ZKTorch sup-
+ports 61 commonly used ML layers, including those found in CNNs,
+recurrent neural networks (RNNs), and transformers.
+To further scale proof generation, we generalize Mira’s accu-
+mulation protocol to support parallel aggregation. Mira performs
+accumulation by calculating a random linear combination between
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for profit or commercial advantage and that copies bear this notice and the full citation
+on the first page. Copyrights for components of this work owned by others than the
+author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or
+republish, to post on servers or to redistribute to lists, requires prior specific permission
+and/or a fee. Request permissions from permissions@acm.org.
+Conference’17, Washington, DC, USA
+© 2025 Copyright held by the owner/author(s). Publication rights licensed to ACM.
+ACM ISBN 978-x-xxxx-xxxx-x/YYYY/MM
+https://doi.org/10.1145/nnnnnnn.nnnnnnn
+1
+
+===== PAGE 2 =====
+
+Conference’17, July 2017, Washington, DC, USA an accumulation instance and a SNARK proof. ZKTorch’s accumula-
+tor changes a SNARK proof into an accumulation instance, allowing
+accumulation between two arbitrary accumulation instances. This
+approach alleviates the bottleneck of sequential recursion, signif-
+icantly reducing overall proving time by up to 6×. Moreover, the
+proof size of ZKTorch is at least 3×smaller compared to specialized
+protocols such as Mystique [35] and zkCNN [23].
+In summary, ZKTorch makes three key contributions: 1) it ex-
+tends the set of base cryptographic protocols to support 61 com-
+monly used ML layers across CNNs, RNNs, and LLMs; 2) it general-
+izes Mira’s accumulation protocol for parallel proof aggregation,
+achieving up to 6×faster proving times and at least 3×smaller
+proofs compared to specialized schemes; and 3) it incorporates a
+carefully designed compiler and transpiler that maximize the use of
+efficient basic blocks, resulting in up to a 4.8×reduction in proving
+time and a 2,398×reduction in proof size.
+Together, these contributions enable ZKTorch to combine flexi-
+bility and efficiency in a single framework, providing scalable zero-
+knowledge inference for real-world ML models. We open source
+ZKTorch and provide the link in Appendix A.
+2 Preliminaries
+In this section, we provide the relevant background on important
+cryptographic primitives, ML models, and how they relate to ZK-
+SNARKs. We further discuss how specific considerations in ML
+models relate to the security of ZK-SNARKs for ML.
+We assume F is a finite prime field, and denote F<𝑑[𝑋]to be the
+set of univariate polynomials over F with degree smaller than 𝑑. Let
+G1 and G2 be two elliptic curves with a pairing 𝑒 : G1 ×G2 →G𝑇.
+Let 𝑝 be the order of G1 and G2, and 𝐺 and 𝐻 be generators of G1
+and G2. We use the notation [𝑥]1 = 𝑥𝐺 ∈G1,[𝑥]2 = 𝑥𝐻 ∈G2
+2.1 Polynomial Commitment
+A polynomial commitment scheme [20] allows a prover to commit
+to a polynomial 𝑓 ∈F≤𝑑[𝑋]. A polynomial commitment scheme
+Cconsists of the following algorithms:
+•pp ←setup(1𝜆,𝑑), where pp are public parameters to commit
+to a polynomial of degree at most 𝑑.
+•com ←commit(pp,𝑓,𝑟), where com is a commitment to a poly-
+nomial 𝑓 ∈F≤𝑑[𝑋]with randomness 𝑟.
+•(𝜋,𝑦)←open(pp,𝑓,𝑥,𝑟), where 𝜋 is a proof proving 𝑓(𝑥)= 𝑦.
+•{0,1}←verify(pp,com,𝑥,𝑦,𝜋).
+In this work, we use the KZG polynomial commitment scheme
+[20]. The KZG commitment scheme makes the SDH assumption [7].
+The SDH assumption states that in a group G of prime order 𝑝states
+that given 𝑔,𝑔𝑥,𝑔𝑥2
+,...,𝑔𝑥𝑞
+∈G, we cannot output (𝑐,𝑔1/(𝑥+𝑐))
+where 𝑐 ∈Z𝑝 in polynomial time.
+The KZG commitment scheme relies on a structured reference
+string srs = [𝜏0]1,...,[𝜏𝑛]1 for some uniform trapdoor 𝜏 ∈F. This
+structured reference string is generated by group of parties via a
+powers of tau ceremony as described in [8]. Once the srs is gener-
+ated, as long as one of the parties is honest, no party can recover the
+value of the trapdoor 𝜏 [8]. The security properties of KZG commit-
+ment scheme when using in ZK-SNARKs are often proved with the
+algebraic group model (AGM), which requires any adversary that
+Bing-Jyue Chen, Lilia Tang, and Daniel Kang
+outputs a group element 𝑐 to return the corresponding sequence of
+field elements 𝑠𝑖 such that 𝑐 = 𝑖𝑔𝑥𝑖
+·𝑠𝑖 [15].
+KZG computes the commitment of a polynomial 𝑓 by com =
+𝑔𝑓(𝜏) = [𝑓(𝜏)]1. When opening 𝑓 at 𝑥 ∈F, the prover returns
+𝑦= 𝑓(𝑥)∈F and the corresponding proof 𝜋 = [𝑞(𝜏)]1, where
+𝑞(𝑋)= 𝑓(𝑋)−𝑦
+𝑋−𝑥 . The verifier then checks if the pairings 𝑒(𝜋,[𝜏−
+𝑥]2)and 𝑒(com −[𝑦]1,[1]2)are equal. Moreover, we can batch the
+opening proofs for 𝑓0 (𝑋),𝑓1 (𝑋),...,𝑓𝑛(𝑋)if we evaluate them at
+the same point 𝑋= 𝑥. To enable this, the verifier sends a random
+𝛾 ∈F right after receiving the openings 𝑓0 (𝑥),𝑓1 (𝑥),...,𝑓𝑛(𝑥)from
+the prover. Then, the prover computes the batch proof 𝜋 = [ℎ(𝜏)]1,
+where ℎ(𝑋)=
+𝑛
+𝑖=0 𝛾𝑖 (𝑓𝑖 (𝑋)−𝑓𝑖 (𝑥))
+𝑋−𝑥 . Finally, the verifier checks if
+𝑒(𝜋,[𝜏−𝑥]2)= 𝑒 𝑛
+𝑖=0 𝛾𝑘(com𝑖 −[𝑓𝑖(𝑥)]1),[1]2.
+2.2 Interactive Proofs and ZK-SNARKs
+An interactive proof Π= (P,V)for a relation Rconsists of an
+interactive protocol where the prover P, who holds a witness 𝑤,
+interacts with the verifier Von public input pi to generate a proof
+string 𝜋 to convince Vthat (pi,𝑤)∈R.
+Building on top of interactive protocols, ZK-SNARKs are a class
+of cryptographic protocols that provide the following properties: 1)
+zero-knowledge, 2) non-interactivity, 3) succinctness, 4) knowledge
+soundness, and 5) completeness [27]. Informally, the succinctness
+refers to the fact that the proof produced are small in size and can
+be verified quickly and the non-interactivity is achieved through
+Fiat-Shamir transform [3] over a compatible interactive protocol.
+The security properties in this work are defined as follows:
+Perfect completeness. For every (pi,𝑤)∈R,
+Pr[V(pi,P(pi,𝑤))= accept]= 1
+Knowledge soundness. For any probabilistic polynomial time
+(PPT) prover P∗, there exists a PPT extractor Esuch that given
+access to the entire executing process and the randomness of P∗
+,
+Ecan extract a witness 𝑤 such that 𝜋∗ ←P∗(pi,𝑤), and 𝑤 ←
+EP∗(pi,𝜋∗), the following inequality holds
+Pr[(pi,𝑤)∉ R∧V(pi,𝜋
+∗)= accept]≤negl(𝜆)
+Zero knowledge. Let ⟨P,V∗⟩denote the set of all messages in
+the protocol (i.e., transcript). There exists a PPT simulator Ssuch
+that for any PPT algorithm V∗
+, (pi,𝑤) ∈R, View (⟨P,V∗⟩)≈
+SV∗(pi)holds. Note that the simulator Shas access to the trapdoor
+𝜏 of the KZG commitment scheme, which allows the simulator to
+generate valid proofs without access to the witness 𝑤.
+There are many ways to construct ZK-SNARKs, ranging from
+general-purpose circuits [37] to specialized protocols for specific
+operations, such as ML models [23] or identity protocols [26].
+Although protocols vary in their implementations, all ZK-SNARK
+protocols operate over finite fields and convert the computation
+to prove into an intermediate representation that is compiled into
+cryptographic operations. For example, the halo2 protocol uses a
+256-bit field (several are admissible) and a randomized arithmetic
+intermediate representation (AIR) with preprocessing to represent
+computation [14]. Other proving systems use 64- or 32-bit fields,
+and other intermediate representations such as arithmetic circuits.
+2
+
+===== PAGE 3 =====
+
+ZKTorch: Compiling ML Inference to Zero-Knowledge Proofs via Parallel Proof Accumulation Thus, there are two critical properties for ZK-SNARKs: the secu-
+rity of the underlying cryptographic protocol and the correctness
+of the intermediate representation.
+2.3 Accumulation Schemes
+An accumulation scheme is an approach to fold multiple proofs
+into one, which reduces the proof size and the verifier’s overhead.
+We use the definition for an accumulation scheme from [9],
+repeated here. An accumulation scheme for a NARK (e.g., a basic
+block in ZKTorch) (PNARK,VNARK)is a triple of algorithms acc =
+(Pacc,Vacc,D), all of which have access to the same random oracle
+𝜌acc as well as 𝜌NARK, the oracle for the NARK. The algorithms
+have the following syntax:
+•Pacc (pi,𝜋 = (𝜋.𝑥,𝜋.𝑤),acc = (acc.𝑥,acc.𝑤))
+→{acc′
+= (acc′.𝑥,acc′.𝑤),pf}. The accumulation prover 𝑃acc
+takes as input a statement pi, NARK proof 𝜋, and accumulator
+acc and outputs new accumulator acc′and correction terms pf.
+•Vacc (pi,𝜋.𝑥,acc.𝑥,acc′.𝑥,pf) →𝑣. The accumulation verifier
+takes as input the statement pi, the instances of the NARK proof,
+the old and new accumulator, the correction terms, and accepts
+by outputting 0 and rejects otherwise.
+•D(acc)→𝑣. The decider on input acc accepts by outputting 0
+and rejects otherwise.
+Note that 𝑥 and 𝑤 in the above definition can be understood as the
+public and private parts of the instances.
+Mira [4] enables a pairing-based SNARK prover to perform accu-
+mulation on elliptic group elements (i.e., the proofs and the commit-
+ments of witnesses) without needing to perform accumulation on
+both plaintext field elements and their commitments as required in
+previous protocols such as ProtoStar [9]. Specifically, Mira performs
+accumulation by calculating a random linear combination between
+an accumulation instance and a SNARK proof (and the correspond-
+ing input/output commitments used in the pairing check of the
+SNARK). Mira also shows how to derive the error when performing
+the elliptic pairing check on the accumulation instance.
+We apply Mira to fold multiple proofs from CQ and CQLin into
+one. Since there are other basic blocks in ZKTorch also based on
+low-degree algebraic tests, we extend the accumulation scheme for
+them. We provide a high-level introduction to the Mira accumu-
+lation scheme [4] here. We use 𝑥 = Enc(pk,
+ˆ
+𝑥)to represent KZG
+commitment, where 𝑥 ∈G andˆ
+𝑥 ∈F𝑑 are the commitment and the
+original data. Let VNARK be the NARK verifier. The NARK proof
+has instance 𝜋.x = [𝐶𝑖]𝑘
+𝑖=1 and witness 𝜋.w = {[𝑚𝑖]𝑘
+𝑖=1 }. The accu-
+mulator instance is denoted by acc.x = {pi,[𝐶𝑖]𝑘
+𝑖=1,[𝑟𝑖]𝑘−1
+𝑖=1 ,𝐸,𝜇}.
+The witness is denoted by acc.w = {[𝑚𝑖]𝑘
+𝑖=1,𝑒}.
+Following [4], given that the degree-𝑗 terms in the algebraic
+test of the original NARK is 𝑓Vlin
+′
+𝑗 ([ˆ
+𝑚𝑖]𝑘
+𝑖=1,[𝑟𝑖]𝑘−1
+𝑖=1 ). The relaxed
+algebraic test is in the following form:
+𝑑
+𝑓Vlin ([ˆ
+𝑚𝑖]𝑘
+𝑖=1,[𝑟𝑖]𝑘−1
+𝑖=1 )=−
+ˆ
+𝑒+
+∑︁
+𝜇𝑑−𝑗·𝑓Vlin
+′
+𝑗 ([ˆ
+𝑚𝑖]𝑘
+𝑖=1,[𝑟𝑖]𝑘−1
+𝑖=1 )= 0
+𝑗=0
+Mira defines the accumulated predicate as follows:
+•Challenge derivation is valid:
+𝑟𝑖 = 𝜌NARK (𝑟𝑖−1,𝐶𝑖)∀𝑖 ∈[𝑘−1],𝑟0 = 𝜌NARK (pi)
+•Commitment openings are valid: Commit(ck,𝑚𝑖)= 𝐶𝑖∀𝑖 ∈[𝑘]
+Conference’17, July 2017, Washington, DC, USA
+•Given Vlin is the pairing checks to verify 𝑓Vlin ?
+= 0, the relaxed
+algebraic test holds (ℓ denotes the number of the algebraic tests
+needed in NARK): Vlin (pi,[𝑚𝑖]𝑘
+𝑖=1,[𝑟𝑖]𝑘−1
+𝑖=1 ,𝜇,𝑒)= 0ℓ
+Pacc first derives the random challenges in the NARK and com-
+putes new error terms based on Sec 3.6 in [9]. Then Pacc samples
+randomness 𝛾 to update the new error 𝑒 and the corresponding 𝐸.
+Next, Pacc performs a random linear combination (RLC) for the
+tuple (pi,[𝐶𝑖]𝑘
+𝑖=1,[𝑟𝑖]𝑘−1
+𝑖=1 ,[𝑚𝑖]𝑘
+𝑖=1)with 𝜋 and acc to update acc.
+Vacc checks if the following are true: 1) the randomness derivation
+is valid, 2) the error terms are updated correctly, and 3) the RLC is
+correct. Daccepts the acc if the relaxed algebraic test Vlin holds.
+The checks for commitment openings can be omitted because Mira
+uses trivial identity commitment (i.e., Commit returns the input
+itself, which means [𝐶𝑖]= [𝑚𝑖], ∀𝑖and 𝐸= 𝑒).
+Relying on the homomorphism of the underlying commitment
+scheme, the accumulation prover can efficiently fold proofs. How-
+ever, this formulation constrains us to perform accumulation se-
+quentially. Given that there are 𝑁proofs to fold, the time complexity
+will be 𝑂(𝑁). To improve this time complexity, we view 𝜋 as a spe-
+cial case of acc and generalize the above definition in Sec 4.4 to
+enable parallel accumulation.
+2.4 ML Models and ZK-SNARKs
+ML models consist of highly structured computation that are typ-
+ically described as layers that take as input one or more tensors.
+These layers include operations ranging from matrix multiplication
+to the ReLU non-linearity [21]. Some of the tensors are fixed ahead
+of time (i.e., are weights) and others must be computed dynamically
+depending on the input. [21] provides a detailed description of ML
+model computation for further reading.
+ML model computation is natively computed in floating-point
+arithmetic, which is not natively representable in finite fields. To
+address this issue, ZK-SNARK systems for ML approximate the
+floating-point values with fixed-point arithmetic, where a number
+is represented by a value and a scale factor [10].
+ML models vary in their computational patterns, but within a
+model, computational patterns are often repeated. For example,
+the widely used ResNet series alternates between convolutions,
+residual layers, and ReLU [18]. LLMs use feed-forward networks
+(matrix multiplications) and attention heads (matrix multiplication,
+point-wise multiplication, non-linearities, and the softmax) [33].
+A key insight we leverage to construct ZKTorch is that the num-
+ber of unique operations used by common ML models is relatively
+small. Consider the widely used MLPerf inference benchmark [28],
+which covers a wide range of ML models. Across all of the models
+in the edge category, only 61 operations are used. These operations
+further cover other popular models, such as the Llama LLM series.
+Lookup Arguments. Lookup arguments are NARKs for proving
+set inclusion. Given a table 𝑇 known to both the prover and verifier,
+the prover can prove that all elements of a committed vector are in
+𝑇. Table sizes to support scaling and non-linearities are often much
+larger than the committed vector size, so we use the cq protocol
+[11] because it is compatible with the KZG commitment scheme
+and has proving time independent of the table size.
+3
+
+===== PAGE 4 =====
+
+Conference’17, July 2017, Washington, DC, USA Bing-Jyue Chen, Lilia Tang, and Daniel Kang
+Figure 1: Architecture diagram of ZKTorch
+3 Overview of ZKTorch
+ZKTorch is designed to bridge the gap between broad coverage of
+ML layers and efficient proof generation, based on the key insights
+and contributions described in Section 1. In particular, ZKTorch
+extends pairing-based cryptographic techniques to support 61 com-
+mon layers across CNNs, RNNs, and transformers, and generalizes
+Mira’s accumulation protocol to enable parallel proof aggregation
+with minimal overhead. With a carefully optimized compiler and
+transpiler, ZKTorch provides an end-to-end framework for scalable
+zero-knowledge proofs of real-world ML model inference.
+At a high level, ZKTorch compiles an ONNX model graph, con-
+sisting of various ML layers and operations, into a directed acyclic
+graph (DAG) of basic blocks, which are low-level zero-knowledge
+primitives tailored to efficiently handle common ML operations
+while preserving weight or input privacy. We illustrate this archi-
+tecture in Figure 1. ZKTorch leverages
+•an optimizing compiler to reorder and combine model layers
+to prove them with less overhead,
+•a transpiler to automatically translate ML layers in the ONNX
+graph into compositions of these basic blocks, and
+•a set of cryptographic primitives based on KZG polynomial
+commitments [20] implemented using arkworks libraries [2] to
+support a diverse set of ML layers and parallel proof aggregation
+by extending Mira [4].
+overall overhead. To address this, ZKTorch supports parallel accu-
+mulation. After generating proofs for the basic blocks, ZKTorch ag-
+gregates them—often batching proofs for the same block type—into
+a single succinct proof. This generalization of Mira’s accumulation
+protocol significantly reduces total proving time (by up to 6×in
+our measurements) while maintaining lightweight proof sizes (at
+least 3×smaller than specialized protocols).
+Scalability and full coverage. Finally, ZKTorch demonstrates
+end-to-end proofs of entire models on a single server, rather than
+focusing on just one or two specialized network topologies. Thanks
+to its comprehensive set of basic blocks and optimized compilation
+pipeline, ZKTorch can handle all models in the MLPerf Inference:
+Edge v4.1 suite [25], including CNNs, RNNs, and transformer-based
+architectures. In doing so, ZKTorch illustrates for the first time
+how a general-purpose ZKML system can combine flexibility and
+efficiency for modern, real-world ML models.
+Witness generation and encoding. To prove correctness of infer-
+ence without revealing internal weights or inputs, ZKTorch adopts
+a witness-generation process reminiscent of traditional model infer-
+ence. This process scales the relevant tensors to elements of a finite
+prime field and encodes them by interpreting their final dimension
+as polynomials. The prover commits to them using KZG for each
+tensor (input, output, and intermediate activations).
+Layer-by-layer proving. With these commitments, ZKTorch
+proves layer-by-layer that each basic block within the layer was
+computed correctly. Each basic block’s output commitments be-
+come inputs to subsequent blocks in the DAG, and ZKTorch main-
+tains intermediate proofs to ensure the correctness of every step.
+Parallel proof accumulation. Naively proving and verifying ev-
+ery basic block in sequence would lead to large proof sizes and high
+4 Basic Blocks
+The first major component of ZKTorch are basic blocks. They are
+selected to prove common operations in ML model layers.
+We show a list of basic blocks in Table 1 along with a categoriza-
+tion of the kinds of basic blocks. These include arithmetic operations
+(e.g., vector addition), matrix multiplication, tables (e.g., pointwise
+non-linearities), and shape operations (e.g., permutations). Among
+all the basic blocks, we can support parallel accumulation for 13
+basic blocks. In our compiler and transpiler, we optimize our layer
+implementations to avoid using the remaining seven basic blocks,
+which only appear in 18 infrequent layers out of the 61 total layers.
+In this section, we first provide the high-level description for each
+category of basic block. We then argue that the security properties
+are retained through composition. To effectively fold proofs from
+several basic blocks into a lightweight final proof, we show the
+generalized accumulation scheme and its security properties. For
+each basic block supporting accumulation, we introduce how we
+relax the algebraic test to make the proof foldable. For other basic
+blocks, we show the techniques to prove these special operations.
+4
+
+===== PAGE 5 =====
+
+ZKTorch: Compiling ML Inference to Zero-Knowledge Proofs via Parallel Proof Accumulation Table 1: List of basic blocks rules implemented in ZKTorch.
+✓indicates that the accumulation scheme is supported.
+Basic Block Category Accumulation
+Conference’17, July 2017, Washington, DC, USA
+Add Div Mod Mul MulConst MulScalar Sub Sum BooleanCheck Eq MaxProof Concat CopyConstraint Permute CQ CQ2 CQLin MatMul OneToOne Ordered Arithmetic Operations ✓
+Arithmetic Operations
+Arithmetic Operations
+Arithmetic Operations ✓
+Arithmetic Operations ✓
+Arithmetic Operations ✓
+Arithmetic Operations ✓
+Arithmetic Operations ✓
+Boolean Operations
+Boolean Operations ✓
+Max
+Shape Operations ✓
+Shape Operations
+Shape Operations ✓
+Tables ✓
+Tables ✓
+Matrix Multiplication ✓
+Matrix Multiplication ✓
+Sorting Checks
+Sorting Checks
+4.1 Basic Block Types
+Arithmetic and Boolean Operations. These are used in arith-
+metic and Boolean layers and for intermediate computations in
+computational layers.
+Max. This basic block is used for Max, Min, and MaxPool layers.
+Shape Operations. The concat, copy constraint, and permute ba-
+sic blocks prove shape operations. We perform shape operations in
+shape layers such as Concat and Transpose, as well as in computa-
+tional layers that require inputs to be transformed before applying
+a basic block. For example, we may need to transpose an input to
+the MatMul layer before performing a matrix multiplication.
+The concat basic block is used for concatenation, while the per-
+mute basic block is used for many reshape or transpose operations.
+In special cases, we use the copy-constraint basic block to prove
+that every element in the output comes from a value in the input.
+Tables. We implement the CQ and CQ2 basic blocks based on the
+CQ protocol [11]. CQ checks for set inclusion, while CQ2 checks for
+lookup table inclusion. The set and lookup table must be known at
+compile time. A common use case of CQ includes checking that all
+values of a committed vector are nonnegative. For example, to prove
+the Div layer, we must check that the resulting remainders after
+division are nonnegative. CQ2 is used to prove nonlinearities and
+scale factor correction after multiplication and division operations.
+Matrix Multiplication. We use the CQLin and MatMul basic
+blocks for proving matrix multiplication. CQLin implements the
+CQLin protocol [12] which optimizes matrix multiplication when
+one matrix is fixed, such as in convolutions in CNNs. Since the
+matrix is known at compile time, it can be processed during setup to
+enable a proving time linear in the input matrix size. MatMul proves
+matrix multiplication generally and is based on the Aurora protocol
+[6], and is used for many LLM and RNN matrix multiplications.
+Sorting Checks. We support the OneToOne and Ordered basic
+blocks to check that there is a one-to-one mapping between the
+input and output and that the input is sorted, respectively. These
+are currently only used for the ArgMax and TopK layers.
+4.2 Parallel Accumulation
+We provide a formal description of the accumulation scheme, gener-
+alizing the method in Sec. 3.3 of [4] to support parallel accumulation
+in ZKTorch. We build upon the Mira accumulation scheme, which
+only supports sequential accumulation. Specifically, we replace the
+𝜋 in base Mira with an acc instance, and show that 𝜋 is a special
+case of acc. This method allows ZKTorch to perform accumulation
+between two arbitrary acc instances instead of requiring one of
+them to be 𝜋, allowing for parallel accumulation with techniques
+such as Merkle tree reduction (i.e. aggregate instances at each level
+of the tree in parallel).
+We use the notation described in Sec. 2.3 to describe the general-
+ized Mira protocol. In our formulation, the NARK proof 𝜋 is simply
+a special case of the accumulator, in which 𝜇= 1 and 𝑒 = 0ℓ. We
+use an additional bit 𝑏to indicate whether an instance is a NARK
+proof 𝜋 (𝑏= 1) or not (𝑏= 0).
+Accumulation Prover P. Given commitment key ck and accu-
+mulators acc, acc′, the accumulation prover P𝜌acc,𝜌NARK
+acc works as
+follows:
+(1) For each accumulation instance, if its 𝑏equals 0, skip this step.
+Otherwise, Pderives challenges: 𝑟𝑖 ← 𝜌NARK (𝑟𝑖−1,𝐶𝑖)for
+all integers 𝑖 ∈[0,𝑘−1], with 𝑟0 := 𝜌NARK (pi)and sets the
+randomness in the instance to be [𝑟𝑖]𝑘−1
+𝑖=0.
+(2) Compute error terms [𝑒𝑗]𝑑−1
+𝑗=1 such that 𝑒𝑗= Enc(pk,
+ˆ
+𝑒𝑗)∀inte-
+gers 𝑗 ∈[0,𝑑−1], acc.w.𝑒 = Enc(pk,
+ˆ
+𝑒), acc′
+.w.𝑒 = Enc(pk,
+ˆ
+𝑒′).
+𝑑
+∑︁
+(𝑋·𝜇+𝜇
+′)𝑑−𝑗 ·𝑓Vlin
+′
+𝑗 ([𝑋·
+ˆ
+𝑚𝑖 +ˆ
+′
+𝑚
+𝑖]𝑘
+𝑖=1,[𝑋·𝑟𝑖 +𝑟
+′
+𝑖]𝑘−1
+𝑖=1 )
+𝑗=0
+𝑑
+=
+∑︁
+𝜇
+′𝑑−𝑗 ·𝑓Vlin
+′
+𝑗 ([ˆ
+′
+𝑚
+𝑖]𝑘
+𝑖=1,[𝑟
+′
+𝑖]𝑘−1
+𝑖=1 )+
+𝑗=0
+𝑑−1
+∑︁
+𝑗=1
+ˆ
+𝑒𝑗𝑋𝑗
++𝑋𝑑
+·
+𝑑
+∑︁
+𝑗=0
+𝜇𝑑−𝑗 ·𝑓Vlin
+′
+𝑗 ([ˆ
+𝑚𝑖]𝑘
+𝑖=1,[𝑟𝑖]𝑘−1
+𝑖=1 )
+𝑑−1
+ˆ
+=
+𝑒
+′+
+∑︁
+ˆ
+𝑒𝑗𝑋𝑗 +ˆ 𝑒𝑋𝑑
+𝑗=1
+(3) Compute committed error terms: 𝐸𝑗 ←Commit(ck,𝑒𝑗)
+(4) Derive 𝛾 ←𝜌acc (acc.x,acc′
+.x,[𝐸𝑗]𝑑−1
+𝑗=1 )∈F
+(5) Compute RLCs:
+𝑣 := (𝜇,pi,[𝑟𝑖]𝑘−1
+𝑖=1 ,[𝐶𝑖]𝑘
+𝑖=1,[𝑚𝑖]𝑘
+𝑖=1)
+′
+𝑣
+:= (𝜇
+′
+,pi′
+,[𝑟
+′
+𝑖]𝑘−1
+𝑖=1 ,[𝐶′
+𝑖]𝑘
+𝑖=1,[𝑚
+′
+𝑖]𝑘
+𝑖=1)
+′′
+𝑣
+:= (𝜇
+′′
+,pi′′
+,[𝑟
+′′
+𝑖 ]𝑘−1
+𝑖=1 ,[𝐶′′
+𝑖 ]𝑘
+𝑖=1,[𝑚
+′′
+𝑖 ]𝑘
+𝑖=1)←𝛾·𝑣+𝑣
+′
+𝑑−1
+𝑑−1
+𝐸′′
+:= 𝐸′+
+∑︁
+𝛾𝑗 ·𝐸𝑗 +𝛾𝑑
+·𝐸,𝑒′′
+:= 𝑒
+′+
+∑︁
+𝛾𝑗 ·𝑒𝑗 +𝛾𝑑
+𝑗=1
+𝑗=1
+·𝑒
+5
+
+===== PAGE 6 =====
+
+Conference’17, July 2017, Washington, DC, USA (6) Set new accumulator: acc′′
+.x = {pi′′
+,[𝐶′′
+𝑖 ]𝑘
+𝑖=1,[𝑟′′
+𝑖 ]𝑘
+𝑖=1,𝐸′′,𝜇′′},
+acc′′
+.w = {[𝑚′′
+𝑖 ]𝑘
+𝑖=1,𝑒′′}.
+(7) Set correction terms: pf= [𝐸𝑗]𝑑−1
+𝑗=1
+Accumulation Verifier V. Given two accumulator
+instances acc.x = {pi,[𝐶𝑖]𝑘
+𝑖=1,[𝑟𝑖]𝑘
+𝑖=1,𝐸,𝜇}, acc′
+.x =
+{pi′
+,[𝐶′
+𝑖]𝑘
+𝑖=1,[𝑟′
+𝑖]𝑘
+𝑖=1,𝐸′,𝜇′}, correction terms pf, and updated
+accumulator instance acc′′
+.x = {pi′′
+,[𝐶′′
+𝑖 ]𝑘
+𝑖=1,[𝑟′′
+𝑖 ]𝑘
+𝑖=1,𝐸′′,𝜇′′}:
+(1) For each accumulation instance, if its 𝑏equals 0, skip this step.
+Otherwise, Vderives challenges: 𝑟𝑖 ←𝜌NARK (𝑟𝑖−1,𝐶𝑖)for all
+integers 𝑖 ∈[0,𝑘−1], with 𝑟0 := 𝜌NARK (pi)and checks if the
+randomness in the instance is equivalent to [𝑟𝑖]𝑘−1
+𝑖=0.
+(2) Derive 𝛾 ←𝜌acc (acc.x,acc′
+.x,pf)
+(3) Compute 𝑣 = (𝜇,pi,[𝑟𝑖]𝑘−1
+𝑖=1 ,[𝐶𝑖]𝑘
+𝑖=1), 𝑣′
+=
+(𝜇′
+,pi′
+,[𝑟′
+𝑖]𝑘−1
+𝑖=1 ,[𝐶′
+𝑖]𝑘
+𝑖=1)
+(4) Let 𝑣′′
+= acc′′
+.x.(𝜇′′
+,pi′′
+,[𝑟′′
+𝑖 ]𝑘−1
+𝑖=1 ,[𝐶′′
+𝑖 ]𝑘
+𝑖=1). Check 𝑣′′ ?
+= 𝛾·𝑣+
+𝑣′and acc′′
+.x.𝐸′′ ?
+= acc′
+.x.𝐸′+ 𝑑−1
+𝑗=1 𝛾𝑗 ·𝐸𝑗 +𝛾𝑑
+·acc.x.𝐸
+Accumulation Decider D. Given instance acc.x = {pi,[𝐶𝑖]𝑘
+𝑖=1,
+[𝑟𝑖]𝑘−1
+𝑖=1 ,𝐸,𝜇}and witness acc.w = {[𝑚𝑖]𝑘
+𝑖=1,𝑒}, Dchecks that
+Vlin (pi,[𝑚𝑖]𝑘
+𝑖=1,[𝑟𝑖]𝑘−1
+𝑖=1 ,𝜇,𝑒)?
+= 0ℓ
+.
+Completeness. If the prover Phas two instances of accumula-
+tors that can pass the verifier and decider checks, the aggregated
+instance will also be accepted with probability 1 following the
+homomorphism of the commitment scheme.
+Knowledge soundness. We provide the proof of knowledge
+soundness in Appendix C. The high-level idea is that we replace the
+algebraic tests in our generalized Mira with the algebraic checks
+defined in [9], which allows us to use similar techniques to prove
+that the protocol is knowledge sound. Then we use the techniques
+in [4] to argue that our protocol retains knowledge soundness.
+Zero knowledge. The simulator Sis constructed as follows:
+(1) Ssamples {pi,[𝐶𝑖]𝑘
+𝑖=1 } ← G𝑘+1 and 𝜇 ← F, uses a ran-
+dom oracle to get [𝑟𝑖]𝑘−1
+𝑖=1 , and calculates 𝐸= Vlin (pi,[𝐶𝑖]𝑘
+𝑖=1,
+[𝑟𝑖]𝑘−1
+𝑖=1 ,𝜇,0ℓ). Then it constructs acc.x, where
+acc.x = {pi,[𝐶𝑖]𝑘
+𝑖=1,[𝑟𝑖]𝑘
+𝑖=1,𝐸,𝜇}.
+Similarly, the simulator can sample and calculate
+′
+acc
+.x = {pi′
+,[𝐶′
+𝑖]𝑘
+𝑖=1,[𝑟
+′
+𝑖]𝑘
+𝑖=1,𝐸′
+,𝜇
+′}.
+Note that the above two equations are true because Mira uses
+trivial identity commitment as its commitment scheme.
+(2) Scalculates [𝐸𝑗]𝑑−1
+𝑗=1 through equations in Sec 3.6 of [9].
+(3) The verifier provides 𝛾.
+(4) Scomputes the new accumulator using the RLCs introduced
+in Step 5 of the accumulation prover.
+(5) Ssends the new accumulator and correction terms [𝐸𝑗]𝑑−1
+𝑗=1.
+(6) Given a random 𝑠 ∈F and a group element 𝐻 ∈G, since we
+blind our base KZG commitment scheme by adding 𝑠𝐻 to it.
+Given that the transcript between the simulator and the adver-
+sary and that between the prover and the adversary are indistin-
+guishable, the accumulation scheme satisfies zero knowledge.
+Bing-Jyue Chen, Lilia Tang, and Daniel Kang
+4.3 Security of Composing Basic Blocks
+In the remainder of this section, we first show that composing basic
+blocks satisfying certain properties remains secure. We then prove
+the security of our individual basic blocks.
+We represent the computation of a model inference as a directed
+acyclic graph (DAG), where vertices are basic blocks and edges
+denote where the inputs flow. We use the ZKTorch compiler and
+transpiler to transform the original ONNX graph into a ZKTorch
+DAG that consists of basic blocks.
+All our protocols are complete and knowledge sound. If any node
+in the DAG is invalid but accepted, the entire DAG is invalid. Let the
+probability of node 𝑣𝑖 being unsound be 𝑒𝑣𝑖 . Then, the probability
+of the DAG being invalid is at most 𝑒𝑣𝑖 by the union bound.
+Note that in practice, we have at most 100,000 nodes in our
+DAG, so we can achieve a total soundness error of 𝑒 by setting the
+threshold of each individual node at 1
+106 𝑒. In practice, due to our
+field size, this error is negligible.
+Our definition of zero knowledge is equivalent to the black-
+box simulator zero knowledge defined in [16]. Since our protocol
+satisfies this definition, it is also auxiliary-input zero knowledge,
+and therefore has the composability property defined in [16] which
+shows the full DAG is zero knowledge as well.
+4.4 Basic Block Protocols
+We first discuss the relaxation of the algebraic tests for the basic
+blocks supported in the parallel accumulation protocol. Then we
+discuss a polynomial interactive oracle proof (Poly-IOP) that the
+other basic blocks are based on and demonstrate the techniques to
+prove these special operations.
+4.4.1 Foldable basic blocks. We support parallel accumulation for
+13 basic blocks. Here we introduce the relaxed algebraic test for
+each basic block. We skip protocols based on cached quotients and
+refer the readers to Mira [4]. We use the notation 𝑓|H to denote
+{𝑓(𝜔𝑖)|∀𝑖 ∈[𝑛]}and 𝜔𝑛 = 1. For convenience, when two commit-
+ments c ∈G1 and c′∈G2 appear (possibly with different symbols),
+we assume they commit to the same underlying polynomial, and
+therefore 𝑒([1]1,c′)= 𝑒(c,[1]2)holds.
+Add, Sub, Eq, and Concat. We first describe the addition protocol.
+Phas the private inputs 𝑓(𝑋),𝑔(𝑋),ℎ(𝑋) ∈F<𝑛[𝑋], and both
+parties have access to f= [𝑓(𝜏)]1, g= [𝑔(𝜏)]1, h= [ℎ(𝜏)]1. Paims
+to convince Vthat 𝑓|H +𝑔|H = ℎ|H. Psends f,g,h and Vchecks
+f +g= h. In the accumulation scheme, the relaxed verifier check is:
+f +g−h= e1. The difference between the vector addition protocol
+in [4] is that we need 𝑔(𝑋)to be private for some models (e.g., the
+residual addition in CNNs).
+The remaining protocols are similar: 1) Sub checks f−g= h,
+2) Eq checks f−g= 0, and 3) Concat applies Eq on an array of
+commitments (fi−gi = 0, ∀𝑖).
+MulConst, MulScalar, and Mul. We prove multiplication based
+on the properties of pairing. Here we first show MulConst: given
+Phas private inputs 𝑓(𝑋),𝑔(𝑋)∈F<𝑛[𝑋], and both parties have
+access to their commitments f,g and the public constant 𝑐 ∈F. P
+aims to convince Vthat 𝑐·𝑓|H = 𝑔|H. Psends f,g and the verifier
+6
+
+===== PAGE 7 =====
+
+ZKTorch: Compiling ML Inference to Zero-Knowledge Proofs via Parallel Proof Accumulation Conference’17, July 2017, Washington, DC, USA
+performs the algebraic test
+𝑒(f,𝑐·[1]2)= 𝑒(g,[1]2)
+In the accumulation scheme, the relaxed verifier test is:
+𝑒(f,𝑐·[1]2)−𝑒(g,[1]2)= e1
+Next, we show MulScalar: given Phas the private inputs 𝑓(𝑋),
+𝑔(𝑋)∈F<𝑛[𝑋]and 𝑆 ∈F, and both parties have access to their
+commitments f,g,s ∈G1. Paims to convince Vthat 𝑆·𝑓|H = 𝑔|H.
+Psends f,g,s,s′and the verifier performs the algebraic tests
+𝑒(f,s
+′)= 𝑒(g,[1]2), 𝑒([1]1,s
+′)= 𝑒(s,[1]2)
+In the accumulation scheme, the relaxed verifier tests are:
+𝑒(f,s
+′)−𝑒(g,[1]2)= e1, 𝑒([1]1,s
+′)−𝑒(s,[1]2)= e2
+We then show Mul: given Phas the private inputs 𝑓(𝑋),ℎ(𝑋),
+𝑔(𝑋)∈F<𝑛[𝑋], and both parties have access to their commitments
+f,h,g ∈G1. Paims to convince Vthat 𝑓|H·ℎ|H = 𝑔|H. Pcom-
+putes 𝑡(𝑋)= 𝑓(𝑋)ℎ(𝑋)−𝑔(𝑋)
+𝑋𝑛 −1 and its commitment. Pthen sends
+f,g,h,h′
+,t and the verifier performs the algebraic tests
+𝑒(f,h′)= 𝑒(g,[1]2)+𝑒(t,[𝜏𝑛]2 −[1]2), 𝑒([1]1,h′)= 𝑒(h,[1]2)
+In the accumulation scheme, the relaxed verifier tests are:
+𝑒(𝑓,ℎ′)−𝑒(𝜇·𝑔,[1]2)−𝑒(𝜇·t,[𝜏𝑛]2 −[1]2)= e1
+𝑒([1]1,h′)−𝑒(h,[1]2)= e2
+where 𝜇is the slack variable used in the accumulation scheme.
+Sum, MatMul, and Permute. We prove these protocols based on
+the techniques in Aurora [6]. We first introduce the sum protocol:
+given that Phas private input 𝑓(𝑋)∈F<𝑛[𝑋],𝑔∈F, and both par-
+ties have access to the commitment f,g, Pproves that H 𝑓(𝑋)= 𝑔.
+Pcomputes 𝑓1 (𝑋)= 𝑓(𝑋)−𝑓(0)
+𝑋 and its commitment, sends f,g,f1
+and the verifier performs the algebraic test
+𝑒(f−g·𝑛−1
+,[1]2)= 𝑒(f1,[𝜏]2)
+This is based on the fact that H 𝑓(𝑋)= 𝑓(0)·𝑛[6]. Inmulation scheme, the relaxed verifier test is:
+𝑒(f−g·𝑛−1
+,[1]2)−𝑒(f1,[𝜏]2)= e1
+We then show MatMul. Given three private matrices 𝐴,𝐵,𝐶,
+where 𝐴 is an ℓ ×𝑛 matrix represented by ℓ commitments of
+𝑓𝑖(𝑋) ∈F≤ℓ[𝑋]∀𝑖 ∈ [𝑛], 𝐵 is an 𝑚 ×𝑛 matrix represented by
+𝑚 commitments of 𝑔𝑗(𝑋)∈F≤𝑛[𝑋]∀𝑖 ∈[𝑚], and 𝐶 is an ℓ ×𝑚
+matrix represented by ℓcommitments of ℎ𝑗(𝑋)∈F≤𝑚[𝑋]∀𝑖 ∈[ℓ],
+the MatMul protocol checks that 𝐴𝐵𝑇 = 𝐶. Pand Vsample
+𝛼,𝛽 ∈F from randomness 𝑟 at the start of the protocol, and it is
+shared over all MatMul and Permute basic block instances. 𝑑𝑖 := 𝛽𝑖
+,
+𝐷(𝑋):= 𝑖∈[𝑛]𝑑𝑖𝑋𝑖, and D′are precomputed by Pand V.
+Pcomputes 𝑎𝑗 := 𝑖∈[ℓ]𝛼𝑖𝐴𝑖𝑗, 𝐴(𝑋):= 𝑗∈[𝑚]𝑎𝑗𝑋𝑗
+, 𝑏𝑗 :=
+𝑖∈[𝑛]𝛼𝑖𝐵𝑖𝑗, 𝐵(𝑋):= 𝑗∈[𝑚]𝑏𝑗𝑋𝑗
+, 𝑐𝑗 := 𝑖∈[ℓ]𝛼𝑖𝐶𝑖𝑗, 𝐶(𝑋):=
+𝑗∈[𝑛]𝑐𝑗𝑋𝑗
+. Pthen computes 𝑙𝑖 := 𝑎𝑖𝑏𝑖, 𝐿(𝑋) := 𝑖∈[𝑚]𝑙𝑖𝑋𝑖
+,
+𝑄𝑙(𝑋):=
+𝐴(𝑋)𝐵(𝑋)−𝐿(𝑋)
+𝑋𝑚 −1 , 𝐿0 (𝑋):= 𝐿(0), 𝑄𝑙0 (𝑋):=
+𝐿(𝑋)−𝐿(0)
+𝑥
+and 𝑟𝑖 := 𝛽𝑖𝑐𝑖, 𝑅(𝑋):= 𝑖∈[𝑛]𝑟𝑖𝑋𝑖
+, 𝑄𝑟(𝑋):=
+𝐶(𝑋)𝐷(𝑋)−𝑅(𝑋)
+𝑋𝑚 −1 ,
+𝑟0 (𝑋):=
+1
+𝑚 𝑖∈[𝑚]𝑙𝑖, 𝑄𝑟0 (𝑋):=
+𝑟0 (𝑋)−𝑟0 (0)
+𝑥.
+ the accu-
+Pcomputes and sends L,l0,A,B,B′
+,Ql,Ql0 ,R,r,C,Qr and Vper-
+forms the tests
+𝑒(A,B′)−𝑒(L,[1]2)−𝑒(Ql,[𝜏𝑚
+−1]2)= e1
+𝑒([1]1,b′)−𝑒(b,[1]2)= e2, 𝑒(L−l0,[1]2)−𝑒(Ql0 ,[𝜏]2)= e3
+𝑒(C,D′)−𝑒(R,[1]2)−𝑒(Qr,[𝜏𝑛
+−1]2)= e4
+𝑒(R−l0·𝑚/𝑛,[1]2)−𝑒(Qr0 ,[𝜏]2)= e5
+In the accumulation scheme, the relaxed verifier tests that differ
+from the original tests are
+𝑒(A,B′)−𝑒(𝜇·L,[1]2)−𝑒(𝜇·Ql,[𝜏𝑚
+−1]2)= e1
+𝑒(C,D′)−𝑒(𝜇·R,[1]2)−𝑒(𝜇·Qr,[𝜏𝑛
+−1]2)= e4
+We finally describe the permute protocol: Pwants to show that
+[𝛼0,𝛼1,𝛼2
+,...]𝐴[𝛼0,𝛼𝑛,𝛼2𝑛
+,...]𝑇
+= [𝛼𝑝0 [0],𝛼𝑝0 [1],𝛼𝑝0 [2]
+,...]𝐵[𝛼𝑝1 [0],𝛼𝑝1 [1],𝛼𝑝1 [2]
+,...]𝑇
+where 𝐴 is a 𝑚 ×𝑛 private input matrix, 𝐵 is a 𝑚2 ×𝑛2 private
+output matrix, and 𝑝 is the permutation.
+Pcomputes 𝑎𝑗 := 𝑖∈[𝑛]𝛼𝑖𝐴𝑖𝑗, 𝐴(𝑋):= 𝑗∈[𝑚]𝑎𝑗𝑋𝑗
+, 𝑏𝑗 :=
+𝑖∈[𝑛2 ]𝛼𝑝0 [𝑖]𝐵𝑖𝑗, 𝐵(𝑋):= 𝑗∈[𝑚2 ]𝑏𝑗𝑋𝑗
+. Pthen computes 𝑙𝑖 :=
+𝛼𝑛·𝑖𝑎𝑖, 𝐿(𝑋) := 𝑖∈[𝑚]𝑙𝑖𝑋𝑖
+, 𝑐𝑖 := 𝛽𝑛·𝑖
+, 𝐶(𝑋) := 𝑖∈[𝑚]𝑐𝑖𝑋𝑖
+,
+𝑄𝑙(𝑋) :=
+𝐴(𝑋)𝐶(𝑋)−𝐿(𝑋)
+𝑋𝑚 −1 , 𝑙0 (𝑋) := 𝐿(0), 𝑄𝑙0 (𝑋) :=
+𝐿(𝑋)−𝐿(0)
+𝑥
+and 𝑟𝑖 := 𝛼𝑝1 [𝑖]𝑏𝑖, 𝑅(𝑋):= 𝑖∈[𝑚2 ]𝑟𝑖𝑋𝑖
+, 𝑑𝑖 := 𝛼𝑝1 [𝑖]
+, 𝐷(𝑋):=
+𝑖∈[𝑛]𝑑𝑖𝑋𝑖
+, 𝑄𝑟(𝑋) :=
+𝐵(𝑋)𝐷(𝑋)−𝑅(𝑋)
+𝑋𝑚2−1 , 𝑟0 (𝑋) :=
+1
+𝑚 𝑖∈[𝑚]𝑙𝑖,
+𝑄𝑟0 (𝑋):=
+𝑟0 (𝑋)−𝑟0 (0)
+𝑥.
+Pcomputes and sends L,l0,A,B,Ql,Ql0 ,R,r,C,d′
+,Qr. Pand V
+compute C′
+,D′
+. Vperforms the tests
+𝑒(A,C′)−𝑒(L,[1]2)−𝑒(Ql,[𝜏𝑚
+−1]2)= e1
+𝑒(L−l0,[1]2)−𝑒(Ql0 ,[𝜏]2)= e2
+𝑒(C,D′)−𝑒(R,[1]2)−𝑒(Qr,[𝜏𝑚2
+−1]2)= e3
+𝑒(R−l0·𝑚/𝑚2,[1]2)−𝑒(Qr0 ,[𝜏]2)= e4
+In the accumulation scheme, the relaxed verifier tests that differ
+from the original tests are
+𝑒(A,C′)−𝑒(𝜇·L,[1]2)−𝑒(𝜇·Ql,[𝜏𝑚
+𝑒(C,D′)−𝑒(𝜇·R,[1]2)−𝑒(𝜇·Qr,[𝜏𝑚2
+−1]2)= e1
+−1]2)= e3
+4.4.2 Basic blocks based on a Poly-IOP and Div/Mod.
+The following basic blocks are not accumulated because their
+proofs contain grand product arguments, creating high-degree con-
+straints, or in the case of Div and Mod they batch the checks for
+individual division and modulus operations across the tensor into
+a single check. We prove Div and Mod with the techniques in [10].
+For the other basic blocks, we show how to prove them with a
+poly-IOP. Given a multivariate polynomial 𝑅(𝑥1,𝑥2,...,𝑥2𝑁), the
+goal of a prover Pis to convince a verifier Vthat they know a set
+of witness polynomials 𝑓1 (𝑥),...,𝑓𝑁(𝑥)such that 𝑅(𝑓1 (𝑥),...,𝑓𝑁(𝑥),
+𝑓1 (𝜔𝑥),...,𝑓𝑁(𝜔𝑥))= 0 for 𝑥 = 𝜔𝑖
+,∀𝑖 ∈[𝑛]. Note that 𝑓𝑖(𝑥)is a
+blinded polynomial in the form of 𝑓𝑖(𝑥)= 𝑔𝑖(𝑥)+(𝑥𝑛
+−1)·𝑏𝑖(𝑥),
+where 𝑔𝑖(𝑥)is the witness polynomial that contains secret infor-
+mation and 𝑏𝑖(𝑥)is low degree random polynomial. The degree
+of 𝑏𝑖(𝑥)must be greater than the maximum number of times we
+evaluate 𝑓𝑖(𝑥)at any particular point, which is 3 in ZKTorch.
+7
+
+===== PAGE 8 =====
+
+Conference’17, July 2017, Washington, DC, USA Protocol. We define groups G1,G2,G𝑇, the prime field F, and a
+bilinear pairing 𝑒 : G1 ×G2 →G𝑇. For 𝑡 ∈F, let [𝑡]𝑠 = 𝑔𝑡
+𝑠, where 𝑔𝑠
+is the generator for group G𝑠. Since we use the KZG commitment
+scheme, we assume SDH. The protocol proceeds as follows:
+(1) Psends the commitments of a set of witness polynomials
+[𝑓1 (𝜏)]1,...,[𝑓𝑁(𝜏)]1 along with the commitment of a quotient
+polynomial [𝑄(𝜏)]1 such that 𝑅(𝑓1 (𝑥),...,𝑓𝑁(𝑥),𝑓1 (𝜔𝑥),...,
+𝑓𝑁(𝜔𝑥))= 𝑄(𝑥)·(𝑥𝑛
+−1).
+(2) Vuniformly samples 𝜁 from F −{𝜔𝑖|∀𝑖 ∈[𝑛]}and sends 𝜁.
+(3) P opens all polynomials at 𝜁 and sends 𝑓1 (𝜁),...,𝑓𝑁(𝜁),
+𝑓1 (𝜔𝜁),...,𝑓𝑁(𝜔𝜁)and 𝑄(𝜁).
+(4) Vchecks if 𝑅(𝑓1 (𝜁),...,𝑓𝑁(𝜁), 𝑓1 (𝜔𝜁),...,𝑓𝑁(𝜔𝜁))= 𝑄(𝜁)·
+(𝜁𝑛
+−1). If so, Vproceeds to ask for the proof of openings;
+otherwise, Vrejects the proof. Vuniformly samples 𝛾 from F.
+Then, Vsends 𝛾.
+(5) Pcomputes ℎ1 (𝑥)=
+ℎ2 (𝑥)=
+𝑁
+𝑘=1 𝛾𝑘−1 [𝑓𝑘 (𝑥)−𝑓𝑘 (𝜔𝜁)]
+𝑥−𝜔𝜁 𝑄(𝑥)−𝑄(𝜁)+ 𝑁
+𝑘=1 𝛾𝑘 [𝑓𝑘 (𝑥)−𝑓𝑘 (𝜁)]
+𝑥−𝜁 and
+. Then, Psends [ℎ1 (𝑥)]1 and
+[ℎ2 (𝑥)]1.
+(6) Vchecks if
+𝑒([ℎ1 (𝜏)]1,[𝜏−𝜁]2)
+= 𝑒 [𝑄(𝜏)]1 −[𝑄(𝜁)]1 +
+𝑁
+∑︁
+𝑘=1
+𝛾𝑘([𝑓𝑘(𝜏)]1 −[𝑓𝑘(𝜁)]1),[1]2
+and if 𝑒([ℎ2 (𝜏)]1,[𝜏−𝜔𝜁]2)
+= 𝑒
+𝑁−1
+∑︁
+𝑘=0
+𝛾𝑘([𝑓𝑘(𝜏)]1 −[𝑓𝑘(𝜔𝜁)]1),[1]2.
+If so, Vaccepts the proof (i.e., output 1); otherwise, Vrejects
+it (i.e., output 0).
+The Poly-IOP has perfect completeness, knowledge soundness, and
+zero knowledge. The proofs are provided in Appendix B.
+Custom protocols. We describe four ZKTorch protocols that can
+be built on top of Poly-IOP in this subsubsection.
+(1) BooleanCheck: The goal of BooleanCheck is to ensure 𝑓(𝑥)are
+either 0 or 1 for 𝑥 = 𝜔𝑖
+,∀𝑖 ∈[𝑛]. It can be reduced to the Poly-
+IOP in the following steps: 1) set 𝑁 as 1 and let 𝑓1 (𝑥)= 𝑓(𝑥),
+and 2) set 𝑅(𝑓1 (𝑥))= 𝑓1 (𝑥)(1−𝑓1 (𝑥)).
+(2) OrderedCheck: Given two degree-𝑛 polynomials 𝑓(𝑥)and
+𝑔(𝑥), we want to prove that the sequence 𝑔(𝜔0),...,𝑔(𝜔𝑛−1)
+is sorted in descending or ascending order with respect to the
+sequence 𝑓(𝜔0),...,𝑓(𝜔𝑛−1). It can be reduced to three checks.
+•One-to-one Check: there’s a one-to-one mapping between
+the evaluations of 𝑓(𝑥)and 𝑔(𝑥). This can be realized by the
+Permute/CopyConstraint in ZKTorch.
+•Sub Check: computes and proves that 𝑑(𝑥)= 𝑔(𝜔𝑥)−𝑔(𝑥).
+•Range Check: proves that every evaluation of 𝑑(𝑥)for 𝑥 =
+𝜔𝑖
+,∀𝑖 ∈[𝑛]is not greater or less than 0 if 𝑔(𝜔0),...,𝑔(𝜔𝑛−1)
+is in descending or ascending order, respectively. This can be
+done with CQ by checking that the evaluations of 𝑑(𝑥)are
+nonnegative or nonpositive.
+Now, we show that the Sub Check can be reduced to Poly-IOP
+in the following steps: 1) set 𝑁= 2 and let 𝑓1 (𝑥)= 𝑔(𝑥),𝑓2 (𝑥)=
+𝑑(𝑥), and 2) set 𝑅(𝑓1 (𝑥),𝑓2 (𝑥),𝑓1 (𝜔𝑥))= 𝑓2 (𝑥)+𝑓1 (𝑥)−𝑓1 (𝜔𝑥).
+Bing-Jyue Chen, Lilia Tang, and Daniel Kang
+(3) MaxProof: Given two polynomials 𝑓(𝑥)and 𝑔(𝑥), we want to
+prove 𝑔(𝜔0)is the max element among 𝑓(𝜔0),...,𝑓(𝜔𝑛−1). It
+can be reduced to three checks.
+•OrderedCheck: proves the evaluations of 𝑓′(𝑥)are sorted in
+descending order from 𝑓(𝑥). The construction is introduced
+above.
+•Sub Check: proves 𝑑(𝑥)= 𝑓′(𝑥)−𝑔(𝑥). The reduction to
+Poly-IOP is introduced above.
+•i-thIsZero Check: proves 𝑑(𝜔𝑖)is 0. In the MaxProof, 𝑖 = 0.
+Denote 𝐿𝑖(𝑥)as a Lagrange polynomial, which is 1 when 𝑥 = 𝜔𝑖
+and is 0 when 𝑥 = 𝜔𝑗,𝑗 ≠ 𝑖. We now show i-thIsZero Check
+can be reduced to Poly-IOP.
+(a) Set 𝑁 as 2 and let 𝑓1 (𝑥)= 𝐿𝑖(𝑥),𝑓2 (𝑥)= 𝑑(𝑥).
+(b) Set 𝑅(𝑓1 (𝑥),𝑓2 (𝑥))= 𝑓1 (𝑥)∗𝑓2 (𝑥).
+(4) CopyConstraint: This basic block is based on the permutation
+argument in Plonk [15], additionally supporting input and out-
+put polynomials to have different degrees and padded values
+without needing to construct new input and output commit-
+ments. The construction is as follows:
+Let 𝐻 ⊂F be a multiplicative subgroup of order 𝑁= max(𝑚,𝑛).
+We define 𝐿𝑖(𝑋)to be such that 𝐿𝑖 for 𝑖 ∈ [max(𝑚,𝑛)]is a
+Lagrange basis for 𝐻.
+Input polynomials: 𝑓𝑖(𝑋)= 𝑚
+𝑗=1 𝑤𝑖·𝑚+𝑗𝐿𝑁/𝑚·𝑗(𝑋)for 𝑖 ∈[𝑝1]
+Output polynomials: 𝑔𝑗(𝑋)= 𝑛
+𝑘=1 𝑤𝑗·𝑛+𝑝1𝑚+𝑘𝐿𝑁/𝑛·𝑘(𝑋)for
+𝑗 ∈[𝑝2]for a witness (𝑤𝑖)𝑖∈[𝑝1𝑚+𝑝2𝑛]
+Define (𝑓(1),...,𝑓(𝑝1𝑚))∈F𝑝1𝑚
+,(𝑔(1),...,𝑔(𝑝2𝑛))∈F𝑝2𝑛 by
+𝑓((𝑗1−1)𝑚+𝑖1 ) := 𝑓𝑗1 (𝜔𝑖1 ),𝑔((𝑗2−1)𝑛+𝑖2 ) := 𝑔𝑗2 (𝜔𝑖2 )for 𝑗1 ∈
+[𝑝1],𝑖1 ∈[𝑚],𝑗2 ∈[𝑝2],𝑖2 ∈[𝑛]
+CopyConstraint ensures that for a set of padding partition
+indices pad_idx, mapping pads: pad_idx →pad_val and 𝜎 :
+[𝑝2𝑛]→[𝑝1𝑚]∪pad_idx,
+𝑔(ℓ)=
+pads(𝜎(ℓ)) 𝜎(ℓ)∈pad_idx
+𝑓(𝜎(ℓ)) 𝜎(ℓ)∉ pad_idx
+The partition construction 𝜎is constructed in the same way as in
+Plonk [15]. However, unlike the permutation argument in Plonk,
+we additionally support cases where the input and output degree
+are different. To handle padding, all padded indices with the
+same pad value are contained in the same partition with indices
+in pad_idx. Let 𝑞be the number of pad values, and pad𝑖 be the
+𝑖-th pad value. For each 𝑖 ∈[𝑞], let 𝑟𝑖 be the smallest value such
+that pad𝑖 is constrained to be a coefficient of 𝐺𝑖(𝑋)= 𝑓𝑟𝑖 (𝑋)
+or 𝐺𝑖(𝑋)= 𝑔𝑟𝑖−𝑝1 (𝑋). Let 𝑡𝑖 be the smallest value such that
+𝐺𝑖(𝑋)𝐿𝑡𝑖 (𝑋)= pad𝑖. If 𝑚 < 𝑁 or 𝑛 < 𝑁, when 𝑖 mod 𝑁
+𝑚 ≠ 0
+or 𝑖 mod 𝑁
+𝑛 ≠ 0, then the element will be in its own singleton
+partition.
+CopyConstraint reduces to Plonk’s Section 5 extended copy
+constraints [15]. It is sufficient to call the extended copy con-
+straints as a subroutine with the input and output polynomials
+and 𝜎 described above and perform the following Poly-IOP for
+padding: for 𝑖 ∈[𝑞], 𝐺𝑖(𝑥)𝐿𝑡𝑖 (𝑥)= pad𝑖.
+Overall, CopyConstraint reduces to these Poly-IOPs:
+•One Check: 𝐿1 (𝑥)(𝑧(𝑥)−1)= 0
+•Permutation Check:
+8
+
+===== PAGE 9 =====
+
+ZKTorch: Compiling ML Inference to Zero-Knowledge Proofs via Parallel Proof Accumulation Conference’17, July 2017, Washington, DC, USA
+𝑧(𝑥)
+𝑝1
+(𝑓𝑖(𝑥)+𝑖𝛽𝑥+𝛾)
+𝑖=1
+𝑝2
+(𝑔𝑖(𝑥)+𝑖𝛽𝑥+𝛾)
+𝑖=1
+= 𝑧(𝜔𝑥)
+𝑝1
+(𝑓𝑖(𝑥)+𝛽𝑆𝜎𝑖 (𝑥)+𝛾)
+𝑝2
+(𝑔𝑖(𝑥)+𝛽𝑆𝜎𝑝1+𝑖 (𝑥)+𝛾)
+𝑖=1
+𝑖=1
+•Pad Check: For 𝑖 ∈[𝑞], 𝐺𝑖(𝑥)𝐿𝑡𝑖 (𝑥)= pad𝑖, where
+𝑆𝜎𝑖 (𝑋)= 𝑚
+𝑗=1 𝜎(𝑖·𝑚+𝑗)𝐿𝑁/𝑚·𝑗(𝑋)for 𝑖 ∈[𝑝1]
+𝑆𝜎𝑝1+𝑖 (𝑋)= 𝑛
+𝑗=1 𝜎(𝑖·𝑛+𝑝1𝑚+𝑗)𝐿𝑁/𝑛·𝑗(𝑋)for 𝑖 ∈[𝑝2]
+𝑁−1
+𝑧(𝑋)=
+∑︁
+𝑖=1
+𝐿𝑖+1 (𝑋)
+𝑖
+𝑝1+𝑝2
+(𝑤𝑘𝑁+𝑗 +𝛽𝑘𝜔𝑗 +𝛾)
+𝑗=1
+𝑘=1
+(𝑤𝑘𝑁+𝑗 +𝜎(𝑘𝑁 +𝑗)𝛽+𝛾)
++𝐿1 (𝑋)
+5 Compiler and Transpiler
+The remaining key components in ZKTorch are the compiler and
+transpiler. With these components, ZKTorch can transform a given
+ML model into the underlying basic blocks. Since the prover effi-
+ciency of different basic blocks varies and ZKTorch does not support
+accumulation for some special basic blocks, we need to carefully
+design the transformation rules to keep ZKTorch performant in
+terms of the prover overhead and the proof size. There are two
+major challenges in constructing such a compiler.
+First, we must optimize within each layer for performance while
+maintaining high accuracy. For example, when performing shape
+operations, we opt for the cheapest sequence of operations.
+For some basic blocks, we choose to prioritize accuracy, such as
+softmax. The softmax function over a vector of size 𝐾 elementwise
+is 𝜎(z)𝑖 = 𝑒𝑧𝑖 / 𝐾
+𝑗=1 𝑒𝑧𝑗 . This can naively be implemented with an
+exponentiation, sum, and division. However, the elements of the
+input z can result in exponentiation exceeding the lookup table
+range. Instead, we compute 𝑚 = max(z), and the exponentiation
+𝑒𝑧𝑖−𝑚 which will be a small value since the exponent is negative.
+Second, we must optimize across layers for high performance.
+For this, we create graph transformation rules that prune the DAG
+of basic blocks and combine basic blocks as well.
+We support all the MLPerf Inference: Edge V4.1 models [25],
+which include state-of-the-art LLMs, CNNs, and RNNs. We now
+provide an overview of ZKTorch’s compiler before discussing its
+implementation.
+Figure 2: a) One CQ for GeLU, b) CQLin and CQ for MatMul
+with one fixed matrix
+5.1 Overview
+ZKTorch consists of three steps: 1) graph compilation to optimize
+ML layers for cryptographic proving as opposed to standard in-
+ference, 2) transpilation of the compiled ML models to a DAG
+composed of basic blocks, and 3) proving and accumulation on the
+resulting DAG.
+Speicifically, ZKTorch’s compiler takes as input an ML model
+specification (we use ONNX for our implementation) and outputs
+an optimized, compiled ML model (another optimized ONNX) that
+will be used in the downstream task.
+The transpiler then takes the optimized ML model specification
+and outputs a program specific to the model at hand. Furthermore,
+several parts of the proving process can be precomputed per-model
+to reduce the overall proving time per inference.
+In our current implementation, we use rule-based graph trans-
+formations for the model compilation and transpilation. We now
+describe the different transformation rules in ZKTorch compiler.
+5.2 Graph Transformation Rules
+Graph transformations (compilation) are a widely used method to
+improve ML model performance. The same operation can be com-
+puted in many different ways, which have different performance
+characteristics on different hardware platforms for standard ML
+inference. Similarly, the performance characteristics of identical
+methods of computation widely vary for our basic blocks.
+Our graph transformation implementation takes as input an
+ONNX file and outputs an ONNX file optimized for ZKTorch. We use
+rule-based transformations to use fewer or cheaper cryptographic
+operations. In this work, we implement seven transformation rules
+and apply them greedily until the graph does not change. This
+optimization method is commonly used in compilers [1].
+We provide a summary of the rules we use in Table 2. Our graph
+transformation rules do not change the overall model architecture.
+They instead replace common layer patterns in ONNX files with an
+optimized implementation. For example, the GeLU operation in an
+ONNX file is expressed as 8 different arithmetic layers including
+Pow and Tanh. We can replace these layers with a single GeLU
+layer that is implemented with a single table lookup that directly
+performs the GeLU mapping. This transformation is shown in Fig-
+ure 2. Our transformation rules can provide up to a 10×speedup
+for the operations at hand and up to a 4.8×speedup for real-world
+models. Moreover, ZKTorch’s graph transformation rules are easily
+extensible and can be updated to accommodate newer models.
+5.3 Transpilation
+Given an optimized graph, ZKTorch’s final step is to transpile the
+graph into an executable cryptographic protocol. Similar to our
+9
+
+===== PAGE 10 =====
+
+Conference’17, July 2017, Washington, DC, USA Rule name Model Bing-Jyue Chen, Lilia Tang, and Daniel Kang
+Table 2: List of graph transformation rules we currently implement in ZKTorch. Figure 2a shows GeLU.
+Description
+Reason ReshapeTrans Bert GeLU GPTj MultiHeadMatMul Decreases number of
+permutes from 2 to 1
+Decreases number of
+CQs from 6 to 1
+Uses no copy constraint RoPE GPTj GPTj Uses no copy constraint CustomCNN MultiHeadConv ResNet, 3DUnet,
+RetinaNet
+RetinaNet Uses no copy constraint,
+cheap aggregation
+Uses no copy constraint ConcatConv 3DUnet Uses no copy constraint Replace every Reshape node followed by a Transpose node
+with a custom ReshapeTrans node.
+Replace every subgraph that represents GeLU with one
+GeLU node.
+Replace every subgraph that represents MultiHead MatMul
+with one custom MultiHeadMatMul node.
+Replace every subgraph that represents RoPE operation
+with two custom nodes (RoPEConst and RoPERotate).
+Execute convolutions by viewing intermediate tensors as
+channels second. This allows us to use only cqlin and add.
+Replace conv followed by reshape and transpose with a
+custom MultiHeadConv.
+Replace two conv followed by a concat with a custom
+ConcatConv to avoid the concat.
+graph transformation rules, we currently implement our transpiler
+with rule-based transformations.
+We implement 61 layers in the transpiler, corresponding to
+ONNX layers. Due to space limitations, we cannot fully describe
+all of the layer implementations here. Instead, we describe classes
+of layers and highlight specific instances for illustrative purposes.
+Before describing the classes of layers, we highlight several com-
+mon patterns. First, any layer that multiplies two numbers must
+have a rescaling at some point after that layer to correct for the scale
+factor [10]. Second, due to the way we lay out the committed inter-
+mediate values, which we call activations, certain operations can
+be free. Our graph transformations aim to lay out the activations
+so that they use as few expensive shape operations as possible.
+MatMul-based layers. The Gemm, MatMul, LSTM, Conv, and
+ConvTranspose layers are implemented with matrix multiplication
+operations. When one matrix is known at compile time, such as the
+weights in Conv or with a fixed MatMul matrix, we prove matrix
+multiplication using CQLin. Figure 2b shows how a MatMul layer
+is transformed into basic blocks when one matrix is fixed.
+Shape operations. ML models frequently employ layer opera-
+tions that manipulate array shapes, including Reshape, Concat,
+Split, and Transpose operations. For both input and output tensors,
+polynomial commitments are made along the tensor’s final axis.
+When shape operations preserve this final axis, no new polynomial
+commitments are required for the outputs. However, many such
+operations still modify the final axis. In this case, transpose and
+most reshape operations can be proven using our Aurora-based
+Permute protocol. For more specialized cases involving element
+copying, we implement CopyConstraint, which offers the most
+flexibility but comes with higher computational costs. For example,
+we must still use CopyConstraint in the Slice layer, where we want
+to copy a subset of consecutive elements into a new vector.
+Pointwise non-linearities. We use the CQ2 basic block to verify
+nonlinearities and scale factor corrections after multiplication and
+division operations. Whenever possible, we combine nonlinearities
+and scaling operations within a layer to reduce the number of
+required lookup proofs. Since CQ2 is accumulable, the number of
+nonlinearities in an ML model does not affect performance, which
+means that replacing any nonlinearity with another in ZKTorch
+does not increase the prover overhead or proof size.
+Arithmetic operations. Most arithmetic layers such as Add, Mul
+are trivially implemented using a corresponding basic block. We
+describe two examples using custom basic blocks:
+And: To implement And, we use BooleanCheck to check that
+each input array only contains 0s or 1s, and then use Mul to obtain
+their product.
+ArgMax: To implement ArgMax, we use OrderedCheck to check
+that the sorted input is in descending order, One-to-oneCheck to
+check that the sorted elements correspond to the original unsorted
+input, and CopyConstraint to select the first element.
+Bespoke operations. To efficiently prove ML models, ZKTorch
+replaces some specific patterns of ONNX nodes with customized
+operations. This is because if ZKTorch directly encodes and proves
+based on the original tensors, the proving overhead will be too
+expensive for practical usage. Here we describe two examples of
+bespoke operations:
+CustomConv: We can replace all the Conv with CustomConv in
+CNNs, achieving the same accuracy as Conv, while saving memory,
+proving time, and proof size by removing the need for any shape
+operation in Convolution. For example, in a 2D convolution, rather
+than feeding in an input of size [𝐵,𝐼,𝐻,𝑊], ZKTorch makes all
+input sizes become [𝐵𝐻𝑊,𝐼]. In other words, all the original inputs
+𝑋 in our CustomCNN are viewed as˜
+𝑋:
+˜
+𝑋 ∈F(𝐵𝐻𝑊)×𝐼
+,
+˜
+𝑋 𝑏·(𝐻𝑊)+𝑟·𝑊 +𝑐,𝑖= 𝑋[𝑏,𝑖,𝑟,𝑐].
+Let the dimensions of kernel 𝑊 be [𝑂,𝐼,ℎ,𝑤]. ZKTorch can tran-
+spile the channel update as ℎ𝑤 matrix multiplications (CQLins)
+between the input˜
+𝑋 and a known 2D matrix˜
+𝑊𝑝,𝑞 of shape [𝑂,𝐼]:
+˜
+𝑊𝑝,𝑞 ∈F𝑂𝐼
+,
+˜
+𝑊𝑝,𝑞[𝑜,𝑖]= 𝑊[𝑜,𝑖, 𝑝,𝑞].
+10
+
+===== PAGE 11 =====
+
+ZKTorch: Compiling ML Inference to Zero-Knowledge Proofs via Parallel Proof Accumulation Each CQLin will then result in a tensor˜
+𝑌𝑝,𝑞 of shape [𝐵𝐻𝑊,𝑂].
+˜
+𝑌𝑝,𝑞 = 𝐶𝑄𝐿𝑖𝑛(˜
+𝑋,˜
+𝑊𝑝,𝑞
+𝑇) ∈ F(𝐵𝐻𝑊)×𝑂
+.
+Later, we select some of the tensors based on the window sliding
+mechanism of Conv and add them together. For simplicity, we
+consider Conv without padding. Let 𝐻′,𝑊′be the new height and
+width after convolution in the original Conv layer. We can compute
+𝑌′∈F(𝐵𝐻′𝑊′)×𝑂, where 𝑌 𝑏·(𝐻′𝑊′)+𝑟·𝑊′+𝑐,𝑜 equals:
+ℎ−1
+𝑤−1
+∑︁
+∑︁
+˜
+𝑌𝑝,𝑞 𝑏·(𝐻𝑊) + (𝑟 +𝑝)·𝑊 + (𝑐+𝑞), 𝑜 .
+𝑝=0
+𝑞=0
+The value selection is free because we only encode the last dimen-
+sion into commitment and the addition is also almost free because
+of the homomorphism of the KZG commitment. In other words, the
+𝑏·(𝐻′𝑊′)+𝑟·𝑊′+𝑐elements in [𝑌]1 ∈G𝐵𝐻′𝑊′ can be computed
+with [˜
+𝑌𝑝,𝑞]1 ∈G𝐵𝐻𝑊 during the proving phase by:
+ℎ−1
+𝑤−1
+∑︁
+∑︁
+[˜
+𝑌𝑝,𝑞]1 𝑏·(𝐻𝑊) + (𝑟 +𝑝)·𝑊 + (𝑐+𝑞)
+𝑝=0
+𝑞=0
+𝑌 can then directly be used as the input of the next CustomConv.
+To understand what 𝑌 is, we denote the output after the original
+Conv as 𝑌′∈F𝐵×𝑂×𝐻′×𝑊′
+, we can see:
+𝑌 𝑏·(𝐻′𝑊′)+𝑟·𝑊′+𝑐,𝑜 = 𝑌′[𝑏,𝑜,𝑟,𝑐].
+For example, suppose we want to perform a 2D convolution on
+an image with a tensor of shape 𝐶×𝐷×𝐷. We first need 32 ×32
+CQLins to change the number of channels from 3 to 𝐶. We perform
+the almost-free additions introduced in Section 5.3 to generate the
+𝐷×𝐷tensor. We finally need 𝐷×𝐷CQs to scale the output back. We
+can fold the proofs into only one CQLin, one CQ, and one addition
+in the end with generalized Mira.
+GeLU: As shown in Fig. 2, there are 4 Mul, 1 Pow, and 1 Tanh
+in the original ONNX GeLU activation function (approximated by
+0.5𝑥 1 +tanh √︃2
+𝜋 𝑥+0.044715𝑥3 ). To prevent using multiple
+CQ and Mul basic blocks, we combine all operations into one CQ.
+6 Experiments
+We now turn to evaluating ZKTorch. We show that ZKTorch can
+prove inference on a wider range of model than prior work: it can
+prove all of the MLPerf edge inference models on a single server.
+6.1 Experimental Setup
+We evaluate proving time, verification time, proof size, and accuracy
+on all models in the MLPerf Inference v4.1 Edge benchmark, as well
+as RNNT from v4.0 and LLaMA-2-7B. These include ResNet50-v1.5,
+RetinaNet 800x800, BERT, 3D-Unet, GPT-j, and Stable-Diffusion-
+XL. The number of parameters and input sizes we used for each
+model is shown in Table 3. Our experiments are all conducted on a
+pairing-friendly elliptic curve BN254 over a 254-bit prime field. For
+all models we use 10 bits of quantization except for GPT-j, where
+we used 12 bits.
+Proving and verification performance are measured on a single
+server with an Intel(R) Xeon(R) Platinum 8358 2.6 GHz processor,
+with 64 threads and 4 TB memory.
+Conference’17, July 2017, Washington, DC, USA
+Table 3: List of models considered in the evaluation with
+their parameters and input dimensions.
+Model Part Parameters Input dimensions
+BERT GPT-j LLaMA-2-7B RNNT SDXL Text encoder Text encoder 2 VAE decoder UNet ResNet-50 RetinaNet 3D-UNet 110M 1 token
+6B 2 tokens
+7B 1 token
+120M seqlen=1, batch=1
+3.5B 1 token
+1 token
+1x4x4x4
+1x4x4x4, seqlen=1
+25.6M 1x3x224x224
+34M 1x3x800x800
+19M 1x1x128x128x128
+6.2 Comprehensive End-to-End Results on the
+Entire MLPerf Inference Suite v4.1
+We now present our end-to-end proving results, demonstrating
+ZKTorch as the first zero-knowledge system capable of handling
+all models in the MLPerf Inference suite v4.1. Table 4 reports prov-
+ing time, verification time, and proof size across a diverse range
+of architectures, showcasing how ZKTorch seamlessly scales from
+smaller CNNs to large-scale transformers within a unified ZK frame-
+work. These results illustrate the practical performance implica-
+tions, namely, the computational overhead and lightweight proofs,
+of applying ZKTorch to modern deep learning inference tasks.
+In addition, we use the similar scaling techniques proposed in
+ZKML [10]. Table 5 shows that ZKTorch’s quantization and choice
+of scale factors preserve inference accuracy (e.g., ROUGE and mAP)
+at the same level as standard MLPerf baselines, which validates the
+functional correctness of ZKTorch by comparing accuracy metrics
+(e.g., ROUGE, F1, WER, mAP) against standard MLPerf baselines,
+showing that zk-compatible execution does not degrade model
+quality.
+6.3 Comparisons with Prior Work
+We compare the performance of ZKTorch to the general-purpose
+framework ZKML [10] by benchmarking the most expensive model
+GPT-2 in ZKML. ZKTorch achieves a proving time of 599s, represent-
+ing a 6×speedup (ZKML proves GPT-2 in 3601s within the identical
+hardware environment). Furthermore, the verification time is re-
+duced to 12s, outperforming the 19s reported by ZKML. Another
+general proving is ezkl [38], which we do not compare against since
+zkml is faster than ezkl due to its circuit optimizer. Concretely, ezkl
+on nanoGPT small (1-million parameters, 26M flops) needs 966s to
+prove, while zkml on a larger LLM GPT-2 (117-million parameters,
+189M flops) requires only 159s to prove per token. Considering
+this, we only used zkml in the evaluation to compare the prover
+performance.
+When comparing proof sizes, we find that ZKTorch even outper-
+forms specialized protocols including zkCNN [23], Mystique [35],
+and pvCNN [36] by at least 3×due to the adoption of the accumu-
+lation scheme, as shown in Table 6. Following Mira [4], we do not
+compare the performance of zkLLM[32] with ZKTorch for the same
+11
+
+===== PAGE 12 =====
+
+Conference’17, July 2017, Washington, DC, USA Bing-Jyue Chen, Lilia Tang, and Daniel Kang
+Table 4: End-to-end proving time for MLPerf Inference v4.1 Edge models, RNNT, and LLaMA-V2-7B.
+Model Part Proving time Verification time Proof size
+BERT (N/A) 880.42 s 26.67 s 4.88 MB
+GPT-j (N/A) 1397.52 s 62.64 s 6.54 MB
+LLaMA-2-7B (N/A) 2645.50 s 100.14 s 22.85 MB
+RNNT Joint 1.33 s 0.02 s 11.13 KB
+Encoder 15.94 s 0.85 s 31.23 KB
+Prediction 2.12 s 0.19 s 17.10 KB
+Total 19.39 s 1.06 s 59.46 KB
+SDXL Text encoder 505.64 s 6.34 s 249.7 KB
+Text encoder 2 742.43 s 21.42 s 986.54 KB
+VAE decoder 23575 s 391.81 s 71.74 MB
+UNet 44127 s 583.68 s 72.86 MB
+Total 68950 s 1003.3 s 145.84 MB
+ResNet-50 (N/A) 6270.50 s 62.81 s 85.41 KB
+RetinaNet (N/A) 53052 s 1171.3 s 98.7 KB
+Model 3D-UNet (N/A) 568543 s 14406 s 1.4 MB
+Table 5: Accuracy numbers with ZKTorch scaling.
+Metric ZKTorch Accuracy Ref. Accuracy
+Table 7: Prover and verifier time with and without paral-
+lelized Mira. Para. is to denote parallelized or not, and 𝑡Pand
+𝑡Vare the prover and verifier time
+GPT-j BERT ResNet-50 RNNT 3D-UNet RetinaNet ROUGE
+F1 score Accuracy WER Accuracy
+mAP ROUGE 1 - 43.4672
+ROUGE 2 - 20.2609
+ROUGE L - 30.0066
+90.104% 76.038% 7.49% Mean - 86.18%
+Kidney - 93.47%
+Tumor - 78.88%
+0.3753 ROUGE 1 - 42.9865
+ROUGE 2 - 20.1235
+ROUGE L - 29.9881
+90.874%
+76.456%
+7.45%
+Mean - 86.17%
+Kidney - 93.47%
+Tumor - 78.87%
+0.3757
+Para. GPT-j BERT ResNet-50 LLaMA-2 RNNT
+𝑡P Off On 8662.96s 1397.52s 1118.25s 880.42s 12312.87s 6270.51s 5976.34s 2645.50s 35.62s
+19.39s
+𝑡V Off On 239.32s 62.64s 35.99s 26.67s 1013.22s 62.81s 206.06s 100.14s 1.76s
+1.06s
+Table 6: Comparisons of proof size. (*Did not implement
+ResNet-50, we use the proof size of much smaller models (i.e.,
+VGG-16 for zkCNN and LeNet-5 for pvCNN.))
+Framework zkCNN[23] Mystique[35] pvCNN[36] ZKTorch
+ResNet-50 > 304 KB* 1.27 GB > 343 MB* 85.41 KB
+reason: zkLLM is GPU-based proving framework, whereas ZKTorch
+serves for high-performance CPU-intensive environments.
+6.4 Ablation Studies
+To understand the power of the parallel accumulation scheme in
+ZKTorch, we compare the runtimes of the prover and verifier be-
+tween ZKTorch and the sequential accumulation based on Mira [24]
+across five representative models, as shown in Table 7. ZkTorch
+consistently outperforms Mira in both proving and verification
+phases, demonstrating significant runtime improvements. For ex-
+ample, in the case of GPT-j, the proving time is reduced from 8663s
+to 1398s, a 6.2×speedup, while the verifier time drops from 239s
+to 63s. BERT sees a 1.3×speedup in both proving and verification.
+The most substantial gain is observed in ResNet-50, where proving
+time is halved and verification time improves by over 16×. Similar
+trends are observed for LLaMA-2 and RNNT. These results highlight
+the optimization of accumulation protocol introduced in ZKTorch,
+which reduces end-to-end overhead while preserving correctness
+guarantees and the same size of the resulting proof.
+To evaluate the effectiveness of the ZKTorch compiler, we com-
+pare the proving time, verification time, and proof size before and
+after compilation across three representative models: GPT-j, BERT,
+and ResNet-50. As shown in Table 6, ZkTorch yields substantial re-
+ductions across all metrics. For GPT-j, proving time is reduced from
+5181s to 1398s (a 3.7×speedup), while verification time drops from
+383s to 63s. Similarly, BERT demonstrates a dramatic improvement,
+with proving time decreasing from 52977s to 880s. Notably, proof
+size is also significantly compressed from 155 MB to just 4.88 MB.
+ResNet-50 shows consistent improvements, with a 4.8×reduction
+in proving time and a 2,398×reduction in proof size. These results
+highlight the compiler’s effectiveness in optimizing zk-SNARK exe-
+cution pipelines, reducing both computational and communication
+overhead while maintaining functional correctness.
+7 Related Work
+ZK-SNARK protocols. ZK-SNARKs have been widely studied in
+the security community. These protocols include protocols with
+different properties. For example, Groth16 has constant verification
+12
+
+===== PAGE 13 =====
+
+ZKTorch: Compiling ML Inference to Zero-Knowledge Proofs via Parallel Proof Accumulation Conference’17, July 2017, Washington, DC, USA
+Table 8: Prover, verifier time, and proof size with and without
+the ZKTorch compiler
+Compiler GPT-j BERT ResNet-50
+Prover time Off On 5181.47s 1397.52s 52976.51s 880.42s 30351.17s
+6270.51s
+Verifier time Off On 382.85s 62.64s 979.87s 26.67s 735.90s
+62.81s
+Proof size Off On 115.39 MB 6.54 MB 154.87 MB 4.88 MB 200.01 MB
+85.41 KB
+time with a per-circuit setup [17], while Spartan has linear proving
+time but longer proofs [30]. These protocols have also been spe-
+cialized for other applications, such as general-purpose ZK virtual
+machines [31] and ML, which we discuss below. Our work utilizes
+KZG vector commitments [20] and draws inspiration from prior
+protocols, including Aurora [6].
+ZK-SNARKs for ML. Researchers have developed ZK-SNARK
+protocols to perform ML inference. These protocols broadly fall
+under two categories.
+The first category are compilers that take the computation in ML
+inference and compile them to generic ZK-SNARK protocols. These
+include ezkl, zkml, and others [10, 38]. These compilers compile
+layers into a circuit in the halo2 framwork, a general ZK-SNARK
+framework, which is based on Plonk, a general ZK-SNARK proving
+system. Because generic ZK-SNARK protocols are universal, these
+systems can support a wide range of ML models. However, they
+suffer in performance compared to specialized systems. Instead,
+the basic blocks in ZKTorch contain custom protocols for different
+common operations and ZKTorch compiles layers into a graph of
+basic blocks.
+The second category are specialized protocols for specific kinds
+of models. These include specialized protocols for CNNs [23] and
+LLMs [32]. While they are more efficient than generic ZK-SNARK
+protocols, they do not support a wider range of models. Further-
+more, ZKTorch is the first general ZKML framework that supports
+accumulation scheme to our best knowledge. This allows ZKTorch
+to produce proofs that are even much smaller than specialized
+protocols such as zkCNN.
+In this work, we develop a specialized compiler that generates
+custom protocols for AI and ML models, bridging the gap between
+generic ZK-SNARK protocols and specialized protocols for specific
+model types.
+Accumulation for ZK-SNARKs. In ZKTorch, we use accumula-
+tion to make the proof size of repeated basic blocks constant size.
+We adapt Mira [4], a accumulation scheme designed for pairing-
+based arguments. Mira verification is inherently sequential and the
+work only discusses how to support few protocols (e.g., CQ and
+CQLin) with the scheme. We extend Mira for improved parallelism,
+and also apply this scheme to 10 more basic blocks.
+8 Conclusion
+We present ZKTorch, a general-purpose framework for compiling
+machine learning models into zero-knowledge proofs. ZKTorch
+decomposes high-level models into a directed acyclic graph of ba-
+sic cryptographic blocks, enabling support for a wide range of
+architectures including CNNs, RNNs, and transformers. In total,
+ZKTorch supports 61 commonly used ML layers. To improve scal-
+ability, ZKTorch extends the Mira accumulation scheme with a
+parallelized aggregation protocol, allowing efficient composition of
+many proof instances and significantly reducing overall proving
+time. This parallel accumulation mechanism plays a central role in
+making proof generation feasible for large-scale models. ZKTorch
+further incorporates a compiler that optimizes the proof graph by
+applying structure-aware transformations. Finally, our experiments
+across diverse ML models shows the benefits ZKTorch achieves
+with respect to speed, accuracy, and generalizability.
+Acknowledgements
+We would like to acknowledge the Open Philanthropy project and
+the VAIL project for funding this research in part.
+References
+[1] V Aho Alfred, S Lam Monica, and D Ullman Jeffrey. 2007. Compilers principles,
+techniques & tools. pearson Education.
+[2] arkworks contributors. 2022. arkworks zkSNARK ecosystem. https://arkworks.rs
+[3] Thomas Attema, Serge Fehr, and Michael Klooß. 2021. Fiat-Shamir Transfor-
+mation of Multi-Round Interactive Proofs. Cryptology ePrint Archive, Paper
+2021/1377. https://eprint.iacr.org/2021/1377
+[4] Josh Beal and Ben Fisch. 2024. Mira: Efficient Folding for Pairing-based Argu-
+ments. Cryptology ePrint Archive, Paper 2024/2025. https://eprint.iacr.org/2024/
+2025
+[5] Karissa Bell. 2023. What did Twitter’s ‘open source’ algorithm actually reveal?
+Not a lot. Engadget (2023). https://www.engadget.com/what-did-twitters-open-
+source-algorithm-actually-reveal-not-a-lot-194652809.html
+[6] Eli Ben-Sasson, Alessandro Chiesa, Michael Riabzev, Nicholas Spooner, Madars
+Virza, and Nicholas P. Ward. 2018. Aurora: Transparent Succinct Arguments for
+R1CS. Cryptology ePrint Archive, Paper 2018/828. https://eprint.iacr.org/2018/
+828
+[7] Dan Boneh and Xavier Boyen. 2004. Short Signatures Without Random Oracles.
+Cryptology ePrint Archive, Paper 2004/171. https://eprint.iacr.org/2004/171
+[8] Sean Bowe, Ariel Gabizon, and Ian Miers. 2017. Scalable Multi-party Computation
+for zk-SNARK Parameters in the Random Beacon Model. Cryptology ePrint
+Archive, Paper 2017/1050. https://eprint.iacr.org/2017/1050
+[9] Benedikt Bünz and Binyi Chen. 2023. ProtoStar: Generic Efficient Accumula-
+tion/Folding for Special Sound Protocols. Cryptology ePrint Archive, Paper
+2023/620. https://eprint.iacr.org/2023/620
+[10] Bing-Jyue Chen, Suppakit Waiwitlikhit, Ion Stoica, and Daniel Kang. 2024. ZKML:
+An Optimizing System for ML Inference in Zero-Knowledge Proofs. In Proceedings
+of the Nineteenth European Conference on Computer Systems. 560–574.
+[11] Liam Eagen, Dario Fiore, and Ariel Gabizon. 2022. cq: Cached quotients for fast
+lookups. Cryptology ePrint Archive (2022).
+[12] Liam Eagen and Ariel Gabizon. 2023. cqlin: Efficient linear operations on KZG
+commitments with cached quotients. Cryptology ePrint Archive (2023).
+[13] Boyuan Feng, Lianke Qin, Zhenfei Zhang, Yufei Ding, and Shumo Chu. 2021.
+ZEN: An optimizing compiler for verifiable, zero-knowledge neural network
+inferences. Cryptology ePrint Archive (2021).
+[14] Ariel Gabizon. 2021. From AIRs to RAPs - how PLONK-style arithmetization
+works. https://hackmd.io/@aztec-network/plonk-arithmetiization-air. (2021).
+https://hackmd.io/@aztec-network/plonk-arithmetiization-air
+[15] Ariel Gabizon, Zachary J Williamson, and Oana Ciobotaru. 2019. Plonk: Per-
+mutations over lagrange-bases for oecumenical noninteractive arguments of
+knowledge. Cryptology ePrint Archive (2019).
+[16] Oded Goldreich and Yair Oren. 1994. Definitions and properties of zero-
+knowledge proof systems. Journal of Cryptology 7, 1 (1994), 1–32.
+[17] Jens Groth. 2016. On the size of pairing-based non-interactive arguments. In
+Annual international conference on the theory and applications of cryptographic
+techniques. Springer, 305–326.
+[18] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. 2016. Identity map-
+pings in deep residual networks. In Computer Vision–ECCV 2016: 14th European
+13
+
+===== PAGE 14 =====
+
+Conference’17, July 2017, Washington, DC, USA Bing-Jyue Chen, Lilia Tang, and Daniel Kang
+Conference, Amsterdam, The Netherlands, October 11–14, 2016, Proceedings, Part
+IV 14. Springer, 630–645.
+[19] Daniel Kang, Tatsunori Hashimoto, Ion Stoica, and Yi Sun. 2022. Scaling up Trust-
+less DNN Inference with Zero-Knowledge Proofs. arXiv preprint arXiv:2210.08674
+(2022).
+[20] Aniket Kate, Gregory M Zaverucha, and Ian Goldberg. 2010. Constant-size
+commitments to polynomials and their applications. In Advances in Cryptology-
+ASIACRYPT 2010: 16th International Conference on the Theory and Application of
+Cryptology and Information Security, Singapore, December 5-9, 2010. Proceedings
+16. Springer, 177–194.
+[21] Yann LeCun, Yoshua Bengio, and Geoffrey Hinton. 2015. Deep learning. nature
+521, 7553 (2015), 436–444.
+[22] Seunghwa Lee, Hankyung Ko, Jihye Kim, and Hyunok Oh. 2020. vCNN: Verifiable
+convolutional neural network based on zk-SNARKs. Cryptology ePrint Archive
+(2020).
+[23] Tianyi Liu, Xiang Xie, and Yupeng Zhang. 2021. ZkCNN: Zero knowledge proofs
+for convolutional neural network predictions and accuracy. In Proceedings of
+the 2021 ACM SIGSAC Conference on Computer and Communications Security.
+2968–2985.
+[24] Lester James Miranda. 2021. Towards data-centric machine learning: a short
+review. ljvmiranda921. github. io (2021).
+[25] MLCommons. 2025. MLPerf Inference Rules. https://github.com/mlcommons/
+inference_policies/blob/master/inference_rules.adoc#benchmarks-1
+[26] Pieter Pauwels, Joni Pirovich, Peter Braunz, and Jack Deeb. 2022. zkKYC in DeFi:
+An approach for implementing the zkKYC solution concept in Decentralized
+Finance. Cryptology ePrint Archive (2022).
+[27] Maksym Petkus. 2019. Why and how zk-snark works. arXiv preprint
+arXiv:1906.07221 (2019).
+[28] Vijay Janapa Reddi, Christine Cheng, David Kanter, Peter Mattson, Guenther
+Schmuelling, Carole-Jean Wu, Brian Anderson, Maximilien Breughe, Mark
+Charlebois, William Chou, et al. 2020. Mlperf inference benchmark. In 2020
+ACM/IEEE 47th Annual International Symposium on Computer Architecture (ISCA).
+IEEE, 446–459.
+[29] Marek Sefranek. 2024. How (Not) to Simulate PLONK. Cryptology ePrint Archive,
+Paper 2024/848. https://eprint.iacr.org/2024/848
+[30] Srinath Setty. 2019. Spartan: Efficient and general-purpose zkSNARKs without
+trusted setup. Cryptology ePrint Archive, Paper 2019/550. https://eprint.iacr.
+org/2019/550
+[31] Succinct. 2025. Succinct. https://www.succinct.xyz/
+[32] Haochen Sun, Jason Li, and Hongyang Zhang. 2024. zkllm: Zero knowledge
+proofs for large language models. In Proceedings of the 2024 on ACM SIGSAC
+Conference on Computer and Communications Security. 4405–4419.
+[33] Hugo Touvron, Thibaut Lavril, Gautier Izacard, Xavier Martinet, Marie-Anne
+Lachaux, Timothée Lacroix, Baptiste Rozière, Naman Goyal, Eric Hambro, Faisal
+Azhar, et al. 2023. Llama: Open and efficient foundation language models. arXiv
+preprint arXiv:2302.13971 (2023).
+[34] Suppakit Waiwitlikhit, Ion Stoica, Yi Sun, Tatsunori Hashimoto, and Daniel
+Kang. 2024. Trustless Audits without Revealing Data or Models. arXiv preprint
+arXiv:2404.04500 (2024).
+[35] Chenkai Weng, Kang Yang, Xiang Xie, Jonathan Katz, and Xiao Wang. 2021.
+Mystique: Efficient Conversions for {Zero-Knowledge}Proofs with Applications
+to Machine Learning. In 30th USENIX Security Symposium (USENIX Security 21).
+501–518.
+[36] Jiasi Weng, Jian Weng, Gui Tang, Anjia Yang, Ming Li, and Jia-Nan Liu. 2022.
+pvCNN: Privacy-Preserving and Verifiable Convolutional Neural Network Test-
+ing. arXiv preprint arXiv:2201.09186 (2022).
+[37] zcash contributors. 2022. The halo2 Book. https://zcash.github.io/halo2/
+[38] Zkonduit Inc. 2023. The EZKL System. https://docs.ezkl.xyz/
+14
+
+===== PAGE 15 =====
+
+ZKTorch: Compiling ML Inference to Zero-Knowledge Proofs via Parallel Proof Accumulation A Code
+Our open-source implementation is available at:
+https://anonymous.4open.science/r/zkt-2477
+B Security properties of Poly-IOP
+We use the notation in Sec 4.4.2 to prove the security properties:
+(1) Completeness If Phas a set of witness polynomials 𝑓1 (𝑥),...,
+𝑓𝑁(𝑥)such that 𝑅(𝑓1 (𝑥),...,𝑓𝑁(𝑥),𝑓1 (𝜔𝜁),...,𝑓𝑁(𝜔𝜁))= 0 for
+𝑥 = 𝜔𝑖
+,∀𝑖 ∈[𝑛], the proof will be accepted with probability 1.
+(2) Knowledge soundness We argue knowledge soundness of the
+poly-IOP in AGM. The proof sketch is as follows. Given that
+the verifier Vaccepts the proof, the prover Pmust send the
+commitments that can pass the pairing checks in step 6 of the
+protocol, which implies that Pmust also send the corresponding
+coefficients of the polynomials ℎ1 (𝑥),ℎ2 (𝑥),𝑄(𝑥),𝑓𝑖(𝑥)for 𝑖 ∈
+[1,𝑁]such that
+ℎ1 (𝑥)(𝑥−𝜁)= 𝑄(𝑥)−𝑄(𝜁)+
+𝑁
+∑︁
+1
+𝛾𝑘(𝑓𝑘(𝑥)−𝑓𝑘(𝜁))
+and
+ℎ2 (𝑥)(𝑥−𝜔𝜁)=
+𝑁−1
+∑︁
+𝛾𝑘(𝑓𝑘(𝑥)−𝑓𝑘(𝜔𝜁))
+1
+The first equation implies the openings at 𝜁 must be true for
+𝑄(𝑥)and 𝑓𝑖(𝑥)for 𝑖 ∈[1,𝑁]. Otherwise, we can construct a
+polynomial 𝑅(𝑥), which is
+𝑁
+𝑄(𝑥)−𝑄(𝜁)+
+∑︁
+𝛾𝑘(𝑓𝑘(𝑥)−𝑓𝑘(𝜁))−ℎ1 (𝑥)(𝑥−𝜁)
+1
+And we can break the DLOG assumption since it is easy to find
+the root of 𝑅(𝑥), which is the trapdoor in the KZG commitment.
+We skip the argument for the second equation as it is similar.
+Finally, since the extractor now has all 𝑓𝑖(𝑥)for 𝑖 ∈ [1,𝑁]
+in AGM, the extractor can recover the witness, which are the
+evaluations 𝑓𝑖(𝜔𝑗), ∀𝑗 ∈[0,𝑛−1],∀𝑖 ∈[1,𝑁].
+(3) Zero knowledge The simulator is defined as follows:
+S(𝑥,srs,𝜋):
+(a) Sample 𝑓1,𝑥,...,𝑓𝑛,𝑥,𝑓1,𝜔𝑥,...,𝑓𝑛,𝜔𝑥 ←F.
+(b) Calculate 𝑄𝑥 =
+1
+𝑥𝑛 −1 𝑅(𝑓1,𝑥,...,𝑓1,𝑥,𝑓1,𝜔𝑥,...,𝑓1,𝜔𝑥).
+(c) Send [𝑓1,𝑥]1,...,[𝑓𝑛,𝑥]1,[𝑄𝑥]1 to 𝑉∗
+.
+(d) Receive 𝜁 from 𝑉∗
+.
+(e) Sample 𝑓1,𝜁,...,𝑓𝑛,𝜁,𝑓1,𝜔𝜁,...,𝑓𝑛,𝜔𝜁 ←F.
+(f) Calculate 𝑄𝜁=
+1
+𝜁𝑛 −1 𝑅(𝑓1,𝜁,...,𝑓1,𝜁,𝑓1,𝜔𝜁,...,𝑓1,𝜔𝜁).
+(g) Send 𝑓1,𝜁,...,𝑓𝑛,𝜁,𝑓1,𝜔𝜁,...,𝑓𝑛,𝜔𝜁,𝑄𝜁 to 𝑉∗
+.
+(h) Receive 𝛾 from 𝑉∗
+.
+(i) Calculate ℎ1,𝑥 =
+1
+𝑥−𝜁 𝑄𝑥−𝑄𝜁 + 𝑁
+𝑘=1 𝛾𝑘[𝑓𝑘,𝑥−𝑓𝑘,𝜁]
+and ℎ2,𝑥 =
+1
+𝑥−𝜔𝜁
+𝑁−1
+𝑘=0 𝛾𝑘−1 [𝑓𝑘,𝑥−𝑓𝑘,𝜔𝜁].
+(j) Send [ℎ1,𝑥]1 and [ℎ2,𝑥]1 to 𝑉∗
+.
+Proof. The transcript between S(𝑥,srs,𝜋)and V∗(srs,𝜋)is
+indistinguishable from the transcript between P(srs,𝜋,𝑤)and
+V∗(srs,𝜋). According to Lemma 1 in [29], 𝑓𝑖(𝑥),𝑓𝑖(𝜁),𝑓𝑖(𝜔𝜁)
+are indistinguishable from random, which is what is generated
+by S. Also, the values of [𝑄(𝜏)]1,𝑄(𝜁),[ℎ1 (𝜏)]1,[ℎ2 (𝜏)]1 re-
+turned by Pare indistinguishable from the values returned by
+15
+Conference’17, July 2017, Washington, DC, USA
+Ssince these values are deterministic given the earlier values
+in the transcript. □
+C Proof for knowledge soundness of the
+generalized Mira
+The accumulation scheme based on algebraic checks satisfies knowl-
+edge soundness due to the applicability of the Fiat-Shamir transform
+to an underlying (𝑑+1)-special sound protocol [9]. This transfor-
+mation enables us to argue that the accumulation scheme inherits
+knowledge soundness.
+We analyze the public-coin interactive protocol ΠI =
+(PI (acc,acc′),VI (acc.x,acc′
+.x)),where PI sends pf= [𝐸𝑗]𝑑−1
+𝑗=1 ∈
+G𝑑−1 (as computed by Pacc) to VI. The verifier then provides
+a random challenge 𝛼 ∈ F, and the prover PI responds with
+acc′′calculated by Pacc. The verifier VI accepts if Dacc (acc′′)and
+Vacc (acc.x,acc′
+.x,pf,acc′′
+.x)pass using 𝛼.
+We now demonstrate that ΠI is (𝑑+1)-special-sound. Let 𝑇 de-
+note the 𝑑+1 accepting transcripts for ΠI where {𝑇𝑖 := (acc.x,acc′
+.x;
+acc′′
+𝑖 ,pf𝑖)}𝑑+1
+𝑖=1 . From these transcripts, we construct an extractor
+Extacc that can extract a valid witness.
+For each 𝑖 ∈[𝑑+1], pf𝑖 = pf= [𝐸𝑗]𝑑−1
+𝑗=1 and
+acc′′
+𝑖 = (𝜇′′
+𝑖 ,pi′′
+,[𝐶′′
+𝑖,𝑗]𝑘
+𝑗=1,[𝑟𝑖,𝑗]𝑘−1
+𝑗=1 ,𝐸′′
+𝑖 ,[𝑚′′
+𝑖,𝑗]𝑘
+𝑗=1).
+Since all transcripts are accepting, both Vacc and Dacc succeed.
+Therefore, we have for all 𝑖 ∈[𝑑+1]
+Commit(ck,𝑒
+′′
+𝑖 )= 𝐸′′
+𝑖 = acc
+′.𝐸+
+𝑑−1
+∑︁
+𝑗=1
+𝛼𝑗
+𝑖𝐸𝑗 +𝛼𝑑
+𝑖·acc.𝐸
+where
+𝑑
+′′
+𝑒
+𝑖 :=
+∑︁
+′′𝑑−𝑗
+𝜇
+𝑖 𝑓Vsps
+𝑗 (pi′′
+,[𝑚
+′′
+𝑖,𝑗]𝑘
+𝑗=1,[𝑟𝑖,𝑗]𝑘−1
+𝑗=1 ).
+𝑗=0
+Following the approach of [9], we use the Vandermonde matrix
+formed by the challenges 𝛼1,...,𝛼𝑑+1 to derive 𝑒,𝑒′
+,[𝑒𝑗]𝑑−1
+𝑗=1 such
+that 𝐸𝑗= Commit(ck,𝑒𝑗), acc.𝐸= Commit(ck,𝑒), and acc′.𝐸=
+Commit(ck,𝑒′)from the relations above. Thus,
+𝑑−1
+′′
+𝑒
+𝑖 = 𝑒
+′+
+∑︁
+𝛼𝑗
+𝑖𝑒𝑗 +𝛼𝑑
+𝑖·𝑒 for all 𝑖 ∈[𝑑+1].
+𝑗=1
+Furthermore, using just two challenge values (𝛼1,𝛼2), Extacc can
+compute acc.𝑚𝑗= (acc′′
+1 .𝑚𝑗−acc′′
+2 .𝑚𝑗)/(𝛼1−𝛼2) ∀𝑗 ∈[𝑘].
+Then, acc′.𝑚𝑗= acc′′
+1 .𝑚𝑗−𝛼1·acc.𝑚𝑗 ∀𝑗 ∈ [𝑘], ensuring
+acc.𝐶𝑗= Commit(ck,acc.𝑚𝑗)and acc′.𝐶𝑗= Commit(ck,acc′.𝑚𝑗).
+If, for some other challenge and any 𝑗, it holds that acc′′.𝑚𝑗 ≠
+𝛼·acc.𝑚𝑗 +acc′.𝑚𝑗, this would violate the binding property of the
+commitment scheme cm—an event that occurs only with negligible
+probability under standard cryptographic assumptions.
+Otherwise, this implies the following degree-𝑑 polynomial:
+𝑑
+𝑝(𝑋)=
+∑︁
+(𝑋·acc.𝜇+acc
+′
+.𝜇)𝑑−𝑗·
+𝑗=0
+𝑓Vsps
+𝑗 (𝑋·pi +pi′
+,[𝑋·= 𝑚𝑖 +𝑚
+′
+𝑖]𝑘
+𝑖=1, [𝑋·𝑟𝑖 +𝑟
+′
+𝑖]𝑘−1
+𝑖=1 )
+𝑑−1
+′
+−𝑒
+−
+∑︁
+𝑒𝑗𝑋𝑗 −𝑒·𝑋𝑑
+𝑗=1
+
+===== PAGE 16 =====
+
+Conference’17, July 2017, Washington, DC, USA Bing-Jyue Chen, Lilia Tang, and Daniel Kang
+is zero at 𝑑+1 distinct points (𝛼1,...,𝛼𝑑+1), implying it is identi-
+cally zero. The constant term of this polynomial being zero im-
+plies D(acc′)= 0 and the degree-𝑑 coefficient being zero im-
+plies D(acc)= 0. Hence, Ext successfully extracts a valid witness
+(acc.w,acc′
+.w), establishing that ΠI is (𝑑 +1)-special-sound. By
+Lemma 1 from [9], the Fiat-Shamir transform ΠAS = FS[ΠI]re-
+sults in a NARK for Racc with knowledge soundness bounded by
+(𝑄+1)(𝑑+1)/|F|+negl(𝜆)where 𝑄is the number of oracle queries
+performed by the attacker.
+Finally, using techniques similar to those in [4], we can show
+that protocols relying on algebraic tests (e.g., pairings) also achieve
+knowledge soundness by using extractors in [4] to transform them
+into algebraic check-based protocols as done here.
+16

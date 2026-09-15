@@ -1,0 +1,14 @@
+{
+  "h": "0.125",
+  "all_passed": true,
+  "intervals": 1024,
+  "figure_intervals": 80,
+  "independent_validation": "closed-form antiderivative of f-H, split at all certified residual crossings before summing absolute integrals",
+  "max_relative_difference": "4.658654151691159674498492240970924796196e-100",
+  "required_relative_difference": "1e-90",
+  "crossing_intervals": [],
+  "fourth_derivative_h_independent": true,
+  "fourth_derivative_sampling_step": "0.01",
+  "all_figures_y_units": "uniform MAE in 1e-6; derivative in original units",
+  "plot_program_sha256": "f3ba2d16da8cd5ae595efd0a7fb111cc1cd6c8ca2dfe1c9f54acc4b49b8aafd4"
+}

@@ -1,0 +1,10 @@
+test_adjacent_rank_groups_and_mirror_differences (test_uniform_experiment.UniformExperimentTests.test_adjacent_rank_groups_and_mirror_differences) ... ok
+test_all_integrals_against_independent_antiderivative (test_uniform_experiment.UniformExperimentTests.test_all_integrals_against_independent_antiderivative) ... ok
+test_completed_evidence_and_scope_coverage (test_uniform_experiment.UniformExperimentTests.test_completed_evidence_and_scope_coverage) ... ok
+test_positive_tails_symmetry_and_tied_ranks (test_uniform_experiment.UniformExperimentTests.test_positive_tails_symmetry_and_tied_ranks) ... ok
+test_saved_empirical_comparisons_and_weighted_pooling (test_uniform_experiment.UniformExperimentTests.test_saved_empirical_comparisons_and_weighted_pooling) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.294s
+
+OK

@@ -1,0 +1,21 @@
+{
+  "interval": [
+    "-2",
+    "5"
+  ],
+  "target": "erf GELU x*Phi(x)",
+  "independent_precision_digits": 90,
+  "tabulated_points": 15,
+  "hermite_coefficients_descending": [
+    "-0.01075093364490485063471002648573240519994217974682335352243218947931358",
+    "0.1258962691180860199273003785501336007871208159842224570976863319162267",
+    "0.5473644791330053906248760683744295395399365637067318897073621147578435",
+    "0.4596361487380694820623051363293985593882999780986302548771893857553191"
+  ],
+  "maximum_independent_error_difference": "3.70689111946381e-59",
+  "maximum_derivative_identity_difference": "3.68182009897329e-91",
+  "maximum_xi_equation_residual": "1.0e-59",
+  "grid_points": 701,
+  "upper_bound_violations": 0,
+  "note": "Numerical agreement is evidence; analytic proof establishes the identity."
+}

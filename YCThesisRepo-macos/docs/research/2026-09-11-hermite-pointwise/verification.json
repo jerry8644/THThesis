@@ -1,0 +1,13 @@
+{
+  "precision_digits": 60,
+  "tabulated_points": 44,
+  "dense_grid_points": 4004,
+  "bound_violations": 0,
+  "max_direct_vs_integral_difference": "1.2418E-59",
+  "max_32_vs_48_node_difference": "1E-60",
+  "max_kernel_mass_difference": "1E-62",
+  "max_normalized_moment_difference": "8E-60",
+  "nonunit_interval_difference": "3.5E-60",
+  "sixth_degree_identity_difference": "0E-15",
+  "note": "Decimal quadrature agreement is numerical evidence, not a rigorous quadrature error bound."
+}

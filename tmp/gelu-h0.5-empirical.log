@@ -1,0 +1,118 @@
+Verified all 100 raw-array fingerprints; preparing new h-dependent coefficients
+New series 0/128
+New series 64/128
+{"sample_id": 0, "seconds": 4.017313792137429, "inputs": 1769472, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 639025152}
+{"first_sample": 0, "first_sample_inputs": 1769472, "first_sample_seconds": 4.017313792137429, "first_sample_peak_rss_bytes": 639025152, "full_expected_inputs": 421982208, "estimated_serial_seconds": 958.0456453874407, "estimated_four_worker_seconds": 239.51141134686017, "estimated_raw_bytes": 1687928832, "gmp_version": "6.3.0", "note": "Estimate scales first selected paragraph cost; repeated float32 values are memoized without discarding occurrences."}
+{"sample_id": 2, "seconds": 9.96899079112336, "inputs": 4423680, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 683802624}
+{"sample_id": 4, "seconds": 12.959557583089918, "inputs": 5898240, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 688340992}
+{"sample_id": 1, "seconds": 13.250659000128508, "inputs": 6045696, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 691994624}
+{"sample_id": 3, "seconds": 14.843647457892075, "inputs": 6746112, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 688963584}
+{"sample_id": 5, "seconds": 11.350471208803356, "inputs": 5345280, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 687783936}
+{"sample_id": 9, "seconds": 1.3820314998738468, "inputs": 589824, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 687800320}
+{"sample_id": 7, "seconds": 11.515285291010514, "inputs": 5308416, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 691994624}
+{"sample_id": 8, "seconds": 11.410495457937941, "inputs": 5308416, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 688963584}
+{"sample_id": 10, "seconds": 8.440976707963273, "inputs": 4018176, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 702447616}
+{"sample_id": 6, "seconds": 18.658246124861762, "inputs": 8663040, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 699219968}
+{"sample_id": 12, "seconds": 6.769835124956444, "inputs": 3133440, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 700497920}
+{"sample_id": 13, "seconds": 7.300331833073869, "inputs": 3354624, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 707575808}
+{"sample_id": 16, "seconds": 2.1452291670721024, "inputs": 958464, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 707592192}
+{"sample_id": 11, "seconds": 20.33915862487629, "inputs": 9437184, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 712556544}
+{"sample_id": 14, "seconds": 13.503844833932817, "inputs": 6266880, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 705691648}
+{"sample_id": 19, "seconds": 1.4140518340282142, "inputs": 663552, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 705708032}
+{"sample_id": 15, "seconds": 14.142226666910574, "inputs": 6561792, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 708919296}
+{"sample_id": 17, "seconds": 9.488147540949285, "inputs": 4386816, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 724303872}
+{"sample_id": 18, "seconds": 5.077343916986138, "inputs": 2359296, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 726073344}
+{"sample_id": 20, "seconds": 12.122557583963498, "inputs": 5640192, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 721043456}
+{"sample_id": 24, "seconds": 0.5501875418704003, "inputs": 221184, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 721043456}
+{"sample_id": 25, "seconds": 0.6600506249815226, "inputs": 294912, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 721043456}
+{"sample_id": 22, "seconds": 14.834090708056465, "inputs": 6782976, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 729350144}
+{"sample_id": 21, "seconds": 20.524357124930248, "inputs": 9437184, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 736788480}
+{"sample_id": 23, "seconds": 19.158941708970815, "inputs": 8847360, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 733396992}
+{"sample_id": 27, "seconds": 11.47021787497215, "inputs": 5345280, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 729350144}
+{"sample_id": 28, "seconds": 11.542461457895115, "inputs": 5345280, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 745209856}
+{"sample_id": 29, "seconds": 10.41064679203555, "inputs": 4792320, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 733413376}
+{"sample_id": 26, "seconds": 20.416060999967158, "inputs": 9437184, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 741720064}
+{"sample_id": 32, "seconds": 1.8567582909017801, "inputs": 811008, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 733413376}
+{"sample_id": 31, "seconds": 2.546463250182569, "inputs": 1142784, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 745209856}
+{"sample_id": 33, "seconds": 2.92906454205513, "inputs": 1400832, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 742899712}
+{"sample_id": 30, "seconds": 12.62953337514773, "inputs": 5935104, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 737296384}
+{"sample_id": 34, "seconds": 9.021370167145506, "inputs": 4202496, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 747585536}
+{"sample_id": 36, "seconds": 8.953685332788154, "inputs": 4128768, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 759414784}
+{"sample_id": 35, "seconds": 11.843035875121132, "inputs": 5492736, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 758022144}
+{"sample_id": 38, "seconds": 6.907973583089188, "inputs": 3133440, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 751845376}
+{"sample_id": 39, "seconds": 6.252556625055149, "inputs": 2801664, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 776536064}
+{"sample_id": 40, "seconds": 6.275289624929428, "inputs": 2801664, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 761561088}
+{"sample_id": 41, "seconds": 3.4094407910015434, "inputs": 1548288, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 751861760}
+{"sample_id": 42, "seconds": 2.5322596670594066, "inputs": 1216512, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 776536064}
+{"sample_id": 37, "seconds": 12.39596891705878, "inputs": 5640192, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 744292352}
+{"sample_id": 45, "seconds": 7.867111457977444, "inputs": 3760128, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 788135936}
+{"sample_id": 43, "seconds": 9.76789337513037, "inputs": 4681728, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 773111808}
+{"sample_id": 48, "seconds": 5.598827292211354, "inputs": 2691072, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 773128192}
+{"sample_id": 44, "seconds": 19.776334666879848, "inputs": 9437184, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 766509056}
+{"sample_id": 50, "seconds": 0.25246904185041785, "inputs": 110592, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 766509056}
+{"sample_id": 46, "seconds": 19.72404950018972, "inputs": 9437184, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 765214720}
+{"sample_id": 52, "seconds": 1.0072135410737246, "inputs": 479232, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 765214720}
+{"sample_id": 53, "seconds": 0.2662310409359634, "inputs": 110592, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 765231104}
+{"sample_id": 51, "seconds": 1.7140737499576062, "inputs": 811008, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 766509056}
+{"sample_id": 54, "seconds": 0.2690810828935355, "inputs": 110592, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 765231104}
+{"sample_id": 55, "seconds": 0.3423714160453528, "inputs": 147456, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 766509056}
+{"sample_id": 57, "seconds": 0.07263579219579697, "inputs": 147456, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 766509056}
+{"sample_id": 47, "seconds": 14.665916083846241, "inputs": 7004160, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 796573696}
+{"sample_id": 56, "seconds": 3.136668583145365, "inputs": 1400832, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 765231104}
+{"sample_id": 49, "seconds": 15.591751874890178, "inputs": 6930432, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 773128192}
+{"sample_id": 58, "seconds": 9.144078667042777, "inputs": 3833856, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 778403840}
+{"sample_id": 61, "seconds": 7.79683699994348, "inputs": 2727936, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 773128192}
+{"sample_id": 59, "seconds": 15.441316250013188, "inputs": 6045696, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 796573696}
+{"sample_id": 60, "seconds": 23.34764291695319, "inputs": 9437184, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 779288576}
+{"sample_id": 62, "seconds": 18.071277958108112, "inputs": 7188480, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 786825216}
+{"sample_id": 63, "seconds": 19.723678458016366, "inputs": 8478720, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 773128192}
+{"sample_id": 66, "seconds": 8.281032375060022, "inputs": 3575808, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 786825216}
+{"sample_id": 64, "seconds": 21.905805374961346, "inputs": 9437184, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 796573696}
+{"sample_id": 65, "seconds": 12.02315349993296, "inputs": 5160960, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 779288576}
+{"sample_id": 67, "seconds": 8.645210165996104, "inputs": 3796992, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 773128192}
+{"sample_id": 71, "seconds": 6.105389415984973, "inputs": 2691072, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 773128192}
+{"sample_id": 69, "seconds": 12.789425540948287, "inputs": 5640192, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 796573696}
+{"sample_id": 70, "seconds": 14.90591604099609, "inputs": 6561792, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 779288576}
+{"sample_id": 68, "seconds": 17.82289095898159, "inputs": 7815168, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 786825216}
+{"sample_id": 73, "seconds": 7.02043145801872, "inputs": 3133440, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 796573696}
+{"sample_id": 74, "seconds": 4.601711333962157, "inputs": 2027520, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 779288576}
+{"sample_id": 72, "seconds": 9.296884165843949, "inputs": 4128768, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 773128192}
+{"sample_id": 76, "seconds": 4.12571212509647, "inputs": 1806336, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 796573696}
+{"sample_id": 75, "seconds": 9.575840707868338, "inputs": 4239360, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 786825216}
+{"sample_id": 77, "seconds": 5.440430082846433, "inputs": 2396160, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 779288576}
+{"sample_id": 81, "seconds": 3.9808452499564737, "inputs": 1732608, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 779288576}
+{"sample_id": 82, "seconds": 2.917346959002316, "inputs": 1253376, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 779288576}
+{"sample_id": 79, "seconds": 9.960472207982093, "inputs": 4423680, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 796573696}
+{"sample_id": 78, "seconds": 12.674558083992451, "inputs": 5529600, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 773128192}
+{"sample_id": 83, "seconds": 5.272319959010929, "inputs": 2322432, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 779436032}
+{"sample_id": 80, "seconds": 16.85347962495871, "inputs": 7409664, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 786825216}
+{"sample_id": 84, "seconds": 8.69544224999845, "inputs": 3833856, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 796573696}
+{"sample_id": 85, "seconds": 11.08386516594328, "inputs": 4902912, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 773128192}
+{"sample_id": 86, "seconds": 14.129958541831002, "inputs": 5861376, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 779436032}
+{"sample_id": 90, "seconds": 5.743263749871403, "inputs": 2469888, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 779436032}
+{"sample_id": 87, "seconds": 17.554878958966583, "inputs": 7299072, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 786825216}
+{"sample_id": 88, "seconds": 19.460590292001143, "inputs": 8110080, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 796573696}
+{"sample_id": 91, "seconds": 4.992194541962817, "inputs": 2138112, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 779436032}
+{"sample_id": 94, "seconds": 2.3404053749982268, "inputs": 1032192, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 779436032}
+{"sample_id": 95, "seconds": 0.20042124995961785, "inputs": 73728, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 779436032}
+{"sample_id": 92, "seconds": 6.840913916938007, "inputs": 2875392, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 786825216}
+{"sample_id": 97, "seconds": 1.1551112909801304, "inputs": 479232, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 786825216}
+{"sample_id": 89, "seconds": 22.797863708110526, "inputs": 9437184, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 773128192}
+{"sample_id": 99, "seconds": 3.754146666964516, "inputs": 1585152, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 773128192}
+{"sample_id": 96, "seconds": 9.374204791849479, "inputs": 4018176, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 779436032}
+{"sample_id": 98, "seconds": 8.046727291075513, "inputs": 3538944, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 786825216}
+{"sample_id": 93, "seconds": 15.13034070818685, "inputs": 6635520, "evaluator_sha256": "04c773a379f7c9bd7b3770654d065a493b62c021487f147a41462b9a945c4763", "peak_rss_bytes": 796573696}
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 19828.69it/s]
+Model, sample, code and coefficient provenance verified
+Raw arrays and batch sums verified: 1/100
+Raw arrays and batch sums verified: 11/100
+Raw arrays and batch sums verified: 21/100
+Raw arrays and batch sums verified: 31/100
+Raw arrays and batch sums verified: 41/100
+Raw arrays and batch sums verified: 51/100
+Raw arrays and batch sums verified: 61/100
+Raw arrays and batch sums verified: 71/100
+Raw arrays and batch sums verified: 81/100
+Raw arrays and batch sums verified: 91/100
+Real-input verification and new comparison tables passed
+Both stages complete

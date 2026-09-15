@@ -1,0 +1,45 @@
+Verified all 100 raw-array fingerprints; preparing new h-dependent coefficients
+New series 0/512
+New series 64/512
+New series 128/512
+New series 192/512
+New series 256/512
+New series 320/512
+New series 384/512
+New series 448/512
+Traceback (most recent call last):
+  File "/Users/jerry/Desktop/THThesis/YCThesisRepo-macos/results/gelu_uniform_hermite_mae/2026-09-10-h0.125/source/run.py", line 147, in <module>
+    main()
+    ~~~~^^
+  File "/Users/jerry/Desktop/THThesis/YCThesisRepo-macos/results/gelu_uniform_hermite_mae/2026-09-10-h0.125/source/run.py", line 128, in main
+    initialize()
+    ~~~~~~~~~~^^
+  File "/Users/jerry/Desktop/THThesis/YCThesisRepo-macos/results/gelu_uniform_hermite_mae/2026-09-10-h0.125/source/run.py", line 27, in initialize
+    assert LIB.initialize(str(OUT/'series.txt').encode()) == 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/Users/jerry/Desktop/THThesis/YCThesisRepo-macos/src/experiments/gelu_curvature_hermite_mae/step_sweep_empirical.py", line 47, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/Users/jerry/Desktop/THThesis/YCThesisRepo-macos/src/experiments/gelu_curvature_hermite_mae/step_sweep_empirical.py", line 44, in main
+    subprocess.run(command,check=True,cwd=ROOT)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.2/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/Users/jerry/Desktop/THThesis/.venv/bin/python', '/Users/jerry/Desktop/THThesis/YCThesisRepo-macos/results/gelu_uniform_hermite_mae/2026-09-10-h0.125/source/run.py', '--pilot']' returned non-zero exit status 1.
+Traceback (most recent call last):
+  File "/Users/jerry/Desktop/THThesis/YCThesisRepo-macos/src/experiments/gelu_curvature_hermite_mae/step_sweep.py", line 99, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/Users/jerry/Desktop/THThesis/YCThesisRepo-macos/src/experiments/gelu_curvature_hermite_mae/step_sweep.py", line 96, in main
+    run([sys.executable,str(SOURCE/'step_sweep_empirical.py'),str(out),'--workers',str(args.workers)])
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jerry/Desktop/THThesis/YCThesisRepo-macos/src/experiments/gelu_curvature_hermite_mae/step_sweep.py", line 84, in run
+    subprocess.run(command,check=True,cwd=ROOT)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.2/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/Users/jerry/Desktop/THThesis/.venv/bin/python', '/Users/jerry/Desktop/THThesis/YCThesisRepo-macos/src/experiments/gelu_curvature_hermite_mae/step_sweep_empirical.py', '/Users/jerry/Desktop/THThesis/YCThesisRepo-macos/results/gelu_uniform_hermite_mae/2026-09-10-h0.125', '--workers', '4']' returned non-zero exit status 1.

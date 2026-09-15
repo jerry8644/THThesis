@@ -1,0 +1,14 @@
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 16549.11it/s]
+Model, sample, code and coefficient provenance verified
+Raw arrays and batch sums verified: 1/100
+Raw arrays and batch sums verified: 11/100
+Raw arrays and batch sums verified: 21/100
+Raw arrays and batch sums verified: 31/100
+Raw arrays and batch sums verified: 41/100
+Raw arrays and batch sums verified: 51/100
+Raw arrays and batch sums verified: 61/100
+Raw arrays and batch sums verified: 71/100
+Raw arrays and batch sums verified: 81/100
+Raw arrays and batch sums verified: 91/100
+Real-input verification and new comparison tables passed
+Both stages complete
