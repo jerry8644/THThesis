@@ -1,0 +1,28 @@
+% 授權書須由圖書館審核通過後產生；簽名頁須使用實際簽署文件。
+% 本範本只保留位置，不代填授權、不製造簽名。
+\renewcommand{\thepage}{--} % 前兩頁不印頁碼；目次以 -- 標示。
+\IfFileExists{\AuthorFolder/official/authorization.pdf}{
+ \includepdf[pages=-,pagecommand={\thispagestyle{empty}},
+ addtotoc={1,chapter,0,論文授權書,front:authorization}]{\AuthorFolder/official/authorization.pdf}
+}{
+ \FrontChapter{論文授權書}\thispagestyle{empty}
+ \noindent\textbf{此頁為位置示意，不能作為正式授權書。}\par
+ \vspace{1cm}
+ \fillin{放入圖書館核發並依要求簽名的授權書。}
+ \par\noindent 檔案位置：\texttt{\AuthorFolder/official/authorization.pdf}\par
+ \writinghint{PDF 第 1 頁說明：紙本每一本均須放入授權書並簽名。本檔存在時會自動以正式頁面取代此頁。}
+ \clearpage
+}
+\IfFileExists{\AuthorFolder/official/committee.pdf}{
+ \includepdf[pages=-,pagecommand={\thispagestyle{empty}},
+ addtotoc={1,chapter,0,論文口試委員會簽名頁,front:committee}]{\AuthorFolder/official/committee.pdf}
+}{
+ \FrontChapter{論文口試委員會簽名頁}\thispagestyle{empty}
+ \noindent\textbf{此頁為位置示意，不能作為正式口試簽名頁。}\par
+ \vspace{1cm}
+ \noindent 口試日期：\DefenseDate\par
+ \fillin{放入正式簽署的口試委員會簽名頁。}
+ \par\noindent 檔案位置：\texttt{\AuthorFolder/official/committee.pdf}\par
+ \writinghint{此處日期必須是實際口試日期。本檔存在時會自動取代示意頁；不要把繳交日期當成口試日期。}
+ \clearpage
+}

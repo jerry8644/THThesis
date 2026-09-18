@@ -1,0 +1,50 @@
+% 文件組裝順序：計畫書與完整論文共用此檔。
+% \ifProposal\else ... \fi 內的內容只出現在完整論文。
+
+% === 1. 封面與正式文件（不顯示頁碼） ===
+\hypersetup{pdftitle={\ThesisTitle},pdfauthor={\StudentName},pageanchor=false}
+\pagenumbering{gobble}
+\input{thesis-template/config/cover}
+\ifProposal\else
+  \input{thesis-template/config/official-pages}
+\fi
+
+% === 2. 謝誌與摘要（僅完整論文；羅馬頁碼） ===
+\clearpage
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\ifProposal\else
+  \input{\AuthorFolder/frontmatter/acknowledgements}
+  \input{\AuthorFolder/frontmatter/abstracts}
+\fi
+
+% === 3. 目次、表次與圖次 ===
+\begingroup
+  \singlespacing
+  \MakeFrontList{目次}{toc}
+  \MakeFrontList{表次}{lot}
+  \MakeFrontList{圖次}{lof}
+\endgroup
+
+% === 4. 正文（阿拉伯頁碼；前三章共用） ===
+\pagenumbering{arabic}
+\input{\AuthorFolder/chapters/01-introduction}
+\input{\AuthorFolder/chapters/02-literature}
+\input{\AuthorFolder/chapters/03-methods} % 本檔內接續載入 03-research-plan。
+\ifProposal\else
+  % 檔名前綴沿用舊版；實際輸出為第四章與第五章。
+  \input{\AuthorFolder/chapters/06-results}
+  \input{\AuthorFolder/chapters/07-conclusion}
+\fi
+
+% === 5. 參考文獻與附錄 ===
+\input{\AuthorFolder/references/references}
+\ifIncludeAppendix
+  \input{\AuthorFolder/chapters/appendix-format-examples}
+\fi
+\ifProposal\else
+  % === 6. 紙本封底（僅完整論文；不加入目次） ===
+  \clearpage
+  \thispagestyle{empty}
+  \null
+\fi

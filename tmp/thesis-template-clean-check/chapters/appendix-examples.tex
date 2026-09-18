@@ -1,0 +1,56 @@
+\chapter{寫作語法範例（繳交前移除）}\label{app:examples}
+\noindent 本附錄僅示範排版，並非研究內容。
+在 metadata.tex 將範例開關改為下列設定，即可隱藏整個附錄：
+\begin{quote}\small
+\verb|\ShowExamplesfalse|
+\end{quote}
+
+\section{圖片與自動編號}
+\begin{figure}[htbp]
+  \centering
+  % 把圖片存進 figures/ 後，以這行取代下方的佔位框：
+  % \includegraphics[width=0.8\linewidth]{my-figure.png}
+  \fbox{\parbox[c][2.8cm][c]{0.8\linewidth}{\centering 圖片位置：請換成你的研究架構圖}}
+  \caption{研究架構圖的排版示範}\label{fig:example}
+\end{figure}
+圖~\ref{fig:example} 的編號由 \LaTeX{} 自動管理。
+請把圖片放進 figures/，並參考本檔註解中的插圖指令。
+
+\section{公式與交叉引用}
+以下只是平均絕對誤差的公式排版示範，並不代表你的研究必須使用此指標：
+\begin{equation}
+  \operatorname{MAE}=\frac{1}{n}\sum_{i=1}^{n}\left|y_i-\widehat{y}_i\right|.
+  \label{eq:mae}
+\end{equation}
+式~\eqref{eq:mae} 中，$n$ 是樣本數、$y_i$ 是參考值，而 $\widehat{y}_i$ 是估計值。
+你也可以引用第~\ref{chap:methods}~部分，或表~\ref{tab:literature}。
+
+\clearpage
+\section{引用文獻與特殊符號}
+引用資料由 references.bib 管理，文末採 IEEE 編號格式。
+只有被引用的文獻才會出現在參考文獻中。
+在需要來源的位置加入以下指令：
+\begin{quote}\small
+\verb|\cite{lamport1994latex}|
+\end{quote}
+
+百分號、底線與連接符號的寫法如下：
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+輸入方式 & 顯示結果 \\
+\midrule
+\verb|95\%| & 95\% \\
+\verb|model\_name| & model\_name \\
+\verb|A\&B| & A\&B \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+每個章節、圖、表或公式的標籤名稱必須唯一。
+下列指令依序示範設定標籤、引用一般編號及引用公式編號：
+\begin{quote}\small
+\verb|\label{your-label}|\par
+\verb|\ref{your-label}|\par
+\verb|\eqref{your-equation-label}|
+\end{quote}

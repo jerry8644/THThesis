@@ -1,0 +1,26 @@
+% 欄位及順序依照附檔；用彈性留白容納較長的論文題目。
+\begin{titlepage}
+  \centering
+  \setstretch{1.3}
+  {\fontsize{20}{30}\selectfont\bfseries
+    \UniversityName\InstituteName\par
+    \ifThesisMode 碩士論文\else 碩士論文計畫書\fi\par}
+  \vspace*{\stretch{1.4}}
+  {\fontsize{20}{30}\selectfont 指導教授：\AdvisorName\ 博士\par}
+  \vspace*{\stretch{0.65}}
+  {\fontsize{20}{30}\selectfont \ThesisTitle\par}
+  \ifThesisMode
+    \vspace{0.6cm}
+    {\fontsize{16}{24}\selectfont \EnglishTitle\par}
+  \fi
+  \vspace*{\stretch{1.7}}
+  {\fontsize{20}{30}\selectfont 研究生：\StudentName\ 撰\par}
+  \vspace{0.7cm}
+  {\fontsize{20}{30}\selectfont 中華民國\ \ROCYear\ 年\ \SubmitMonth\ 月\par}
+  \vspace*{\stretch{0.65}}
+  \ifThesisMode\else
+    \begin{flushright}
+      {\fontsize{20}{30}\selectfont 指導教授簽名：\rule{5cm}{0.5pt}}
+    \end{flushright}
+  \fi
+\end{titlepage}

@@ -1,0 +1,39 @@
+\hypersetup{pdftitle={\ThesisTitle},pdfauthor={\StudentName}}
+\pagenumbering{gobble}
+\input{frontmatter/cover}
+\clearpage
+\pagenumbering{roman}
+\ifThesisMode
+  \input{frontmatter/abstracts}
+\fi
+\ifShowContents
+  \begingroup
+  \singlespacing
+  \tableofcontents
+  \clearpage
+  \endgroup
+  % 有正式研究圖表後，可取消下面兩行的註解以產生圖、表目錄。
+  % \listoffigures\clearpage
+  % \listoftables\clearpage
+\fi
+\pagenumbering{arabic}
+\input{chapters/01-introduction}
+\input{chapters/02-literature}
+\input{chapters/03-methods}
+\ifThesisMode
+  \input{chapters/06-results}
+  \input{chapters/07-conclusion}
+\else
+  \input{chapters/04-schedule}
+  \input{chapters/05-expected-results}
+\fi
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{參考文獻}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\ifShowExamples
+  \appendix
+  \ctexset{chapter={name={附錄\space,},number=\Alph{chapter},aftername=\quad}}
+  \input{chapters/appendix-examples}
+\fi

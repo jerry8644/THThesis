@@ -1,0 +1,19 @@
+% 採作者年份引用，中文在前、英文在後。為精確控制中文筆畫順序，
+% 本範本使用可直接編輯的書目清單；不是自動按筆畫排序。
+% 每加入一筆，請自行核對作者、年代、書目格式及排序位置。
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{參考文獻}
+\begin{thebibliography}{99}
+\item[]\textbf{中文文獻}
+\item[]\fillin{在此加入正文實際引用的中文文獻，依作者姓名筆畫排序；含日文、韓文等。}
+% 中文條目的寫法請見 README；沒有中文文獻時移除上述待填行即可。
+
+\item[]\textbf{英文文獻}
+% 以下真實書目只示範排版，不是替你選定的研究文獻。
+% 英文按作者姓氏的英文字母排序。
+\begin{EnglishText}
+\bibitem[Lamport(1994)]{lamport1994latex}
+Lamport, L. (1994). \textit{LaTeX: A document preparation system} (2nd ed.). Addison-Wesley.
+\end{EnglishText}
+\end{thebibliography}

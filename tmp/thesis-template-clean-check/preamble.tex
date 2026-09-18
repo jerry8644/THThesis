@@ -1,0 +1,62 @@
+% ===== 排版設定 =====
+% 附檔 ODT 的實際頁面設定為 A4、四邊 0.5 inch = 12.7 mm。
+% 正文採 14pt（下方明確設定），參照附檔格式說明文字。
+% 1.5 倍行距、章節另頁、頁碼及目錄為本範本的寫作設定，非校方明訂。
+\usepackage[margin=12.7mm,footskip=8mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{TeX Gyre Termes}}
+% 原檔使用標楷體；若未安裝，使用隨專案附上的完整繁體中文字型。
+% fonts/ 中含原始字型與開放授權，移動專案時請整個保留。
+\IfFontExistsTF{DFKai-SB}
+  {\setCJKmainfont[AutoFakeBold=2]{DFKai-SB}}
+  {\setCJKmainfont[Path=fonts/,AutoFakeBold=2]{NotoSerifCJKtc-Regular.otf}}
+\setCJKsansfont[Path=fonts/,AutoFakeBold=2]{NotoSerifCJKtc-Regular.otf}
+\setCJKmonofont[Path=fonts/,AutoFakeBold=2]{NotoSerifCJKtc-Regular.otf}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage[table]{xcolor}
+\usepackage{setspace}
+% 類別只接受部分預設字級；在此明確設定 14 點正文。
+\renewcommand{\normalsize}{\fontsize{14bp}{17bp}\selectfont}
+\normalsize
+\onehalfspacing
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.35em}
+\usepackage{enumitem}
+\setlist{nosep,topsep=0.4em}
+\usepackage{caption}
+\captionsetup{font=small,labelsep=quad}
+\usepackage{cite} % 將多篇文獻的編號整理成連續區間。
+\usepackage[unicode,hidelinks]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\pagestyle{plain}
+\ctexset{
+  contentsname={目錄},
+  listfigurename={圖目錄},
+  listtablename={表目錄},
+  bibname={參考文獻},
+  figurename={圖},tablename={表},
+  chapter={format=\centering\bfseries\fontsize{18}{27}\selectfont,
+           beforeskip=8pt,afterskip=18pt},
+  section={format=\bfseries\fontsize{14}{21}\selectfont},
+  subsection={format=\bfseries\fontsize{14}{21}\selectfont}
+}
+\ifThesisMode\else
+  % 計畫書使用「一、緒論」等標題，對應附檔的六個部分。
+  \ctexset{chapter={name={,、},number=\chinese{chapter},aftername={}}}
+\fi
+% 寫作提示可一次隱藏；待填內容會保留，以免誤以為已寫完。
+\newcommand{\writinghint}[1]{%
+  \ifShowWritingHints
+    \par\noindent{\small\color{black!60}【寫作提示】#1}\par
+  \fi}
+\newcommand{\fillin}[1]{\textbf{【待填：#1】}}
+% 進度表的深灰色格子代表預定執行月份。
+\newcommand{\planned}{\cellcolor{black!30}\strut}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}

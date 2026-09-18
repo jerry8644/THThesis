@@ -1,0 +1,70 @@
+% 這是教學附錄。正式繳交前請換成研究附件，或關閉 IncludeAppendix。
+\ThesisAppendix{排版範例（繳交前替換）}
+\noindent 本附錄示範常用格式，並非研究結果。只有一項附錄時不編號；
+若增加附錄，請更新 metadata.tex 的 AppendixCount 並再呼叫 ThesisAppendix。
+
+\subsection*{公式與引用}
+\begin{equation}
+ \operatorname{MAE}=\frac{1}{n}\sum_{i=1}^{n}|y_i-\widehat y_i|.
+ \label{eq:example-mae}
+\end{equation}
+此式僅示範數學排版。$n$ 是樣本數、$y_i$ 是參考值、$\widehat y_i$ 是估計值。
+\par 圖表使用阿拉伯數字，例如圖~\ref{fig:architecture}、表~\ref{tab:schedule}；
+在正文中明確指出編號，不使用「下圖」或「下表」。
+\par 作者年份引用可寫成 \citet{lamport1994latex}，或括號引用
+\citep{lamport1994latex}。這本書只展示格式，請換成實際研究文獻。
+\begin{quote}\small
+\verb|\citet{lamport1994latex}|\par
+\verb|\citep{lamport1994latex}|\par
+\verb|\ref{fig:architecture}|\par
+\verb|\eqref{eq:example-mae}|
+\end{quote}
+
+\subsection*{段落層次}
+\noindent 以下為 PDF 第 2 頁的縮排示例。各層使用方式請參考 README。
+\par\noindent{\fontsize{14bp}{21bp}\selectfont 一、第一層}
+\par\noindent\hspace*{2em}(一) 第二層
+\par\noindent\hspace*{3em}1. 第三層
+\par\noindent\hspace*{4em}(1) 第四層
+\FifthLevel{1}{第五層}
+
+\subsection*{跨頁表格}
+長表使用下列結構，自動重複表頭，並在第一頁右下方加上「接下頁」，續頁左上方加上「續上表」。此例刻意分成兩頁以便檢查格式。
+\begingroup
+\setstretch{1}\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{28mm}p{112mm}@{}}
+\caption{跨頁表格排版示範}\label{tab:long-example}\\
+\toprule 項目 & 說明\\\midrule
+\endfirsthead
+\multicolumn{2}{@{}l}{續上表}\\
+\caption[]{跨頁表格排版示範（續）}\\
+\toprule 項目 & 說明\\\midrule
+\endhead
+\midrule\multicolumn{2}{r@{}}{接下頁}\\
+\endfoot
+\bottomrule
+\multicolumn{2}{@{}p{140mm}@{}}{資料來源：本表為排版示範，沒有填入研究數據。}\\
+\endlastfoot
+項目一 & 待填第一項內容。\\
+項目二 & 待填第二項內容。\\
+\pagebreak
+項目三 & 續頁會保留表號，且不會在表次重複新增同一張表。\\
+項目四 & 如果實際表格不長，移除程式中的 pagebreak 即可自動排版。\\
+\end{longtable}
+\endgroup
+
+\subsection*{跨頁圖片}
+若一張圖必須拆成多頁，第二頁使用相同編號，左上寫「續上圖」，標題加「（續）」。
+可使用 caption 套件的 ContinuedFloat 指令，並以空的短標題參數避免圖次重複收錄。
+\begin{quote}\small
+\verb|\begin{figure}[p]|\par
+\verb|\ContinuedFloat|\par
+\verb|\noindent 續上圖\par|\par
+\verb|% 在此插入第二部分圖片|\par
+\verb|\caption[]{原圖標題（續）}|\par
+\verb|\end{figure}|
+\end{quote}
+第一部分的右下方另加「接下頁」。每部分的真實資料來源均應置於圖片下方、靠左排列。
+
+\ThesisAppendix{測試用第二附錄}
+這是本機驗證用文字，不包含在交付範本中。

@@ -1,0 +1,28 @@
+% PDF 第 5 頁：封面上留 4 cm、下留 3 cm，各行置中。
+\newgeometry{top=4cm,bottom=3cm,left=3cm,right=3cm}
+\begin{titlepage}
+\centering
+\setstretch{1}
+{\fontsize{18bp}{27bp}\selectfont
+ \UniversityName\CollegeName\InstituteName\par
+ \ifProposal 碩士論文計畫書\else 碩士論文\fi\par}
+\vspace{8bp}
+{\fontsize{14bp}{21bp}\selectfont \EnglishInstitute\par \EnglishCollege\par}
+{\fontsize{16bp}{24bp}\selectfont \EnglishUniversity\par
+ \ifProposal Master's Thesis Proposal\else Master's Thesis\fi\par}
+\vfill
+{\fontsize{18bp}{27bp}\selectfont \ThesisTitle\par \EnglishTitle\par}
+\vfill
+{\fontsize{18bp}{27bp}\selectfont \StudentName\par \EnglishStudentName\par}
+\vfill
+{\fontsize{18bp}{27bp}\selectfont 指導教授：\AdvisorName\ \AdvisorDegree\par
+ Advisor: \EnglishAdvisorName\ (\EnglishAdvisorDegree)\par}
+\vfill
+{\fontsize{18bp}{27bp}\selectfont 中華民國\ \ROCYear\ 年\ \SubmitMonth\ 月\par
+ \EnglishSubmitDate\par}
+\ifProposal
+ \vspace{8bp}
+ {\fontsize{12bp}{18bp}\selectfont 指導教授簽名：\rule{5cm}{0.4pt}\par}
+\fi
+\end{titlepage}
+\restoregeometry
