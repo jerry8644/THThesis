@@ -1,0 +1,64 @@
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 20299.44it/s]
+START baseline_erf
+baseline_erf: 1/2185; 0.1s
+baseline_erf: 401/2185; 7.6s
+baseline_erf: 801/2185; 14.7s
+baseline_erf: 1201/2185; 21.9s
+baseline_erf: 1601/2185; 30.1s
+baseline_erf: 2001/2185; 37.7s
+baseline_erf: 2185/2185; 40.9s
+START h2
+h2: 1/2185; 0.0s
+h2: 401/2185; 15.9s
+h2: 801/2185; 31.0s
+h2: 1201/2185; 44.2s
+h2: 1601/2185; 60.2s
+h2: 2001/2185; 75.6s
+h2: 2185/2185; 82.3s
+COMPLETE {"condition": "h2", "ppl": 71.883235596981, "delta_ppl_pct": -0.6364861234011587, "last_token_top1_match_pct": 94.73684210526316, "matching_paragraphs": 2070, "paragraphs": 2185}
+START center_interval1
+h2: 1/2185; 0.0s
+h2: 401/2185; 15.9s
+h2: 801/2185; 31.2s
+h2: 1201/2185; 44.4s
+h2: 1601/2185; 60.2s
+h2: 2001/2185; 75.1s
+h2: 2185/2185; 81.7s
+COMPLETE {"condition": "center_interval1", "ppl": 72.35040936561728, "delta_ppl_pct": 0.009283740144394592, "last_token_top1_match_pct": 98.99313501144165, "matching_paragraphs": 2163, "paragraphs": 2185}
+START negative_step1
+h2: 1/2185; 0.0s
+h2: 401/2185; 15.8s
+h2: 801/2185; 31.5s
+h2: 1201/2185; 45.1s
+h2: 1601/2185; 61.5s
+h2: 2001/2185; 76.7s
+h2: 2185/2185; 83.2s
+COMPLETE {"condition": "negative_step1", "ppl": 72.42479236149713, "delta_ppl_pct": 0.11210264891927668, "last_token_top1_match_pct": 99.03890160183066, "matching_paragraphs": 2164, "paragraphs": 2185}
+START negative_step2
+h2: 1/2185; 0.1s
+h2: 401/2185; 19.8s
+h2: 801/2185; 38.8s
+h2: 1201/2185; 55.2s
+h2: 1601/2185; 74.6s
+h2: 2001/2185; 93.1s
+h2: 2185/2185; 101.1s
+COMPLETE {"condition": "negative_step2", "ppl": 72.38209423366143, "delta_ppl_pct": 0.05308143232445328, "last_token_top1_match_pct": 99.58810068649886, "matching_paragraphs": 2176, "paragraphs": 2185}
+START symmetric_outer
+h2: 1/2185; 0.0s
+h2: 401/2185; 15.9s
+h2: 801/2185; 31.2s
+h2: 1201/2185; 44.4s
+h2: 1601/2185; 60.2s
+h2: 2001/2185; 75.1s
+h2: 2185/2185; 81.6s
+COMPLETE {"condition": "symmetric_outer", "ppl": 72.43202580186046, "delta_ppl_pct": 0.12210136483612466, "last_token_top1_match_pct": 98.99313501144165, "matching_paragraphs": 2163, "paragraphs": 2185}
+START symmetric_full
+h2: 1/2185; 0.0s
+h2: 401/2185; 15.7s
+h2: 801/2185; 30.7s
+h2: 1201/2185; 43.9s
+h2: 1601/2185; 59.6s
+h2: 2001/2185; 74.5s
+h2: 2185/2185; 81.0s
+COMPLETE {"condition": "symmetric_full", "ppl": 72.37466771103328, "delta_ppl_pct": 0.042815820626684875, "last_token_top1_match_pct": 99.63386727688787, "matching_paragraphs": 2177, "paragraphs": 2185}
+ALL FRESH EXPERIMENTS COMPLETE

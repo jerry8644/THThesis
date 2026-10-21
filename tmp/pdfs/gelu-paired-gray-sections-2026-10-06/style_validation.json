@@ -1,0 +1,24 @@
+{
+  "absolute": {
+    "passed": true,
+    "panels": 15,
+    "bars": 171,
+    "gray_sections": 88,
+    "bar_heights_and_colors_unchanged": true,
+    "bar_widths_adjusted_for_exact_domain": true,
+    "comparison_text_and_colors_unchanged": true,
+    "gray_sections_match_original_intervals": true,
+    "visual_review_passed": true
+  },
+  "signed": {
+    "passed": true,
+    "panels": 15,
+    "bars": 196,
+    "gray_sections": 88,
+    "bar_heights_and_colors_unchanged": true,
+    "bar_widths_adjusted_for_exact_domain": true,
+    "comparison_text_and_colors_unchanged": true,
+    "gray_sections_match_original_intervals": true,
+    "visual_review_passed": true
+  }
+}

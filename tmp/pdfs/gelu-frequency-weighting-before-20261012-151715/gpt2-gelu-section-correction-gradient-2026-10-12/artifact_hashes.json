@@ -1,0 +1,23 @@
+{
+  "summary.json": "8da5dbda32721ae20c3c4bee9e031803fb7f70537d8cd8a574186b853caa11c4",
+  "I2_sums.npz": "90a68f6305be33be2361c4a7d93c5dc4711e34e5efd64e6780e6b9e64a4efd3e",
+  "audit_validation.json": "0d2b4aa42a28e06f5184bc12ec62ccdf53b63be39f5dea7f8fcba107fea5c95d",
+  "I2_all_layers.csv": "e31bd1ad01f6b7ddaf5765c16142dc9ab0ae6c08106bebf973d3953e1208d4e9",
+  "B0_samples.csv": "926ff27816d8019da419e1f08edc47221de69752b7f0f64e51a4f0d6ca829309",
+  "report_expected_cells.json": "8fb5423186b72f47241dafabf7a18d48b5056b78c438bd62cbadf68219955e67",
+  "B0_per_layer.csv": "f2130177cdc6b8d5412b9f03e127b97023498cbb8c450b662917b4a24f70b2ef",
+  "all_versions_per_layer.csv": "7ea82072782778ba460971287fac69263621f4de1151a2b4bf82ddc01f5ee803",
+  "B1_samples.csv": "da25eddfce193037d8c3d44bd31d3daccfa36a73892ef3785ab30e8e9fb1d933",
+  "B1_sums.npz": "5aaad8c81c9d284a249304306329979daefda0ec69622ff41867223dae509de0",
+  "B0_sums.npz": "253991699691bd35afdcbe342d2904b74cc1f61536d7500139d58d316eda002f",
+  "pdf_validation.json": "2a17d064125b96c7ec59c44d22ce9d2866d5cbd559a593f63e2871e7ef18fe97",
+  "I2_samples.csv": "332d7a8a59ccc99ead29e87abb60be77f1febf5da01ff3e66a3548b86d0285f7",
+  "report.txt": "d0dedb15592c109fa3495c872579ed8dfddada98c5d7107d1474ffa6a26e9f69",
+  "manifest.json": "ef72384a9c11cc219d248e3ef0aca6545efa63bf6141fe89747a29373b072fd2",
+  "B1_per_layer.csv": "ce8994bf172de7bc97aa0c11d215403f2fa580212193a94c95b0633986ec80c9",
+  "progress.json": "27ff7a18c9670f7843bb4dc0806ccbaf5ba7cde1b7d9e330ec76562c3b9189a0",
+  "I2_per_layer.csv": "472fe36015ff89c0866529e5a16768776c47a746718ca1101af0128e21a45921",
+  "B0_all_layers.csv": "b9acbe6b1106d0bc2f9632086521dd4089f7d49c9e3d06cb4719d94e9d074844",
+  "all_versions_all_layers.csv": "12656ba07b413dd3307a2d9c767af51727f78ce2996e72932c91ee70a41ea9a7",
+  "B1_all_layers.csv": "551f3ab17444e109427bcd5ebc58b48183afadc6c6b9125ca63f3a2955c1c95b"
+}

@@ -1,0 +1,4229 @@
+{
+  "panels": [
+    {
+      "id": "B0",
+      "parent": null,
+      "group": "共同起點｜h=2 → 中央 interval=1",
+      "title": "B0｜完整範圍 interval=2",
+      "metric": {
+        "condition": "h2",
+        "ppl": 71.883235596981,
+        "delta_ppl_pct": -0.6364861234011587,
+        "last_token_top1_match_pct": 94.73684210526316,
+        "matching_paragraphs": 2070,
+        "paragraphs": 2185
+      },
+      "bars": 10,
+      "original_cells": 8,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, 0)",
+        "[0, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "ylim": [
+        -2000,
+        8000
+      ],
+      "independent_y_axis": false,
+      "sign_changes": [
+        -2.0,
+        -0.35006828318380734,
+        0.35006828318380734,
+        2.0
+      ],
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -2.0,
+        0.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-6",
+        "-4",
+        "-2",
+        "0",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -6.0,
+          "drawn_left": -8.0,
+          "drawn_right": -6.009469696969697,
+          "height": -0.00343286159360005
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -4.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -2.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -2.009469696969697,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": -2.0,
+          "original_right": -0.35006828318380734,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -0.35006828318380734,
+          "height": 6372.038983610751
+        },
+        {
+          "original_left": -0.35006828318380734,
+          "original_right": 0.0,
+          "drawn_left": -0.35006828318380734,
+          "drawn_right": -0.00946969696969697,
+          "height": -200.33150637780903
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 0.35006828318380734,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 0.35006828318380734,
+          "height": -200.33150637780903
+        },
+        {
+          "original_left": 0.35006828318380734,
+          "original_right": 2.0,
+          "drawn_left": 0.35006828318380734,
+          "drawn_right": 1.990530303030303,
+          "height": 6372.038983610751
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 4.0,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 6.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 8.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 8.0,
+          "height": -0.00343286159360005
+        }
+      ],
+      "comparison_parent_id": "erf GELU",
+      "comparison_parent_metric": {
+        "ppl": 72.34369316513298,
+        "delta_ppl_pct": 0,
+        "last_token_top1_match_pct": 100
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 erf GELU",
+          "100.0000%",
+          "+0.000000%",
+          "72.34369317"
+        ],
+        [
+          "結果 B0",
+          "94.7368%",
+          "-0.636486%",
+          "71.88323560"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 1,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "erf GELU"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "erf GELU"
+        }
+      ]
+    },
+    {
+      "id": "B1",
+      "parent": "B0",
+      "group": "共同起點｜h=2 → 中央 interval=1",
+      "title": "B0 → B1｜[-2,2] 改為 interval=1",
+      "metric": {
+        "condition": "center_interval1",
+        "ppl": 72.35040936561728,
+        "delta_ppl_pct": 0.009283740144394592,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "bars": 10,
+      "original_cells": 10,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1)",
+        "[-1, 0)",
+        "[0, 1)",
+        "[1, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "ylim": [
+        -2000,
+        8000
+      ],
+      "independent_y_axis": false,
+      "sign_changes": [
+        -2.0,
+        -1.0,
+        1.0,
+        2.0
+      ],
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -2.0,
+        -1.0,
+        0.0,
+        1.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-6",
+        "-4",
+        "-2",
+        "-1",
+        "0",
+        "1",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 1.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -6.0,
+          "drawn_left": -8.0,
+          "drawn_right": -6.009469696969697,
+          "height": -0.00343286159360005
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -4.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -2.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -2.009469696969697,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": -2.0,
+          "original_right": -1.0,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -1.009469696969697,
+          "height": 1117.8594527978491
+        },
+        {
+          "original_left": -1.0,
+          "original_right": 0.0,
+          "drawn_left": -0.990530303030303,
+          "drawn_right": -0.00946969696969697,
+          "height": -1077.3882257259413
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 1.0,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 0.990530303030303,
+          "height": -1077.3882257259413
+        },
+        {
+          "original_left": 1.0,
+          "original_right": 2.0,
+          "drawn_left": 1.009469696969697,
+          "drawn_right": 1.990530303030303,
+          "height": 1117.8594527978491
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 4.0,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 6.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 8.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 8.0,
+          "height": -0.00343286159360005
+        }
+      ],
+      "comparison_parent_id": "B0",
+      "comparison_parent_metric": {
+        "condition": "h2",
+        "ppl": 71.883235596981,
+        "delta_ppl_pct": -0.6364861234011587,
+        "last_token_top1_match_pct": 94.73684210526316,
+        "matching_paragraphs": 2070,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B0",
+          "94.7368%",
+          "-0.636486%",
+          "71.88323560"
+        ],
+        [
+          "結果 B1",
+          "98.9931%",
+          "+0.009284%",
+          "72.35040937"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "B1"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "B1"
+        }
+      ]
+    },
+    {
+      "id": "I1",
+      "parent": "B0",
+      "group": "F 組｜四組獨立實驗：每組都從 B0 出發",
+      "title": "B0 → I1｜[-2,0] interval=1",
+      "metric": {
+        "condition": "I1",
+        "ppl": 72.21951017375562,
+        "delta_ppl_pct": -0.17165696959082766,
+        "last_token_top1_match_pct": 98.76430205949657,
+        "matching_paragraphs": 2158,
+        "paragraphs": 2185
+      },
+      "bars": 10,
+      "original_cells": 9,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1)",
+        "[-1, 0)",
+        "[0, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "ylim": [
+        -2000,
+        8000
+      ],
+      "independent_y_axis": false,
+      "sign_changes": [
+        -2.0,
+        -1.0,
+        0.35006828318380734,
+        2.0
+      ],
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -2.0,
+        -1.0,
+        0.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-6",
+        "-4",
+        "-2",
+        "-1",
+        "0",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -6.0,
+          "drawn_left": -8.0,
+          "drawn_right": -6.009469696969697,
+          "height": -0.00343286159360005
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -4.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -2.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -2.009469696969697,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": -2.0,
+          "original_right": -1.0,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -1.009469696969697,
+          "height": 1117.8594527978491
+        },
+        {
+          "original_left": -1.0,
+          "original_right": 0.0,
+          "drawn_left": -0.990530303030303,
+          "drawn_right": -0.00946969696969697,
+          "height": -1077.3882257259413
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 0.35006828318380734,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 0.35006828318380734,
+          "height": -200.33150637780903
+        },
+        {
+          "original_left": 0.35006828318380734,
+          "original_right": 2.0,
+          "drawn_left": 0.35006828318380734,
+          "drawn_right": 1.990530303030303,
+          "height": 6372.038983610751
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 4.0,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 6.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 8.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 8.0,
+          "height": -0.00343286159360005
+        }
+      ],
+      "comparison_parent_id": "B0",
+      "comparison_parent_metric": {
+        "condition": "h2",
+        "ppl": 71.883235596981,
+        "delta_ppl_pct": -0.6364861234011587,
+        "last_token_top1_match_pct": 94.73684210526316,
+        "matching_paragraphs": 2070,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B0",
+          "94.7368%",
+          "-0.636486%",
+          "71.88323560"
+        ],
+        [
+          "結果 I1",
+          "98.7643%",
+          "-0.171657%",
+          "72.21951017"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "I1"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "I1"
+        }
+      ]
+    },
+    {
+      "id": "I2",
+      "parent": "B0",
+      "group": "F 組｜四組獨立實驗：每組都從 B0 出發",
+      "title": "B0 → I2｜[-4,-2] interval=1",
+      "metric": {
+        "condition": "I2",
+        "ppl": 71.86655200184876,
+        "delta_ppl_pct": -0.6595476985050808,
+        "last_token_top1_match_pct": 94.50800915331808,
+        "matching_paragraphs": 2065,
+        "paragraphs": 2185
+      },
+      "bars": 12,
+      "original_cells": 9,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -3)",
+        "[-3, -2)",
+        "[-2, 0)",
+        "[0, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "ylim": [
+        -2000,
+        8000
+      ],
+      "independent_y_axis": false,
+      "sign_changes": [
+        -2.898433218296707,
+        -0.35006828318380734,
+        0.35006828318380734,
+        2.0
+      ],
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -3.0,
+        -2.0,
+        0.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-6",
+        "-4",
+        "-3",
+        "-2",
+        "0",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -3.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -6.0,
+          "drawn_left": -8.0,
+          "drawn_right": -6.009469696969697,
+          "height": -0.00343286159360005
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -4.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -3.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -3.009469696969697,
+          "height": -83.36461774033852
+        },
+        {
+          "original_left": -3.0,
+          "original_right": -2.898433218296707,
+          "drawn_left": -2.990530303030303,
+          "drawn_right": -2.898433218296707,
+          "height": -0.22163748780270004
+        },
+        {
+          "original_left": -2.898433218296707,
+          "original_right": -2.0,
+          "drawn_left": -2.898433218296707,
+          "drawn_right": -2.009469696969697,
+          "height": 55.91280083369634
+        },
+        {
+          "original_left": -2.0,
+          "original_right": -0.35006828318380734,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -0.35006828318380734,
+          "height": 6372.038983610751
+        },
+        {
+          "original_left": -0.35006828318380734,
+          "original_right": 0.0,
+          "drawn_left": -0.35006828318380734,
+          "drawn_right": -0.00946969696969697,
+          "height": -200.33150637780903
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 0.35006828318380734,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 0.35006828318380734,
+          "height": -200.33150637780903
+        },
+        {
+          "original_left": 0.35006828318380734,
+          "original_right": 2.0,
+          "drawn_left": 0.35006828318380734,
+          "drawn_right": 1.990530303030303,
+          "height": 6372.038983610751
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 4.0,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 6.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 8.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 8.0,
+          "height": -0.00343286159360005
+        }
+      ],
+      "comparison_parent_id": "B0",
+      "comparison_parent_metric": {
+        "condition": "h2",
+        "ppl": 71.883235596981,
+        "delta_ppl_pct": -0.6364861234011587,
+        "last_token_top1_match_pct": 94.73684210526316,
+        "matching_paragraphs": 2070,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B0",
+          "94.7368%",
+          "-0.636486%",
+          "71.88323560"
+        ],
+        [
+          "結果 I2",
+          "94.5080%",
+          "-0.659548%",
+          "71.86655200"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 1,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "B0"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "B0"
+        }
+      ]
+    },
+    {
+      "id": "I3",
+      "parent": "B0",
+      "group": "F 組｜四組獨立實驗：每組都從 B0 出發",
+      "title": "B0 → I3｜[-4,-2]、[2,4] interval=1",
+      "metric": {
+        "condition": "I3",
+        "ppl": 71.86640402023824,
+        "delta_ppl_pct": -0.6597522520799037,
+        "last_token_top1_match_pct": 94.55377574370709,
+        "matching_paragraphs": 2066,
+        "paragraphs": 2185
+      },
+      "bars": 14,
+      "original_cells": 10,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -3)",
+        "[-3, -2)",
+        "[-2, 0)",
+        "[0, 2)",
+        "[2, 3)",
+        "[3, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "ylim": [
+        -2000,
+        8000
+      ],
+      "independent_y_axis": false,
+      "sign_changes": [
+        -2.898433218296707,
+        -0.35006828318380734,
+        0.35006828318380734,
+        2.898433218296707
+      ],
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -3.0,
+        -2.0,
+        0.0,
+        2.0,
+        3.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-6",
+        "-4",
+        "-3",
+        "-2",
+        "0",
+        "2",
+        "3",
+        "4",
+        "6",
+        "8"
+      ],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -3.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 3.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -6.0,
+          "drawn_left": -8.0,
+          "drawn_right": -6.009469696969697,
+          "height": -0.00343286159360005
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -4.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -3.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -3.009469696969697,
+          "height": -83.36461774033852
+        },
+        {
+          "original_left": -3.0,
+          "original_right": -2.898433218296707,
+          "drawn_left": -2.990530303030303,
+          "drawn_right": -2.898433218296707,
+          "height": -0.22163748780270004
+        },
+        {
+          "original_left": -2.898433218296707,
+          "original_right": -2.0,
+          "drawn_left": -2.898433218296707,
+          "drawn_right": -2.009469696969697,
+          "height": 55.91280083369634
+        },
+        {
+          "original_left": -2.0,
+          "original_right": -0.35006828318380734,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -0.35006828318380734,
+          "height": 6372.038983610751
+        },
+        {
+          "original_left": -0.35006828318380734,
+          "original_right": 0.0,
+          "drawn_left": -0.35006828318380734,
+          "drawn_right": -0.00946969696969697,
+          "height": -200.33150637780903
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 0.35006828318380734,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 0.35006828318380734,
+          "height": -200.33150637780903
+        },
+        {
+          "original_left": 0.35006828318380734,
+          "original_right": 2.0,
+          "drawn_left": 0.35006828318380734,
+          "drawn_right": 1.990530303030303,
+          "height": 6372.038983610751
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 2.898433218296707,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 2.898433218296707,
+          "height": 55.91280083369634
+        },
+        {
+          "original_left": 2.898433218296707,
+          "original_right": 3.0,
+          "drawn_left": 2.898433218296707,
+          "drawn_right": 2.990530303030303,
+          "height": -0.22163748780270004
+        },
+        {
+          "original_left": 3.0,
+          "original_right": 4.0,
+          "drawn_left": 3.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": -83.36461774033852
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 6.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 8.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 8.0,
+          "height": -0.00343286159360005
+        }
+      ],
+      "comparison_parent_id": "B0",
+      "comparison_parent_metric": {
+        "condition": "h2",
+        "ppl": 71.883235596981,
+        "delta_ppl_pct": -0.6364861234011587,
+        "last_token_top1_match_pct": 94.73684210526316,
+        "matching_paragraphs": 2070,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B0",
+          "94.7368%",
+          "-0.636486%",
+          "71.88323560"
+        ],
+        [
+          "結果 I3",
+          "94.5538%",
+          "-0.659752%",
+          "71.86640402"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 1,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "B0"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "B0"
+        }
+      ]
+    },
+    {
+      "id": "I4",
+      "parent": "B0",
+      "group": "F 組｜四組獨立實驗：每組都從 B0 出發",
+      "title": "B0 → I4｜[-4,-2]、[-2,0] interval=1",
+      "metric": {
+        "condition": "I4",
+        "ppl": 72.1870727808238,
+        "delta_ppl_pct": -0.21649486977624033,
+        "last_token_top1_match_pct": 98.76430205949657,
+        "matching_paragraphs": 2158,
+        "paragraphs": 2185
+      },
+      "bars": 12,
+      "original_cells": 10,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -3)",
+        "[-3, -2)",
+        "[-2, -1)",
+        "[-1, 0)",
+        "[0, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "ylim": [
+        -2000,
+        8000
+      ],
+      "independent_y_axis": false,
+      "sign_changes": [
+        -2.898433218296707,
+        -1.0,
+        0.35006828318380734,
+        2.0
+      ],
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -3.0,
+        -2.0,
+        -1.0,
+        0.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-6",
+        "-4",
+        "-3",
+        "-2",
+        "-1",
+        "0",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -3.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -6.0,
+          "drawn_left": -8.0,
+          "drawn_right": -6.009469696969697,
+          "height": -0.00343286159360005
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -4.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -3.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -3.009469696969697,
+          "height": -83.36461774033852
+        },
+        {
+          "original_left": -3.0,
+          "original_right": -2.898433218296707,
+          "drawn_left": -2.990530303030303,
+          "drawn_right": -2.898433218296707,
+          "height": -0.22163748780270004
+        },
+        {
+          "original_left": -2.898433218296707,
+          "original_right": -2.0,
+          "drawn_left": -2.898433218296707,
+          "drawn_right": -2.009469696969697,
+          "height": 55.91280083369634
+        },
+        {
+          "original_left": -2.0,
+          "original_right": -1.0,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -1.009469696969697,
+          "height": 1117.8594527978491
+        },
+        {
+          "original_left": -1.0,
+          "original_right": 0.0,
+          "drawn_left": -0.990530303030303,
+          "drawn_right": -0.00946969696969697,
+          "height": -1077.3882257259413
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 0.35006828318380734,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 0.35006828318380734,
+          "height": -200.33150637780903
+        },
+        {
+          "original_left": 0.35006828318380734,
+          "original_right": 2.0,
+          "drawn_left": 0.35006828318380734,
+          "drawn_right": 1.990530303030303,
+          "height": 6372.038983610751
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 4.0,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 6.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 8.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 8.0,
+          "height": -0.00343286159360005
+        }
+      ],
+      "comparison_parent_id": "B0",
+      "comparison_parent_metric": {
+        "condition": "h2",
+        "ppl": 71.883235596981,
+        "delta_ppl_pct": -0.6364861234011587,
+        "last_token_top1_match_pct": 94.73684210526316,
+        "matching_paragraphs": 2070,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B0",
+          "94.7368%",
+          "-0.636486%",
+          "71.88323560"
+        ],
+        [
+          "結果 I4",
+          "98.7643%",
+          "-0.216495%",
+          "72.18707278"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "I4"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "I4"
+        }
+      ]
+    },
+    {
+      "id": "A1",
+      "parent": "B1",
+      "group": "A 組｜向外擴展 interval=1",
+      "title": "B1 → A1｜[-4,-2] 改為 1；[-4,2] 全部為 1",
+      "metric": {
+        "condition": "gelu-left-extended-interval1-2026-10-06",
+        "ppl": 72.3159531562224,
+        "delta_ppl_pct": -0.03834475086480493,
+        "last_token_top1_match_pct": 98.76430205949657,
+        "matching_paragraphs": 2158,
+        "paragraphs": 2185
+      },
+      "bars": 12,
+      "original_cells": 11,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -3)",
+        "[-3, -2)",
+        "[-2, -1)",
+        "[-1, 0)",
+        "[0, 1)",
+        "[1, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "ylim": [
+        -2000,
+        8000
+      ],
+      "independent_y_axis": false,
+      "sign_changes": [
+        -2.898433218296707,
+        -1.0,
+        1.0,
+        2.0
+      ],
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -3.0,
+        -2.0,
+        -1.0,
+        0.0,
+        1.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-6",
+        "-4",
+        "-3",
+        "-2",
+        "-1",
+        "0",
+        "1",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -3.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 1.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -6.0,
+          "drawn_left": -8.0,
+          "drawn_right": -6.009469696969697,
+          "height": -0.00343286159360005
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -4.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -3.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -3.009469696969697,
+          "height": -83.36461774033852
+        },
+        {
+          "original_left": -3.0,
+          "original_right": -2.898433218296707,
+          "drawn_left": -2.990530303030303,
+          "drawn_right": -2.898433218296707,
+          "height": -0.22163748780270004
+        },
+        {
+          "original_left": -2.898433218296707,
+          "original_right": -2.0,
+          "drawn_left": -2.898433218296707,
+          "drawn_right": -2.009469696969697,
+          "height": 55.91280083369634
+        },
+        {
+          "original_left": -2.0,
+          "original_right": -1.0,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -1.009469696969697,
+          "height": 1117.8594527978491
+        },
+        {
+          "original_left": -1.0,
+          "original_right": 0.0,
+          "drawn_left": -0.990530303030303,
+          "drawn_right": -0.00946969696969697,
+          "height": -1077.3882257259413
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 1.0,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 0.990530303030303,
+          "height": -1077.3882257259413
+        },
+        {
+          "original_left": 1.0,
+          "original_right": 2.0,
+          "drawn_left": 1.009469696969697,
+          "drawn_right": 1.990530303030303,
+          "height": 1117.8594527978491
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 4.0,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 6.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 8.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 8.0,
+          "height": -0.00343286159360005
+        }
+      ],
+      "comparison_parent_id": "B1",
+      "comparison_parent_metric": {
+        "condition": "center_interval1",
+        "ppl": 72.35040936561728,
+        "delta_ppl_pct": 0.009283740144394592,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B1",
+          "98.9931%",
+          "+0.009284%",
+          "72.35040937"
+        ],
+        [
+          "結果 A1",
+          "98.7643%",
+          "-0.038345%",
+          "72.31595316"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 1,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "B1"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "B1"
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "parent": "A1",
+      "group": "A 組｜向外擴展 interval=1",
+      "title": "A1 → A2｜再把 [2,4] 改為 1；[-4,4] 全部為 1",
+      "metric": {
+        "condition": "gelu-both-extended-interval1-2026-10-06",
+        "ppl": 72.31496322190281,
+        "delta_ppl_pct": -0.039713127673179915,
+        "last_token_top1_match_pct": 98.81006864988558,
+        "matching_paragraphs": 2159,
+        "paragraphs": 2185
+      },
+      "bars": 14,
+      "original_cells": 12,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -3)",
+        "[-3, -2)",
+        "[-2, -1)",
+        "[-1, 0)",
+        "[0, 1)",
+        "[1, 2)",
+        "[2, 3)",
+        "[3, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "ylim": [
+        -2000,
+        8000
+      ],
+      "independent_y_axis": false,
+      "sign_changes": [
+        -2.898433218296707,
+        -1.0,
+        1.0,
+        2.898433218296707
+      ],
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -3.0,
+        -2.0,
+        -1.0,
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-6",
+        "-4",
+        "-3",
+        "-2",
+        "-1",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "6",
+        "8"
+      ],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -3.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 1.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 3.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -6.0,
+          "drawn_left": -8.0,
+          "drawn_right": -6.009469696969697,
+          "height": -0.00343286159360005
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -4.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -3.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -3.009469696969697,
+          "height": -83.36461774033852
+        },
+        {
+          "original_left": -3.0,
+          "original_right": -2.898433218296707,
+          "drawn_left": -2.990530303030303,
+          "drawn_right": -2.898433218296707,
+          "height": -0.22163748780270004
+        },
+        {
+          "original_left": -2.898433218296707,
+          "original_right": -2.0,
+          "drawn_left": -2.898433218296707,
+          "drawn_right": -2.009469696969697,
+          "height": 55.91280083369634
+        },
+        {
+          "original_left": -2.0,
+          "original_right": -1.0,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -1.009469696969697,
+          "height": 1117.8594527978491
+        },
+        {
+          "original_left": -1.0,
+          "original_right": 0.0,
+          "drawn_left": -0.990530303030303,
+          "drawn_right": -0.00946969696969697,
+          "height": -1077.3882257259413
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 1.0,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 0.990530303030303,
+          "height": -1077.3882257259413
+        },
+        {
+          "original_left": 1.0,
+          "original_right": 2.0,
+          "drawn_left": 1.009469696969697,
+          "drawn_right": 1.990530303030303,
+          "height": 1117.8594527978491
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 2.898433218296707,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 2.898433218296707,
+          "height": 55.91280083369634
+        },
+        {
+          "original_left": 2.898433218296707,
+          "original_right": 3.0,
+          "drawn_left": 2.898433218296707,
+          "drawn_right": 2.990530303030303,
+          "height": -0.22163748780270004
+        },
+        {
+          "original_left": 3.0,
+          "original_right": 4.0,
+          "drawn_left": 3.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": -83.36461774033852
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 6.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 8.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 8.0,
+          "height": -0.00343286159360005
+        }
+      ],
+      "comparison_parent_id": "A1",
+      "comparison_parent_metric": {
+        "condition": "gelu-left-extended-interval1-2026-10-06",
+        "ppl": 72.3159531562224,
+        "delta_ppl_pct": -0.03834475086480493,
+        "last_token_top1_match_pct": 98.76430205949657,
+        "matching_paragraphs": 2158,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 A1",
+          "98.7643%",
+          "-0.038345%",
+          "72.31595316"
+        ],
+        [
+          "結果 A2",
+          "98.8101%",
+          "-0.039713%",
+          "72.31496322"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "A2"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "A1"
+        }
+      ]
+    },
+    {
+      "id": "N1",
+      "parent": "B1",
+      "group": "B 組｜負側由外向內拆成 interval=0.5",
+      "title": "B1 → N1｜[-2,-1] 改為 0.5",
+      "metric": {
+        "condition": "negative_step1",
+        "ppl": 72.42479236149713,
+        "delta_ppl_pct": 0.11210264891927668,
+        "last_token_top1_match_pct": 99.03890160183066,
+        "matching_paragraphs": 2164,
+        "paragraphs": 2185
+      },
+      "bars": 11,
+      "original_cells": 11,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1.5)",
+        "[-1.5, -1)",
+        "[-1, 0)",
+        "[0, 1)",
+        "[1, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "ylim": [
+        -2000,
+        8000
+      ],
+      "independent_y_axis": false,
+      "sign_changes": [
+        -2.0,
+        -1.0,
+        1.0,
+        2.0
+      ],
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -2.0,
+        -1.5,
+        -1.0,
+        0.0,
+        1.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-6",
+        "-4",
+        "-2",
+        "-1.5",
+        "-1",
+        "0",
+        "1",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 1.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -6.0,
+          "drawn_left": -8.0,
+          "drawn_right": -6.009469696969697,
+          "height": -0.00343286159360005
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -4.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -2.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -2.009469696969697,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": -2.0,
+          "original_right": -1.5,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -1.509469696969697,
+          "height": 59.78687090528722
+        },
+        {
+          "original_left": -1.5,
+          "original_right": -1.0,
+          "drawn_left": -1.490530303030303,
+          "drawn_right": -1.009469696969697,
+          "height": 69.43371275595212
+        },
+        {
+          "original_left": -1.0,
+          "original_right": 0.0,
+          "drawn_left": -0.990530303030303,
+          "drawn_right": -0.00946969696969697,
+          "height": -1077.3882257259413
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 1.0,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 0.990530303030303,
+          "height": -1077.3882257259413
+        },
+        {
+          "original_left": 1.0,
+          "original_right": 2.0,
+          "drawn_left": 1.009469696969697,
+          "drawn_right": 1.990530303030303,
+          "height": 1117.8594527978491
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 4.0,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 6.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 8.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 8.0,
+          "height": -0.00343286159360005
+        }
+      ],
+      "comparison_parent_id": "B1",
+      "comparison_parent_metric": {
+        "condition": "center_interval1",
+        "ppl": 72.35040936561728,
+        "delta_ppl_pct": 0.009283740144394592,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B1",
+          "98.9931%",
+          "+0.009284%",
+          "72.35040937"
+        ],
+        [
+          "結果 N1",
+          "99.0389%",
+          "+0.112103%",
+          "72.42479236"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "N1"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "B1"
+        }
+      ]
+    },
+    {
+      "id": "N2",
+      "parent": "N1",
+      "group": "B 組｜負側由外向內拆成 interval=0.5",
+      "title": "N1 → N2｜再把 [-1,0] 改為 0.5；[-2,0] 全部為 0.5",
+      "metric": {
+        "condition": "negative_step2",
+        "ppl": 72.38209423366143,
+        "delta_ppl_pct": 0.05308143232445328,
+        "last_token_top1_match_pct": 99.58810068649886,
+        "matching_paragraphs": 2176,
+        "paragraphs": 2185
+      },
+      "bars": 13,
+      "original_cells": 12,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1.5)",
+        "[-1.5, -1)",
+        "[-1, -0.5)",
+        "[-0.5, 0)",
+        "[0, 1)",
+        "[1, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "ylim": [
+        -2000,
+        8000
+      ],
+      "independent_y_axis": false,
+      "sign_changes": [
+        -2.0,
+        -0.9817412070270529,
+        1.0,
+        2.0
+      ],
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -2.0,
+        -1.5,
+        -1.0,
+        -0.5,
+        0.0,
+        1.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-6",
+        "-4",
+        "-2",
+        "-1.5",
+        "-1",
+        "-0.5",
+        "0",
+        "1",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.0,
+          "half_gap": 0.0054776378918841235,
+          "half_gap_points": 0.347063136829778
+        },
+        {
+          "boundary": -0.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 1.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -6.0,
+          "drawn_left": -8.0,
+          "drawn_right": -6.009469696969697,
+          "height": -0.00343286159360005
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -4.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -2.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -2.009469696969697,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": -2.0,
+          "original_right": -1.5,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -1.509469696969697,
+          "height": 59.78687090528722
+        },
+        {
+          "original_left": -1.5,
+          "original_right": -1.0,
+          "drawn_left": -1.490530303030303,
+          "drawn_right": -1.0054776378918842,
+          "height": 69.43371275595212
+        },
+        {
+          "original_left": -1.0,
+          "original_right": -0.9817412070270529,
+          "drawn_left": -0.9945223621081158,
+          "drawn_right": -0.9817412070270529,
+          "height": 0.002541531978304108
+        },
+        {
+          "original_left": -0.9817412070270529,
+          "original_right": -0.5,
+          "drawn_left": -0.9817412070270529,
+          "drawn_right": -0.509469696969697,
+          "height": -10.967443841536774
+        },
+        {
+          "original_left": -0.5,
+          "original_right": 0.0,
+          "drawn_left": -0.49053030303030304,
+          "drawn_right": -0.00946969696969697,
+          "height": -117.50103118991298
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 1.0,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 0.990530303030303,
+          "height": -1077.3882257259413
+        },
+        {
+          "original_left": 1.0,
+          "original_right": 2.0,
+          "drawn_left": 1.009469696969697,
+          "drawn_right": 1.990530303030303,
+          "height": 1117.8594527978491
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 4.0,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 6.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 8.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 8.0,
+          "height": -0.00343286159360005
+        }
+      ],
+      "comparison_parent_id": "N1",
+      "comparison_parent_metric": {
+        "condition": "negative_step1",
+        "ppl": 72.42479236149713,
+        "delta_ppl_pct": 0.11210264891927668,
+        "last_token_top1_match_pct": 99.03890160183066,
+        "matching_paragraphs": 2164,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 N1",
+          "99.0389%",
+          "+0.112103%",
+          "72.42479236"
+        ],
+        [
+          "結果 N2",
+          "99.5881%",
+          "+0.053081%",
+          "72.38209423"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "N2"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "N2"
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "parent": "B1",
+      "group": "C 組｜中央優先拆成 interval=0.5",
+      "title": "B1 → C1｜[-1,0] 改為 0.5",
+      "metric": {
+        "condition": "gelu-h2-central-negative-half-2026-10-06",
+        "ppl": 72.3092904726914,
+        "delta_ppl_pct": -0.047554515032910416,
+        "last_token_top1_match_pct": 99.31350114416476,
+        "matching_paragraphs": 2170,
+        "paragraphs": 2185
+      },
+      "bars": 12,
+      "original_cells": 11,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1)",
+        "[-1, -0.5)",
+        "[-0.5, 0)",
+        "[0, 1)",
+        "[1, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "ylim": [
+        -2000,
+        8000
+      ],
+      "independent_y_axis": false,
+      "sign_changes": [
+        -2.0,
+        -0.9817412070270529,
+        1.0,
+        2.0
+      ],
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -2.0,
+        -1.0,
+        -0.5,
+        0.0,
+        1.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-6",
+        "-4",
+        "-2",
+        "-1",
+        "-0.5",
+        "0",
+        "1",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.0,
+          "half_gap": 0.0054776378918841235,
+          "half_gap_points": 0.347063136829778
+        },
+        {
+          "boundary": -0.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 1.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -6.0,
+          "drawn_left": -8.0,
+          "drawn_right": -6.009469696969697,
+          "height": -0.00343286159360005
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -4.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -2.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -2.009469696969697,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": -2.0,
+          "original_right": -1.0,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -1.0054776378918842,
+          "height": 1117.8594527978491
+        },
+        {
+          "original_left": -1.0,
+          "original_right": -0.9817412070270529,
+          "drawn_left": -0.9945223621081158,
+          "drawn_right": -0.9817412070270529,
+          "height": 0.002541531978304108
+        },
+        {
+          "original_left": -0.9817412070270529,
+          "original_right": -0.5,
+          "drawn_left": -0.9817412070270529,
+          "drawn_right": -0.509469696969697,
+          "height": -10.967443841536774
+        },
+        {
+          "original_left": -0.5,
+          "original_right": 0.0,
+          "drawn_left": -0.49053030303030304,
+          "drawn_right": -0.00946969696969697,
+          "height": -117.50103118991298
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 1.0,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 0.990530303030303,
+          "height": -1077.3882257259413
+        },
+        {
+          "original_left": 1.0,
+          "original_right": 2.0,
+          "drawn_left": 1.009469696969697,
+          "drawn_right": 1.990530303030303,
+          "height": 1117.8594527978491
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 4.0,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 6.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 8.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 8.0,
+          "height": -0.00343286159360005
+        }
+      ],
+      "comparison_parent_id": "B1",
+      "comparison_parent_metric": {
+        "condition": "center_interval1",
+        "ppl": 72.35040936561728,
+        "delta_ppl_pct": 0.009283740144394592,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B1",
+          "98.9931%",
+          "+0.009284%",
+          "72.35040937"
+        ],
+        [
+          "結果 C1",
+          "99.3135%",
+          "-0.047555%",
+          "72.30929047"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "C1"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "B1"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "parent": "C1",
+      "group": "C 組｜中央優先拆成 interval=0.5",
+      "title": "C1 → C2｜再把 [0,1] 改為 0.5；[-1,1] 全部為 0.5",
+      "metric": {
+        "condition": "gelu-h2-central-both-half-2026-10-06",
+        "ppl": 72.29610998396011,
+        "delta_ppl_pct": -0.06577377942850182,
+        "last_token_top1_match_pct": 99.22196796338673,
+        "matching_paragraphs": 2168,
+        "paragraphs": 2185
+      },
+      "bars": 14,
+      "original_cells": 12,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1)",
+        "[-1, -0.5)",
+        "[-0.5, 0)",
+        "[0, 0.5)",
+        "[0.5, 1)",
+        "[1, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "ylim": [
+        -2000,
+        8000
+      ],
+      "independent_y_axis": false,
+      "sign_changes": [
+        -2.0,
+        -0.9817412070270529,
+        0.9817412070270529,
+        2.0
+      ],
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -2.0,
+        -1.0,
+        -0.5,
+        0.0,
+        0.5,
+        1.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-6",
+        "-4",
+        "-2",
+        "-1",
+        "-0.5",
+        "0",
+        "0.5",
+        "1",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.0,
+          "half_gap": 0.0054776378918841235,
+          "half_gap_points": 0.347063136829778
+        },
+        {
+          "boundary": -0.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 1.0,
+          "half_gap": 0.0054776378918841235,
+          "half_gap_points": 0.347063136829778
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -6.0,
+          "drawn_left": -8.0,
+          "drawn_right": -6.009469696969697,
+          "height": -0.00343286159360005
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -4.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -2.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -2.009469696969697,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": -2.0,
+          "original_right": -1.0,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -1.0054776378918842,
+          "height": 1117.8594527978491
+        },
+        {
+          "original_left": -1.0,
+          "original_right": -0.9817412070270529,
+          "drawn_left": -0.9945223621081158,
+          "drawn_right": -0.9817412070270529,
+          "height": 0.002541531978304108
+        },
+        {
+          "original_left": -0.9817412070270529,
+          "original_right": -0.5,
+          "drawn_left": -0.9817412070270529,
+          "drawn_right": -0.509469696969697,
+          "height": -10.967443841536774
+        },
+        {
+          "original_left": -0.5,
+          "original_right": 0.0,
+          "drawn_left": -0.49053030303030304,
+          "drawn_right": -0.00946969696969697,
+          "height": -117.50103118991298
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 0.5,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 0.49053030303030304,
+          "height": -117.50103118991298
+        },
+        {
+          "original_left": 0.5,
+          "original_right": 0.9817412070270529,
+          "drawn_left": 0.509469696969697,
+          "drawn_right": 0.9817412070270529,
+          "height": -10.967443841536774
+        },
+        {
+          "original_left": 0.9817412070270529,
+          "original_right": 1.0,
+          "drawn_left": 0.9817412070270529,
+          "drawn_right": 0.9945223621081158,
+          "height": 0.002541531978304108
+        },
+        {
+          "original_left": 1.0,
+          "original_right": 2.0,
+          "drawn_left": 1.0054776378918842,
+          "drawn_right": 1.990530303030303,
+          "height": 1117.8594527978491
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 4.0,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 6.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 8.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 8.0,
+          "height": -0.00343286159360005
+        }
+      ],
+      "comparison_parent_id": "C1",
+      "comparison_parent_metric": {
+        "condition": "gelu-h2-central-negative-half-2026-10-06",
+        "ppl": 72.3092904726914,
+        "delta_ppl_pct": -0.047554515032910416,
+        "last_token_top1_match_pct": 99.31350114416476,
+        "matching_paragraphs": 2170,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 C1",
+          "99.3135%",
+          "-0.047555%",
+          "72.30929047"
+        ],
+        [
+          "結果 C2",
+          "99.2220%",
+          "-0.065774%",
+          "72.29610998"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 1,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "C1"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "C1"
+        }
+      ]
+    },
+    {
+      "id": "S1",
+      "parent": "B1",
+      "group": "D 組｜對稱拆成 interval=0.5",
+      "title": "B1 → S1｜[-2,-1]、[1,2] 同時改為 0.5",
+      "metric": {
+        "condition": "symmetric_outer",
+        "ppl": 72.43202580186046,
+        "delta_ppl_pct": 0.12210136483612466,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "bars": 12,
+      "original_cells": 12,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1.5)",
+        "[-1.5, -1)",
+        "[-1, 0)",
+        "[0, 1)",
+        "[1, 1.5)",
+        "[1.5, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "ylim": [
+        -2000,
+        8000
+      ],
+      "independent_y_axis": false,
+      "sign_changes": [
+        -2.0,
+        -1.0,
+        1.0,
+        2.0
+      ],
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -2.0,
+        -1.5,
+        -1.0,
+        0.0,
+        1.0,
+        1.5,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-6",
+        "-4",
+        "-2",
+        "-1.5",
+        "-1",
+        "0",
+        "1",
+        "1.5",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 1.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 1.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -6.0,
+          "drawn_left": -8.0,
+          "drawn_right": -6.009469696969697,
+          "height": -0.00343286159360005
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -4.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -2.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -2.009469696969697,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": -2.0,
+          "original_right": -1.5,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -1.509469696969697,
+          "height": 59.78687090528722
+        },
+        {
+          "original_left": -1.5,
+          "original_right": -1.0,
+          "drawn_left": -1.490530303030303,
+          "drawn_right": -1.009469696969697,
+          "height": 69.43371275595212
+        },
+        {
+          "original_left": -1.0,
+          "original_right": 0.0,
+          "drawn_left": -0.990530303030303,
+          "drawn_right": -0.00946969696969697,
+          "height": -1077.3882257259413
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 1.0,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 0.990530303030303,
+          "height": -1077.3882257259413
+        },
+        {
+          "original_left": 1.0,
+          "original_right": 1.5,
+          "drawn_left": 1.009469696969697,
+          "drawn_right": 1.490530303030303,
+          "height": 69.43371275595212
+        },
+        {
+          "original_left": 1.5,
+          "original_right": 2.0,
+          "drawn_left": 1.509469696969697,
+          "drawn_right": 1.990530303030303,
+          "height": 59.78687090528722
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 4.0,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 6.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 8.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 8.0,
+          "height": -0.00343286159360005
+        }
+      ],
+      "comparison_parent_id": "B1",
+      "comparison_parent_metric": {
+        "condition": "center_interval1",
+        "ppl": 72.35040936561728,
+        "delta_ppl_pct": 0.009283740144394592,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B1",
+          "98.9931%",
+          "+0.009284%",
+          "72.35040937"
+        ],
+        [
+          "結果 S1",
+          "98.9931%",
+          "+0.122101%",
+          "72.43202580"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "B1"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "parent": "S1",
+      "group": "D 組｜對稱拆成 interval=0.5",
+      "title": "S1 → S2｜再拆 [-1,0]、[0,1]；[-2,2] 全部為 0.5",
+      "metric": {
+        "condition": "symmetric_full",
+        "ppl": 72.37466771103328,
+        "delta_ppl_pct": 0.042815820626684875,
+        "last_token_top1_match_pct": 99.63386727688787,
+        "matching_paragraphs": 2177,
+        "paragraphs": 2185
+      },
+      "bars": 16,
+      "original_cells": 14,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1.5)",
+        "[-1.5, -1)",
+        "[-1, -0.5)",
+        "[-0.5, 0)",
+        "[0, 0.5)",
+        "[0.5, 1)",
+        "[1, 1.5)",
+        "[1.5, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "ylim": [
+        -2000,
+        8000
+      ],
+      "independent_y_axis": false,
+      "sign_changes": [
+        -2.0,
+        -0.9817412070270529,
+        0.9817412070270529,
+        2.0
+      ],
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -2.0,
+        -1.5,
+        -1.0,
+        -0.5,
+        0.0,
+        0.5,
+        1.0,
+        1.5,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-6",
+        "-4",
+        "-2",
+        "-1.5",
+        "-1",
+        "-0.5",
+        "0",
+        "0.5",
+        "1",
+        "1.5",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.0,
+          "half_gap": 0.0054776378918841235,
+          "half_gap_points": 0.347063136829778
+        },
+        {
+          "boundary": -0.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 1.0,
+          "half_gap": 0.0054776378918841235,
+          "half_gap_points": 0.347063136829778
+        },
+        {
+          "boundary": 1.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -6.0,
+          "drawn_left": -8.0,
+          "drawn_right": -6.009469696969697,
+          "height": -0.00343286159360005
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -4.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -2.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -2.009469696969697,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": -2.0,
+          "original_right": -1.5,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -1.509469696969697,
+          "height": 59.78687090528722
+        },
+        {
+          "original_left": -1.5,
+          "original_right": -1.0,
+          "drawn_left": -1.490530303030303,
+          "drawn_right": -1.0054776378918842,
+          "height": 69.43371275595212
+        },
+        {
+          "original_left": -1.0,
+          "original_right": -0.9817412070270529,
+          "drawn_left": -0.9945223621081158,
+          "drawn_right": -0.9817412070270529,
+          "height": 0.002541531978304108
+        },
+        {
+          "original_left": -0.9817412070270529,
+          "original_right": -0.5,
+          "drawn_left": -0.9817412070270529,
+          "drawn_right": -0.509469696969697,
+          "height": -10.967443841536774
+        },
+        {
+          "original_left": -0.5,
+          "original_right": 0.0,
+          "drawn_left": -0.49053030303030304,
+          "drawn_right": -0.00946969696969697,
+          "height": -117.50103118991298
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 0.5,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 0.49053030303030304,
+          "height": -117.50103118991298
+        },
+        {
+          "original_left": 0.5,
+          "original_right": 0.9817412070270529,
+          "drawn_left": 0.509469696969697,
+          "drawn_right": 0.9817412070270529,
+          "height": -10.967443841536774
+        },
+        {
+          "original_left": 0.9817412070270529,
+          "original_right": 1.0,
+          "drawn_left": 0.9817412070270529,
+          "drawn_right": 0.9945223621081158,
+          "height": 0.002541531978304108
+        },
+        {
+          "original_left": 1.0,
+          "original_right": 1.5,
+          "drawn_left": 1.0054776378918842,
+          "drawn_right": 1.490530303030303,
+          "height": 69.43371275595212
+        },
+        {
+          "original_left": 1.5,
+          "original_right": 2.0,
+          "drawn_left": 1.509469696969697,
+          "drawn_right": 1.990530303030303,
+          "height": 59.78687090528722
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 4.0,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": -1225.7053642185672
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 6.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": -35.652843031957964
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 8.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 8.0,
+          "height": -0.00343286159360005
+        }
+      ],
+      "comparison_parent_id": "S1",
+      "comparison_parent_metric": {
+        "condition": "symmetric_outer",
+        "ppl": 72.43202580186046,
+        "delta_ppl_pct": 0.12210136483612466,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 S1",
+          "98.9931%",
+          "+0.122101%",
+          "72.43202580"
+        ],
+        [
+          "結果 S2",
+          "99.6339%",
+          "+0.042816%",
+          "72.37466771"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "S2"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "S2"
+        }
+      ]
+    },
+    {
+      "id": "H1",
+      "parent": "B1",
+      "group": "E 組｜所有 interval 同時減半",
+      "title": "B1 → H1｜中央 1→0.5；其餘 2→1",
+      "metric": {
+        "condition": "gelu-all-intervals-halved-2026-10-06",
+        "ppl": 72.3391876567892,
+        "delta_ppl_pct": -0.006227921393897606,
+        "last_token_top1_match_pct": 99.81693363844394,
+        "matching_paragraphs": 2181,
+        "paragraphs": 2185
+      },
+      "bars": 24,
+      "original_cells": 20,
+      "labels": [
+        "[-8, -7)",
+        "[-7, -6)",
+        "[-6, -5)",
+        "[-5, -4)",
+        "[-4, -3)",
+        "[-3, -2)",
+        "[-2, -1.5)",
+        "[-1.5, -1)",
+        "[-1, -0.5)",
+        "[-0.5, 0)",
+        "[0, 0.5)",
+        "[0.5, 1)",
+        "[1, 1.5)",
+        "[1.5, 2)",
+        "[2, 3)",
+        "[3, 4)",
+        "[4, 5)",
+        "[5, 6)",
+        "[6, 7)",
+        "[7, 8)"
+      ],
+      "ylim": [
+        -150,
+        100
+      ],
+      "independent_y_axis": true,
+      "sign_changes": [
+        -2.898433218296707,
+        -0.9817412070270529,
+        0.9817412070270529,
+        2.898433218296707
+      ],
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -7.0,
+        -6.0,
+        -5.0,
+        -4.0,
+        -3.0,
+        -2.0,
+        -1.5,
+        -1.0,
+        -0.5,
+        0.0,
+        0.5,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-7",
+        "-6",
+        "-5",
+        "-4",
+        "-3",
+        "-2",
+        "-1.5",
+        "-1",
+        "-0.5",
+        "0",
+        "0.5",
+        "1",
+        "1.5",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -7.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -5.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -3.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -1.0,
+          "half_gap": 0.0054776378918841235,
+          "half_gap_points": 0.347063136829778
+        },
+        {
+          "boundary": -0.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 1.0,
+          "half_gap": 0.0054776378918841235,
+          "half_gap_points": 0.347063136829778
+        },
+        {
+          "boundary": 1.5,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 3.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 5.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 7.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -7.0,
+          "drawn_left": -8.0,
+          "drawn_right": -7.009469696969697,
+          "height": -1.9921945498320017e-06
+        },
+        {
+          "original_left": -7.0,
+          "original_right": -6.0,
+          "drawn_left": -6.990530303030303,
+          "drawn_right": -6.009469696969697,
+          "height": -0.0009473703138830405
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -5.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -5.009469696969697,
+          "height": -0.14905197458587538
+        },
+        {
+          "original_left": -5.0,
+          "original_right": -4.0,
+          "drawn_left": -4.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": -7.165271529867148
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -3.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -3.009469696969697,
+          "height": -83.36461774033852
+        },
+        {
+          "original_left": -3.0,
+          "original_right": -2.898433218296707,
+          "drawn_left": -2.990530303030303,
+          "drawn_right": -2.898433218296707,
+          "height": -0.22163748780270004
+        },
+        {
+          "original_left": -2.898433218296707,
+          "original_right": -2.0,
+          "drawn_left": -2.898433218296707,
+          "drawn_right": -2.009469696969697,
+          "height": 55.91280083369634
+        },
+        {
+          "original_left": -2.0,
+          "original_right": -1.5,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -1.509469696969697,
+          "height": 59.78687090528722
+        },
+        {
+          "original_left": -1.5,
+          "original_right": -1.0,
+          "drawn_left": -1.490530303030303,
+          "drawn_right": -1.0054776378918842,
+          "height": 69.43371275595212
+        },
+        {
+          "original_left": -1.0,
+          "original_right": -0.9817412070270529,
+          "drawn_left": -0.9945223621081158,
+          "drawn_right": -0.9817412070270529,
+          "height": 0.002541531978304108
+        },
+        {
+          "original_left": -0.9817412070270529,
+          "original_right": -0.5,
+          "drawn_left": -0.9817412070270529,
+          "drawn_right": -0.509469696969697,
+          "height": -10.967443841536774
+        },
+        {
+          "original_left": -0.5,
+          "original_right": 0.0,
+          "drawn_left": -0.49053030303030304,
+          "drawn_right": -0.00946969696969697,
+          "height": -117.50103118991298
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 0.5,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 0.49053030303030304,
+          "height": -117.50103118991298
+        },
+        {
+          "original_left": 0.5,
+          "original_right": 0.9817412070270529,
+          "drawn_left": 0.509469696969697,
+          "drawn_right": 0.9817412070270529,
+          "height": -10.967443841536774
+        },
+        {
+          "original_left": 0.9817412070270529,
+          "original_right": 1.0,
+          "drawn_left": 0.9817412070270529,
+          "drawn_right": 0.9945223621081158,
+          "height": 0.002541531978304108
+        },
+        {
+          "original_left": 1.0,
+          "original_right": 1.5,
+          "drawn_left": 1.0054776378918842,
+          "drawn_right": 1.490530303030303,
+          "height": 69.43371275595212
+        },
+        {
+          "original_left": 1.5,
+          "original_right": 2.0,
+          "drawn_left": 1.509469696969697,
+          "drawn_right": 1.990530303030303,
+          "height": 59.78687090528722
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 2.898433218296707,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 2.898433218296707,
+          "height": 55.91280083369634
+        },
+        {
+          "original_left": 2.898433218296707,
+          "original_right": 3.0,
+          "drawn_left": 2.898433218296707,
+          "drawn_right": 2.990530303030303,
+          "height": -0.22163748780270004
+        },
+        {
+          "original_left": 3.0,
+          "original_right": 4.0,
+          "drawn_left": 3.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": -83.36461774033852
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 5.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 4.990530303030303,
+          "height": -7.165271529867148
+        },
+        {
+          "original_left": 5.0,
+          "original_right": 6.0,
+          "drawn_left": 5.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": -0.14905197458587538
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 7.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 6.990530303030303,
+          "height": -0.0009473703138830405
+        },
+        {
+          "original_left": 7.0,
+          "original_right": 8.0,
+          "drawn_left": 7.009469696969697,
+          "drawn_right": 8.0,
+          "height": -1.9921945498320017e-06
+        }
+      ],
+      "comparison_parent_id": "B1",
+      "comparison_parent_metric": {
+        "condition": "center_interval1",
+        "ppl": 72.35040936561728,
+        "delta_ppl_pct": 0.009283740144394592,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B1",
+          "98.9931%",
+          "+0.009284%",
+          "72.35040937"
+        ],
+        [
+          "結果 H1",
+          "99.8169%",
+          "-0.006228%",
+          "72.33918766"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "H1"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "H1"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "共同起點｜h=2 → 中央 interval=1",
+      "description": "B0 為全部 interval=2；B1 只將中央 [-2,2] 改成 1。F 組從 B0；A–E 組從 B1。",
+      "panels": [
+        {
+          "id": "B0",
+          "condition": "h2",
+          "parent": null,
+          "title": "B0｜完整範圍 interval=2"
+        },
+        {
+          "id": "B1",
+          "condition": "center_interval1",
+          "parent": "B0",
+          "title": "B0 → B1｜[-2,2] 改為 interval=1"
+        }
+      ]
+    },
+    {
+      "title": "F 組｜四組獨立實驗：每組都從 B0 出發",
+      "description": "I1–I6 彼此獨立；只有指定區段改為 interval=1，其他區間維持 2。",
+      "panels": [
+        {
+          "id": "I1",
+          "condition": "I1",
+          "parent": "B0",
+          "title": "B0 → I1｜[-2,0] interval=1"
+        },
+        {
+          "id": "I2",
+          "condition": "I2",
+          "parent": "B0",
+          "title": "B0 → I2｜[-4,-2] interval=1"
+        },
+        {
+          "id": "I3",
+          "condition": "I3",
+          "parent": "B0",
+          "title": "B0 → I3｜[-4,-2]、[2,4] interval=1"
+        },
+        {
+          "id": "I4",
+          "condition": "I4",
+          "parent": "B0",
+          "title": "B0 → I4｜[-4,-2]、[-2,0] interval=1"
+        }
+      ]
+    },
+    {
+      "title": "A 組｜向外擴展 interval=1",
+      "description": "從 B1 開始：先擴到 [-4,2]，再擴到 [-4,4]；其他區間仍為 2。",
+      "panels": [
+        {
+          "id": "A1",
+          "condition": "gelu-left-extended-interval1-2026-10-06",
+          "parent": "B1",
+          "title": "B1 → A1｜[-4,-2] 改為 1；[-4,2] 全部為 1"
+        },
+        {
+          "id": "A2",
+          "condition": "gelu-both-extended-interval1-2026-10-06",
+          "parent": "A1",
+          "title": "A1 → A2｜再把 [2,4] 改為 1；[-4,4] 全部為 1"
+        }
+      ]
+    },
+    {
+      "title": "B 組｜負側由外向內拆成 interval=0.5",
+      "description": "從 B1 開始：先拆 [-2,-1]，再拆 [-1,0]；正側維持 interval=1。",
+      "panels": [
+        {
+          "id": "N1",
+          "condition": "negative_step1",
+          "parent": "B1",
+          "title": "B1 → N1｜[-2,-1] 改為 0.5"
+        },
+        {
+          "id": "N2",
+          "condition": "negative_step2",
+          "parent": "N1",
+          "title": "N1 → N2｜再把 [-1,0] 改為 0.5；[-2,0] 全部為 0.5"
+        }
+      ]
+    },
+    {
+      "title": "C 組｜中央優先拆成 interval=0.5",
+      "description": "從 B1 開始：先拆 [-1,0]，再拆 [0,1]；[-2,-1] 與 [1,2] 維持 1。",
+      "panels": [
+        {
+          "id": "C1",
+          "condition": "gelu-h2-central-negative-half-2026-10-06",
+          "parent": "B1",
+          "title": "B1 → C1｜[-1,0] 改為 0.5"
+        },
+        {
+          "id": "C2",
+          "condition": "gelu-h2-central-both-half-2026-10-06",
+          "parent": "C1",
+          "title": "C1 → C2｜再把 [0,1] 改為 0.5；[-1,1] 全部為 0.5"
+        }
+      ]
+    },
+    {
+      "title": "D 組｜對稱拆成 interval=0.5",
+      "description": "從 B1 開始：先同時拆外側兩格，再同時拆中央兩格。",
+      "panels": [
+        {
+          "id": "S1",
+          "condition": "symmetric_outer",
+          "parent": "B1",
+          "title": "B1 → S1｜[-2,-1]、[1,2] 同時改為 0.5"
+        },
+        {
+          "id": "S2",
+          "condition": "symmetric_full",
+          "parent": "S1",
+          "title": "S1 → S2｜再拆 [-1,0]、[0,1]；[-2,2] 全部為 0.5"
+        }
+      ]
+    },
+    {
+      "title": "E 組｜所有 interval 同時減半",
+      "description": "從 B1 開始：完整 [-64,64] 表每格 × 2⁻¹；此組使用獨立縱軸 0–150。",
+      "panels": [
+        {
+          "id": "H1",
+          "condition": "gelu-all-intervals-halved-2026-10-06",
+          "parent": "B1",
+          "title": "B1 → H1｜中央 1→0.5；其餘 2→1",
+          "ymax": 150
+        }
+      ]
+    }
+  ],
+  "aliases": [
+    {
+      "condition": "I5",
+      "same_as": "A1"
+    },
+    {
+      "condition": "I6",
+      "same_as": "A2"
+    }
+  ],
+  "comparison_tables_preserved": true,
+  "shared_ylim": [
+    -2000,
+    8000
+  ],
+  "plot_domain": [
+    -8,
+    8
+  ],
+  "baseline_ppl": 72.34369316513298,
+  "source_directory": "/Users/jerry/Desktop/THThesis/tmp/pdfs/gelu-no-scale-note-2026-10-06/absolute",
+  "error_definition": "erf_GELU(x) - endpoint_Hermite(x)",
+  "bar_definition": "signed integral over sign-constant subinterval divided by that subinterval width",
+  "source_pdf_sha256": "ad9b0540caff53d82e3a7bcb92f51f605038d538f34c4c8c988c5815dc18c769"
+}

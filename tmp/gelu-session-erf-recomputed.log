@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/Users/jerry/Desktop/THThesis/scripts/gelu_refine/recompute_session.py", line 75, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/Users/jerry/Desktop/THThesis/scripts/gelu_refine/recompute_session.py", line 38, in main
+    manifest=dict(status='running',created_utc=datetime.now(timezone.utc).isoformat(),fresh_baseline=True,fresh_coefficients=True,fresh_all_inference=True,fresh_integration=True,historical_results_reused=False,model_revision=modelpath.name,model_files={f.name:runner.sha(f) for f in modelpath.iterdir() if f.is_file()},dataset_path=str(data),dataset_sha256=runner.sha(data),paragraphs=2185,scored_tokens=113711,maximum_tokens_per_paragraph=64,table_domain=[-64,64],plot_domain=[-8,8],quantization=False,all_12_layers_replaced=True,input_dtype='float32',coefficient_dtype='float64',evaluation_dtype='float64',output_dtype='float32',torch=torch.__version__,transformers=__import__('transformers').__version__,threads=4,metric_reference='same-run erf GELU baseline',relative_ppl_definition='100*(variant PPL / fresh erf baseline PPL - 1)',top1_definition='last-position argmax versus same-run erf; one comparison per paragraph',configurations={name:nodes.tolist() for name,nodes in grids.items()},source_sha256={f.name:runner.sha(f) for f in source_dir.iterdir()})
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ~~~~~~~~~~^^^
+  File "/Users/jerry/Desktop/THThesis/scripts/gelu_refine/run.py", line 16, in sha
+    def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.2/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 777, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.2/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IsADirectoryError: [Errno 21] Is a directory: '/Users/jerry/Desktop/THThesis/output/gelu-session-erf-recomputed-2026-10-05/source/__pycache__'

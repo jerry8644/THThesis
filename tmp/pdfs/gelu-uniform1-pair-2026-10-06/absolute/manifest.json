@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "source_directory": "/Users/jerry/Desktop/THThesis/tmp/pdfs/gelu-uniform1-pair-2026-10-06/extended",
+  "panels": 16,
+  "pdf_pages": 1,
+  "unique_conditions": true,
+  "metric_reference": "erf GELU",
+  "reused_experiment_data": true,
+  "layout_sha256": "62bbef52550e51644d70460de9c138b0e3afeccc3453b24c412ef4afd09c7336",
+  "unchanged_data_sha256": {
+    "baseline_erf.json": "cfb6a887327d813e8a63a7146b08ca0a5b55f706f67f2de3050d03c7b04c303d",
+    "results.json": "ea65f546b7038bcfcf60d17d9b8c80769a5b3bd21e15500de8f0cbad6df84170",
+    "results.csv": "b512b212b553142b8fc4416c06d83df3a99e48a9d115d9f6679147b053417f0d",
+    "interval_stats.json": "7dc44b6f34811bdce143b020503308a076c824d23f52b8ecefff705dd54e53ba"
+  }
+}

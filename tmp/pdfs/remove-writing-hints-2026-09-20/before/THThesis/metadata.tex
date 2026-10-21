@@ -1,0 +1,46 @@
+% 個人資料與文件選項：計畫書、論文與書脊共用。
+% 修改資料時，只改各行最後一組大括號內的文字。
+
+% === 1. 學校、學院與系所 ===
+\newcommand{\UniversityName}{國立臺灣師範大學}
+\newcommand{\CollegeName}{}
+\newcommand{\InstituteName}{資訊工程研究所}
+% 論文封面使用學院與學系；計畫書沿用上方的研究所名稱。
+\newcommand{\ThesisCollegeName}{理學院}
+\newcommand{\ThesisInstituteName}{資訊工程學系}
+\newcommand{\EnglishInstitute}{Department of Computer Science and Information Engineering}
+\newcommand{\EnglishCollege}{College of Science}
+\newcommand{\EnglishUniversity}{National Taiwan Normal University}
+
+% === 2. 中英文題目 ===
+\newcommand{\ThesisTitle}{大型語言模型非線性層零知識驗證中 Hermite 稀疏查表之自適應最佳化方法}
+\newcommand{\EnglishTitle}{An Adaptive Optimization Method for Sparse Lookup Tables with Hermite Interpolation in Zero-Knowledge Verification of Nonlinear Layers in Large Language Models}
+
+% === 3. 研究生與指導教授 ===
+\newcommand{\StudentName}{陳子珩}
+\newcommand{\EnglishStudentName}{Tzu-Heng Chen}
+\newcommand{\AdvisorName}{黃冠寰}
+\newcommand{\AdvisorDegree}{博士}
+\newcommand{\EnglishAdvisorName}{Gwan-Hwan Hwang}
+\newcommand{\EnglishAdvisorDegree}{Ph.D.}
+
+% === 4. 繳交與口試日期 ===
+\newcommand{\ROCYear}{115}
+\newcommand{\SubmitMonth}{9}
+\newcommand{\EnglishSubmitDate}{September 2026}
+% 口試日期必須是口試當天，不可直接拿繳交日期代替。
+\newcommand{\DefenseDate}{請填實際口試日期}
+
+% === 5. 摘要關鍵詞 ===
+\newcommand{\ChineseKeywords}{關鍵詞一；關鍵詞二；關鍵詞三}
+\newcommand{\EnglishKeywords}{keyword one; keyword two; keyword three}
+
+% === 6. 寫作提示與附錄開關 ===
+\newif\ifShowWritingHints
+\ShowWritingHintsfalse % 改成 \ShowWritingHintstrue 可顯示原有教學提示。
+\newif\ifIncludeAppendix
+\IncludeAppendixfalse % 參考文件無教學附錄；加入真正研究附件後再開啟。
+\newcommand{\AppendixCount}{1} % 實際附錄數；1 不編號，大於 1 使用一、二等。
+
+% === 7. 書脊尺寸 ===
+\newcommand{\SpineWidth}{12mm} % 書脊示意寬度，裝訂時依實際厚度調整。

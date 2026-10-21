@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "source_directory": "/Users/jerry/Desktop/THThesis/output/gelu-overview-parent-comparison-2026-10-06",
+  "panels": 15,
+  "pdf_pages": 1,
+  "unique_conditions": true,
+  "metric_reference": "erf GELU",
+  "reused_experiment_data": true,
+  "layout_sha256": "f9dd648d9bbc45d1964ba8a0c547ccf2758ea69cb36877e2ca6d10c608194e81",
+  "unchanged_data_sha256": {
+    "baseline_erf.json": "cfb6a887327d813e8a63a7146b08ca0a5b55f706f67f2de3050d03c7b04c303d",
+    "results.json": "f834db05c6a49ba22d5a5ac5f274e357cfe299638d3578b7fbed474d90b317d7",
+    "results.csv": "87f9781fb0016a096a4a6fa18280197c2a0152ca813765a003bbc71dace548f4",
+    "interval_stats.json": "1820314da0c34c68ba4cda502fe6de6a17adcedc355396fdea6a5c1bc57d7fc1"
+  }
+}

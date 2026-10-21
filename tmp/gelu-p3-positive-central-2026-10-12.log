@@ -1,0 +1,38 @@
+Kernel validation passed
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 21620.88it/s]
+h2: 1/2185; 0.1s
+h2: 401/2185; 13.1s
+h2: 801/2185; 25.6s
+h2: 1201/2185; 36.4s
+h2: 1601/2185; 49.6s
+h2: 2001/2185; 61.8s
+h2: 2185/2185; 67.0s
+original: interval integration passed
+refined: interval integration passed
+[
+  {
+    "condition": "baseline_erf",
+    "ppl": 72.34369316513298,
+    "delta_ppl_pct": 0.0,
+    "last_token_top1_match_pct": 100.0,
+    "matching_paragraphs": 2185,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "original",
+    "ppl": 71.883235596981,
+    "delta_ppl_pct": -0.6364861234011587,
+    "last_token_top1_match_pct": 94.73684210526316,
+    "matching_paragraphs": 2070,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "refined",
+    "ppl": 71.94852355144278,
+    "delta_ppl_pct": -0.5462392040010755,
+    "last_token_top1_match_pct": 95.05720823798627,
+    "matching_paragraphs": 2077,
+    "paragraphs": 2185,
+    "delta_ppl_vs_original_pct": 0.0908250079723949
+  }
+]

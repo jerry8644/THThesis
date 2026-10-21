@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "pages": 7,
+  "all_195_section_rows_and_summary_cells_match_source": true,
+  "numeric_cell_count": 1377,
+  "visual_review": "all_7_pages_passed",
+  "pdf_sha256": "226df9466d918f9491213bb6d0e1546cd12a78434b9dc940ce6c2392f4a22ce3"
+}

@@ -1,0 +1,21 @@
+% YCThesis.pdf 順序；正式簽署文件僅在個人檔案存在時加入。
+\input{thesis-template/config/official-pages}
+\pagenumbering{roman}\hypersetup{pageanchor=true}
+\ThesisFrontMatterSize
+\input{\AuthorFolder/frontmatter/acknowledgements}
+\input{\AuthorFolder/frontmatter/abstracts}
+\ThesisBodySize
+\MakeFrontList{目次}{toc}
+\MakeFrontList{表次}{lot}
+% 有圖片的論文保留圖次；參考論文没有圖片，故没有這一頁。
+\MakeFrontList{圖次}{lof}
+\pagenumbering{arabic}
+\input{\AuthorFolder/chapters/01-introduction}
+\input{\AuthorFolder/chapters/02-literature}
+\input{\AuthorFolder/chapters/03-methods}
+\input{\AuthorFolder/chapters/06-results}
+\input{\AuthorFolder/chapters/07-conclusion}
+\PrintReferences
+\ifIncludeAppendix
+  \input{\AuthorFolder/chapters/appendices}
+\fi

@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "previous_overview": "/Users/jerry/Desktop/THThesis/output/gelu-overview-parent-comparison-2026-10-06",
+  "new_experiments": [
+    {
+      "directory": "/Users/jerry/Desktop/THThesis/output/gelu-b0-all-interval1-2026-10-06",
+      "sections": [
+        "-64:64:1"
+      ],
+      "inference_sha256": "1c81b3c2522e52030b04b5f75c823b4581ce0f46e81f71d42c332fd362be82f9",
+      "audit_sha256": "fe903c704cd32ce1c0359cefa27f4aa2df319e29eb1ac163018f302c6eaf296b"
+    }
+  ],
+  "metric_reference": "erf GELU",
+  "panels": 16,
+  "pdf_pages": 1,
+  "reused_previous_panels": true,
+  "fresh_new_inference": true
+}

@@ -1,0 +1,18 @@
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 8918.92it/s]
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (286221 > 1024). Running this sequence through the model will result in indexing errors
+{"state": "running", "condition": "original_tanh", "window": 1, "windows": 3, "scored_positions": 1023, "elapsed_seconds": 0.32978054200066254, "updated_at": "2026-09-22T11:57:03+0800"}
+{"state": "running", "condition": "original_tanh", "window": 3, "windows": 3, "scored_positions": 1536, "elapsed_seconds": 0.5417483750497922, "updated_at": "2026-09-22T11:57:03+0800"}
+Completed original_tanh: PPL=19.380678990716
+{"state": "running", "condition": "exact_erf", "window": 1, "windows": 3, "scored_positions": 1023, "elapsed_seconds": 0.231930082954932, "updated_at": "2026-09-22T11:57:04+0800"}
+{"state": "running", "condition": "exact_erf", "window": 3, "windows": 3, "scored_positions": 1536, "elapsed_seconds": 0.3967554579721764, "updated_at": "2026-09-22T11:57:04+0800"}
+Completed exact_erf: PPL=19.383040920995
+{"state": "running", "condition": "hermite_h1", "window": 1, "windows": 3, "scored_positions": 1023, "elapsed_seconds": 0.7610297499923036, "updated_at": "2026-09-22T11:57:06+0800"}
+{"state": "running", "condition": "hermite_h1", "window": 3, "windows": 3, "scored_positions": 1536, "elapsed_seconds": 1.0678706250037067, "updated_at": "2026-09-22T11:57:06+0800"}
+Completed hermite_h1: PPL=19.401191919020
+{"state": "running", "condition": "hermite_h0.5", "window": 1, "windows": 3, "scored_positions": 1023, "elapsed_seconds": 0.42040820798138157, "updated_at": "2026-09-22T11:57:10+0800"}
+{"state": "running", "condition": "hermite_h0.5", "window": 3, "windows": 3, "scored_positions": 1536, "elapsed_seconds": 0.7142991669825278, "updated_at": "2026-09-22T11:57:10+0800"}
+Completed hermite_h0.5: PPL=19.384056042631
+{"state": "running", "condition": "hermite_h0.25", "window": 1, "windows": 3, "scored_positions": 1023, "elapsed_seconds": 0.3009093749569729, "updated_at": "2026-09-22T11:57:17+0800"}
+{"state": "running", "condition": "hermite_h0.25", "window": 3, "windows": 3, "scored_positions": 1536, "elapsed_seconds": 0.5988239579601213, "updated_at": "2026-09-22T11:57:17+0800"}
+Completed hermite_h0.25: PPL=19.383007985266
+{"state": "completed", "conditions": 5, "smoke_only": true, "updated_at": "2026-09-22T11:57:17+0800"}

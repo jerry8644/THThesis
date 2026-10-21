@@ -1,0 +1,35 @@
+% 兩種模式共用的強制字型設定；不使用 UKai 或其他楷體替代。
+\usepackage{fontspec}
+% rm/sf/tt 三種文字樣式都使用 Times New Roman。
+\setmainfont{Times New Roman}
+\setsansfont{Times New Roman}
+\setmonofont{Times New Roman}
+
+\newcommand{\SetThesisKaiFont}[2]{%
+  \setCJKmainfont[#1,AutoFakeBold=2]{#2}%
+  \setCJKsansfont[#1,AutoFakeBold=2]{#2}%
+  \setCJKmonofont[#1,AutoFakeBold=2]{#2}}
+% 有可供專案環境使用的 DFKai-SB 檔案時優先載入，與參考 PDF 相同。
+\IfFileExists{thesis-template/fonts/dfkai-sb.ttf}{%
+  \SetThesisKaiFont{Path=thesis-template/fonts/}{dfkai-sb.ttf}%
+}{%
+  \IfFileExists{thesis-template/fonts/kaiu.ttf}{%
+    \SetThesisKaiFont{Path=thesis-template/fonts/}{kaiu.ttf}%
+  }{%
+    \IfFontExistsTF{DFKai-SB}{%
+      \SetThesisKaiFont{}{DFKai-SB}%
+    }{%
+      % 本機從 macOS 字型集合取出的繁體字面，避開 XeTeX 的集合選取問題。
+      % 僅放在忽略上傳的 .latex-build；不隨共用模板分發。
+      \IfFileExists{.latex-build/local-fonts/BiauKaiTC.ttf}{%
+        \SetThesisKaiFont{Path=.latex-build/local-fonts/}{BiauKaiTC.ttf}%
+      }{%
+        \PackageError{thesis-fonts}{Required BiauKai/DFKai-SB font not found}%
+          {Provide an authorized DFKai-SB font as thesis-template/fonts/kaiu.ttf.
+           No substitute Chinese font is permitted.}%
+        \stop
+      }%
+    }%
+  }%
+}
+\xeCJKsetup{CJKecglue=\hskip 0.25em plus 0.08em minus 0.04em}

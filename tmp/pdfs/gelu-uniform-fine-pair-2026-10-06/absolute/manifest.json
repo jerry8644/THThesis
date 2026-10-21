@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "source_directory": "/Users/jerry/Desktop/THThesis/tmp/pdfs/gelu-uniform-fine-pair-2026-10-06/extended",
+  "panels": 19,
+  "pdf_pages": 1,
+  "unique_conditions": true,
+  "metric_reference": "erf GELU",
+  "reused_experiment_data": true,
+  "layout_sha256": "cfda790465ecc1bc9f1b0517a2aae49c92274cb8ddba5f52debbf08587f1b528",
+  "unchanged_data_sha256": {
+    "baseline_erf.json": "cfb6a887327d813e8a63a7146b08ca0a5b55f706f67f2de3050d03c7b04c303d",
+    "results.json": "8905e7489fcb4ac2b2f0952a124ad7705d79f7cd10061522aa2756f05e23a98a",
+    "results.csv": "c03b364d0d213e6db82e0507b89ef75c3e221aa51829eca2d601c679e4eab2e8",
+    "interval_stats.json": "43a7974bc1ae0b0c1c40133f3ae98df4609172cdac72304e7115bf8301d9a107"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "panels": 19,
+  "groups": 8,
+  "same_order_groups_parents_intervals": true,
+  "same_model_metrics": true,
+  "same_comparison_tables_and_highlight_rules": true,
+  "actual_pdf_tables_matched": true,
+  "data_files_identical": true,
+  "signed_source_pdf_hash_verified": true,
+  "absolute_pdf": "/Users/jerry/Desktop/THThesis/tmp/pdfs/gelu-uniform-fine-pair-2026-10-06/absolute/overview.pdf",
+  "signed_pdf": "/Users/jerry/Desktop/THThesis/tmp/pdfs/gelu-uniform-fine-pair-2026-10-06/signed/overview.pdf",
+  "absolute_pdf_sha256": "1a5f840cd129489b0a5ca4d492cbb830881820ce1c24d9916b40fecd312b1a95",
+  "signed_pdf_sha256": "573080e710f7fca7b34623a021e7efb265f8febacffdf34a1ad53a835562e008"
+}

@@ -1,0 +1,14 @@
+% 唯一入口；Overleaf 使用 XeLaTeX / TeX Live 2025。
+% 只改下行：THThesis 或 benson，即可切換作者。
+\def\AuthorFolder{THThesis}
+
+\documentclass[UTF8,fontset=none,scheme=chinese,zihao=-4,a4paper,twoside,openany]{ctexrep}
+\newif\ifProposal
+\Proposaltrue % 計畫書；完整論文改為 \Proposalfalse。
+
+\input{\AuthorFolder/metadata}
+\input{thesis-template/config/preamble}
+
+\begin{document}
+\input{thesis-template/config/document-content}
+\end{document}

@@ -1,0 +1,146 @@
+[
+  {
+    "condition": "baseline_erf",
+    "ppl": 72.34369316513298,
+    "delta_ppl_pct": 0.0,
+    "last_token_top1_match_pct": 100.0,
+    "matching_paragraphs": 2185,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "h2",
+    "ppl": 71.883235596981,
+    "delta_ppl_pct": -0.6364861234011587,
+    "last_token_top1_match_pct": 94.73684210526316,
+    "matching_paragraphs": 2070,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "center_interval1",
+    "ppl": 72.35040936561728,
+    "delta_ppl_pct": 0.009283740144394592,
+    "last_token_top1_match_pct": 98.99313501144165,
+    "matching_paragraphs": 2163,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "gelu-left-extended-interval1-2026-10-06",
+    "ppl": 72.3159531562224,
+    "delta_ppl_pct": -0.03834475086480493,
+    "last_token_top1_match_pct": 98.76430205949657,
+    "matching_paragraphs": 2158,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "gelu-both-extended-interval1-2026-10-06",
+    "ppl": 72.31496322190281,
+    "delta_ppl_pct": -0.039713127673179915,
+    "last_token_top1_match_pct": 98.81006864988558,
+    "matching_paragraphs": 2159,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "negative_step1",
+    "ppl": 72.42479236149713,
+    "delta_ppl_pct": 0.11210264891927668,
+    "last_token_top1_match_pct": 99.03890160183066,
+    "matching_paragraphs": 2164,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "negative_step2",
+    "ppl": 72.38209423366143,
+    "delta_ppl_pct": 0.05308143232445328,
+    "last_token_top1_match_pct": 99.58810068649886,
+    "matching_paragraphs": 2176,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "gelu-h2-central-negative-half-2026-10-06",
+    "ppl": 72.3092904726914,
+    "delta_ppl_pct": -0.047554515032910416,
+    "last_token_top1_match_pct": 99.31350114416476,
+    "matching_paragraphs": 2170,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "gelu-h2-central-both-half-2026-10-06",
+    "ppl": 72.29610998396011,
+    "delta_ppl_pct": -0.06577377942850182,
+    "last_token_top1_match_pct": 99.22196796338673,
+    "matching_paragraphs": 2168,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "symmetric_outer",
+    "ppl": 72.43202580186046,
+    "delta_ppl_pct": 0.12210136483612466,
+    "last_token_top1_match_pct": 98.99313501144165,
+    "matching_paragraphs": 2163,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "symmetric_full",
+    "ppl": 72.37466771103328,
+    "delta_ppl_pct": 0.042815820626684875,
+    "last_token_top1_match_pct": 99.63386727688787,
+    "matching_paragraphs": 2177,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "gelu-all-intervals-halved-2026-10-06",
+    "ppl": 72.3391876567892,
+    "delta_ppl_pct": -0.006227921393897606,
+    "last_token_top1_match_pct": 99.81693363844394,
+    "matching_paragraphs": 2181,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "I1",
+    "ppl": 72.21951017375562,
+    "delta_ppl_pct": -0.17165696959082766,
+    "last_token_top1_match_pct": 98.76430205949657,
+    "matching_paragraphs": 2158,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "I2",
+    "ppl": 71.86655200184876,
+    "delta_ppl_pct": -0.6595476985050808,
+    "last_token_top1_match_pct": 94.50800915331808,
+    "matching_paragraphs": 2065,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "I3",
+    "ppl": 71.86640402023824,
+    "delta_ppl_pct": -0.6597522520799037,
+    "last_token_top1_match_pct": 94.55377574370709,
+    "matching_paragraphs": 2066,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "I4",
+    "ppl": 72.1870727808238,
+    "delta_ppl_pct": -0.21649486977624033,
+    "last_token_top1_match_pct": 98.76430205949657,
+    "matching_paragraphs": 2158,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "I5",
+    "ppl": 72.3159531562224,
+    "delta_ppl_pct": -0.03834475086480493,
+    "last_token_top1_match_pct": 98.76430205949657,
+    "matching_paragraphs": 2158,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "I6",
+    "ppl": 72.31496322190281,
+    "delta_ppl_pct": -0.039713127673179915,
+    "last_token_top1_match_pct": 98.81006864988558,
+    "matching_paragraphs": 2159,
+    "paragraphs": 2185
+  }
+]

@@ -1,0 +1,144 @@
+% 共用套件與語意指令；兩種版型分別由 proposal/thesis 設定。
+
+% === 1. 紙張與邊界 ===
+\usepackage[top=3cm,bottom=2cm,left=3cm,right=3cm,footskip=10mm]{geometry}
+
+% === 2. 中英文字型（中文必須標楷體，英文必須 Times New Roman） ===
+\input{thesis-template/config/fonts}
+
+% === 3. 圖片、數學與表格套件 ===
+\usepackage{graphicx,float}
+\graphicspath{{\AuthorFolder/figures/}}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage[table]{xcolor}
+
+% === 4. 正文字級、行距與段落 ===
+\usepackage{setspace}
+\renewcommand{\normalsize}{\fontsize{12bp}{14.4bp}\selectfont}
+\normalsize
+\setstretch{1.5} % 正文行距未明訂；此為可調整的範本預設。
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\usepackage{indentfirst}
+\usepackage{needspace}
+\raggedbottom
+
+% === 5. 條列與圖表標題 ===
+\usepackage{enumitem}
+\setlist{topsep=4pt,itemsep=2pt,parsep=0pt}
+\usepackage{caption}
+\captionsetup{font=normalsize,labelsep=quad}
+\captionsetup*[table]{position=top,justification=raggedright,singlelinecheck=false}
+\captionsetup*[figure]{position=bottom,justification=centering,singlelinecheck=false}
+\renewcommand{\thetable}{\arabic{chapter}-\arabic{table}}
+\renewcommand{\thefigure}{\arabic{chapter}-\arabic{figure}}
+
+% === 6. 文獻引用 ===
+\usepackage[numbers,square]{natbib}
+% 中文單篇引用使用中文全形標點；英文引用使用 citet/citep。
+\newcommand{\zhcitep}[1]{（\citeauthor{#1}，\citeyear{#1}）}
+\newcommand{\zhcitet}[1]{\citeauthor{#1}（\citeyear{#1}）}
+\setlength{\bibhang}{2em}
+\setlength{\bibsep}{0.6em}
+
+% === 7. 外部頁面、連結與頁碼 ===
+\usepackage{pdfpages}
+\usepackage{eso-pic}
+\newcommand{\CoverBlock}[5]{%
+  \AddToShipoutPictureFG*{\AtPageUpperLeft{%
+    \put(\LenToUnit{.5\paperwidth},-\LenToUnit{#1}){%
+      \makebox(0,0)[t]{\parbox[t]{#2}{\centering\fontsize{#3}{#4}\selectfont #5\par}}}}}}
+
+\usepackage[unicode,hidelinks]{hyperref}
+\urlstyle{same}
+\setcounter{tocdepth}{1} % 目次僅章、節兩層。
+\setcounter{secnumdepth}{5}
+\pagestyle{plain} % 每頁頁碼置於正下方，置中。
+
+% === 8. 模式專屬排版 ===
+\ifProposal
+  \input{thesis-template/config/proposal/style}
+\else
+  \input{thesis-template/config/thesis/style}
+\fi
+
+% 相容於尚未指定論文系所名稱的其他作者。
+\providecommand{\ThesisCollegeName}{\CollegeName}
+\providecommand{\ThesisInstituteName}{\InstituteName}
+
+% === 9. 共用排版指令 ===
+\newcommand{\planned}{\cellcolor{black!25}\strut}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcommand{\SourceNote}[1]{\par\smallskip\noindent
+  \begin{minipage}{\linewidth}\raggedright\fontsize{10bp}{15bp}\selectfont #1\end{minipage}}
+% 英文摘要沿用所選模式的正文字級與行高。
+\newenvironment{EnglishText}{\begingroup
+  \ifProposal\renewcommand{\normalsize}{\fontsize{14bp}{18.2bp}\selectfont}%
+  \else\renewcommand{\normalsize}{\fontsize{14bp}{26bp}\selectfont}\fi
+  \normalsize}{\par\endgroup}
+
+% === 10. 共用內容介面：排版留在模板，作者檔只填內容 ===
+\newcommand{\FrontChapter}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}}
+\newcommand{\MakeAcknowledgements}{\chapter*{致謝}}
+\newcommand{\MakeEnglishAbstract}{%
+  \chapter*{\EnglishTitle}\addcontentsline{toc}{chapter}{Abstract}%
+  \begin{center}\fontsize{14bp}{24bp}\selectfont\bfseries Abstract\end{center}}
+\newcommand{\AbstractKeywords}[2]{\par\vspace{1em}\noindent\textbf{#1}#2}
+\makeatletter
+\newcommand{\MakeFrontList}[2]{%
+  \begingroup
+  \ctexset{chapter={format=\raggedright\bfseries\fontsize{25bp}{30bp}\selectfont,
+    beforeskip=48bp,afterskip=37bp}}%
+  \chapter*{#1}%
+  \def\tempa{toc}\def\tempb{#2}%
+  \ifx\tempa\tempb\else\addcontentsline{toc}{chapter}{#1}\fi
+  \renewcommand{\normalsize}{\fontsize{14bp}{24bp}\selectfont}\normalsize
+  \@starttoc{#2}\clearpage\endgroup}
+\makeatother
+\newenvironment{ResearchSchedule}[1]{%
+  \begin{table}[H]\caption{#1}\centering\begingroup
+  \fontsize{9bp}{13.5bp}\selectfont
+  \setlength{\tabcolsep}{1.5pt}\renewcommand{\arraystretch}{1.4}%
+}{\endgroup\end{table}}
+\newcommand{\ScheduleSource}[1]{\SourceNote{#1}}
+% 書目尚未填寫時只輸出標題，避免產生空清單警告。
+\ExplSyntaxOn
+\tl_new:N \l__thesis_references_tl
+\NewDocumentCommand{\PrintReferences}{}{
+  \group_begin:
+  \file_get:nnN {\AuthorFolder/references/references.tex} {} \l__thesis_references_tl
+  \tl_if_in:VnTF \l__thesis_references_tl {\bibitem}
+    {\begin{thebibliography}{99}\tl_use:N \l__thesis_references_tl\end{thebibliography}}
+    {\bibsection}
+  \group_end:
+}
+\ExplSyntaxOff
+\renewcommand{\bibsection}{\chapter*{參考文獻}\addcontentsline{toc}{chapter}{參考文獻}}
+\newcommand{\PrintOfficialPages}{%
+  \IfFileExists{\AuthorFolder/official/authorization.pdf}{%
+    \includepdf[pages=-,pagecommand={\thispagestyle{empty}}]{\AuthorFolder/official/authorization.pdf}}{}%
+  \IfFileExists{\AuthorFolder/official/committee.pdf}{%
+    \includepdf[pages=-,pagecommand={\thispagestyle{empty}}]{\AuthorFolder/official/committee.pdf}}{}}
+
+% === 11. 附錄編號與標題 ===
+\newcounter{thesisappendix}
+\newcommand{\ThesisAppendix}[1]{%
+ \clearpage\stepcounter{thesisappendix}%
+ \setcounter{section}{0}%
+ \renewcommand{\theHsection}{appendix.\arabic{thesisappendix}.\arabic{section}}%
+ \renewcommand{\theHtable}{appendix.\arabic{thesisappendix}.\arabic{table}}%
+ \renewcommand{\theHfigure}{appendix.\arabic{thesisappendix}.\arabic{figure}}%
+ \renewcommand{\theHequation}{appendix.\arabic{thesisappendix}.\arabic{equation}}%
+ \setcounter{table}{0}\setcounter{figure}{0}\setcounter{equation}{0}%
+ \renewcommand{\theequation}{附\arabic{thesisappendix}-\arabic{equation}}%
+ \renewcommand{\thetable}{附\arabic{thesisappendix}-\arabic{table}}%
+ \renewcommand{\thefigure}{附\arabic{thesisappendix}-\arabic{figure}}%
+ \begingroup
+ \ctexset{chapter={format=\raggedright\bfseries\fontsize{12bp}{12bp}\selectfont,beforeskip=0bp,afterskip=12bp}}
+ \ifnum\AppendixCount>1
+  \chapter*{附錄\chinese{thesisappendix}\hspace{1em}#1}%
+  \addcontentsline{toc}{chapter}{附錄\chinese{thesisappendix}\hspace{1em}#1}%
+ \else
+  \chapter*{附錄\hspace{1em}#1}\addcontentsline{toc}{chapter}{附錄\hspace{1em}#1}%
+ \fi\endgroup}

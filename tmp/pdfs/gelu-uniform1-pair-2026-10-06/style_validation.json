@@ -1,0 +1,30 @@
+{
+  "absolute": {
+    "passed": true,
+    "panels": 16,
+    "svg_bars": 187,
+    "svg_geometry_passed": true,
+    "minimum_retained_piece_width_fraction": 0.9621212121212119,
+    "all_previous_experiment_data_unchanged": true,
+    "new_experiment_audited": true,
+    "comparison_tables_and_highlights_unchanged": true,
+    "sign_change_positions_unchanged": true,
+    "section_fill_and_vertical_lines_removed": true,
+    "maximum_section_half_gap_points": 0.6,
+    "pdf_visual_review_passed": true
+  },
+  "signed": {
+    "passed": true,
+    "panels": 16,
+    "svg_bars": 214,
+    "svg_geometry_passed": true,
+    "minimum_retained_piece_width_fraction": 0.6999999999999982,
+    "all_previous_experiment_data_unchanged": true,
+    "new_experiment_audited": true,
+    "comparison_tables_and_highlights_unchanged": true,
+    "sign_change_positions_unchanged": true,
+    "section_fill_and_vertical_lines_removed": true,
+    "maximum_section_half_gap_points": 0.6,
+    "pdf_visual_review_passed": true
+  }
+}

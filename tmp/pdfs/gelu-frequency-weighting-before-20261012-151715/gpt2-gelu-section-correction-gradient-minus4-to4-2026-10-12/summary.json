@@ -1,0 +1,26 @@
+{
+  "B0": {
+    "count": 4262863844,
+    "frequency_pct": 99.77702644938974,
+    "paired_product_sum": 225.10021954583615,
+    "mean_signed_correction": 0.004050095573748783,
+    "mean_signed_gradient": 8.461832563293949e-06,
+    "mean_paired_product": 5.2804928279064255e-08
+  },
+  "B1": {
+    "count": 4263056325,
+    "frequency_pct": 99.78153167933158,
+    "paired_product_sum": -35.85742122104461,
+    "mean_signed_correction": -0.00025712387777772057,
+    "mean_signed_gradient": 6.369805818237247e-05,
+    "mean_paired_product": -8.411200436354688e-09
+  },
+  "I2": {
+    "count": 4262862576,
+    "frequency_pct": 99.77699677045224,
+    "paired_product_sum": 227.4028757474194,
+    "mean_signed_correction": 0.004163775949072933,
+    "mean_signed_gradient": 5.505826897651489e-06,
+    "mean_paired_product": 5.3345110637087395e-08
+  }
+}

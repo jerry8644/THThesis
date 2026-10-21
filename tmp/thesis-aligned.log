@@ -1,0 +1,35 @@
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 10808.93it/s]
+正在生成表格 (v2)... Activation: erf, Step: 0.25, Rows: 512
+baseline_erf: 1/2185; 0.1s
+baseline_erf: 201/2185; 3.7s
+baseline_erf: 401/2185; 7.2s
+baseline_erf: 601/2185; 10.5s
+baseline_erf: 801/2185; 14.1s
+baseline_erf: 1001/2185; 17.5s
+baseline_erf: 1201/2185; 20.7s
+baseline_erf: 1401/2185; 24.4s
+baseline_erf: 1601/2185; 28.0s
+baseline_erf: 1801/2185; 31.6s
+baseline_erf: 2001/2185; 35.0s
+baseline_erf: 2185/2185; 38.2s
+h0.25: 1/2185; 0.0s
+h0.25: 201/2185; 4.6s
+h0.25: 401/2185; 9.0s
+h0.25: 601/2185; 13.1s
+h0.25: 801/2185; 17.7s
+h0.25: 1001/2185; 22.0s
+h0.25: 1201/2185; 26.0s
+h0.25: 1401/2185; 30.6s
+h0.25: 1601/2185; 35.0s
+h0.25: 1801/2185; 39.3s
+h0.25: 2001/2185; 43.6s
+h0.25: 2185/2185; 47.5s
+ALIGNMENT {"baseline_original": 72.3447830613359, "baseline_new": 72.34369316513298, "baseline_difference": -0.0010898962029273207, "h025_original": 72.3141813190064, "h025_new": 72.31269678694143, "h025_difference": -0.001484532064964128, "tolerance": 0.0001, "passed": false}
+Traceback (most recent call last):
+  File "/Users/jerry/Desktop/THThesis/YCThesisRepo-macos/src/experiments/gpt2_thesis_aligned/run.py", line 106, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/Users/jerry/Desktop/THThesis/YCThesisRepo-macos/src/experiments/gpt2_thesis_aligned/run.py", line 97, in main
+    if not gate['passed']: raise RuntimeError('Thesis alignment gate failed; do not run other widths')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Thesis alignment gate failed; do not run other widths

@@ -1,5 +1,23 @@
 # Revised uniform-interval experiment (2026-09-09 spec)
 
+## Step size 1 chart (2026-09-22)
+
+Recompute input-independent U for all 128 intervals in [-64,64], then plot
+the 10 intervals in [-5,5] in the supplied bar-chart style:
+
+```sh
+../.venv/bin/python src/experiments/gelu_curvature_hermite_mae/step_sweep.py --h 1 --stage uniform
+../.venv/bin/python src/experiments/gelu_curvature_hermite_mae/step_sweep_figures.py results/gelu_uniform_hermite_mae/2026-09-22-h1
+```
+
+Results are saved separately under `results/gelu_uniform_hermite_mae/2026-09-22-h1/`.
+The bar chart is `figures/uniform_interval_mae_h1.png` (also SVG).
+This run computes the uniform error shown in the reference image; it does not
+rerun the separate real-model-input empirical comparison (stage 2).
+Each integral is checked at 80 and 160 decimal digits and with subdivided
+integration; the figure command also audits every interval against an
+independent closed-form antiderivative.
+
 The previous files implement empirical MAE vs curvature. This revision adds
 input-independent U and compares it against the verified fixed empirical data.
 Old outputs are never overwritten.

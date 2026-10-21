@@ -1,0 +1,10 @@
+[
+  {
+    "condition": "gelu-b0-uniform-u5-2026-10-13",
+    "ppl": 72.34368913368944,
+    "delta_ppl_pct": -5.5726261161126445e-06,
+    "last_token_top1_match_pct": 100.0,
+    "matching_paragraphs": 2185,
+    "paragraphs": 2185
+  }
+]

@@ -1,0 +1,39 @@
+% YCThesis.pdf：3 cm 左右邊界、正文約 14 pt / 26 pt，章節置中。
+\geometry{top=3cm,bottom=2cm,left=3cm,right=3cm,footskip=10mm}
+\renewcommand{\normalsize}{\fontsize{14bp}{26bp}\selectfont}
+\setstretch{1}\normalsize
+\setlength{\parindent}{24bp}\setlength{\parskip}{0pt}
+\pagestyle{plain}
+\ctexset{autoindent=24bp,
+ contentsname={目次},listtablename={表次},listfigurename={圖次},
+ bibname={參考文獻},figurename={圖},tablename={表},
+ chapter={name={第,章},number=\chinese{chapter},aftername=\hspace{1em},
+  format=\centering\normalfont\bfseries\fontsize{18bp}{27bp}\selectfont,
+  beforeskip=2bp,afterskip=24bp,pagestyle=plain},
+ section={name={第,節},number=\chinese{section},aftername=\hspace{1em},
+  format=\centering\normalfont\bfseries\fontsize{16bp}{24bp}\selectfont,
+  beforeskip=18bp,afterskip=18bp},
+ subsection={name={,、},number=\chinese{subsection},aftername={},
+  format=\normalfont\bfseries\fontsize{14bp}{21bp}\selectfont},
+ subsubsection={name={(,)},number=\chinese{subsubsection},aftername=\space,
+  indent=2em,format=\normalfont\fontsize{14bp}{21bp}\selectfont},
+ paragraph={name={,.},number=\arabic{paragraph},aftername=\space,
+  indent=3em,runin=false,format=\normalfont\fontsize{14bp}{21bp}\selectfont},
+ subparagraph={name={(,)},number=\arabic{subparagraph},aftername=\space,
+  indent=4em,runin=false,format=\normalfont\fontsize{14bp}{21bp}\selectfont}
+}
+\newcommand{\ThesisFrontMatterSize}{%
+  \renewcommand{\normalsize}{\fontsize{12bp}{18bp}\selectfont}\normalsize}
+\newcommand{\ThesisBodySize}{%
+  \renewcommand{\normalsize}{\fontsize{14bp}{26bp}\selectfont}\normalsize}
+
+% 頁碼與目次尺寸獨立於正文大小。
+\makeatletter
+\def\ps@plain{%
+  \let\@mkboth\@gobbletwo
+  \let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\reset@font\fontsize{12bp}{14.4bp}\selectfont\hfil\thepage\hfil}%
+  \let\@evenfoot\@oddfoot}
+\renewcommand{\l@section}{\@dottedtocline{1}{18bp}{2.3em}}
+\makeatother
+\pagestyle{plain}

@@ -1,0 +1,241 @@
+{
+  "panels": [
+    {
+      "title": "B0｜精確 SiLU → 完整 [-64,64] interval = 2",
+      "bars": 8,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, 0)",
+        "[0, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "h2",
+        "ppl": 26.270552755685088,
+        "delta_ppl_pct": 0.23444869322397643,
+        "last_token_top1_match_pct": 98.8558352402746,
+        "matching_paragraphs": 2160,
+        "paragraphs": 2185
+      },
+      "section_style": "white_background_narrow_section_gaps",
+      "section_boundaries": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -2.0,
+        0.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "x_tick_labels": [
+        "-8",
+        "-6",
+        "-4",
+        "-2",
+        "0",
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "x_tick_positions": [
+        -8.0,
+        -6.0,
+        -4.0,
+        -2.0,
+        0.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "minor_section_tick_positions": [],
+      "section_half_gaps": [
+        {
+          "boundary": -8.0,
+          "half_gap": 0.0,
+          "half_gap_points": 0.0
+        },
+        {
+          "boundary": -6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": -2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 0.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 2.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 4.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 6.0,
+          "half_gap": 0.00946969696969697,
+          "half_gap_points": 0.6
+        },
+        {
+          "boundary": 8.0,
+          "half_gap": 0.0,
+          "half_gap_points": 0.0
+        }
+      ],
+      "tiny_piece_minimum_retained_width_fraction": 0.7,
+      "drawn_bars": [
+        {
+          "original_left": -8.0,
+          "original_right": -6.0,
+          "drawn_left": -8.0,
+          "drawn_right": -6.009469696969697,
+          "height": 60.365146731224456
+        },
+        {
+          "original_left": -6.0,
+          "original_right": -4.0,
+          "drawn_left": -5.990530303030303,
+          "drawn_right": -4.009469696969697,
+          "height": 83.15698986896732
+        },
+        {
+          "original_left": -4.0,
+          "original_right": -2.0,
+          "drawn_left": -3.990530303030303,
+          "drawn_right": -2.009469696969697,
+          "height": 1803.8965510901885
+        },
+        {
+          "original_left": -2.0,
+          "original_right": 0.0,
+          "drawn_left": -1.990530303030303,
+          "drawn_right": -0.00946969696969697,
+          "height": 1167.8738251466498
+        },
+        {
+          "original_left": 0.0,
+          "original_right": 2.0,
+          "drawn_left": 0.00946969696969697,
+          "drawn_right": 1.990530303030303,
+          "height": 1167.8738251466498
+        },
+        {
+          "original_left": 2.0,
+          "original_right": 4.0,
+          "drawn_left": 2.009469696969697,
+          "drawn_right": 3.990530303030303,
+          "height": 1803.8965510901885
+        },
+        {
+          "original_left": 4.0,
+          "original_right": 6.0,
+          "drawn_left": 4.009469696969697,
+          "drawn_right": 5.990530303030303,
+          "height": 83.15698986896732
+        },
+        {
+          "original_left": 6.0,
+          "original_right": 8.0,
+          "drawn_left": 6.009469696969697,
+          "drawn_right": 8.0,
+          "height": 60.365146731224456
+        }
+      ],
+      "id": "B0",
+      "parent": null,
+      "group": "A 組：共同起點",
+      "ylim": [
+        0,
+        2164.675861308226
+      ],
+      "independent_y_axis": true,
+      "comparison_parent_id": "精確 SiLU",
+      "comparison_parent_metric": {
+        "ppl": 26.20910584951521,
+        "delta_ppl_pct": 0,
+        "last_token_top1_match_pct": 100
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs SiLU）",
+          "PPL"
+        ],
+        [
+          "起點 精確 SiLU",
+          "100.0000%",
+          "+0.000000%",
+          "26.20910585"
+        ],
+        [
+          "結果 B0",
+          "98.8558%",
+          "+0.234449%",
+          "26.27055276"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 1,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "精確 SiLU"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "精確 SiLU"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "A 組：共同起點",
+      "description": "",
+      "panels": [
+        {
+          "id": "B0",
+          "condition": "h2",
+          "parent": null,
+          "title": "B0｜精確 SiLU → 完整 [-64,64] interval = 2"
+        }
+      ]
+    }
+  ],
+  "aliases": [],
+  "shared_ylim": [
+    0,
+    10000
+  ],
+  "plot_domain": [
+    -8,
+    8
+  ],
+  "baseline_ppl": 26.20910584951521,
+  "source_directory": "/Users/jerry/Desktop/THThesis/tmp/pdfs/silu-b0-preview-input",
+  "reused_experiment_data": true
+}

@@ -1,0 +1,149 @@
+{
+  "groups": [
+    {
+      "title": "共同起點｜h=2 → 中央 interval=1",
+      "description": "B0 為全部 interval=2；B1 只將中央 [-2,2] 改成 1。F 組從 B0；A–E 組從 B1。",
+      "panels": [
+        {
+          "id": "B0",
+          "condition": "h2",
+          "parent": null,
+          "title": "B0｜完整範圍 interval=2"
+        },
+        {
+          "id": "B1",
+          "condition": "center_interval1",
+          "parent": "B0",
+          "title": "B0 → B1｜[-2,2] 改為 interval=1"
+        }
+      ]
+    },
+    {
+      "title": "F 組｜六組獨立實驗：每組都從 B0 出發",
+      "description": "I1–I6 彼此獨立；只有指定區段改為 interval=1，其他區間維持 2。",
+      "panels": [
+        {
+          "id": "I1",
+          "condition": "I1",
+          "parent": "B0",
+          "title": "B0 → I1｜[-2,0] interval=1"
+        },
+        {
+          "id": "I2",
+          "condition": "I2",
+          "parent": "B0",
+          "title": "B0 → I2｜[-4,-2] interval=1"
+        },
+        {
+          "id": "I3",
+          "condition": "I3",
+          "parent": "B0",
+          "title": "B0 → I3｜[-4,-2]、[2,4] interval=1"
+        },
+        {
+          "id": "I4",
+          "condition": "I4",
+          "parent": "B0",
+          "title": "B0 → I4｜[-4,-2]、[-2,0] interval=1"
+        },
+        {
+          "id": "I5",
+          "condition": "I5",
+          "parent": "B0",
+          "title": "B0 → I5｜[-4,2] interval=1（設定同 A1，獨立重跑）"
+        },
+        {
+          "id": "I6",
+          "condition": "I6",
+          "parent": "B0",
+          "title": "B0 → I6｜[-4,4] interval=1（設定同 A2，獨立重跑）"
+        }
+      ]
+    },
+    {
+      "title": "A 組｜向外擴展 interval=1",
+      "description": "從 B1 開始：先擴到 [-4,2]，再擴到 [-4,4]；其他區間仍為 2。",
+      "panels": [
+        {
+          "id": "A1",
+          "condition": "gelu-left-extended-interval1-2026-10-06",
+          "parent": "B1",
+          "title": "B1 → A1｜[-4,-2] 改為 1；[-4,2] 全部為 1"
+        },
+        {
+          "id": "A2",
+          "condition": "gelu-both-extended-interval1-2026-10-06",
+          "parent": "A1",
+          "title": "A1 → A2｜再把 [2,4] 改為 1；[-4,4] 全部為 1"
+        }
+      ]
+    },
+    {
+      "title": "B 組｜負側由外向內拆成 interval=0.5",
+      "description": "從 B1 開始：先拆 [-2,-1]，再拆 [-1,0]；正側維持 interval=1。",
+      "panels": [
+        {
+          "id": "N1",
+          "condition": "negative_step1",
+          "parent": "B1",
+          "title": "B1 → N1｜[-2,-1] 改為 0.5"
+        },
+        {
+          "id": "N2",
+          "condition": "negative_step2",
+          "parent": "N1",
+          "title": "N1 → N2｜再把 [-1,0] 改為 0.5；[-2,0] 全部為 0.5"
+        }
+      ]
+    },
+    {
+      "title": "C 組｜中央優先拆成 interval=0.5",
+      "description": "從 B1 開始：先拆 [-1,0]，再拆 [0,1]；[-2,-1] 與 [1,2] 維持 1。",
+      "panels": [
+        {
+          "id": "C1",
+          "condition": "gelu-h2-central-negative-half-2026-10-06",
+          "parent": "B1",
+          "title": "B1 → C1｜[-1,0] 改為 0.5"
+        },
+        {
+          "id": "C2",
+          "condition": "gelu-h2-central-both-half-2026-10-06",
+          "parent": "C1",
+          "title": "C1 → C2｜再把 [0,1] 改為 0.5；[-1,1] 全部為 0.5"
+        }
+      ]
+    },
+    {
+      "title": "D 組｜對稱拆成 interval=0.5",
+      "description": "從 B1 開始：先同時拆外側兩格，再同時拆中央兩格。",
+      "panels": [
+        {
+          "id": "S1",
+          "condition": "symmetric_outer",
+          "parent": "B1",
+          "title": "B1 → S1｜[-2,-1]、[1,2] 同時改為 0.5"
+        },
+        {
+          "id": "S2",
+          "condition": "symmetric_full",
+          "parent": "S1",
+          "title": "S1 → S2｜再拆 [-1,0]、[0,1]；[-2,2] 全部為 0.5"
+        }
+      ]
+    },
+    {
+      "title": "E 組｜所有 interval 同時減半",
+      "description": "從 B1 開始：完整 [-64,64] 表每格 × 2⁻¹；此組使用獨立縱軸 0–150。",
+      "panels": [
+        {
+          "id": "H1",
+          "condition": "gelu-all-intervals-halved-2026-10-06",
+          "parent": "B1",
+          "title": "B1 → H1｜中央 1→0.5；其餘 2→1",
+          "ymax": 150
+        }
+      ]
+    }
+  ]
+}

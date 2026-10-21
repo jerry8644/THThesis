@@ -1,10 +1,12 @@
 % 唯一入口；Overleaf 使用 XeLaTeX / TeX Live 2025。
-% 只改下行：THThesis 或 benson，即可切換作者。
+% 下行選擇已建立的作者資料夾；大小寫須完全相同。
 \def\AuthorFolder{THThesis}
 
 \documentclass[UTF8,fontset=none,scheme=chinese,zihao=-4,a4paper,twoside,openany]{ctexrep}
 \newif\ifProposal
 \Proposaltrue % 計畫書；完整論文改為 \Proposalfalse。
+% 僅供驗證另一模式：命令列可先定義 \BuildThesis，不影響上方預設。
+\ifdefined\BuildThesis\Proposalfalse\fi
 
 \input{\AuthorFolder/metadata}
 \input{thesis-template/config/preamble}

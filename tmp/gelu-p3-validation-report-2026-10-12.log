@@ -1,0 +1,88 @@
+{
+  "metrics": {
+    "erf": {
+      "ppl": 72.34369316513298,
+      "mean_nll": 4.281428278097947,
+      "relative_ppl_vs_erf_pct": 0.0,
+      "matching_paragraphs": 2185,
+      "top1_match_pct": 100.0
+    },
+    "B0": {
+      "ppl": 71.883235596981,
+      "mean_nll": 4.27504307477234,
+      "relative_ppl_vs_erf_pct": -0.6364861234011587,
+      "matching_paragraphs": 2070,
+      "top1_match_pct": 94.73684210526316
+    },
+    "P3": {
+      "ppl": 71.94852355144278,
+      "mean_nll": 4.275950912642534,
+      "relative_ppl_vs_erf_pct": -0.5462392040010755,
+      "matching_paragraphs": 2077,
+      "top1_match_pct": 95.05720823798627
+    }
+  },
+  "forecasts": [
+    {
+      "method": "additive_transfer",
+      "predicted_ppl": 72.013525284981,
+      "predicted_delta_mean_nll": 0.0018108777821836952,
+      "actual_minus_predicted_ppl": -0.06500173353822447,
+      "actual_minus_predicted_mean_nll": -0.0009030399119893673,
+      "direction_matches": true,
+      "actual_to_predicted_nll_change_ratio": 0.5013247603599109
+    },
+    {
+      "method": "parent_gradient_first_order",
+      "predicted_ppl": 71.94003346579295,
+      "predicted_delta_mean_nll": 0.0007898286853684766,
+      "actual_minus_predicted_ppl": 0.008490085649825119,
+      "actual_minus_predicted_mean_nll": 0.00011800918482585132,
+      "direction_matches": true,
+      "actual_to_predicted_nll_change_ratio": 1.149411115362057
+    }
+  ],
+  "actual_closer_to_erf": true,
+  "paired_top1": {
+    "gained": 14,
+    "lost": 7,
+    "net": 7,
+    "changed_winners": 22,
+    "gained_samples": [
+      33,
+      265,
+      390,
+      413,
+      535,
+      871,
+      940,
+      1088,
+      1251,
+      1275,
+      1564,
+      1677,
+      1816,
+      2134
+    ],
+    "lost_samples": [
+      994,
+      1040,
+      1358,
+      1662,
+      1766,
+      1812,
+      2034
+    ],
+    "numerical_top1_forecast_was_made": false
+  },
+  "exact_additive_transfer_interaction": {
+    "formula": "[L(P3)-L(B0)] - [L(B1)-L(I1)]",
+    "actual_effect_in_B0_background": 0.0009078378701943279,
+    "observed_effect_in_I1_background": 0.001810877782182807,
+    "difference_mean_nll": -0.0009030399119884791,
+    "interaction_extra_when_negative_section_is_refined": 0.0009030399119884791,
+    "effect_ratio_B0_to_I1_background": 0.5013247603601568,
+    "interpretation": "Same positive section has different NLL effect in different negative-section settings; measured failure of strict additivity."
+  },
+  "uniform_section_mae_reduction_pct": 79.25794438525354
+}

@@ -1,0 +1,33 @@
+{
+  "input_path": "/Users/jerry/Desktop/THThesis/YCThesisRepo-macos/src/python_pipeline/formal/input.npy",
+  "count": 196608,
+  "percentile_method": "linear",
+  "min": -36.88050079345703,
+  "p01": -3.617202045917511,
+  "p99": 0.7436584037542335,
+  "max": 62.884376525878906,
+  "main_upper": 3.617202045917511,
+  "table_upper": 62.884376525878906,
+  "config": {
+    "input_path": "/Users/jerry/Desktop/THThesis/YCThesisRepo-macos/src/python_pipeline/formal/input.npy",
+    "scale_in": 2048,
+    "target_activation": "erf",
+    "python_lut_path": "test-output/placeholder-lut.json",
+    "global": {
+      "interval": 0.5,
+      "A": 2048
+    },
+    "local": [
+      {
+        "start": 0,
+        "end": 1,
+        "interval": 0.125,
+        "A": 4096
+      }
+    ],
+    "outer": {
+      "interval": 2,
+      "A": 2048
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "source_directory": "/Users/jerry/Desktop/THThesis/tmp/pdfs/silu-b0-preview-input",
+  "panels": 1,
+  "pdf_pages": 1,
+  "unique_conditions": true,
+  "metric_reference": "精確 SiLU",
+  "reused_experiment_data": true,
+  "layout_sha256": "0c6c29e4ba362f568f555f42a20cc3c8e45ef864576d3db6b7fec2afb0a57b65",
+  "unchanged_data_sha256": {
+    "baseline_silu.json": "1e3abaf7a914bd07b600f6ecaf3191e7634d548b913c6a4514366c4a1b9a79bf",
+    "results.json": "cea977d4ebf765608379900e6cba71f638fd42636be4e34a8a19617a053fb07b",
+    "results.csv": "4f3441e90167e427f3364dff493aa1bffa70fb439be5f7ffca2163e280ac19ce",
+    "interval_stats.json": "b6ee0f144cab989061dd3a4db66a87254cb1d41657ed2c8a75060f303875bf59"
+  }
+}

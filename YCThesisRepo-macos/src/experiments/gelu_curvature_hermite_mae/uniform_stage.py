@@ -166,7 +166,7 @@ def configure_width(h):
 def main():
     global OUT, SPEC
     parser=argparse.ArgumentParser();parser.add_argument('--workers',type=int,default=4)
-    parser.add_argument('--h', choices=['0.125','0.25','0.5'], default='0.25')
+    parser.add_argument('--h', choices=['0.125','0.25','0.5','1'], default='0.25')
     parser.add_argument('--out', type=Path)
     parser.add_argument('--spec', type=Path)
     args=parser.parse_args()

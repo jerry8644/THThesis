@@ -1,0 +1,3 @@
+condition,ppl,delta_ppl_pct,last_token_top1_match_pct,matching_paragraphs,paragraphs
+baseline_silu,26.20910584951521,0.0,100.0,2185,2185
+h2,26.270552755685088,0.23444869322397643,98.8558352402746,2160,2185

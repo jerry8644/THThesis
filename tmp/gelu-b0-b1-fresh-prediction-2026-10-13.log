@@ -1,0 +1,46 @@
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 17381.33it/s]
+Fresh B0 gradient: 1/2185; 0.2s
+Fresh B0 gradient: 101/2185; 11.5s
+Fresh B0 gradient: 201/2185; 23.0s
+Fresh B0 gradient: 301/2185; 33.0s
+Fresh B0 gradient: 401/2185; 44.3s
+Fresh B0 gradient: 501/2185; 53.2s
+Fresh B0 gradient: 601/2185; 64.5s
+Fresh B0 gradient: 701/2185; 75.5s
+Fresh B0 gradient: 801/2185; 86.8s
+Fresh B0 gradient: 901/2185; 97.7s
+Fresh B0 gradient: 1001/2185; 106.0s
+Fresh B0 gradient: 1101/2185; 113.5s
+Fresh B0 gradient: 1201/2185; 125.6s
+Fresh B0 gradient: 1301/2185; 136.5s
+Fresh B0 gradient: 1401/2185; 148.3s
+Fresh B0 gradient: 1501/2185; 159.2s
+Fresh B0 gradient: 1601/2185; 169.8s
+Fresh B0 gradient: 1701/2185; 180.8s
+Fresh B0 gradient: 1801/2185; 191.9s
+Fresh B0 gradient: 1901/2185; 202.2s
+Fresh B0 gradient: 2001/2185; 212.8s
+Fresh B0 gradient: 2101/2185; 223.0s
+{
+  "additive": {
+    "predicted_ppl": 72.28510354962857,
+    "predicted_delta_mean_nll": 0.005574996505938571,
+    "predicted_ppl_change_from_B0": 0.4018679526475779,
+    "predicted_relative_ppl_vs_erf_pct": -0.08098786907473343,
+    "predicted_closer_to_erf": true,
+    "predicted_direction_from_B0": "increase",
+    "top1_forecast": null,
+    "top1_reason": "Same P1/P2 NLL methods do not forecast the discrete top-1 match count."
+  },
+  "first_order": {
+    "predicted_ppl": 72.00639572149876,
+    "predicted_delta_mean_nll": 0.001711869763873085,
+    "predicted_ppl_change_from_B0": 0.12316012451776714,
+    "predicted_relative_ppl_vs_erf_pct": -0.46624305295597246,
+    "predicted_closer_to_erf": true,
+    "predicted_direction_from_B0": "increase",
+    "top1_forecast": null,
+    "top1_reason": "Same P1/P2 NLL methods do not forecast the discrete top-1 match count."
+  }
+}
+Full-population fresh predictions frozen; no fresh B1 model has been run.

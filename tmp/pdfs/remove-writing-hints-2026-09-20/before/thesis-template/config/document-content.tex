@@ -1,0 +1,9 @@
+% 唯一的模式分流；個人檔不決定共用頁面順序。
+\hypersetup{pdftitle={\ThesisTitle},pdfauthor={\StudentName},pageanchor=false}
+\pagenumbering{gobble}
+\input{thesis-template/config/cover}
+\ifProposal
+  \input{thesis-template/config/proposal/document}
+\else
+  \input{thesis-template/config/thesis/document}
+\fi

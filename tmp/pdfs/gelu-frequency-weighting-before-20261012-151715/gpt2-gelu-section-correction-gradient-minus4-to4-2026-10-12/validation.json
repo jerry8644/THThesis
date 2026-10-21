@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "source": "/Users/jerry/Desktop/THThesis/output/gpt2-gelu-section-correction-gradient-2026-10-12",
+  "selection": "left >= -4 and right <= 4; original sections unchanged",
+  "pooled_rows": 15,
+  "per_layer_rows": 180,
+  "prior_source_hashes_match": true,
+  "frequency_denominator": 4272390144,
+  "source_hashes": {
+    "all_versions_all_layers.csv": "12656ba07b413dd3307a2d9c767af51727f78ce2996e72932c91ee70a41ea9a7",
+    "all_versions_per_layer.csv": "7ea82072782778ba460971287fac69263621f4de1151a2b4bf82ddc01f5ee803"
+  },
+  "pdf": "/Users/jerry/Desktop/THThesis/output/pdf/gpt2_gelu_section_correction_gradient_minus4_to4_2026-10-12.pdf",
+  "visual_review": "passed",
+  "pdf_pages": 1,
+  "all_numeric_cells_match": true,
+  "table_cells": 126,
+  "filtered_rows_exactly_match_original": true,
+  "pdf_sha256": "6a801a8b51627ce02a6804c182089e4b753e6af2bd11fb2425f47bb6b9f8cba8"
+}

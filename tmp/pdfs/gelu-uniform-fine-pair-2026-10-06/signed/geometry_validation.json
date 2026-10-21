@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "panels": 19,
+  "groups": 8,
+  "pdf_pages": 1,
+  "svg_bars": 440,
+  "comparison_cells_checked": 228,
+  "highlighted_cells": 37,
+  "actual_numeric_bar_heights_widths_and_colors_verified": true,
+  "all_tick_boundaries_preserved": true,
+  "minimum_retained_piece_width_fraction": 0.6999999999999982,
+  "raw_ppl_not_highlighted": true,
+  "all_visible_grids_unique": true,
+  "previous_panels_preserved": true,
+  "metric_reference": "erf GELU"
+}

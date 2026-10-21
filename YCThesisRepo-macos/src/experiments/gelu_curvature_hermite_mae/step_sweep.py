@@ -18,8 +18,9 @@ def replace(text, before, after):
 
 
 def prepare(h):
-    n = int(128/float(h)); half=n//2; inv=int(1/float(h)); power={2:1,4:2,8:3}[inv]
-    out=ROOT/'results/gelu_uniform_hermite_mae'/f'2026-09-10-h{h}'
+    n = int(128/float(h)); half=n//2; inv=int(1/float(h)); power={1:0,2:1,4:2,8:3}[inv]
+    run_date = '2026-09-22' if h == '1' else '2026-09-10'
+    out=ROOT/'results/gelu_uniform_hermite_mae'/f'{run_date}-h{h}'
     source=out/'source';source.mkdir(parents=True,exist_ok=True)
     spec=ROOT/'docs/research/2026-09-09-gelu-curvature-hermite-mae-spec.md'
     text=spec.read_text().replace('0.25',h).replace('512',str(n)).replace('511',str(n-1))
@@ -86,7 +87,7 @@ def run(command):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('--h',choices=['0.5','0.125'],required=True)
+    parser.add_argument('--h',choices=['1','0.5','0.125'],required=True)
     parser.add_argument('--stage',choices=['prepare','uniform','empirical'],required=True)
     parser.add_argument('--workers',type=int,default=4)
     args=parser.parse_args();out=prepare(args.h);source=out/'source'

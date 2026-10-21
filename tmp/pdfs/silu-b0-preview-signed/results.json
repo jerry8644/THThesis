@@ -1,0 +1,1 @@
+[{"condition": "baseline_silu", "ppl": 26.20910584951521, "delta_ppl_pct": 0.0, "last_token_top1_match_pct": 100.0, "matching_paragraphs": 2185, "paragraphs": 2185}, {"condition": "h2", "ppl": 26.270552755685088, "delta_ppl_pct": 0.23444869322397643, "last_token_top1_match_pct": 98.8558352402746, "matching_paragraphs": 2160, "paragraphs": 2185}]

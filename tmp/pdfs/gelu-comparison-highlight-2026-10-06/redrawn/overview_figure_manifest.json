@@ -1,0 +1,1554 @@
+{
+  "panels": [
+    {
+      "title": "B0｜完整範圍 interval=2",
+      "bars": 8,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, 0)",
+        "[0, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "h2",
+        "ppl": 71.883235596981,
+        "delta_ppl_pct": -0.6364861234011587,
+        "last_token_top1_match_pct": 94.73684210526316,
+        "matching_paragraphs": 2070,
+        "paragraphs": 2185
+      },
+      "id": "B0",
+      "parent": null,
+      "group": "共同起點｜h=2 → 中央 interval=1",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "erf GELU",
+      "comparison_parent_metric": {
+        "ppl": 72.34369316513298,
+        "delta_ppl_pct": 0,
+        "last_token_top1_match_pct": 100
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 erf GELU",
+          "100.0000%",
+          "+0.000000%",
+          "72.34369317"
+        ],
+        [
+          "結果 B0",
+          "94.7368%",
+          "-0.636486%",
+          "71.88323560"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 1,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "erf GELU"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "B0"
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "metric": "ppl",
+          "version": "B0"
+        }
+      ]
+    },
+    {
+      "title": "B0 → B1｜[-2,2] 改為 interval=1",
+      "bars": 10,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1)",
+        "[-1, 0)",
+        "[0, 1)",
+        "[1, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "center_interval1",
+        "ppl": 72.35040936561728,
+        "delta_ppl_pct": 0.009283740144394592,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "id": "B1",
+      "parent": "B0",
+      "group": "共同起點｜h=2 → 中央 interval=1",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "B0",
+      "comparison_parent_metric": {
+        "condition": "h2",
+        "ppl": 71.883235596981,
+        "delta_ppl_pct": -0.6364861234011587,
+        "last_token_top1_match_pct": 94.73684210526316,
+        "matching_paragraphs": 2070,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B0",
+          "94.7368%",
+          "-0.636486%",
+          "71.88323560"
+        ],
+        [
+          "結果 B1",
+          "98.9931%",
+          "+0.009284%",
+          "72.35040937"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "B1"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "B0"
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "metric": "ppl",
+          "version": "B0"
+        }
+      ]
+    },
+    {
+      "title": "B0 → I1｜[-2,0] interval=1",
+      "bars": 9,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1)",
+        "[-1, 0)",
+        "[0, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "I1",
+        "ppl": 72.21951017375562,
+        "delta_ppl_pct": -0.17165696959082766,
+        "last_token_top1_match_pct": 98.76430205949657,
+        "matching_paragraphs": 2158,
+        "paragraphs": 2185
+      },
+      "id": "I1",
+      "parent": "B0",
+      "group": "F 組｜六組獨立實驗：每組都從 B0 出發",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "B0",
+      "comparison_parent_metric": {
+        "condition": "h2",
+        "ppl": 71.883235596981,
+        "delta_ppl_pct": -0.6364861234011587,
+        "last_token_top1_match_pct": 94.73684210526316,
+        "matching_paragraphs": 2070,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B0",
+          "94.7368%",
+          "-0.636486%",
+          "71.88323560"
+        ],
+        [
+          "結果 I1",
+          "98.7643%",
+          "-0.171657%",
+          "72.21951017"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "I1"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "B0"
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "metric": "ppl",
+          "version": "B0"
+        }
+      ]
+    },
+    {
+      "title": "B0 → I2｜[-4,-2] interval=1",
+      "bars": 9,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -3)",
+        "[-3, -2)",
+        "[-2, 0)",
+        "[0, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "I2",
+        "ppl": 71.86655200184876,
+        "delta_ppl_pct": -0.6595476985050808,
+        "last_token_top1_match_pct": 94.50800915331808,
+        "matching_paragraphs": 2065,
+        "paragraphs": 2185
+      },
+      "id": "I2",
+      "parent": "B0",
+      "group": "F 組｜六組獨立實驗：每組都從 B0 出發",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "B0",
+      "comparison_parent_metric": {
+        "condition": "h2",
+        "ppl": 71.883235596981,
+        "delta_ppl_pct": -0.6364861234011587,
+        "last_token_top1_match_pct": 94.73684210526316,
+        "matching_paragraphs": 2070,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B0",
+          "94.7368%",
+          "-0.636486%",
+          "71.88323560"
+        ],
+        [
+          "結果 I2",
+          "94.5080%",
+          "-0.659548%",
+          "71.86655200"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 1,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "B0"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "I2"
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "metric": "ppl",
+          "version": "I2"
+        }
+      ]
+    },
+    {
+      "title": "B0 → I3｜[-4,-2]、[2,4] interval=1",
+      "bars": 10,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -3)",
+        "[-3, -2)",
+        "[-2, 0)",
+        "[0, 2)",
+        "[2, 3)",
+        "[3, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "I3",
+        "ppl": 71.86640402023824,
+        "delta_ppl_pct": -0.6597522520799037,
+        "last_token_top1_match_pct": 94.55377574370709,
+        "matching_paragraphs": 2066,
+        "paragraphs": 2185
+      },
+      "id": "I3",
+      "parent": "B0",
+      "group": "F 組｜六組獨立實驗：每組都從 B0 出發",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "B0",
+      "comparison_parent_metric": {
+        "condition": "h2",
+        "ppl": 71.883235596981,
+        "delta_ppl_pct": -0.6364861234011587,
+        "last_token_top1_match_pct": 94.73684210526316,
+        "matching_paragraphs": 2070,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B0",
+          "94.7368%",
+          "-0.636486%",
+          "71.88323560"
+        ],
+        [
+          "結果 I3",
+          "94.5538%",
+          "-0.659752%",
+          "71.86640402"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 1,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "B0"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "I3"
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "metric": "ppl",
+          "version": "I3"
+        }
+      ]
+    },
+    {
+      "title": "B0 → I4｜[-4,-2]、[-2,0] interval=1",
+      "bars": 10,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -3)",
+        "[-3, -2)",
+        "[-2, -1)",
+        "[-1, 0)",
+        "[0, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "I4",
+        "ppl": 72.1870727808238,
+        "delta_ppl_pct": -0.21649486977624033,
+        "last_token_top1_match_pct": 98.76430205949657,
+        "matching_paragraphs": 2158,
+        "paragraphs": 2185
+      },
+      "id": "I4",
+      "parent": "B0",
+      "group": "F 組｜六組獨立實驗：每組都從 B0 出發",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "B0",
+      "comparison_parent_metric": {
+        "condition": "h2",
+        "ppl": 71.883235596981,
+        "delta_ppl_pct": -0.6364861234011587,
+        "last_token_top1_match_pct": 94.73684210526316,
+        "matching_paragraphs": 2070,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B0",
+          "94.7368%",
+          "-0.636486%",
+          "71.88323560"
+        ],
+        [
+          "結果 I4",
+          "98.7643%",
+          "-0.216495%",
+          "72.18707278"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "I4"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "B0"
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "metric": "ppl",
+          "version": "B0"
+        }
+      ]
+    },
+    {
+      "title": "B0 → I5｜[-4,2] interval=1（設定同 A1，獨立重跑）",
+      "bars": 11,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -3)",
+        "[-3, -2)",
+        "[-2, -1)",
+        "[-1, 0)",
+        "[0, 1)",
+        "[1, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "I5",
+        "ppl": 72.3159531562224,
+        "delta_ppl_pct": -0.03834475086480493,
+        "last_token_top1_match_pct": 98.76430205949657,
+        "matching_paragraphs": 2158,
+        "paragraphs": 2185
+      },
+      "id": "I5",
+      "parent": "B0",
+      "group": "F 組｜六組獨立實驗：每組都從 B0 出發",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "B0",
+      "comparison_parent_metric": {
+        "condition": "h2",
+        "ppl": 71.883235596981,
+        "delta_ppl_pct": -0.6364861234011587,
+        "last_token_top1_match_pct": 94.73684210526316,
+        "matching_paragraphs": 2070,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B0",
+          "94.7368%",
+          "-0.636486%",
+          "71.88323560"
+        ],
+        [
+          "結果 I5",
+          "98.7643%",
+          "-0.038345%",
+          "72.31595316"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "I5"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "B0"
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "metric": "ppl",
+          "version": "B0"
+        }
+      ]
+    },
+    {
+      "title": "B0 → I6｜[-4,4] interval=1（設定同 A2，獨立重跑）",
+      "bars": 12,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -3)",
+        "[-3, -2)",
+        "[-2, -1)",
+        "[-1, 0)",
+        "[0, 1)",
+        "[1, 2)",
+        "[2, 3)",
+        "[3, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "I6",
+        "ppl": 72.31496322190281,
+        "delta_ppl_pct": -0.039713127673179915,
+        "last_token_top1_match_pct": 98.81006864988558,
+        "matching_paragraphs": 2159,
+        "paragraphs": 2185
+      },
+      "id": "I6",
+      "parent": "B0",
+      "group": "F 組｜六組獨立實驗：每組都從 B0 出發",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "B0",
+      "comparison_parent_metric": {
+        "condition": "h2",
+        "ppl": 71.883235596981,
+        "delta_ppl_pct": -0.6364861234011587,
+        "last_token_top1_match_pct": 94.73684210526316,
+        "matching_paragraphs": 2070,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B0",
+          "94.7368%",
+          "-0.636486%",
+          "71.88323560"
+        ],
+        [
+          "結果 I6",
+          "98.8101%",
+          "-0.039713%",
+          "72.31496322"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "I6"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "B0"
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "metric": "ppl",
+          "version": "B0"
+        }
+      ]
+    },
+    {
+      "title": "B1 → A1｜[-4,-2] 改為 1；[-4,2] 全部為 1",
+      "bars": 11,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -3)",
+        "[-3, -2)",
+        "[-2, -1)",
+        "[-1, 0)",
+        "[0, 1)",
+        "[1, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "gelu-left-extended-interval1-2026-10-06",
+        "ppl": 72.3159531562224,
+        "delta_ppl_pct": -0.03834475086480493,
+        "last_token_top1_match_pct": 98.76430205949657,
+        "matching_paragraphs": 2158,
+        "paragraphs": 2185
+      },
+      "id": "A1",
+      "parent": "B1",
+      "group": "A 組｜向外擴展 interval=1",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "B1",
+      "comparison_parent_metric": {
+        "condition": "center_interval1",
+        "ppl": 72.35040936561728,
+        "delta_ppl_pct": 0.009283740144394592,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B1",
+          "98.9931%",
+          "+0.009284%",
+          "72.35040937"
+        ],
+        [
+          "結果 A1",
+          "98.7643%",
+          "-0.038345%",
+          "72.31595316"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 1,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "B1"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "A1"
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "metric": "ppl",
+          "version": "A1"
+        }
+      ]
+    },
+    {
+      "title": "A1 → A2｜再把 [2,4] 改為 1；[-4,4] 全部為 1",
+      "bars": 12,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -3)",
+        "[-3, -2)",
+        "[-2, -1)",
+        "[-1, 0)",
+        "[0, 1)",
+        "[1, 2)",
+        "[2, 3)",
+        "[3, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "gelu-both-extended-interval1-2026-10-06",
+        "ppl": 72.31496322190281,
+        "delta_ppl_pct": -0.039713127673179915,
+        "last_token_top1_match_pct": 98.81006864988558,
+        "matching_paragraphs": 2159,
+        "paragraphs": 2185
+      },
+      "id": "A2",
+      "parent": "A1",
+      "group": "A 組｜向外擴展 interval=1",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "A1",
+      "comparison_parent_metric": {
+        "condition": "gelu-left-extended-interval1-2026-10-06",
+        "ppl": 72.3159531562224,
+        "delta_ppl_pct": -0.03834475086480493,
+        "last_token_top1_match_pct": 98.76430205949657,
+        "matching_paragraphs": 2158,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 A1",
+          "98.7643%",
+          "-0.038345%",
+          "72.31595316"
+        ],
+        [
+          "結果 A2",
+          "98.8101%",
+          "-0.039713%",
+          "72.31496322"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "A2"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "A2"
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "metric": "ppl",
+          "version": "A2"
+        }
+      ]
+    },
+    {
+      "title": "B1 → N1｜[-2,-1] 改為 0.5",
+      "bars": 11,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1.5)",
+        "[-1.5, -1)",
+        "[-1, 0)",
+        "[0, 1)",
+        "[1, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "negative_step1",
+        "ppl": 72.42479236149713,
+        "delta_ppl_pct": 0.11210264891927668,
+        "last_token_top1_match_pct": 99.03890160183066,
+        "matching_paragraphs": 2164,
+        "paragraphs": 2185
+      },
+      "id": "N1",
+      "parent": "B1",
+      "group": "B 組｜負側由外向內拆成 interval=0.5",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "B1",
+      "comparison_parent_metric": {
+        "condition": "center_interval1",
+        "ppl": 72.35040936561728,
+        "delta_ppl_pct": 0.009283740144394592,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B1",
+          "98.9931%",
+          "+0.009284%",
+          "72.35040937"
+        ],
+        [
+          "結果 N1",
+          "99.0389%",
+          "+0.112103%",
+          "72.42479236"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "N1"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "B1"
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "metric": "ppl",
+          "version": "B1"
+        }
+      ]
+    },
+    {
+      "title": "N1 → N2｜再把 [-1,0] 改為 0.5；[-2,0] 全部為 0.5",
+      "bars": 12,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1.5)",
+        "[-1.5, -1)",
+        "[-1, -0.5)",
+        "[-0.5, 0)",
+        "[0, 1)",
+        "[1, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "negative_step2",
+        "ppl": 72.38209423366143,
+        "delta_ppl_pct": 0.05308143232445328,
+        "last_token_top1_match_pct": 99.58810068649886,
+        "matching_paragraphs": 2176,
+        "paragraphs": 2185
+      },
+      "id": "N2",
+      "parent": "N1",
+      "group": "B 組｜負側由外向內拆成 interval=0.5",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "N1",
+      "comparison_parent_metric": {
+        "condition": "negative_step1",
+        "ppl": 72.42479236149713,
+        "delta_ppl_pct": 0.11210264891927668,
+        "last_token_top1_match_pct": 99.03890160183066,
+        "matching_paragraphs": 2164,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 N1",
+          "99.0389%",
+          "+0.112103%",
+          "72.42479236"
+        ],
+        [
+          "結果 N2",
+          "99.5881%",
+          "+0.053081%",
+          "72.38209423"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "N2"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "N2"
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "metric": "ppl",
+          "version": "N2"
+        }
+      ]
+    },
+    {
+      "title": "B1 → C1｜[-1,0] 改為 0.5",
+      "bars": 11,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1)",
+        "[-1, -0.5)",
+        "[-0.5, 0)",
+        "[0, 1)",
+        "[1, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "gelu-h2-central-negative-half-2026-10-06",
+        "ppl": 72.3092904726914,
+        "delta_ppl_pct": -0.047554515032910416,
+        "last_token_top1_match_pct": 99.31350114416476,
+        "matching_paragraphs": 2170,
+        "paragraphs": 2185
+      },
+      "id": "C1",
+      "parent": "B1",
+      "group": "C 組｜中央優先拆成 interval=0.5",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "B1",
+      "comparison_parent_metric": {
+        "condition": "center_interval1",
+        "ppl": 72.35040936561728,
+        "delta_ppl_pct": 0.009283740144394592,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B1",
+          "98.9931%",
+          "+0.009284%",
+          "72.35040937"
+        ],
+        [
+          "結果 C1",
+          "99.3135%",
+          "-0.047555%",
+          "72.30929047"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "C1"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "C1"
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "metric": "ppl",
+          "version": "C1"
+        }
+      ]
+    },
+    {
+      "title": "C1 → C2｜再把 [0,1] 改為 0.5；[-1,1] 全部為 0.5",
+      "bars": 12,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1)",
+        "[-1, -0.5)",
+        "[-0.5, 0)",
+        "[0, 0.5)",
+        "[0.5, 1)",
+        "[1, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "gelu-h2-central-both-half-2026-10-06",
+        "ppl": 72.29610998396011,
+        "delta_ppl_pct": -0.06577377942850182,
+        "last_token_top1_match_pct": 99.22196796338673,
+        "matching_paragraphs": 2168,
+        "paragraphs": 2185
+      },
+      "id": "C2",
+      "parent": "C1",
+      "group": "C 組｜中央優先拆成 interval=0.5",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "C1",
+      "comparison_parent_metric": {
+        "condition": "gelu-h2-central-negative-half-2026-10-06",
+        "ppl": 72.3092904726914,
+        "delta_ppl_pct": -0.047554515032910416,
+        "last_token_top1_match_pct": 99.31350114416476,
+        "matching_paragraphs": 2170,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 C1",
+          "99.3135%",
+          "-0.047555%",
+          "72.30929047"
+        ],
+        [
+          "結果 C2",
+          "99.2220%",
+          "-0.065774%",
+          "72.29610998"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 1,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "C1"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "C2"
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "metric": "ppl",
+          "version": "C2"
+        }
+      ]
+    },
+    {
+      "title": "B1 → S1｜[-2,-1]、[1,2] 同時改為 0.5",
+      "bars": 12,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1.5)",
+        "[-1.5, -1)",
+        "[-1, 0)",
+        "[0, 1)",
+        "[1, 1.5)",
+        "[1.5, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "symmetric_outer",
+        "ppl": 72.43202580186046,
+        "delta_ppl_pct": 0.12210136483612466,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "id": "S1",
+      "parent": "B1",
+      "group": "D 組｜對稱拆成 interval=0.5",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "B1",
+      "comparison_parent_metric": {
+        "condition": "center_interval1",
+        "ppl": 72.35040936561728,
+        "delta_ppl_pct": 0.009283740144394592,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B1",
+          "98.9931%",
+          "+0.009284%",
+          "72.35040937"
+        ],
+        [
+          "結果 S1",
+          "98.9931%",
+          "+0.122101%",
+          "72.43202580"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 1,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "B1"
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "metric": "ppl",
+          "version": "B1"
+        }
+      ]
+    },
+    {
+      "title": "S1 → S2｜再拆 [-1,0]、[0,1]；[-2,2] 全部為 0.5",
+      "bars": 14,
+      "labels": [
+        "[-8, -6)",
+        "[-6, -4)",
+        "[-4, -2)",
+        "[-2, -1.5)",
+        "[-1.5, -1)",
+        "[-1, -0.5)",
+        "[-0.5, 0)",
+        "[0, 0.5)",
+        "[0.5, 1)",
+        "[1, 1.5)",
+        "[1.5, 2)",
+        "[2, 4)",
+        "[4, 6)",
+        "[6, 8)"
+      ],
+      "metric": {
+        "condition": "symmetric_full",
+        "ppl": 72.37466771103328,
+        "delta_ppl_pct": 0.042815820626684875,
+        "last_token_top1_match_pct": 99.63386727688787,
+        "matching_paragraphs": 2177,
+        "paragraphs": 2185
+      },
+      "id": "S2",
+      "parent": "S1",
+      "group": "D 組｜對稱拆成 interval=0.5",
+      "ylim": [
+        0,
+        6350.13535581234
+      ],
+      "independent_y_axis": false,
+      "comparison_parent_id": "S1",
+      "comparison_parent_metric": {
+        "condition": "symmetric_outer",
+        "ppl": 72.43202580186046,
+        "delta_ppl_pct": 0.12210136483612466,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 S1",
+          "98.9931%",
+          "+0.122101%",
+          "72.43202580"
+        ],
+        [
+          "結果 S2",
+          "99.6339%",
+          "+0.042816%",
+          "72.37466771"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "S2"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "S2"
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "metric": "ppl",
+          "version": "S2"
+        }
+      ]
+    },
+    {
+      "title": "B1 → H1｜中央 1→0.5；其餘 2→1",
+      "bars": 20,
+      "labels": [
+        "[-8, -7)",
+        "[-7, -6)",
+        "[-6, -5)",
+        "[-5, -4)",
+        "[-4, -3)",
+        "[-3, -2)",
+        "[-2, -1.5)",
+        "[-1.5, -1)",
+        "[-1, -0.5)",
+        "[-0.5, 0)",
+        "[0, 0.5)",
+        "[0.5, 1)",
+        "[1, 1.5)",
+        "[1.5, 2)",
+        "[2, 3)",
+        "[3, 4)",
+        "[4, 5)",
+        "[5, 6)",
+        "[6, 7)",
+        "[7, 8)"
+      ],
+      "metric": {
+        "condition": "gelu-all-intervals-halved-2026-10-06",
+        "ppl": 72.3391876567892,
+        "delta_ppl_pct": -0.006227921393897606,
+        "last_token_top1_match_pct": 99.81693363844394,
+        "matching_paragraphs": 2181,
+        "paragraphs": 2185
+      },
+      "id": "H1",
+      "parent": "B1",
+      "group": "E 組｜所有 interval 同時減半",
+      "ylim": [
+        0,
+        150
+      ],
+      "independent_y_axis": true,
+      "comparison_parent_id": "B1",
+      "comparison_parent_metric": {
+        "condition": "center_interval1",
+        "ppl": 72.35040936561728,
+        "delta_ppl_pct": 0.009283740144394592,
+        "last_token_top1_match_pct": 98.99313501144165,
+        "matching_paragraphs": 2163,
+        "paragraphs": 2185
+      },
+      "comparison_rows": [
+        [
+          "版本",
+          "top-1 match",
+          "PPL 相對變化（vs erf）",
+          "PPL"
+        ],
+        [
+          "起點 B1",
+          "98.9931%",
+          "+0.009284%",
+          "72.35040937"
+        ],
+        [
+          "結果 H1",
+          "99.8169%",
+          "-0.006228%",
+          "72.33918766"
+        ]
+      ],
+      "highlighted_cells": [
+        {
+          "row": 2,
+          "column": 1,
+          "metric": "last_token_top1_match_pct",
+          "version": "H1"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "metric": "delta_ppl_pct",
+          "version": "H1"
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "metric": "ppl",
+          "version": "H1"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "共同起點｜h=2 → 中央 interval=1",
+      "description": "B0 為全部 interval=2；B1 只將中央 [-2,2] 改成 1。F 組從 B0；A–E 組從 B1。",
+      "panels": [
+        {
+          "id": "B0",
+          "condition": "h2",
+          "parent": null,
+          "title": "B0｜完整範圍 interval=2"
+        },
+        {
+          "id": "B1",
+          "condition": "center_interval1",
+          "parent": "B0",
+          "title": "B0 → B1｜[-2,2] 改為 interval=1"
+        }
+      ]
+    },
+    {
+      "title": "F 組｜六組獨立實驗：每組都從 B0 出發",
+      "description": "I1–I6 彼此獨立；只有指定區段改為 interval=1，其他區間維持 2。",
+      "panels": [
+        {
+          "id": "I1",
+          "condition": "I1",
+          "parent": "B0",
+          "title": "B0 → I1｜[-2,0] interval=1"
+        },
+        {
+          "id": "I2",
+          "condition": "I2",
+          "parent": "B0",
+          "title": "B0 → I2｜[-4,-2] interval=1"
+        },
+        {
+          "id": "I3",
+          "condition": "I3",
+          "parent": "B0",
+          "title": "B0 → I3｜[-4,-2]、[2,4] interval=1"
+        },
+        {
+          "id": "I4",
+          "condition": "I4",
+          "parent": "B0",
+          "title": "B0 → I4｜[-4,-2]、[-2,0] interval=1"
+        },
+        {
+          "id": "I5",
+          "condition": "I5",
+          "parent": "B0",
+          "title": "B0 → I5｜[-4,2] interval=1（設定同 A1，獨立重跑）"
+        },
+        {
+          "id": "I6",
+          "condition": "I6",
+          "parent": "B0",
+          "title": "B0 → I6｜[-4,4] interval=1（設定同 A2，獨立重跑）"
+        }
+      ]
+    },
+    {
+      "title": "A 組｜向外擴展 interval=1",
+      "description": "從 B1 開始：先擴到 [-4,2]，再擴到 [-4,4]；其他區間仍為 2。",
+      "panels": [
+        {
+          "id": "A1",
+          "condition": "gelu-left-extended-interval1-2026-10-06",
+          "parent": "B1",
+          "title": "B1 → A1｜[-4,-2] 改為 1；[-4,2] 全部為 1"
+        },
+        {
+          "id": "A2",
+          "condition": "gelu-both-extended-interval1-2026-10-06",
+          "parent": "A1",
+          "title": "A1 → A2｜再把 [2,4] 改為 1；[-4,4] 全部為 1"
+        }
+      ]
+    },
+    {
+      "title": "B 組｜負側由外向內拆成 interval=0.5",
+      "description": "從 B1 開始：先拆 [-2,-1]，再拆 [-1,0]；正側維持 interval=1。",
+      "panels": [
+        {
+          "id": "N1",
+          "condition": "negative_step1",
+          "parent": "B1",
+          "title": "B1 → N1｜[-2,-1] 改為 0.5"
+        },
+        {
+          "id": "N2",
+          "condition": "negative_step2",
+          "parent": "N1",
+          "title": "N1 → N2｜再把 [-1,0] 改為 0.5；[-2,0] 全部為 0.5"
+        }
+      ]
+    },
+    {
+      "title": "C 組｜中央優先拆成 interval=0.5",
+      "description": "從 B1 開始：先拆 [-1,0]，再拆 [0,1]；[-2,-1] 與 [1,2] 維持 1。",
+      "panels": [
+        {
+          "id": "C1",
+          "condition": "gelu-h2-central-negative-half-2026-10-06",
+          "parent": "B1",
+          "title": "B1 → C1｜[-1,0] 改為 0.5"
+        },
+        {
+          "id": "C2",
+          "condition": "gelu-h2-central-both-half-2026-10-06",
+          "parent": "C1",
+          "title": "C1 → C2｜再把 [0,1] 改為 0.5；[-1,1] 全部為 0.5"
+        }
+      ]
+    },
+    {
+      "title": "D 組｜對稱拆成 interval=0.5",
+      "description": "從 B1 開始：先同時拆外側兩格，再同時拆中央兩格。",
+      "panels": [
+        {
+          "id": "S1",
+          "condition": "symmetric_outer",
+          "parent": "B1",
+          "title": "B1 → S1｜[-2,-1]、[1,2] 同時改為 0.5"
+        },
+        {
+          "id": "S2",
+          "condition": "symmetric_full",
+          "parent": "S1",
+          "title": "S1 → S2｜再拆 [-1,0]、[0,1]；[-2,2] 全部為 0.5"
+        }
+      ]
+    },
+    {
+      "title": "E 組｜所有 interval 同時減半",
+      "description": "從 B1 開始：完整 [-64,64] 表每格 × 2⁻¹；此組使用獨立縱軸 0–150。",
+      "panels": [
+        {
+          "id": "H1",
+          "condition": "gelu-all-intervals-halved-2026-10-06",
+          "parent": "B1",
+          "title": "B1 → H1｜中央 1→0.5；其餘 2→1",
+          "ymax": 150
+        }
+      ]
+    }
+  ],
+  "shared_ylim": [
+    0,
+    6350.13535581234
+  ],
+  "plot_domain": [
+    -8,
+    8
+  ],
+  "baseline_ppl": 72.34369316513298,
+  "source_directory": "/Users/jerry/Desktop/THThesis/output/gelu-overview-parent-comparison-2026-10-06",
+  "reused_experiment_data": true
+}

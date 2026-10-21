@@ -1,0 +1,9 @@
+{
+  "dataset": "lambada",
+  "dataset_name": "plain_text",
+  "split": "validation",
+  "max_samples": 1000,
+  "min_chars": 20,
+  "prompt_count": 1000,
+  "output": "data\\eval_texts\\lambada_1000.txt"
+}

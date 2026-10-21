@@ -1,0 +1,1 @@
+{"panels": [{"metric": {"condition": "h2", "ppl": 26.270552755685088, "delta_ppl_pct": 0.23444869322397643, "last_token_top1_match_pct": 98.8558352402746, "matching_paragraphs": 2160, "paragraphs": 2185}, "ylim": [0, 2164.675861308226], "independent_y_axis": true}], "baseline_ppl": 26.20910584951521, "shared_ylim": [0, 10000], "plot_domain": [-8, 8]}

@@ -1,0 +1,35 @@
+{
+  "status": "complete",
+  "previous_overview": "/Users/jerry/Desktop/THThesis/output/gelu-overview-parent-comparison-2026-10-06",
+  "new_experiments": [
+    {
+      "directory": "/Users/jerry/Desktop/THThesis/output/gelu-b0-uniform-fine-2026-10-06/U2",
+      "sections": [
+        "-64:64:0.5"
+      ],
+      "inference_sha256": "3517b5d601b2dccef40990f426addb63c7e2e807f4bc7f0b6a18ad1a0832d22d",
+      "audit_sha256": "2b90bad8325dcdf3450455c985107289e3b07c00b05d63cb09ee201f4835c1fb"
+    },
+    {
+      "directory": "/Users/jerry/Desktop/THThesis/output/gelu-b0-uniform-fine-2026-10-06/U3",
+      "sections": [
+        "-64:64:0.25"
+      ],
+      "inference_sha256": "6f972e974b2af7901feaacdaabfaa34392f1a4f9f90c8e3e82b3a8e33ca07f99",
+      "audit_sha256": "ac1190ac3af0e1ebb4d7ddc433486926b20673a72f9d9811673b125dcc6da12e"
+    },
+    {
+      "directory": "/Users/jerry/Desktop/THThesis/output/gelu-b0-uniform-fine-2026-10-06/U4",
+      "sections": [
+        "-64:64:0.125"
+      ],
+      "inference_sha256": "7cc3bcbbc798daa69f2ca1ae9a45dde19ac094fdc866d7b26caaae4facaaee2c",
+      "audit_sha256": "f2f95b317a685ecbdb676635e5a16bc472ace05faf2fd00c69596948016ed7a7"
+    }
+  ],
+  "metric_reference": "erf GELU",
+  "panels": 19,
+  "pdf_pages": 1,
+  "reused_previous_panels": true,
+  "fresh_new_inference": true
+}

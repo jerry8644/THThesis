@@ -1,0 +1,198 @@
+{
+  "U4": {
+    "section_count": 1024,
+    "count": 7077888,
+    "ppl": 70.22451459383966,
+    "paired_product_sum": 0.00024198204482646225,
+    "total_mean_paired_product": 3.418845350851303e-11,
+    "first_order_mean_nll_change": 1.2803282795050913e-06,
+    "first_order_ppl": 70.22460450432916,
+    "validation": {
+      "passed": true,
+      "all_saved_predictions_match": true,
+      "max_saved_mean_nll_difference": 0.0,
+      "prior_section_counts_match": null,
+      "prior_layer_signed_and_absolute_corrections_match": null,
+      "final_unscored_gradient_exact_zero": true,
+      "pairing_checks": [
+        {
+          "sample": 0,
+          "layer": 1,
+          "passed": true
+        },
+        {
+          "sample": 0,
+          "layer": 2,
+          "passed": true
+        },
+        {
+          "sample": 0,
+          "layer": 3,
+          "passed": true
+        },
+        {
+          "sample": 0,
+          "layer": 4,
+          "passed": true
+        },
+        {
+          "sample": 0,
+          "layer": 5,
+          "passed": true
+        },
+        {
+          "sample": 0,
+          "layer": 6,
+          "passed": true
+        },
+        {
+          "sample": 0,
+          "layer": 7,
+          "passed": true
+        },
+        {
+          "sample": 0,
+          "layer": 8,
+          "passed": true
+        },
+        {
+          "sample": 0,
+          "layer": 9,
+          "passed": true
+        },
+        {
+          "sample": 0,
+          "layer": 10,
+          "passed": true
+        },
+        {
+          "sample": 0,
+          "layer": 11,
+          "passed": true
+        },
+        {
+          "sample": 0,
+          "layer": 12,
+          "passed": true
+        },
+        {
+          "sample": 2,
+          "layer": 1,
+          "passed": true
+        },
+        {
+          "sample": 2,
+          "layer": 2,
+          "passed": true
+        },
+        {
+          "sample": 2,
+          "layer": 3,
+          "passed": true
+        },
+        {
+          "sample": 2,
+          "layer": 4,
+          "passed": true
+        },
+        {
+          "sample": 2,
+          "layer": 5,
+          "passed": true
+        },
+        {
+          "sample": 2,
+          "layer": 6,
+          "passed": true
+        },
+        {
+          "sample": 2,
+          "layer": 7,
+          "passed": true
+        },
+        {
+          "sample": 2,
+          "layer": 8,
+          "passed": true
+        },
+        {
+          "sample": 2,
+          "layer": 9,
+          "passed": true
+        },
+        {
+          "sample": 2,
+          "layer": 10,
+          "passed": true
+        },
+        {
+          "sample": 2,
+          "layer": 11,
+          "passed": true
+        },
+        {
+          "sample": 2,
+          "layer": 12,
+          "passed": true
+        }
+      ],
+      "finite_difference_checks": [
+        {
+          "sample": 0,
+          "layer": 1,
+          "kind": "gradient_sign",
+          "expected": 5917.732138998335,
+          "estimates": [
+            {
+              "epsilon": 0.001,
+              "estimate": 5903.6473880504445
+            },
+            {
+              "epsilon": 0.0003,
+              "estimate": 5916.349955875025
+            }
+          ],
+          "best_relative_error": 0.00023356635461771168,
+          "passed": true
+        },
+        {
+          "sample": 0,
+          "layer": 6,
+          "kind": "gradient_sign",
+          "expected": 7135.090466972186,
+          "estimates": [
+            {
+              "epsilon": 0.001,
+              "estimate": 7123.743930893951
+            },
+            {
+              "epsilon": 0.0003,
+              "estimate": 7135.255384036678
+            }
+          ],
+          "best_relative_error": 2.3113521160764237e-05,
+          "passed": true
+        },
+        {
+          "sample": 0,
+          "layer": 12,
+          "kind": "gradient_sign",
+          "expected": 5292.066144622512,
+          "estimates": [
+            {
+              "epsilon": 0.001,
+              "estimate": 5291.725568968928
+            },
+            {
+              "epsilon": 0.0003,
+              "estimate": 5292.16571684638
+            }
+          ],
+          "best_relative_error": 1.8815377802643867e-05,
+          "passed": true
+        }
+      ]
+    },
+    "seconds": 2.8877289589727297
+  }
+}

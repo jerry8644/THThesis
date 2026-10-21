@@ -1,0 +1,176 @@
+{
+  "passed": true,
+  "unique_cells": 8,
+  "independent_direct_quadrature": true,
+  "all_subinterval_sign_samples_passed": true,
+  "all_original_mae_reconstructed": true,
+  "maximum_relative_difference": 3.193238869574627e-87,
+  "cells": [
+    {
+      "left": -8,
+      "right": -6,
+      "pieces": [
+        {
+          "cell_left": -8.0,
+          "cell_right": -6.0,
+          "left": "-8.0",
+          "right": "-6.0",
+          "signed_mean_error": "-0.0000603651467312244574936746269013731379843752504758696392571068176133886",
+          "signed_area": "-0.0001207302934624489149873492538027462759687505009517392785142136352267772",
+          "sign": -1
+        }
+      ],
+      "interior_roots": [],
+      "maximum_independent_relative_difference": 3.710276690052729e-89,
+      "old_mae_reconstruction_passed": true
+    },
+    {
+      "left": -6,
+      "right": -4,
+      "pieces": [
+        {
+          "cell_left": -6.0,
+          "cell_right": -4.0,
+          "left": "-6.0",
+          "right": "-4.0",
+          "signed_mean_error": "-0.00008315698986896731094365796802173363632740639006454226167483110887180286",
+          "signed_area": "-0.0001663139797379346218873159360434672726548127801290845233496622177436057",
+          "sign": -1
+        }
+      ],
+      "interior_roots": [],
+      "maximum_independent_relative_difference": 1.920480095093701e-88,
+      "old_mae_reconstruction_passed": true
+    },
+    {
+      "left": -4,
+      "right": -2,
+      "pieces": [
+        {
+          "cell_left": -4.0,
+          "cell_right": -2.0,
+          "left": "-4.0",
+          "right": "-2.0",
+          "signed_mean_error": "0.001803896551090188277155054772048328982348223419323281938865682789348234",
+          "signed_area": "0.003607793102180376554310109544096657964696446838646563877731365578696468",
+          "sign": 1
+        }
+      ],
+      "interior_roots": [],
+      "maximum_independent_relative_difference": 4.1192809563700675e-90,
+      "old_mae_reconstruction_passed": true
+    },
+    {
+      "left": -2,
+      "right": 0,
+      "pieces": [
+        {
+          "cell_left": -2.0,
+          "cell_right": 0.0,
+          "left": "-2.0",
+          "right": "-1.539505311493266208881675573910046511827938867045158826906156034697182",
+          "signed_mean_error": "0.00007725170437162389282277163933411686679220460377189109368326174233883939",
+          "signed_area": "0.00003557399954122522960535267697091658633767998250646539944135649622905187",
+          "sign": 1
+        },
+        {
+          "cell_left": -2.0,
+          "cell_right": 0.0,
+          "left": "-1.539505311493266208881675573910046511827938867045158826906156034697182",
+          "right": "0.0",
+          "signed_mean_error": "-0.001494099197696815130707615660497251450045519734330973607039125261526116",
+          "signed_area": "-0.002300173650752074508450594598291340965653039015383641972564553085953207",
+          "sign": -1
+        }
+      ],
+      "interior_roots": [
+        "-1.539505311493266208881675573910046511827938867045158826906156034697182"
+      ],
+      "maximum_independent_relative_difference": 3.193238869574627e-87,
+      "old_mae_reconstruction_passed": true
+    },
+    {
+      "left": 0,
+      "right": 2,
+      "pieces": [
+        {
+          "cell_left": 0.0,
+          "cell_right": 2.0,
+          "left": "0.0",
+          "right": "1.539505311493266208881675573910046511827938867045158826906156034697182",
+          "signed_mean_error": "-0.001494099197696815130707615660497251450045519734330973607039125261526116",
+          "signed_area": "-0.002300173650752074508450594598291340965653039015383641972564553085953207",
+          "sign": -1
+        },
+        {
+          "cell_left": 0.0,
+          "cell_right": 2.0,
+          "left": "1.539505311493266208881675573910046511827938867045158826906156034697182",
+          "right": "2.0",
+          "signed_mean_error": "0.00007725170437162389282277163933411686679220460377189109368326174233883939",
+          "signed_area": "0.00003557399954122522960535267697091658633767998250646539944135649622905187",
+          "sign": 1
+        }
+      ],
+      "interior_roots": [
+        "1.539505311493266208881675573910046511827938867045158826906156034697182"
+      ],
+      "maximum_independent_relative_difference": 6.023442201444669e-88,
+      "old_mae_reconstruction_passed": true
+    },
+    {
+      "left": 2,
+      "right": 4,
+      "pieces": [
+        {
+          "cell_left": 2.0,
+          "cell_right": 4.0,
+          "left": "2.0",
+          "right": "4.0",
+          "signed_mean_error": "0.001803896551090188277155054772048328982348223419323281938865682789348234",
+          "signed_area": "0.003607793102180376554310109544096657964696446838646563877731365578696468",
+          "sign": 1
+        }
+      ],
+      "interior_roots": [],
+      "maximum_independent_relative_difference": 3.3884407866915075e-89,
+      "old_mae_reconstruction_passed": true
+    },
+    {
+      "left": 4,
+      "right": 6,
+      "pieces": [
+        {
+          "cell_left": 4.0,
+          "cell_right": 6.0,
+          "left": "4.0",
+          "right": "6.0",
+          "signed_mean_error": "-0.00008315698986896731094365796802173363632740639006454226167483110887180286",
+          "signed_area": "-0.0001663139797379346218873159360434672726548127801290845233496622177436057",
+          "sign": -1
+        }
+      ],
+      "interior_roots": [],
+      "maximum_independent_relative_difference": 2.163692865110258e-87,
+      "old_mae_reconstruction_passed": true
+    },
+    {
+      "left": 6,
+      "right": 8,
+      "pieces": [
+        {
+          "cell_left": 6.0,
+          "cell_right": 8.0,
+          "left": "6.0",
+          "right": "8.0",
+          "signed_mean_error": "-0.0000603651467312244574936746269013731379843752504758696392571068176133886",
+          "signed_area": "-0.0001207302934624489149873492538027462759687505009517392785142136352267772",
+          "sign": -1
+        }
+      ],
+      "interior_roots": [],
+      "maximum_independent_relative_difference": 7.570701701007257e-88,
+      "old_mae_reconstruction_passed": true
+    }
+  ]
+}

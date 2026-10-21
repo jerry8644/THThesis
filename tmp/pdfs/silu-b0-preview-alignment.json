@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "panels": 1,
+  "groups": 1,
+  "same_order_groups_parents_intervals": true,
+  "same_model_metrics": true,
+  "same_comparison_tables_and_highlight_rules": true,
+  "actual_pdf_tables_matched": true,
+  "data_files_identical": true,
+  "signed_source_pdf_hash_verified": true,
+  "absolute_pdf": "/Users/jerry/Desktop/THThesis/tmp/pdfs/silu-b0-preview-absolute/overview.pdf",
+  "signed_pdf": "/Users/jerry/Desktop/THThesis/tmp/pdfs/silu-b0-preview-signed/overview.pdf",
+  "absolute_pdf_sha256": "8618f038a44e4246bebadce4cd7d5d61d3d7b33cd5eca9167f7c53c1ea3aa470",
+  "signed_pdf_sha256": "6514a873858e9c6004d9c3788c3f9612029c69263b9d7a9ba68b09da353d6f41"
+}

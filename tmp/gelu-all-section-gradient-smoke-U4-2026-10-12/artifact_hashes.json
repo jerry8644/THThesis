@@ -1,0 +1,11 @@
+{
+  "summary.json": "6b1c560996d20ac0f168a701de737911b09eaf7a76f18478e7975bac2fb4cf30",
+  "U4_samples.csv": "e7f7e7b223943a0670536ed9412eb9fbee0621baec830cb966603fbfa6a4a0c7",
+  "U4_all_layers.csv": "7e1caf60cc03ffeb69f919e43c9553f41d82ac11208fafa9425addfd20ab494d",
+  "all_versions_per_layer.csv": "f7d56d18c005c6942534c5afe204c6e2b75ed6f340a46e4e70d5faa8bacb799e",
+  "manifest.json": "0fa776b683537191e9d0871435771383dc79e5d23c0e1ec22049a3c7be702840",
+  "progress.json": "cc10cc7a808cd1c986179a2c790063d04b61ceda7ce1f1a03094edb57f6b65c7",
+  "U4_sums.npz": "3c3a700984493c4161a32f27423e1c14f64392027aea822a964168ab34f29d1c",
+  "all_versions_all_layers.csv": "7e1caf60cc03ffeb69f919e43c9553f41d82ac11208fafa9425addfd20ab494d",
+  "U4_per_layer.csv": "f7d56d18c005c6942534c5afe204c6e2b75ed6f340a46e4e70d5faa8bacb799e"
+}

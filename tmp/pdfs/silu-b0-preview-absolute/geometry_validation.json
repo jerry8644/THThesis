@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "panels": 1,
+  "groups": 1,
+  "pdf_pages": 1,
+  "svg_bars": 8,
+  "comparison_cells_checked": 12,
+  "highlighted_cells": 2,
+  "actual_numeric_bar_heights_widths_and_colors_verified": true,
+  "all_tick_boundaries_preserved": true,
+  "minimum_retained_piece_width_fraction": 0.9905303030303028,
+  "raw_ppl_not_highlighted": true,
+  "all_visible_grids_unique": true,
+  "previous_panels_preserved": false,
+  "metric_reference": "精確 SiLU"
+}

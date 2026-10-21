@@ -1,0 +1,10 @@
+% 封面使用獨立版型；座標以紙張上緣起算，不受正文縮排影響。
+\begingroup
+\setstretch{1}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+\ifProposal
+  \input{thesis-template/config/proposal/cover}
+\else
+  \input{thesis-template/config/thesis/cover}
+\fi
+\null\thispagestyle{empty}\clearpage
+\endgroup

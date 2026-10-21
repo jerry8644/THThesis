@@ -1,0 +1,33 @@
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 24531.97it/s]
+baseline_erf: 1/2185; 0.1s
+baseline_erf: 401/2185; 7.1s
+baseline_erf: 801/2185; 14.0s
+baseline_erf: 1201/2185; 20.7s
+baseline_erf: 1601/2185; 28.0s
+baseline_erf: 2001/2185; 35.5s
+baseline_erf: 2185/2185; 38.7s
+{"condition": "baseline_erf", "ppl": 72.34369316513298, "matching_paragraphs": 2185, "paragraphs": 2185, "last_token_top1_match_rate": 1.0, "last_token_top1_match_pct": 100.0, "differing_paragraphs": 0, "all_saved_sample_nll_identical": true}
+h1: 1/2185; 0.0s
+h1: 401/2185; 9.3s
+h1: 801/2185; 18.6s
+h1: 1201/2185; 26.9s
+h1: 1601/2185; 36.0s
+h1: 2001/2185; 44.8s
+h1: 2185/2185; 48.6s
+{"condition": "h1", "ppl": 72.27967073354938, "matching_paragraphs": 2164, "paragraphs": 2185, "last_token_top1_match_rate": 0.9903890160183066, "last_token_top1_match_pct": 99.03890160183066, "differing_paragraphs": 21, "all_saved_sample_nll_identical": true}
+h0.5: 1/2185; 0.0s
+h0.5: 401/2185; 8.5s
+h0.5: 801/2185; 17.0s
+h0.5: 1201/2185; 24.8s
+h0.5: 1601/2185; 33.8s
+h0.5: 2001/2185; 42.3s
+h0.5: 2185/2185; 46.1s
+{"condition": "h0.5", "ppl": 72.3078520417133, "matching_paragraphs": 2177, "paragraphs": 2185, "last_token_top1_match_rate": 0.9963386727688787, "last_token_top1_match_pct": 99.63386727688787, "differing_paragraphs": 8, "all_saved_sample_nll_identical": true}
+h0.25: 1/2185; 0.0s
+h0.25: 401/2185; 8.6s
+h0.25: 801/2185; 17.1s
+h0.25: 1201/2185; 25.5s
+h0.25: 1601/2185; 34.8s
+h0.25: 2001/2185; 43.6s
+h0.25: 2185/2185; 47.7s
+{"condition": "h0.25", "ppl": 72.31269678694143, "matching_paragraphs": 2178, "paragraphs": 2185, "last_token_top1_match_rate": 0.9967963386727688, "last_token_top1_match_pct": 99.67963386727689, "differing_paragraphs": 7, "all_saved_sample_nll_identical": true}

@@ -1,0 +1,36 @@
+% YCProposal.pdf：正文 14 pt、約 18.2 pt 行高、無頁碼、連續章節。
+\geometry{twoside=false,top=36bp,bottom=36bp,left=60bp,right=36bp}
+\renewcommand{\normalsize}{\fontsize{14bp}{18.2bp}\selectfont}
+\setstretch{1}\normalsize
+\setlength{\parindent}{24bp}\setlength{\parskip}{6bp}
+\pagestyle{empty}
+\setlist{leftmargin=48bp,labelsep=12bp,topsep=6bp,itemsep=6bp,parsep=0pt}
+\ctexset{autoindent=24bp,
+ contentsname={目次},listtablename={表次},listfigurename={圖次},
+ bibname={參考文獻},figurename={圖},tablename={表},
+ chapter={name={,、},number=\chinese{chapter},aftername=\hspace{0.5em},
+   format=\raggedright\normalfont\fontsize{14bp}{18.2bp}\selectfont,
+   indent=-24bp,beforeskip=6bp,afterskip=0bp,pagestyle=empty,break={\par\addpenalty{-300}\Needspace{4\baselineskip}}},
+ section={name={,},number=\arabic{chapter}.\arabic{section},aftername=\space,
+   format=\raggedright\normalfont\bfseries\fontsize{14bp}{18.2bp}\selectfont,
+   indent=24bp,beforeskip=6bp,afterskip=0bp},
+ subsection={name={,},number=\arabic{chapter}.\arabic{section}.\arabic{subsection},aftername=\space,
+   format=\raggedright\normalfont\bfseries\fontsize{14bp}{18.2bp}\selectfont,
+   indent=24bp,beforeskip=6bp,afterskip=0bp}
+}
+\newcommand{\ProposalBodyHeading}{%
+  \vspace*{-15.5bp}\noindent\hspace*{-24bp}\makebox[\dimexpr\textwidth+24bp\relax][c]{%
+    \fontsize{20bp}{26bp}\selectfont\bfseries\InstituteName 碩士論文計畫參考格式}\par
+  \vspace{12bp}}
+
+% 參考計畫書的書目：PDF 第一行起點 84 pt，續行齊正文左緣 60 pt。
+% 下列 20.5 bp 已校正數字標籤本身的間距。
+\renewcommand{\bibfont}{\fontsize{14bp}{16.1bp}\selectfont}
+\makeatletter
+\renewcommand{\NAT@bibsetnum}[1]{%
+  \settowidth{\labelwidth}{\@biblabel{#1}}%
+  \setlength{\labelsep}{4bp}\setlength{\leftmargin}{0pt}%
+  \setlength{\itemindent}{\dimexpr20.5bp+\labelwidth+\labelsep\relax}%
+  \setlength{\itemsep}{6bp}\setlength{\parsep}{0pt}%
+  \renewcommand{\makelabel}[1]{\hbox to\labelwidth{##1\hss}}}
+\makeatother

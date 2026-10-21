@@ -1,0 +1,38 @@
+Kernel validation passed
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 19173.37it/s]
+h2: 1/2185; 0.1s
+h2: 401/2185; 15.8s
+h2: 801/2185; 31.9s
+h2: 1201/2185; 45.9s
+h2: 1601/2185; 62.3s
+h2: 2001/2185; 77.1s
+h2: 2185/2185; 83.6s
+original: interval integration passed
+refined: interval integration passed
+[
+  {
+    "condition": "baseline_selected",
+    "ppl": 72.35040936561728,
+    "delta_ppl_pct": 0.0,
+    "last_token_top1_match_pct": 100.0,
+    "matching_paragraphs": 2185,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "original",
+    "ppl": 72.43202580186046,
+    "delta_ppl_pct": 0.11280715196888558,
+    "last_token_top1_match_pct": 99.31350114416476,
+    "matching_paragraphs": 2170,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "refined",
+    "ppl": 72.37466771103328,
+    "delta_ppl_pct": 0.03352896774007075,
+    "last_token_top1_match_pct": 99.26773455377574,
+    "matching_paragraphs": 2169,
+    "paragraphs": 2185,
+    "delta_ppl_vs_original_pct": -0.07918885353846994
+  }
+]

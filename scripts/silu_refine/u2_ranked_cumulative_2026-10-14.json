@@ -1,0 +1,28 @@
+{
+  "experiments": [
+    {
+      "id": "U2_rank4",
+      "left": -1.5,
+      "right": 0,
+      "interval": 0.25
+    },
+    {
+      "id": "U2_rank7",
+      "left": -2,
+      "right": 1.5,
+      "interval": 0.25
+    },
+    {
+      "id": "U2_rank8",
+      "left": -2.5,
+      "right": 1.5,
+      "interval": 0.25
+    },
+    {
+      "id": "U2_rank9",
+      "left": -2.5,
+      "right": 2,
+      "interval": 0.25
+    }
+  ]
+}

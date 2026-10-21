@@ -1,0 +1,25 @@
+{
+  "experiments": [
+    {
+      "id": "U2",
+      "sections": [
+        "-64:64:0.5"
+      ],
+      "title": "全部 interval=0.5"
+    },
+    {
+      "id": "U3",
+      "sections": [
+        "-64:64:0.25"
+      ],
+      "title": "全部 interval=0.25"
+    },
+    {
+      "id": "U4",
+      "sections": [
+        "-64:64:0.125"
+      ],
+      "title": "全部 interval=0.125"
+    }
+  ]
+}

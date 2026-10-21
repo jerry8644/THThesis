@@ -1,0 +1,10 @@
+{
+  "experiments": [
+    {
+      "id": "U2_minus1_zero",
+      "left": -1,
+      "right": 0,
+      "interval": 0.25
+    }
+  ]
+}

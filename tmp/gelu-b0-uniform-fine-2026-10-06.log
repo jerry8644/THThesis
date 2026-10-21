@@ -1,0 +1,127 @@
+START U2: 全部 interval=0.5; independent B0
+Kernel validation passed
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 22062.73it/s]
+h2: 1/2185; 0.1s
+h2: 401/2185; 17.6s
+h2: 801/2185; 35.0s
+h2: 1201/2185; 50.8s
+h2: 1601/2185; 69.1s
+h2: 2001/2185; 86.3s
+h2: 2185/2185; 95.2s
+original: interval integration passed
+refined: interval integration passed
+[
+  {
+    "condition": "baseline_erf",
+    "ppl": 72.34369316513298,
+    "delta_ppl_pct": 0.0,
+    "last_token_top1_match_pct": 100.0,
+    "matching_paragraphs": 2185,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "original",
+    "ppl": 71.883235596981,
+    "delta_ppl_pct": -0.6364861234011587,
+    "last_token_top1_match_pct": 94.73684210526316,
+    "matching_paragraphs": 2070,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "refined",
+    "ppl": 72.33970790651952,
+    "delta_ppl_pct": -0.00550878513260189,
+    "last_token_top1_match_pct": 99.81693363844394,
+    "matching_paragraphs": 2181,
+    "paragraphs": 2185,
+    "delta_ppl_vs_original_pct": 0.6350191470202882
+  }
+]
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 15596.91it/s]
+AUDIT PASSED
+COMPLETE U2: PPL=72.33970791, erf delta=-0.005509%, top1=99.8169%
+START U3: 全部 interval=0.25; independent B0
+Kernel validation passed
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 17625.13it/s]
+h2: 1/2185; 0.1s
+h2: 401/2185; 21.6s
+h2: 801/2185; 43.2s
+h2: 1201/2185; 62.3s
+h2: 1601/2185; 85.3s
+h2: 2001/2185; 106.9s
+h2: 2185/2185; 116.3s
+original: interval integration passed
+refined: interval integration passed
+[
+  {
+    "condition": "baseline_erf",
+    "ppl": 72.34369316513298,
+    "delta_ppl_pct": 0.0,
+    "last_token_top1_match_pct": 100.0,
+    "matching_paragraphs": 2185,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "original",
+    "ppl": 71.883235596981,
+    "delta_ppl_pct": -0.6364861234011587,
+    "last_token_top1_match_pct": 94.73684210526316,
+    "matching_paragraphs": 2070,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "refined",
+    "ppl": 72.34343809645789,
+    "delta_ppl_pct": -0.00035257900713459023,
+    "last_token_top1_match_pct": 100.0,
+    "matching_paragraphs": 2185,
+    "paragraphs": 2185,
+    "delta_ppl_vs_original_pct": 0.6402083819057047
+  }
+]
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 19027.62it/s]
+AUDIT PASSED
+COMPLETE U3: PPL=72.34343810, erf delta=-0.000353%, top1=100.0000%
+START U4: 全部 interval=0.125; independent B0
+Kernel validation passed
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 15974.19it/s]
+h2: 1/2185; 0.1s
+h2: 401/2185; 22.3s
+h2: 801/2185; 44.7s
+h2: 1201/2185; 61.2s
+h2: 1601/2185; 80.9s
+h2: 2001/2185; 99.6s
+h2: 2185/2185; 108.7s
+original: interval integration passed
+refined: interval integration passed
+[
+  {
+    "condition": "baseline_erf",
+    "ppl": 72.34369316513298,
+    "delta_ppl_pct": 0.0,
+    "last_token_top1_match_pct": 100.0,
+    "matching_paragraphs": 2185,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "original",
+    "ppl": 71.883235596981,
+    "delta_ppl_pct": -0.6364861234011587,
+    "last_token_top1_match_pct": 94.73684210526316,
+    "matching_paragraphs": 2070,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "refined",
+    "ppl": 72.34367441554004,
+    "delta_ppl_pct": -2.591738424984058e-05,
+    "last_token_top1_match_pct": 100.0,
+    "matching_paragraphs": 2185,
+    "paragraphs": 2185,
+    "delta_ppl_vs_original_pct": 0.6405371360027834
+  }
+]
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 14984.36it/s]
+AUDIT PASSED
+COMPLETE U4: PPL=72.34367442, erf delta=-0.000026%, top1=100.0000%
+ALL INDEPENDENT EXPERIMENTS PASSED

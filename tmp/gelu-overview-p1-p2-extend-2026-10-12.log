@@ -1,0 +1,18 @@
+[
+  {
+    "condition": "gelu-p1-positive-outer-2026-10-12",
+    "ppl": 72.35739499554434,
+    "delta_ppl_pct": 0.018939910048665354,
+    "last_token_top1_match_pct": 98.94736842105263,
+    "matching_paragraphs": 2162,
+    "paragraphs": 2185
+  },
+  {
+    "condition": "gelu-p2-positive-inner-2026-10-12",
+    "ppl": 72.33394683556025,
+    "delta_ppl_pct": -0.013472258805580228,
+    "last_token_top1_match_pct": 99.03890160183066,
+    "matching_paragraphs": 2164,
+    "paragraphs": 2185
+  }
+]

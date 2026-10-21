@@ -1,0 +1,69 @@
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex)
+ restricted \write18 enabled.
+entering extended mode
+(./probe.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+(/usr/local/texlive/2026/texmf-dist/tex/latex/ctex/ctexrep.cls
+(/usr/local/texlive/2026/texmf-dist/tex/latex/ctex/config/ctexbackend.cfg)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/l3kernel/expl3.sty
+(/usr/local/texlive/2026/texmf-dist/tex/latex/l3backend/l3backend-xetex.def))
+Document Class: ctexrep 2022/07/14 v2.5.10 Chinese adapter for class report (CT
+EX)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/ctex/ctexhook.sty)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/ctex/ctexpatch.sty)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/fix-cm.sty
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/ts1enc.def))
+(/usr/local/texlive/2026/texmf-dist/tex/latex/ctex/config/ctexopts.cfg)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/report.cls
+Document Class: report 2025/01/22 v1.4n Standard LaTeX document class
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/size10.clo))
+(/usr/local/texlive/2026/texmf-dist/tex/latex/ctex/engine/ctex-engine-xetex.def
+(/usr/local/texlive/2026/texmf-dist/tex/xelatex/xecjk/xeCJK.sty
+(/usr/local/texlive/2026/texmf-dist/tex/latex/l3packages/xtemplate/xtemplate.st
+y) (/usr/local/texlive/2026/texmf-dist/tex/latex/fontspec/fontspec.sty
+(/usr/local/texlive/2026/texmf-dist/tex/latex/l3packages/xparse/xparse.sty)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/fontspec/fontspec-xetex.sty
+(/usr/local/texlive/2026/texmf-dist/tex/latex/base/fontenc.sty)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/fontspec/fontspec.cfg)))
+(/usr/local/texlive/2026/texmf-dist/tex/xelatex/xecjk/xeCJK.cfg)))
+(/usr/local/texlive/2026/texmf-dist/tex/latex/zhnumber/zhnumber.sty
+(/usr/local/texlive/2026/texmf-dist/tex/latex/zhnumber/zhnumber-utf8.cfg))
+(/usr/local/texlive/2026/texmf-dist/tex/latex/ctex/scheme/ctex-scheme-chinese-r
+eport.def
+(/usr/local/texlive/2026/texmf-dist/tex/latex/ctex/config/ctex-name-utf8.cfg))
+(/usr/local/texlive/2026/texmf-dist/tex/latex/ctex/ctex-c5size.clo))
+(/usr/local/texlive/2026/texmf-dist/tex/latex/ctex/config/ctex.cfg)
+(/Users/jerry/Desktop/THThesis/overleaf/CCLAB_Thesis/thesis-template/config/fon
+ts.tex
+kpathsea: Running mktextfm DFKai-SB
+/usr/local/texlive/2026/texmf-dist/web2c/mktexnam: Could not map source abbreviation D for DFKai-SB.
+/usr/local/texlive/2026/texmf-dist/web2c/mktexnam: Need to update /usr/local/texlive/2026/texmf-dist/fonts/map/fontname/special.map?
+mktextfm: Running mf-nowin -progname=mf \mode:=ljfour; mag:=1; ; nonstopmode; input DFKai-SB
+This is METAFONT, Version 2.71828182 (TeX Live 2026) (preloaded base=mf)
+
+kpathsea: Running mktexmf DFKai-SB
+
+! I can't find file `DFKai-SB'.
+<*> ...four; mag:=1; ; nonstopmode; input DFKai-SB
+                                                  
+Please type another input file name
+! Emergency stop.
+<*> ...four; mag:=1; ; nonstopmode; input DFKai-SB
+                                                  
+Transcript written on mfput.log.
+grep: DFKai-SB.log: No such file or directory
+mktextfm: `mf-nowin -progname=mf \mode:=ljfour; mag:=1; ; nonstopmode; input DFKai-SB' failed to make DFKai-SB.tfm.
+kpathsea: Appending font creation commands to missfont.log.
+
+
+! Package thesis-fonts Error: Required BiauKai/DFKai-SB font not found.
+
+See the thesis-fonts package documentation for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.34 }
+      
+No pages of output.
+Transcript written on probe.log.
