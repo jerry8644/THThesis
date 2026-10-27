@@ -95,7 +95,7 @@ def main():
             assert limits[0]<-negative and limits[1]>positive
             ax=fig.add_axes([.09,(cursor-(1.45 if table_mode else .85)-2.55)/height,.88,2.55/height])
             ax.set_ylim(*limits)
-            section_record=table_module.section_style(ax,cells,selected) if table_mode else {}
+            section_record=table_module.section_style(ax,cells,selected,adaptive_tick_labels=entry.get('adaptive_tick_labels',False),center_tick_labels=entry.get('center_tick_labels',False)) if table_mode else {}
             gaps={r['boundary']:r['half_gap'] for r in section_record.get('section_half_gaps',[])}
             drawn=[]
             for piece in selected:
@@ -129,8 +129,11 @@ def main():
             for i,x in enumerate(changes):
                 ax.plot(x,0,marker='D',ms=5,color='#99711e',markeredgecolor='white',markeredgewidth=.5,zorder=5)
                 label=f'x ≈ {x:+.5f}' if abs(x-round(x))>1e-8 else f'x = {x:+g}'
-                # Offset labels in two rows below zero to keep the bars unobstructed.
-                ax.annotate(label,xy=(x,0),xytext=(-9 if x<0 else 9,-16 if i%2==0 else -30),textcoords='offset points',fontsize=8.5,color='#99711e',ha='right' if x<0 else 'left',va='top',arrowprops=dict(arrowstyle='-',color='#99711e',lw=.7),zorder=6,bbox=dict(facecolor='white',edgecolor='none',alpha=.85,pad=1))
+                # Keep two annotation rows inside the axes when zero is near its bottom.
+                lower_space_points=(-limits[0]/span)*ax.get_position().height*fig.get_figheight()*72
+                above=entry.get('adaptive_root_labels',False) and lower_space_points<42
+                offset=(16 if i%2==0 else 30)*(1 if above else -1)
+                ax.annotate(label,xy=(x,0),xytext=(-9 if x<0 else 9,offset),textcoords='offset points',fontsize=8.5,color='#99711e',ha='right' if x<0 else 'left',va='bottom' if above else 'top',arrowprops=dict(arrowstyle='-',color='#99711e',lw=.7),zorder=6,bbox=dict(facecolor='white',edgecolor='none',alpha=.85,pad=1))
             records.append(dict(id=entry['id'],parent=entry['parent'],group=group['title'],title=entry['title'],metric=metric,bars=len(selected),original_cells=len(cells),labels=original['labels'],ylim=limits,independent_y_axis=independent,sign_changes=changes))
             records[-1].update(section_record)
             records[-1]['drawn_bars']=drawn

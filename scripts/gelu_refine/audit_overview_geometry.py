@@ -45,6 +45,7 @@ def main():
             left,right=float(row['left']),float(row['right'])
             assert drawn['original_left']==left and drawn['original_right']==right
             value=float(row['signed_mean_error'] if signed else row['uniform_interval_mae'])*1e6
+            assert panel['ylim'][0]<=value<=panel['ylim'][1], (panel['id'],'bar clipped by y-axis',value)
             assert drawn['height']==value
             if signed:
                 if left!=row['cell_left']:assert drawn['drawn_left']==left

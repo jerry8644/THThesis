@@ -27,16 +27,25 @@ def main():
         assert runner.sha(ref/name)==hashes[name],name
     coeff=np.load(out/'coefficients.npz'); nodes=coeff['nodes']
     parent_nodes=np.load(out/'parent_coefficients.npz')['nodes'] if manifest.get('parent_directory') else None
-    assert np.array_equal(nodes,runner.grid(manifest['base_width'],manifest['sections'],parent_nodes))
     previous=parent_nodes if parent_nodes is not None else runner.grid(manifest['base_width'],[])
-    sections=[tuple(map(float,s.split(':'))) for s in manifest['sections']]
-    unchanged=lambda x:all(not a<x<b for a,b,_ in sections)
-    assert np.array_equal([x for x in nodes if unchanged(x)],[x for x in previous if unchanged(x)])
+    if manifest.get('refinement_mode')=='explicit_nodes':
+        assert runner.sha(out/'requested_nodes.json')==manifest['requested_nodes_sha256']
+        requested=json.loads((out/'requested_nodes.json').read_text())
+        assert nodes.tolist()==requested==manifest['table_nodes']
+        assert np.isfinite(nodes).all() and np.all(np.diff(nodes)>0)
+        assert nodes[0]==previous[0]==-64 and nodes[-1]==previous[-1]==64
+        assert set(previous)<set(nodes) and 0 in nodes
+    else:
+        assert np.array_equal(nodes,runner.grid(manifest['base_width'],manifest['sections'],parent_nodes))
+        sections=[tuple(map(float,s.split(':'))) for s in manifest['sections']]
+        unchanged=lambda x:all(not a<x<b for a,b,_ in sections)
+        assert np.array_equal([x for x in nodes if unchanged(x)],[x for x in previous if unchanged(x)])
     if parent_nodes is not None:
         for name,digest in manifest['parent_files'].items():assert runner.sha(out/name)==digest
     lib=ctypes.CDLL(str(out.resolve()/'hermite.dylib'));lib.hermite.argtypes=[ctypes.c_void_p,ctypes.c_void_p,ctypes.c_size_t,ctypes.c_void_p,ctypes.c_void_p,ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p];lib.hermite.restype=ctypes.c_int
     source=runner.load_module(ref/'run_model.py','helpers')
     tests=[]
+    tests.append(dict(actual_experiment=True,check=runner.validate(nodes,(coeff['values'],coeff['cell_slopes']),lib,source)))
     for sections in [[],['-2:0:0.5'],['0:2:0.25'],['-4:-2:1','0:2:0.5']]:
         grid=runner.grid(2,sections);c=runner.coefficients(grid,source)
         tests.append(dict(sections=sections,check=runner.validate(grid,c,lib,source)))
@@ -76,7 +85,7 @@ def main():
     assert math.exp(nll)==variant['ppl']
     matches=sum(a['last_top1']==b['last_top1'] for a,b in zip(samples,baseline['samples']));assert matches==variant['matching_paragraphs']
     torch.set_num_threads(4);torch.use_deterministic_algorithms(True)
-    model=GPT2LMHeadModel.from_pretrained(snapshot_download('gpt2',local_files_only=True),local_files_only=True,attn_implementation='eager').eval()
+    model=GPT2LMHeadModel.from_pretrained(runner.verified_model_path(json.loads((ref/'manifest.json').read_text())),local_files_only=True,attn_implementation='eager').eval()
     for block in model.transformer.h:block.mlp.act=Direct(nodes)
     ids=json.loads((out/'reference_token_ids.json').read_text()); probes=[]
     with torch.inference_mode():

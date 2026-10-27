@@ -175,3 +175,91 @@ P1、P2放在最後的新H組，parent均為B1；最新固定總覽各22張、9�
 U4→U5 的 PPL 相對變化絕對值只縮小 4.65084 倍，實測為預測的 3.44024 倍；不支持固定每次縮小16倍。
 原因尚未另行診斷，不可將差異直接歸因於計算精度。原預測不改寫。
 U5 放在 G 組 U4 後面；兩份總覽各23張、9組，既有22張設定與模型數據保留。
+
+
+2026-10-21 從 U1 獨立出發搜尋不均勻 interval：
+五組原始資料：output/gelu-u1-nonuniform-2026-10-21/N01–N05；search_plan.json、search_results.json、RESULTS.md 保存計畫與全部結果。
+N01=[-3,3] 0.5；N02=[-4,4] 0.5；N03=[-2,2] 0.25；N04=[-3,3] 0.25；N05=[-3,0] 0.25、[0,3] 0.5。其餘 interval=1，所有組別 parent=U1，互不接續。
+全部完成 2,185 段全量推論與 audit.py，均使用同一 erf GELU baseline。
+本輪最佳 N04：146 格，PPL=72.3439854162618，相對 PPL=+0.0004039759598173376%，top-1 match=2185/2185。
+U2 相對 PPL=-0.00550878513260189%；N04 絕對偏差縮小13.6364倍，格數比U2少42.96875%。只代表這份資料的本輪搜尋結果，未作獨立資料驗證，不宣稱全域最佳或實際加速。
+新實驗加入 I 組，雙圖各28張、10組；舊版封存於 output/gelu-u1-nonuniform-2026-10-21/previous_overview。
+run.py 與 audit.py 優先讀取 YCThesisRepo-macos/src/models/gpt2，逐一核對原參考的模型檔案指紋後才執行，無需原 Hub 暫存路徑。
+重現批次：.venv/bin/python scripts/gelu_refine/search_u1_nonuniform.py output/NEW_SEARCH （先複製 search_plan.json 至新目錄）。
+
+
+2026-10-21 第二輪 U1 中央內部混合 interval：
+原始資料 output/gelu-u1-mixed-2026-10-21/Q01–Q10；search_plan.json 與指紋保存跑前計畫，RESULTS.md、comparison.csv 保存全部成功與失敗結果。
+[-3,3] 切成六個長度1的區段，混用1、0.5、0.25、0.125；其餘維持1，各組均從U1獨立出發。Q01/Q02對照中央較細與兩端較細（150格）；Q03–Q10相同六段寬度組合的排列與左右對調（各143格）。不是每一小格寬度都唯一的任意節點搜尋。
+十組全部完成2185段全量推論與audit.py。勝U2：Q01, Q02, Q04；勝前輪N04：Q01, Q04。
+本輪最佳Q01：六段interval依序0.5、0.25、0.125、0.125、0.25、0.5，共150格，PPL=72.34373346790066，相對PPL=+0.0000557101330179%，top-1=2185/2185。
+最佳不對稱交錯Q04：六段interval依序1、0.25、0.5、0.25、0.5、0.125，共143格，PPL=72.34375092395106，相對PPL=+0.0000798394657053%，top-1=2182/2185。相對PPL絕對偏差比U2小約69倍。
+新實驗加入J組，兩份固定總覽各38張、11組；上一版封存於本輪previous_overview。同步更新資料、分組與ZIP。新圖縱軸依實際最大柱高設定，audit_overview_geometry.py增加柱高不得被縱軸截斷的檢查。不恢復「縱軸獨立放大」文字。
+結果僅代表同一份評分資料上的本輪搜尋，未驗證獨立資料，不宣稱全域最優或實際加速。
+
+
+2026-10-22 U1 單位區段內不等距、減少格數：
+原始資料 output/gelu-u1-irregular-2026-10-22/R01–R08；跑前計畫及指紋在search_plan.json、search_plan.sha256，各組完整分割點在nodes/Rxx.json與實驗內requested_nodes.json。
+run.py 新增 --nodes（完整排序JSON陣列），需搭配 --parent，不能混用 --section/--halve-all；保留全部parent節點、零點及[-64,64]範圍，允許單一單位區段內不等距。audit.py核對原始節點指紋、實際格點，並對實際候選執行獨立高精度公式檢查。
+全部8組從U1獨立推論2185段並通過audit.py；R01–R03參考Q04配置減少分割點，但parent仍是U1。所有指標仍比較相同erf GELU。
+達標條件：總格數<143，且abs(相對PPL)<0.00550878513260189%。7/8達標，只有R04未達標。
+最少達標格數134：R05、R08，其中R05相對PPL與top-1較好。R05在[-3,3]每個單位拆成0.4375+0.5625，其餘interval=1；新增節點[-2.5625,-1.5625,-0.5625,0.4375,1.4375,2.4375]。PPL=72.33999611971505，相對PPL=-0.005110390769635931%，top-1=2182/2185。比Q04少9格，但相對PPL不如Q04；符合優於U2門檻。
+本輪相對PPL最佳R03：139格，PPL=72.34374638800472，相對PPL=+0.00007356947013814619%，top-1=2182/2185；比Q04少4格且相對PPL更接近零。R03配置等同Q04去除2.125、2.375、2.625、2.75四個節點；[2,3]依序寬0.25、0.25、0.375、0.125。
+完整八組結果與每個單位內的寬度在RESULTS.md、comparison.csv、comparison_summary.json。這是固定評分資料上的搜尋，未驗證獨立資料，不宣稱全域最少格數或實際加速。
+新增K組；兩份正式總覽各46張實驗圖、12組，保留原38張。舊版封存於本輪previous_overview；雙圖幾何、標色、同步與版面均須核對後發佈，並更新ZIP。
+重現單組：.venv/bin/python scripts/gelu_refine/run.py --parent output/gelu-b0-all-interval1-2026-10-06 --nodes output/gelu-u1-irregular-2026-10-22/nodes/R05.json --output output/NEW_R05
+重現批次：先把search_plan.json與nodes目錄複製至新目錄，再執行search_u1_nonuniform.py；輸出目錄必須未有舊實驗。
+
+2026-10-22 U1 十種自由不等距方法（T01–T10）
+資料：output/gelu-u1-ten-methods-2026-10-22；RESULTS.md按abs(相對PPL)排序。
+十組均從U1獨立建立，單位內不等距，146–176格，全部比U2（256格、abs相對PPL=0.00550878513260189%）更接近精確erf GELU；全量2185段及audit通過。
+最佳T02：150格、相對PPL=+0.000011425792334485152%、PPL=72.34370143097313、top-1=2185/2185。格數較少不代表PPL最好；R05不再作最佳PPL代表。
+完整方法、節點、跑前指紋及對照：search_plan.json、nodes/、comparison_summary.json；報告產生器 scripts/gelu_refine/report_u1_ten_methods.py。
+雙圖新增L組後各56張、13組；原46張保留。stage_u1_search_overview.py為新圖設定adaptive_tick_labels=True，以數字實際寬度避免重疊，保留每一邊界短刻度；plot_grouped.py與plot_signed_grouped.py共用設定。
+核對：audit_overview_geometry.py兩份都通過；check_overview_alignment.py通過；previews/已目視逐張檢查。previous_overview/保存前版，*_first_layout保存初版排版，不作正式輸出。
+重現：複製search_plan.json、search_plan.sha256與nodes/到新目錄，執行search_u1_nonuniform.py，再執行report_u1_ten_methods.py。模型與評分資料沿用既有設定；未做獨立資料驗證。
+
+2026-10-22 B0長度2區段內自由不等距（V01–V11）
+資料：output/gelu-b0-ten-methods-2026-10-22。目標為格數<128且abs(相對PPL)<abs(U1)=0.039836161043194096%。全組保留B0每隔2節點，[-4,4]內四區段均不等距，外側interval=2。
+共11組實測、10組達標；V10失敗仍保留。初始V01–V10計畫/結果為initial_*，V11在V10失敗後另凍結設定，不回寫原計畫。RESULTS.md與comparison.csv按接近零排序，nodes/保存精確節點。
+最佳V08：84格、PPL=72.34337696916566、相對PPL=-0.00043707468264653215%、top-1=2185/2185。比U1少34.375%格數，絕對偏差縮小91.1427倍。所有組均全量2185段及audit通過；未作獨立資料驗證。
+更新：run.py --nodes現在可不帶--parent，預設從B0（base-width=2）建立；仍驗證保留所有起點節點。這取代先前「--nodes必須帶--parent」的限制。
+重現：複製search_plan.json、search_plan.sha256、initial_*與nodes/到新目錄，執行search_node_methods.py，再執行report_b0_node_methods.py。若只重現初始十組，改用initial_search_plan.json及其SHA256。
+新增M組後雙圖各67張、14組，含V10失敗例，前56張保留。stage_u1_search_overview.py可從plan讀parent_id/outside_width，兩圖皆由同一布局建立；center_tick_labels與adaptive_root_labels只為新圖啟用。
+雙圖幾何、同步及目視檢查已通過；previous_overview保存前版，*_first_layout與*_second_layout為排版修正前的封存。
+
+2026-10-22 更正範圍後的U1搜尋：只修改、只計數[-4,2]（Z01–Z12）
+資料 output/gelu-u1-local-minus4-plus2-2026-10-22。範圍外完整保留U1；U2/U3/U4的區域格數分別12/24/48，必須嚴格較少，且abs相對PPL嚴格較小。先前全範圍格數比較不能代表達到本輪目標。
+成功代表：Z01=11格、-0.005206212646569064%勝U2；Z10=18格、-0.00016226355573634166%勝U3；Z12=18格、-0.000009346487594985575%勝U4且勝U3，但不滿足U2格數限制。全部12組完整2185段推論及audit通過。
+report_local_search.py驗證區域外節點、區域格數、起點、檔案指紋與三項目標；結果見RESULTS.md、comparison_summary.json。append_local_candidate.py將追加前計畫與結果存入plan_history；refine_local_ppl_root.py以完整PPL尋找正負交界。N03是既有相同端點對照，記於reused_reference.json，不重複呈現。
+run.py新增integrate_endpoints，精確相減實際端點後才積分，避免浮點h=b-a再重建右端點的偏差；仍維持1e-35核對門檻。Z05保留修正前積分與圖，原推論檔案完全不變。新候選採正確端點。
+雙圖新增N組，各79張、15組；新圖標示[-4,2]區域格數，前67張保留。audit_overview_geometry.py兩份及check_overview_alignment.py通過，previews/完成目視檢查。previous_overview保留前版。
+
+
+2026-10-23 最新要求：從B0獨立出發，只修改、只計數[-4,2]，比較U1/U2/U3/U4。
+資料 output/gelu-b0-local-minus4-plus2-2026-10-23；範圍外完整維持B0 interval=2，保留全部B0偶數邊界。目標區域格數嚴格少於6/12/24/48，且abs相對PPL分別嚴格小於U1/U2/U3/U4。不得混用先前U1、U2或U3起點的結果。
+X01–X06共6組，全部區域5格、完整2185段推論及audit通過。X01重現既有B1，完整coefficients及所有樣本完全相同，並非未知設定盲測；總覽沿用B1，不新增重複圖。X02、X03、X05未勝U2仍保留全部結果；X04勝U1/U2。
+X06同時達成四個目標：區域5格，PPL=72.34369820815388，相對PPL=+0.000006970919907978157%，top-1=2163/2185。區域分割點[-4,-2,-0.985459626721,0,1.014540373279,2]，依序格寬[2,1.014540373279,0.985459626721,1.014540373279,0.985459626721]。abs相對PPL比U4小約3.71793倍；top-1低於U4，不宣稱所有模型指標較好。
+先測三種5格位置，再保持5格，用完整相對PPL正負交界縮小內點同移量；跑前節點與計畫指紋、每次追加前plan_history全部保留。scope.json、RESULTS.md、comparison_summary.json及search_complete.json核對四項目標；all_targets_met=true。這是同一評分資料上的自適應搜尋，可能涉及誤差抵消，未作獨立資料驗證，不宣稱全域最少格數或實際加速。
+新腳本 refine_b0_local_ppl.py、report_parent_local_search.py；search_node_methods.py及append_local_candidate.py支援無parent的B0局部搜尋。stage_u1_search_overview.py支援overview_same_as去重，舊設定保留。新增O組5張圖，雙圖各84張、16組；前79張保留。兩份幾何、同步與全部新圖目視檢查通過，PDF/ZIP同步；previous_overview保存前版，first_layout保存去重前圖。
+使用者中途改起點前已完成的U3三組W01–W03保留於output/gelu-u3-local-minus4-plus2-2026-10-23，標為superseded，不當作本次B0結果，不加入本輪總覽。
+
+
+2026-10-23 新一輪U2與U3局部搜尋：只修改、只計數[-4,2]，三條路線全部達成。
+三項條件分別為U2→勝U3（區域<24格、abs相對PPL<0.00035257900713459023%）、U2→勝U4（<48格、abs相對PPL<0.00002591738424984058%）、U3→勝U4（<48格、同U4門檻）。各組直接從各自U2/U3獨立建立，範圍外保持各自起點，不沿用前輪B0或U1結果。
+U2資料 output/gelu-u2-local-minus4-plus2-2026-10-23/Y01–Y08；U3資料 output/gelu-u3-local-minus4-plus2-2026-10-23/W01–W05。總計13組完整2185段、113711個計分位置與audit通過；其中W01–W03是前次已有結果，本次重新核對後沿用，resumed.json保存恢復原因，不當作未知設定盲測。本次新增Y01–Y08及W04/W05共10組。
+Y08：從U2，區域20格，PPL=72.34367832730449，相對PPL=-0.000020510189402411783%，top-1=2185/2185，同時勝U3/U4。[-2,2]主要interval=0.25，唯[-0.5,0]分割點為-0.403905728865，格寬0.096094271135+0.403905728865；其餘保持U2 interval=0.5。Y06、Y07也勝U3，Y01–Y05未達本輪U3/U4門檻，全部保留。
+W05：從U3，區域44格，PPL=72.34368321469715，相對PPL=-0.000013754392935716453%，top-1=2185/2185，勝U4。[-3,2]主要interval=0.125，唯[-0.25,0]分割為0.1+0.15（內點-0.15），其餘保持U3 interval=0.25。W04同為44格、相對PPL=-0.000014493272104676436%，亦勝U4；W01–W03未勝U4。
+U2先測正側內點位置，未找到交界後，依已驗證的U2逐段分析選[-0.5,0]，保持20格以完整PPL縮小正負交界。selection_evidence.json、family_history、plan_history、family.json及各組跑前節點指紋保留全部歷程。數據只代表同一評分資料上的搜尋，接近零可能涉及誤差抵消，未作獨立資料驗證，不宣稱全域最少格數或實際加速。
+整合資料 output/gelu-u2-u3-local-combined-2026-10-23，含兩條來源計畫與歷史source_searches/、全部原始實驗、RESULTS.md、comparison.csv、comparison_summary.json、scope.json、completion_evidence.json。all_three_routes_met=true；額外核對每組區域外節點、values及cell_slopes完全等於各自起點，並逐組從全部保存loss重算PPL。
+新增P組（U2，8張）與Q組（U3，5張），兩份正式總覽各97張、18組，前84張保留。兩份幾何、標色、同步及26張新圖目視檢查通過；PDF/ZIP與來源同步，previous_overview保存前版。stage_u1_search_overview.py支援group_definitions與逐組parent_id/outside_width；本輪新圖minimum_ymax=0，依實際柱高設定縱軸，舊圖設定不變，不恢復「縱軸獨立放大」文字。
+新增腳本refine_parent_local_ppl.py與collect_parent_local_searches.py；前者依family.json保存的設計進行全量PPL交界搜尋，後者先驗證兩個來源的全部目標，再整合成共同雙圖資料。所有失敗候選與未找到交界的family紀錄保留，不覆寫成成功結果。
+
+
+2026-10-23 X06／Y08 取最近2次方interval的對照與補測。
+此輪「2次方」指每一格寬度本身為2^k（2、1、0.5、0.25、0.125等），不是節點只需落在1/64等最小刻度。格數與修改範圍仍只計[-4,2]，範圍外維持各自起點。
+X06取最近值後變為[2,1,1,1,1]，完全等同已驗證X01／B1，5格，相對PPL=+0.009283740144394592%，僅保留勝U1，未保留勝U2/U3/U4效果；原X06為+0.000006970919907978157%。不新增相同設定的重複圖。
+Y08特殊區段[-0.5,0]的0.096094271135+0.403905728865逐格取最近值為0.125+0.5，總長0.625而非0.5，不能直接放回原範圍。若保留此區段總長及兩格，唯一正寬度2次方組合為0.25+0.25，完全等同已驗證Y01，區域20格、相對PPL=-0.000541277334831225%，未保留勝U3/U4；原Y08為-0.000020510189402411783%。不新增Y01重複圖。
+另從U2獨立補測D01、D02，皆區域21格，全部[-64,64]interval皆為2的整數次方，[-4,2]外完整維持U2。D01在[-0.5,0]使用0.125+0.125+0.25，相對PPL=-0.0005565309997623835%，PPL=72.34329055005414；D02為0.125+0.25+0.125，相對PPL=-0.0005858713024942119%，PPL=72.34326932419556。兩組均未勝U3/U4，但top-1皆2185/2185，完整2185段、113711計分位置及audit通過。失敗結果保留，不能推論所有2次方配置皆不可能達標。
+資料 output/gelu-power2-interval-check-2026-10-23，含跑前search_plan與節點指紋、rounding_references.json、power2_validation.json、completion_evidence.json、RESULTS.md與comparison.csv。report_power2_check.py核對既有對照指紋、合法總長、格數與全部2次方寬度；並核對區域外節點/values/cell_slopes及全量loss重算PPL。兩組不同的21格候選皆保留。
+雙圖新增R組2張，正式總覽各99張、19組，前97張保留。兩份幾何、標色、同步與新增四張圖目視檢查通過，PDF/ZIP及來源同步；previous_overview保存前版。這是同一評分資料上的對照，不宣稱泛化或實際加速。若要堅持2次方間距，後續應在此限制下重新搜尋，不能假定原節點取最近值仍達標。

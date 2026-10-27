@@ -42,7 +42,7 @@ def main():
         metric=runner.summary(result,baseline,name)
         stats=[dict(s,condition=name) for s in json.loads((directory/'integration_validation.json').read_text()) if s['condition']=='refined']
         panels.append((metric,stats,title));results.append(metric);all_stats.extend(stats)
-        provenance.append(dict(directory=str(directory),sections=manifest['sections'],inference_sha256=runner.sha(directory/'refined.json'),audit_sha256=runner.sha(directory/'audit_validation.json')))
+        provenance.append(dict(directory=str(directory),sections=manifest['sections'],refinement_mode=manifest.get('refinement_mode','selected_sections'),requested_nodes_sha256=manifest.get('requested_nodes_sha256'),table_nodes=manifest['table_nodes'],inference_sha256=runner.sha(directory/'refined.json'),audit_sha256=runner.sha(directory/'audit_validation.json')))
     ymax=max(float(s['uniform_interval_mae'])*1e6 for s in all_stats)*1.2
     plt.rcParams.update({'font.family':'Arial Unicode MS','axes.unicode_minus':False,'svg.fonttype':'none','pdf.fonttype':42,'font.size':12})
     panel_ymax={p['metric']['condition']:p['ylim'][1] for p in saved['panels'] if p.get('independent_y_axis')}

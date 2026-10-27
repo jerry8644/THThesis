@@ -5,7 +5,7 @@ import matplotlib.patches as patches
 import plot_sequence as plot
 import run as runner
 
-def section_style(ax,cells,pieces=None):
+def section_style(ax,cells,pieces=None,adaptive_tick_labels=False,center_tick_labels=False):
     """Shared white-background style; gaps are drawing space, not new intervals."""
     boundaries=sorted({float(r[k]) for r in cells for k in ['left','right']})
     ax.set_xlim(boundaries[0],boundaries[-1])
@@ -36,9 +36,33 @@ def section_style(ax,cells,pieces=None):
     stride=max(1,math.ceil((len(boundaries)-1)/32))
     major=boundaries[::stride]
     if major[-1]!=boundaries[-1]:major.append(boundaries[-1])
+    # Nonuniform grids can pack many labels into a small central region even
+    # when the total label count is low. Keep all boundary ticks below.
+    if any(b-a<.5-1e-12 for a,b in zip(major,major[1:])):
+        spaced=[major[0]]
+        for x in major[1:]:
+            if x-spaced[-1]>=.5-1e-12:spaced.append(x)
+        if spaced[-1]!=boundaries[-1]:
+            if boundaries[-1]-spaced[-1]<.5-1e-12:spaced.pop()
+            spaced.append(boundaries[-1])
+        major=spaced
+    if adaptive_tick_labels:
+        from matplotlib.textpath import TextPath
+        from matplotlib.font_manager import FontProperties
+        font=FontProperties(size=10)
+        widths={x:TextPath((0,0),f'{x:g}',prop=font).get_extents().width for x in major}
+        def separated(a,b):
+            return (b-a)/points_to_x >= (widths[a]+widths[b])/2+6
+        spaced=[major[0]]
+        for x in major[1:-1]:
+            if separated(spaced[-1],x):spaced.append(x)
+        while len(spaced)>1 and not separated(spaced[-1],major[-1]):spaced.pop()
+        spaced.append(major[-1]);major=spaced
     minor=[x for x in boundaries if x not in major]
     labels=[f'{x:g}' for x in major]
     ax.set_xticks(major,labels,fontsize=10,rotation=0)
+    if center_tick_labels:
+        for label in ax.get_xticklabels():label.set_horizontalalignment('center')
     ax.set_xticks(minor,minor=True)
     ax.tick_params(axis='x',which='minor',colors='#98a2b3',length=1.8,width=.5)
     ax.tick_params(axis='both',colors='#475467',length=3,width=.7,pad=6)
@@ -129,7 +153,7 @@ def main():
             limit=entry.get('ymax',original['ylim'][1]);independent=original.get('independent_y_axis',False) or 'ymax' in entry
             ax=fig.add_axes([.09,(cursor-1.45-2.3)/height,.88,2.3/height])
             record=plot.panel(ax,metric,rows,entry['title'],limit)
-            record.update(section_style(ax,rows))
+            record.update(section_style(ax,rows,adaptive_tick_labels=entry.get('adaptive_tick_labels',False),center_tick_labels=entry.get('center_tick_labels',False)))
             gaps={r['boundary']:r['half_gap'] for r in record['section_half_gaps']}
             drawn=[]
             for bar,cell in zip(ax.containers[0].patches,rows):

@@ -3,7 +3,7 @@
 # 這份程式碼做了三件事：
 # 實作 GELU 及其導數：包含精確的數學公式與極端值處理 (Outlier Handling)。
 # 生成 5 欄位查找表：按照我們約定的格式 ($Idx, Y_L, M_L, Y_R, M_R$) 進行量化。
-# 自動驗證 (Simulation)：在生成後，它會隨機跑幾個測試點，模擬「整數電路」的插值運算，並計算誤差，確保精度符合你的預期。
+# 提供查表估算函式：供外部呼叫，主流程只產生與保存表格。
 
 # 輸出 gelu_lut_0.25.json 裡面存放之後建立表格需要的資訊
 # 裡面的值包含 index, fixed_val_l, fixed_slope_l, fixed_val_r, fixed_slope_r (Lookup Table 的 5個欄位)
@@ -44,6 +44,7 @@ except ModuleNotFoundError:
 SCALE_VALUE = 16384
 SCALE_SLOP = 16777216
 SCALE_STEP = 4096
+CONFIG_MODE = ""  # 尚未載入設定，由 apply_config 統一更新。
 
 # 表格範圍
 STEP_SIZE = 0.25
@@ -53,14 +54,15 @@ NUM_ROWS = int((MAX_RANGE - MIN_RANGE) / STEP_SIZE)  # 512 行
 
 
 def apply_config(config):
+    global CONFIG_MODE
     global SCALE_VALUE, SCALE_SLOP, SCALE_STEP
     global STEP_SIZE, MIN_RANGE, MAX_RANGE, NUM_ROWS
 
-    mode = detect_config_mode(config)
+    CONFIG_MODE = detect_config_mode(config)
 
-    if mode == "sectioned":
+    if CONFIG_MODE == "sectioned":
         return {
-            "mode": mode,
+            "mode": CONFIG_MODE,
             "input_path": config["input_path"],
             "scale_in": config["scale_in"],
             "global": config["global"],
@@ -75,7 +77,7 @@ def apply_config(config):
     STEP_SIZE = SCALE_STEP / SCALE_VALUE
     NUM_ROWS = int((MAX_RANGE - MIN_RANGE) / STEP_SIZE)
 
-    return {"mode": mode}
+    return {"mode": CONFIG_MODE}
 
 
 def calculate_setup_range(input_path):
@@ -112,6 +114,8 @@ def calculate_setup_range(input_path):
 
 def append_section_cells(cells, start, end, section):
     interval = section["interval"]
+    if "A" not in section:
+        raise ValueError(f"Missing A for interval={interval}")
     A = section["A"]
     left = start
     step = 1
@@ -130,6 +134,7 @@ def append_section_cells(cells, start, end, section):
                 "right": right,
                 "width": width,
                 "A": A,
+                "C": (A * width) ** 2,
             }
         )
 
@@ -255,15 +260,29 @@ def gelu_derivative(x, activation):
 # ==========================================
 
 
-def generate_lut(activation):
+def generate_lut(activation, cells=None):
     table = []
-    print(
-        f"正在生成表格 (v2)... Activation: {activation}, Step: {STEP_SIZE}, Rows: {NUM_ROWS}"
-    )
+    if cells is None:
+        num_rows = NUM_ROWS
+        print(
+            f"正在生成表格 (v2)... Activation: {activation}, Step: {STEP_SIZE}, Rows: {num_rows}"
+        )
+    else:
+        num_rows = len(cells)
+        print(f"正在生成分區表格... Activation: {activation}, Rows: {num_rows}")
 
-    for i in range(NUM_ROWS):
-        x_left = MIN_RANGE + (i * STEP_SIZE)
-        x_right = x_left + STEP_SIZE
+    for i in range(num_rows):
+        if cells is None:
+            x_left = MIN_RANGE + (i * STEP_SIZE)
+            x_right = x_left + STEP_SIZE
+            value_scale = SCALE_VALUE
+            slope_scale = SCALE_SLOP
+        else:
+            cell = cells[i]
+            x_left = cell["left"]
+            x_right = cell["right"]
+            value_scale = cell["A"]
+            slope_scale = cell["C"]
 
         # 直接計算，不手動截斷
         y_left = gelu_value(x_left, activation)
@@ -274,56 +293,75 @@ def generate_lut(activation):
         row = {
             "index": i,
             "x_val": x_left,  # Debug 用
-            "fixed_val_l": int(round(y_left * SCALE_VALUE)),
-            "fixed_slope_l": int(round(m_left * SCALE_SLOP)),
-            "fixed_val_r": int(round(y_right * SCALE_VALUE)),
-            "fixed_slope_r": int(round(m_right * SCALE_SLOP)),
+            "fixed_val_l": int(round(y_left * value_scale)),
+            "fixed_slope_l": int(round(m_left * slope_scale)),
+            "fixed_val_r": int(round(y_right * value_scale)),
+            "fixed_slope_r": int(round(m_right * slope_scale)),
         }
+        if cells is not None:
+            row.update(cell)
         table.append(row)
 
     return table
 
 
 # ==========================================
-# 4. 驗證 (包含極端值測試)
+# 4. 查表估算
 # ==========================================
 
 
 def simulate_circuit(input_val, lut):
-    # 1. 找到 Index
-    idx = int((input_val - MIN_RANGE) / STEP_SIZE)
-    if idx < 0:
-        idx = 0
-    if idx >= len(lut):
-        idx = len(lut) - 1
+    if not CONFIG_MODE:
+        raise ValueError("Call apply_config() before simulate_circuit().")
+    sectioned = CONFIG_MODE == "sectioned"
+    if sectioned:
+        # 正側表：左閉右開，最後一格包含最右端；不截斷超界輸入。
+        u = abs(input_val)
+        if not (lut[0]["left"] <= u <= lut[-1]["right"]):
+            raise ValueError(f"Input {input_val} is outside the setup table range.")
+        for idx, candidate in enumerate(lut):
+            if candidate["left"] <= u < candidate["right"] or (
+                idx == len(lut) - 1 and u == candidate["right"]
+            ):
+                row = candidate
+                break
+        else:
+            raise ValueError(f"No LUT cell covers input {input_val}.")
 
-    row = lut[idx]
-
-    # 2. 計算 Offset
-    # Step = 0.25, Scale = 256 -> Step_Int = 64
-    x_real_scaled = input_val * SCALE_VALUE
-    x_start_scaled = row["x_val"] * SCALE_VALUE
-    offset_real = input_val - row["x_val"]
+        offset_real = u - row["left"]
+        width = row["width"]
+        value_scale = row["A"]
+        slope_scale = row["C"]
+    else:
+        # 舊表保留原本的固定格寬與邊界處理。
+        idx = int((input_val - MIN_RANGE) / STEP_SIZE)
+        if idx < 0:
+            idx = 0
+        if idx >= len(lut):
+            idx = len(lut) - 1
+        row = lut[idx]
+        offset_real = input_val - row["x_val"]
+        width = STEP_SIZE
+        value_scale = SCALE_VALUE
+        slope_scale = SCALE_SLOP
 
     # 3. Hermite Interpolation
-    t = offset_real / STEP_SIZE  # Normalize 0~1
+    # 以實際格寬插值；目前仍是浮點模擬，不宣稱滿足整數電路契約。
+    t = offset_real / width  # Normalize 0~1
 
-    y_k = row["fixed_val_l"] / SCALE_VALUE
-    y_k_next = row["fixed_val_r"] / SCALE_VALUE
-    m_k = row["fixed_slope_l"] / SCALE_SLOP
-    m_k_next = row["fixed_slope_r"] / SCALE_SLOP
+    y_k = row["fixed_val_l"] / value_scale
+    y_k_next = row["fixed_val_r"] / value_scale
+    m_k = row["fixed_slope_l"] / slope_scale
+    m_k_next = row["fixed_slope_r"] / slope_scale
 
     h00 = 2 * (t**3) - 3 * (t**2) + 1
     h10 = t**3 - 2 * (t**2) + t
     h01 = -2 * (t**3) + 3 * (t**2)
     h11 = t**3 - t**2
 
-    y_est = (
-        h00 * y_k
-        + h10 * (m_k * STEP_SIZE)
-        + h01 * y_k_next
-        + h11 * (m_k_next * STEP_SIZE)
-    )
+    y_est = h00 * y_k + h10 * (m_k * width) + h01 * y_k_next + h11 * (m_k_next * width)
+    if sectioned and input_val < 0:
+        return y_est - u
     return y_est
 
 
@@ -334,11 +372,13 @@ if __name__ == "__main__":
     parser.add_argument("--activation", choices=["tanh", "erf"], default=None)
     args = parser.parse_args()
 
+    # 1. 讀取外部設定，準備格子；舊模式使用原本的固定格寬。
     config = load_zk_gelu_config(args.config)
-    settings = apply_config(config)
+    mode = detect_config_mode(config)
+    cells = None
 
-    if settings["mode"] == "sectioned":
-        setup_path = Path(settings["input_path"]).resolve().with_suffix(".setup.json")
+    if mode == "sectioned":
+        setup_path = Path(config["input_path"]).resolve().with_suffix(".setup.json")
 
         if setup_path.exists():
             with setup_path.open("r", encoding="utf-8") as f:
@@ -346,7 +386,7 @@ if __name__ == "__main__":
 
             print(f"[Loaded] Setup: {setup_path}")
         else:
-            setup = calculate_setup_range(settings["input_path"])
+            setup = calculate_setup_range(config["input_path"])
             setup["config"] = config
 
             with setup_path.open("x", encoding="utf-8") as f:
@@ -354,34 +394,32 @@ if __name__ == "__main__":
 
             print(f"[Saved] Setup: {setup_path}")
 
+        # 把本次外部設定放進 setup；既有檔案不改寫。
+        setup["config"] = config
         cells = build_section_cells(setup)
         NUM_ROWS = len(cells)
-
         print(f"[Cells] Rows: {NUM_ROWS}")
-        sys.exit(0)
 
+    # 2. 套用外部設定，只執行一次。
+    apply_config(config)
+
+    # 3. 產表；cells=None 時，generate_lut 沿用舊模式。
     activation = resolve_activation(args.activation, config)
+    lut = generate_lut(activation, cells=cells)
 
-    lut = generate_lut(activation)
-
-    # 儲存
-    output_path = (
+    # 4. 選定輸出路徑並存檔。
+    output_path = Path(
         args.output
         or config.get("python_lut_path")
         or config.get("lut_path", "formal/table/new_gelu_lut_0.25.json")
     )
-    with open(output_path, "w") as f:
-        json.dump(lut, f, indent=2)
-    print(f"\n[Saved] LUT: {output_path}")
+    if mode == "sectioned":
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        with output_path.open("x", encoding="utf-8") as f:
+            json.dump(lut, f, ensure_ascii=False, indent=2)
+        print(f"[Saved] LUT: {output_path}, Rows: {len(lut)}")
+    else:
+        with output_path.open("w") as f:
+            json.dump(lut, f, indent=2)
+        print(f"\n[Saved] LUT: {output_path}")
 
-    # 測試點：包含正常區間與極端區間
-    test_points = [-10.0, -5.0, -3.25, -1.0, 0.0, 1.0, 2.75, 5.0, 10.0, 20.0]
-
-    print(f"\n{'Input':<10} | {'Real':<10} | {'Est':<10} | {'Error':<10}")
-    print("-" * 45)
-
-    for x in test_points:
-        real = gelu_value(x, activation)
-        est = simulate_circuit(x, lut)
-        err = abs(real - est)
-        print(f"{x:<10.2f} | {real:<10.4f} | {est:<10.4f} | {err:<10.6f}")

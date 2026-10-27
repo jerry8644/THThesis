@@ -196,6 +196,737 @@
           "title": "B1 → P2｜[0,1] interval=0.5"
         }
       ]
+    },
+    {
+      "title": "I 組｜從 U1 獨立出發：不均勻 interval 搜尋",
+      "description": "",
+      "panels": [
+        {
+          "id": "N01",
+          "condition": "N01",
+          "parent": "U1",
+          "title": "U1 → N01｜[-3,3] interval=0.5；其餘 1",
+          "ymax": 150
+        },
+        {
+          "id": "N02",
+          "condition": "N02",
+          "parent": "U1",
+          "title": "U1 → N02｜[-4,4] interval=0.5；其餘 1",
+          "ymax": 150
+        },
+        {
+          "id": "N03",
+          "condition": "N03",
+          "parent": "U1",
+          "title": "U1 → N03｜[-2,2] interval=0.25；其餘 1",
+          "ymax": 150
+        },
+        {
+          "id": "N04",
+          "condition": "N04",
+          "parent": "U1",
+          "title": "U1 → N04｜[-3,3] interval=0.25；其餘 1",
+          "ymax": 150
+        },
+        {
+          "id": "N05",
+          "condition": "N05",
+          "parent": "U1",
+          "title": "U1 → N05｜[-3,0] interval=0.25；[0,3] interval=0.5；其餘 1",
+          "ymax": 150
+        }
+      ]
+    },
+    {
+      "title": "J 組｜從 U1 獨立出發：中央六段混合 interval",
+      "description": "",
+      "panels": [
+        {
+          "id": "Q01",
+          "condition": "Q01",
+          "parent": "U1",
+          "title": "U1 → Q01｜[-3,3] 每 1 單位依序 interval=0.5 / 0.25 / 0.125 / 0.125 / 0.25 / 0.5；其餘 1",
+          "ymax": 150
+        },
+        {
+          "id": "Q02",
+          "condition": "Q02",
+          "parent": "U1",
+          "title": "U1 → Q02｜[-3,3] 每 1 單位依序 interval=0.125 / 0.25 / 0.5 / 0.5 / 0.25 / 0.125；其餘 1",
+          "ymax": 150
+        },
+        {
+          "id": "Q03",
+          "condition": "Q03",
+          "parent": "U1",
+          "title": "U1 → Q03｜[-3,3] 每 1 單位依序 interval=0.125 / 0.5 / 0.25 / 0.5 / 0.25 / 1；其餘 1",
+          "ymax": 150
+        },
+        {
+          "id": "Q04",
+          "condition": "Q04",
+          "parent": "U1",
+          "title": "U1 → Q04｜[-3,3] 每 1 單位依序 interval=1 / 0.25 / 0.5 / 0.25 / 0.5 / 0.125；其餘 1",
+          "ymax": 150
+        },
+        {
+          "id": "Q05",
+          "condition": "Q05",
+          "parent": "U1",
+          "title": "U1 → Q05｜[-3,3] 每 1 單位依序 interval=0.125 / 0.25 / 0.5 / 1 / 0.5 / 0.25；其餘 1",
+          "ymax": 1292.8658708711296
+        },
+        {
+          "id": "Q06",
+          "condition": "Q06",
+          "parent": "U1",
+          "title": "U1 → Q06｜[-3,3] 每 1 單位依序 interval=0.25 / 0.5 / 1 / 0.5 / 0.25 / 0.125；其餘 1",
+          "ymax": 1292.8658708711296
+        },
+        {
+          "id": "Q07",
+          "condition": "Q07",
+          "parent": "U1",
+          "title": "U1 → Q07｜[-3,3] 每 1 單位依序 interval=0.5 / 0.125 / 0.25 / 1 / 0.25 / 0.5；其餘 1",
+          "ymax": 1292.8658708711296
+        },
+        {
+          "id": "Q08",
+          "condition": "Q08",
+          "parent": "U1",
+          "title": "U1 → Q08｜[-3,3] 每 1 單位依序 interval=0.5 / 0.25 / 1 / 0.25 / 0.125 / 0.5；其餘 1",
+          "ymax": 1292.8658708711296
+        },
+        {
+          "id": "Q09",
+          "condition": "Q09",
+          "parent": "U1",
+          "title": "U1 → Q09｜[-3,3] 每 1 單位依序 interval=1 / 0.5 / 0.125 / 0.25 / 0.5 / 0.25；其餘 1",
+          "ymax": 150
+        },
+        {
+          "id": "Q10",
+          "condition": "Q10",
+          "parent": "U1",
+          "title": "U1 → Q10｜[-3,3] 每 1 單位依序 interval=0.25 / 0.5 / 0.25 / 0.125 / 0.5 / 1；其餘 1",
+          "ymax": 150
+        }
+      ]
+    },
+    {
+      "title": "K 組｜U1 出發：單位區段內不等距、少於143格",
+      "description": "",
+      "panels": [
+        {
+          "id": "R01",
+          "condition": "R01",
+          "parent": "U1",
+          "title": "U1 → R01｜參考 Q04 配置減少分割點，142 格；其餘 1",
+          "ymax": 150
+        },
+        {
+          "id": "R02",
+          "condition": "R02",
+          "parent": "U1",
+          "title": "U1 → R02｜參考 Q04 配置減少分割點，140 格；其餘 1",
+          "ymax": 150
+        },
+        {
+          "id": "R03",
+          "condition": "R03",
+          "parent": "U1",
+          "title": "U1 → R03｜參考 Q04 配置減少分割點，139 格；其餘 1",
+          "ymax": 150
+        },
+        {
+          "id": "R04",
+          "condition": "R04",
+          "parent": "U1",
+          "title": "U1 → R04｜[-3,3] 每單位拆成 0.5625 與 0.4375，134 格；其餘 1",
+          "ymax": 215.88982545668895
+        },
+        {
+          "id": "R05",
+          "condition": "R05",
+          "parent": "U1",
+          "title": "U1 → R05｜[-3,3] 每單位拆成 0.4375 與 0.5625，134 格；其餘 1",
+          "ymax": 215.88982545668895
+        },
+        {
+          "id": "R06",
+          "condition": "R06",
+          "parent": "U1",
+          "title": "U1 → R06｜[-3,3] 每單位拆成 0.25 / 0.5 / 0.25，140 格；其餘 1",
+          "ymax": 150
+        },
+        {
+          "id": "R07",
+          "condition": "R07",
+          "parent": "U1",
+          "title": "U1 → R07｜[-2,2] 每單位拆成 0.25 / 0.5 / 0.25，136 格；其餘 1",
+          "ymax": 150
+        },
+        {
+          "id": "R08",
+          "condition": "R08",
+          "parent": "U1",
+          "title": "U1 → R08｜[-3,3] 每單位交錯拆成 0.375 / 0.625 或相反，134 格；其餘 1",
+          "ymax": 312.618714567227
+        }
+      ]
+    },
+    {
+      "title": "L 組｜U1 單位內自由不等距：十種方法",
+      "description": "",
+      "panels": [
+        {
+          "id": "T01",
+          "condition": "T01",
+          "parent": "U1",
+          "title": "U1 → T01｜Q01 密度、內點右移 1/64；其餘 1",
+          "ymax": 150,
+          "adaptive_tick_labels": true
+        },
+        {
+          "id": "T02",
+          "condition": "T02",
+          "parent": "U1",
+          "title": "U1 → T02｜Q01 密度、內點左移 1/64；其餘 1",
+          "ymax": 150,
+          "adaptive_tick_labels": true
+        },
+        {
+          "id": "T03",
+          "condition": "T03",
+          "parent": "U1",
+          "title": "U1 → T03｜四格漸變正向；其餘 1",
+          "ymax": 150,
+          "adaptive_tick_labels": true
+        },
+        {
+          "id": "T04",
+          "condition": "T04",
+          "parent": "U1",
+          "title": "U1 → T04｜四格漸變反向；其餘 1",
+          "ymax": 150,
+          "adaptive_tick_labels": true
+        },
+        {
+          "id": "T05",
+          "condition": "T05",
+          "parent": "U1",
+          "title": "U1 → T05｜八格寬窄交替 1；其餘 1",
+          "ymax": 150,
+          "adaptive_tick_labels": true
+        },
+        {
+          "id": "T06",
+          "condition": "T06",
+          "parent": "U1",
+          "title": "U1 → T06｜八格寬窄交替 2；其餘 1",
+          "ymax": 150,
+          "adaptive_tick_labels": true
+        },
+        {
+          "id": "T07",
+          "condition": "T07",
+          "parent": "U1",
+          "title": "U1 → T07｜Q01 密度、朝零彎移；其餘 1",
+          "ymax": 150,
+          "adaptive_tick_labels": true
+        },
+        {
+          "id": "T08",
+          "condition": "T08",
+          "parent": "U1",
+          "title": "U1 → T08｜Q01 密度、離零彎移；其餘 1",
+          "ymax": 150,
+          "adaptive_tick_labels": true
+        },
+        {
+          "id": "T09",
+          "condition": "T09",
+          "parent": "U1",
+          "title": "U1 → T09｜曲率分配、次方 0.5；其餘 1",
+          "ymax": 150,
+          "adaptive_tick_labels": true
+        },
+        {
+          "id": "T10",
+          "condition": "T10",
+          "parent": "U1",
+          "title": "U1 → T10｜曲率分配、次方 1.0；其餘 1",
+          "ymax": 150,
+          "adaptive_tick_labels": true
+        }
+      ]
+    },
+    {
+      "title": "M 組｜B0 長度2區段內自由不等距：11組測試、10組達標",
+      "description": "",
+      "panels": [
+        {
+          "id": "V01",
+          "condition": "V01",
+          "parent": "B0",
+          "title": "B0 → V01｜[-4,4] 四格漸變正向；其餘 2",
+          "ymax": 186.0659398323485,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "V02",
+          "condition": "V02",
+          "parent": "B0",
+          "title": "B0 → V02｜[-4,4] 四格漸變反向；其餘 2",
+          "ymax": 186.0659398323485,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "V03",
+          "condition": "V03",
+          "parent": "B0",
+          "title": "B0 → V03｜[-4,4] 六格混合正向；其餘 2",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "V04",
+          "condition": "V04",
+          "parent": "B0",
+          "title": "B0 → V04｜[-4,4] 六格混合反向；其餘 2",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "V05",
+          "condition": "V05",
+          "parent": "B0",
+          "title": "B0 → V05｜[-4,4] 八格寬窄交替 1；其餘 2",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "V06",
+          "condition": "V06",
+          "parent": "B0",
+          "title": "B0 → V06｜[-4,4] 八格寬窄交替 2；其餘 2",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "V07",
+          "condition": "V07",
+          "parent": "B0",
+          "title": "B0 → V07｜[-4,4] 中央較密、朝零彎移；其餘 2",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "V08",
+          "condition": "V08",
+          "parent": "B0",
+          "title": "B0 → V08｜[-4,4] 中央較密、離零彎移；其餘 2",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "V09",
+          "condition": "V09",
+          "parent": "B0",
+          "title": "B0 → V09｜[-4,4] 曲率分配、次方 0.5；其餘 2",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "V10",
+          "condition": "V10",
+          "parent": "B0",
+          "title": "B0 → V10｜[-4,4] 曲率分配、次方 1.0；其餘 2",
+          "ymax": 1189.04043530953,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "V11",
+          "condition": "V11",
+          "parent": "B0",
+          "title": "B0 → V11｜[-4,4] 溫和曲率分配、次方 0.25；其餘 2",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        }
+      ]
+    },
+    {
+      "title": "N 組｜U1 僅調整 [-4,2]：區域格數與 PPL 搜尋",
+      "description": "",
+      "panels": [
+        {
+          "id": "Z01",
+          "condition": "Z01",
+          "parent": "U1",
+          "title": "U1 → Z01｜[-4,2] 五段偏移分割；其餘 1；區域共 11 格",
+          "ymax": 215.88982545668895,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Z02",
+          "condition": "Z02",
+          "parent": "U1",
+          "title": "U1 → Z02｜[-4,2] 中央半格、負側內段加點；其餘 1；區域共 11 格",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Z03",
+          "condition": "Z03",
+          "parent": "U1",
+          "title": "U1 → Z03｜[-4,2] 中央半格、正側內段加點；其餘 1；區域共 11 格",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Z04",
+          "condition": "Z04",
+          "parent": "U1",
+          "title": "U1 → Z04｜[-4,2] 中央半格、正側外段加點；其餘 1；區域共 11 格",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Z05",
+          "condition": "Z05",
+          "parent": "U1",
+          "title": "U1 → Z05｜[-4,2] 18格、正側內點縮放 0.2；其餘 1；區域共 18 格",
+          "ymax": 517.0679163072272,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Z06",
+          "condition": "Z06",
+          "parent": "U1",
+          "title": "U1 → Z06｜[-4,2] 18格、正側內點縮放 0.87742463；其餘 1；區域共 18 格",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Z07",
+          "condition": "Z07",
+          "parent": "U1",
+          "title": "U1 → Z07｜[-4,2] 18格、正側內點縮放 0.538712315；其餘 1；區域共 18 格",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Z08",
+          "condition": "Z08",
+          "parent": "U1",
+          "title": "U1 → Z08｜[-4,2] 18格、正側內點縮放 0.278445248；其餘 1；區域共 18 格",
+          "ymax": 338.32825580275545,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Z09",
+          "condition": "Z09",
+          "parent": "U1",
+          "title": "U1 → Z09｜[-4,2] 18格、正側內點縮放 0.508112105；其餘 1；區域共 18 格",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Z10",
+          "condition": "Z10",
+          "parent": "U1",
+          "title": "U1 → Z10｜[-4,2] 18格、正側內點縮放 0.492685449；其餘 1；區域共 18 格",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Z11",
+          "condition": "Z11",
+          "parent": "U1",
+          "title": "U1 → Z11｜[-4,2] 18格、正側內點縮放 0.475467363；其餘 1；區域共 18 格",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Z12",
+          "condition": "Z12",
+          "parent": "U1",
+          "title": "U1 → Z12｜[-4,2] 18格、正側內點縮放 0.478044961；其餘 1；區域共 18 格",
+          "ymax": 150,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        }
+      ]
+    },
+    {
+      "title": "O 組｜B0 僅調整 [-4,2]：四個區域格數目標",
+      "description": "",
+      "panels": [
+        {
+          "id": "X02",
+          "condition": "X02",
+          "parent": "B0",
+          "title": "B0 → X02｜五格配置，新增[-1.25, 0.75]；其餘 2；區域共 5 格",
+          "ymax": 3103.145097186526,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "X03",
+          "condition": "X03",
+          "parent": "B0",
+          "title": "B0 → X03｜五格配置，新增[-0.75, 1.25]；其餘 2；區域共 5 格",
+          "ymax": 3103.145097186526,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "X04",
+          "condition": "X04",
+          "parent": "B0",
+          "title": "B0 → X04｜五格配置，兩內點同移 0.0125；其餘 2；區域共 5 格",
+          "ymax": 1470.8464370622805,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "X05",
+          "condition": "X05",
+          "parent": "B0",
+          "title": "B0 → X05｜五格配置，兩內點同移 0.024375；其餘 2；區域共 5 格",
+          "ymax": 1475.6232013544804,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "X06",
+          "condition": "X06",
+          "parent": "B0",
+          "title": "B0 → X06｜五格配置，兩內點同移 0.014540373；其餘 2；區域共 5 格",
+          "ymax": 1470.8464370622805,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        }
+      ]
+    },
+    {
+      "title": "P 組｜U2 僅調整 [-4,2]：勝過 U3／U4",
+      "description": "",
+      "panels": [
+        {
+          "id": "Y01",
+          "condition": "Y01",
+          "parent": "U2",
+          "title": "U2 → Y01｜20格，[0,0.5] 內點比例 0.5；其餘 0.5；區域共 20 格",
+          "ymax": 19.78587808644874,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Y02",
+          "condition": "Y02",
+          "parent": "U2",
+          "title": "U2 → Y02｜20格，[0,0.5] 內點比例 0.05；其餘 0.5；區域共 20 格",
+          "ymax": 113.28834213101422,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Y03",
+          "condition": "Y03",
+          "parent": "U2",
+          "title": "U2 → Y03｜20格，[0.5,1]內點比例0.05；其餘 0.5；區域共 20 格",
+          "ymax": 19.78587808644874,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Y04",
+          "condition": "Y04",
+          "parent": "U2",
+          "title": "U2 → Y04｜20格，[0.5,1]內點比例0.95；其餘 0.5；區域共 20 格",
+          "ymax": 19.78587808644874,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Y05",
+          "condition": "Y05",
+          "parent": "U2",
+          "title": "U2 → Y05｜20格，[-0.5,0]內點比例0.05；其餘 0.5；區域共 20 格",
+          "ymax": 116.74631257547877,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Y06",
+          "condition": "Y06",
+          "parent": "U2",
+          "title": "U2 → Y06｜20格，[-0.5,0]內點比例0.29296195；其餘 0.5；區域共 20 格",
+          "ymax": 38.297701541540036,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Y07",
+          "condition": "Y07",
+          "parent": "U2",
+          "title": "U2 → Y07｜20格，[-0.5,0]內點比例0.21128153；其餘 0.5；區域共 20 格",
+          "ymax": 58.12120865482255,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "Y08",
+          "condition": "Y08",
+          "parent": "U2",
+          "title": "U2 → Y08｜20格，[-0.5,0]內點比例0.19218854；其餘 0.5；區域共 20 格",
+          "ymax": 63.634706586696595,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        }
+      ]
+    },
+    {
+      "title": "Q 組｜U3 僅調整 [-4,2]：勝過 U4",
+      "description": "",
+      "panels": [
+        {
+          "id": "W01",
+          "condition": "W01",
+          "parent": "U3",
+          "title": "U3 → W01｜[-2,2] 每0.25格於比例0.25加點；其餘 0.25；區域共 40 格",
+          "ymax": 3.2134927356078964,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "W02",
+          "condition": "W02",
+          "parent": "U3",
+          "title": "U3 → W02｜[-2,2] 每0.25格於比例0.5加點；其餘 0.25；區域共 40 格",
+          "ymax": 1.9672840564818264,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "W03",
+          "condition": "W03",
+          "parent": "U3",
+          "title": "U3 → W03｜[-2,2] 每0.25格於比例0.75加點；其餘 0.25；區域共 40 格",
+          "ymax": 3.2134927356078964,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "W04",
+          "condition": "W04",
+          "parent": "U3",
+          "title": "U3 → W04｜44格，[-3,2] 各0.25格加中點；其餘 0.25；區域共 44 格",
+          "ymax": 1.9672840564818264,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "W05",
+          "condition": "W05",
+          "parent": "U3",
+          "title": "U3 → W05｜44格，負側內格改為0.1＋0.15；其餘 0.25；區域共 44 格",
+          "ymax": 1.9672840564818264,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        }
+      ]
+    },
+    {
+      "title": "R 組｜Y08 改用 2 次方 interval：21格對照",
+      "description": "",
+      "panels": [
+        {
+          "id": "D01",
+          "condition": "D01",
+          "parent": "U2",
+          "title": "U2 → D01｜負側內段：0.125＋0.125＋0.25；其餘 0.5；區域共 21 格",
+          "ymax": 19.78587808644874,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "D02",
+          "condition": "D02",
+          "parent": "U2",
+          "title": "U2 → D02｜負側內段：0.125＋0.25＋0.125；其餘 0.5；區域共 21 格",
+          "ymax": 19.78587808644874,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        }
+      ]
     }
   ],
   "aliases": [
@@ -206,6 +937,10 @@
     {
       "condition": "I6",
       "same_as": "A2"
+    },
+    {
+      "condition": "X01",
+      "same_as": "B1"
     }
   ]
 }

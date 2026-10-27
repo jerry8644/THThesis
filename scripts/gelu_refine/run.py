@@ -14,6 +14,25 @@ DEFAULT_REFERENCE=ROOT/'output/gelu-session-erf-recomputed-2026-10-05-r1/referen
 def save(path,obj):
     path.write_text(json.dumps(obj,indent=2,ensure_ascii=False,allow_nan=False)+'\n')
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+def integrate_endpoints(integration,a,b):
+    """Integrate the actual binary endpoints, without rounding their difference."""
+    with mp.workdps(100):
+        width=mp.mpf(float(b))-mp.mpf(float(a))
+        row=integration.task(width,float(a))
+    row.update(left=float(a),right=float(b),h=float(b-a))
+    return row
+def verified_model_path(reference_manifest):
+    """Use the archived local model when the Hub cache has been relocated."""
+    local=ROOT/'YCThesisRepo-macos/src/models/gpt2'
+    if local.is_dir():
+        for name,digest in reference_manifest['model_files'].items():
+            assert sha(local/name)==digest, f'Model changed: {name}'
+        return local
+    cached=Path(snapshot_download('gpt2',local_files_only=True))
+    assert cached.name==reference_manifest['model_revision']
+    for name,digest in reference_manifest['model_files'].items():
+        assert sha(cached/name)==digest, f'Model changed: {name}'
+    return cached
 def load_module(path,name):
     spec=importlib.util.spec_from_file_location(name,path); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); return module
 
@@ -38,6 +57,15 @@ def grid(base,sections,parent_nodes=None):
         nodes.update(a+i*step for i in range(int((b-a)/step)+1))
     assert F(0) in nodes, 'Zero must be a node'
     return np.array([float(x) for x in sorted(nodes)],dtype=np.float64)
+
+def explicit_grid(raw,parent_nodes):
+    """A complete grid that adds arbitrary nodes without removing parent nodes."""
+    nodes=np.asarray(raw,dtype=np.float64)
+    assert nodes.ndim==1 and len(nodes)>len(parent_nodes), 'Explicit grid must refine parent'
+    assert np.isfinite(nodes).all() and np.all(np.diff(nodes)>0), 'Nodes must be finite, sorted and unique'
+    assert nodes[0]==-64 and nodes[-1]==64 and 0 in nodes, 'Grid must cover [-64,64] and include zero'
+    assert set(map(float,parent_nodes))<set(map(float,nodes)), 'Every parent node must be retained'
+    return nodes
 
 class Hermite(torch.nn.Module):
     def __init__(self,nodes,values,slopes,lib):
@@ -115,6 +143,7 @@ def main():
     p.add_argument('--base-width',type=float,default=2)
     p.add_argument('--halve-all',action='store_true',help='Halve every cell in the parent table, including outside the plotted range')
     p.add_argument('--section',action='append',help='Use --section=-2:0:1 (left:right:interval); repeat for multiple sections')
+    p.add_argument('--nodes',type=Path,help='JSON array of complete sorted nodes; refines parent or the base grid, excludes section/halve-all')
     p.add_argument('--output',type=Path,required=True,help='A new directory; existing directories are rejected')
     p.add_argument('--threads',type=int,default=4)
     args=p.parse_args()
@@ -129,11 +158,15 @@ def main():
         hashes=json.loads((parent/'artifact_hashes.json').read_text())
         for name in ['refined.json','coefficients.npz','manifest.json']:
             assert sha(parent/name)==hashes[name], f'Parent changed: {name}'
-    if args.halve_all:
+    if args.nodes:
+        if args.section or args.halve_all:p.error('--nodes excludes --section/--halve-all')
+        nodes=explicit_grid(json.loads(args.nodes.read_text()),parent_nodes if parent_nodes is not None else grid(args.base_width,[]))
+        args.section=[]
+    elif args.halve_all:
         if parent_nodes is None or args.section: p.error('--halve-all requires --parent and cannot be combined with --section')
         args.section=[f'{a:g}:{b:g}:{(b-a)/2:g}' for a,b in zip(parent_nodes,parent_nodes[1:])]
     elif not args.section: p.error('Provide --section or --halve-all')
-    nodes=grid(args.base_width,args.section,parent_nodes)
+    if not args.nodes:nodes=grid(args.base_width,args.section,parent_nodes)
     ref=args.reference.resolve(); out=args.output.resolve(); assert not out.exists(),'Use a new output directory'
     source=load_module(ref/'run_model.py','model_helpers'); integration=load_module(ref/'run_intervals.py','interval_helpers')
     old_manifest=json.loads((ref/'manifest.json').read_text())
@@ -142,8 +175,7 @@ def main():
         for name in ['token_ids.json','baseline_erf.json',f'h{args.base_width:g}.json']:
             assert sha(ref/name)==reference_hashes[name], f'Reference result changed: {name}'
     for name,digest in old_manifest['source_sha256'].items(): assert sha(ref/name)==digest, f'Reference source changed: {name}'
-    modelpath=Path(snapshot_download('gpt2',local_files_only=True))
-    assert modelpath.name==old_manifest['model_revision']
+    modelpath=verified_model_path(old_manifest)
     for name,digest in old_manifest['model_files'].items(): assert sha(modelpath/name)==digest, f'Model changed: {name}'
     assert torch.__version__==old_manifest['torch'] and __import__('transformers').__version__==old_manifest['transformers']
     assert sha(Path(old_manifest['dataset_path']))==old_manifest['dataset_sha256']
@@ -160,6 +192,7 @@ def main():
     assert sum(a['last_top1']==b['last_top1'] for a,b in zip(original['samples'],parent_reference['samples']))==original['matching_paragraphs']
     metric_directory=None  # Model metrics always compare with erf GELU.
     out.mkdir(parents=True);source.HERE=out
+    if args.nodes:save(out/'requested_nodes.json',nodes.tolist())
     for file in ['run.py','native.cpp']: shutil.copy2(HERE/file,out/file)
     for file in ['run_model.py','run_intervals.py','manifest.json','token_ids.json','baseline_erf.json',f'h{args.base_width:g}.json']:
         shutil.copy2(ref/file,out/('reference_'+file))
@@ -172,6 +205,8 @@ def main():
     coeff=coefficients(nodes,source);np.savez(out/'coefficients.npz',nodes=nodes,values=coeff[0],cell_slopes=coeff[1])
     save(out/'kernel_validation.json',validate(nodes,coeff,lib,source));print('Kernel validation passed',flush=True)
     manifest=dict(status='running',refinement_mode='halve_all' if args.halve_all else 'selected_sections',halving_factor=0.5 if args.halve_all else None,metric_baseline_directory=str(metric_directory) if metric_directory else None,metric_baseline_sha256=sha(out/'comparison_baseline.json') if metric_directory else None,parent_directory=str(parent) if parent else None,parent_files={f.name:sha(f) for f in out.glob('parent_*')},base_width=args.base_width,sections=args.section,table_nodes=nodes.tolist(),reference_directory=str(ref),reference_files={f.name:sha(f) for f in out.glob('reference_*')},reference_reused=True,fresh_variant_inference=True,fresh_variant_coefficients=True,quantization=False,table_domain=[-64,64],plot_domain=[-8,8],all_12_layers_replaced=True,threads=args.threads,input_dtype='float32',coefficient_dtype='float64',evaluation_dtype='float64',output_dtype='float32',command=__import__('sys').argv,source_sha256={f:sha(out/f) for f in ['run.py','native.cpp']})
+    if args.nodes:
+        manifest.update(refinement_mode='explicit_nodes',requested_nodes_sha256=sha(out/'requested_nodes.json'))
     save(out/'manifest.json',manifest)
     torch.set_num_threads(args.threads);torch.manual_seed(0);torch.use_deterministic_algorithms(True)
     model=GPT2LMHeadModel.from_pretrained(modelpath,local_files_only=True,attn_implementation='eager').eval();model.requires_grad_(False)
@@ -190,13 +225,14 @@ def main():
     for condition,grid_nodes in [('original',parent_nodes if parent is not None else grid(args.base_width,[])),('refined',nodes)]:
         for a,b in zip(grid_nodes,grid_nodes[1:]):
             if not (-8<=a<b<=8): continue
-            r=integration.task(float(b-a),float(a));r['condition']=condition;stats.append(r)
+            r=integrate_endpoints(integration,a,b);r['condition']=condition;stats.append(r)
         print(f'{condition}: interval integration passed',flush=True)
     fields=['condition','left','right','h','uniform_interval_mae']
     with (out/'interval_stats.csv').open('w') as stream:
         writer=csv.DictWriter(stream,fieldnames=fields);writer.writeheader();writer.writerows({k:r[k] for k in fields} for r in stats)
     save(out/'integration_validation.json',stats)
     plot_sections=['全部 interval × 0.5（中央 1→0.5；其餘 2→1）'] if args.halve_all else args.section
+    if args.nodes:plot_sections=[f'直接指定不等距節點，共 {len(nodes)-1} 格；完整設定見 requested_nodes.json']
     plot(out,results,stats,plot_sections,args.base_width,parent is not None,'erf 基準')
     manifest['status']='complete';save(out/'manifest.json',manifest)
     save(out/'artifact_hashes.json',{f.name:sha(f) for f in out.iterdir() if f.is_file() and f.name!='artifact_hashes.json'})
