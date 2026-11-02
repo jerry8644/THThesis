@@ -927,6 +927,316 @@
           "adaptive_root_labels": true
         }
       ]
+    },
+    {
+      "title": "S 組｜U1 固定11格：單點搜尋與獨立驗證",
+      "description": "",
+      "panels": [
+        {
+          "id": "C01",
+          "condition": "C01",
+          "parent": "U1",
+          "title": "U1 → C01｜11格，[-1,0] 內點刻度 32768/65536；其餘 1；區域共 11 格",
+          "ymax": 141.00123742789557,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "C02",
+          "condition": "C02",
+          "parent": "U1",
+          "title": "U1 → C02｜11格，[-1,0] 內點刻度 8192/65536；其餘 1；區域共 11 格",
+          "ymax": 913.4522923897683,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "C03",
+          "condition": "C03",
+          "parent": "U1",
+          "title": "U1 → C03｜11格，[-1,0]內點28251/65536；其餘 1；區域共 11 格",
+          "ymax": 224.8000916446861,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "C04",
+          "condition": "C04",
+          "parent": "U1",
+          "title": "U1 → C04｜11格，[-1,0]內點25300/65536；其餘 1；區域共 11 格",
+          "ymax": 293.87669137290294,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "C05",
+          "condition": "C05",
+          "parent": "U1",
+          "title": "U1 → C05｜11格，[-1,0]內點20417/65536；其餘 1；區域共 11 格",
+          "ymax": 434.0806131556062,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "C06",
+          "condition": "C06",
+          "parent": "U1",
+          "title": "U1 → C06｜11格，[-1,0]內點22197/65536；其餘 1；區域共 11 格",
+          "ymax": 379.22756476411,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "C07",
+          "condition": "C07",
+          "parent": "U1",
+          "title": "U1 → C07｜11格，[-1,0]內點21926/65536；其餘 1；區域共 11 格",
+          "ymax": 387.3032383691535,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "C08",
+          "condition": "C08",
+          "parent": "U1",
+          "title": "U1 → C08｜11格，[-1,0]內點21851/65536；其餘 1；區域共 11 格",
+          "ymax": 389.5557633333535,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "C09",
+          "condition": "C09",
+          "parent": "U1",
+          "title": "U1 → C09｜11格，[-1,0]內點21909/65536；其餘 1；區域共 11 格",
+          "ymax": 387.8131439545485,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "C10",
+          "condition": "C10",
+          "parent": "U1",
+          "title": "U1 → C10｜11格，[-1,0]內點21921/65536；其餘 1；區域共 11 格",
+          "ymax": 387.4531700205268,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "C11",
+          "condition": "C11",
+          "parent": "U1",
+          "title": "U1 → C11｜11格，[-1,0]內點21915/65536；其餘 1；區域共 11 格",
+          "ymax": 387.6331326404376,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "C12",
+          "condition": "C12",
+          "parent": "U1",
+          "title": "U1 → C12｜11格，[-1,0]內點21914/65536；其餘 1；區域共 11 格",
+          "ymax": 387.66313114464083,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "C13",
+          "condition": "C13",
+          "parent": "U1",
+          "title": "U1 → C13｜11格，[-1,0]內點21916/65536；其餘 1；區域共 11 格",
+          "ymax": 387.603135488851,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        }
+      ]
+    },
+    {
+      "title": "T 組｜固定格數的單點移動：跑前方向預測驗證",
+      "description": "",
+      "panels": [
+        {
+          "id": "AD01",
+          "condition": "AD01",
+          "parent": "U1",
+          "title": "U1 → AD01｜參考Z12；單點 0.358534 → 0.373474；其餘 1；區域共 18 格",
+          "ymax": 100.03754128840622,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "AD02",
+          "condition": "AD02",
+          "parent": "U1",
+          "title": "U1 → AD02｜參考Z12；單點 0.358534 → 0.343597；其餘 1；區域共 18 格",
+          "ymax": 104.18131903501423,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "AD03",
+          "condition": "AD03",
+          "parent": "B0",
+          "title": "B0 → AD03｜參考X06；單點 -0.98546 → -0.862274；其餘 2；區域共 5 格",
+          "ymax": 2208.995870437709,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "AD04",
+          "condition": "AD04",
+          "parent": "B0",
+          "title": "B0 → AD04｜參考X06；單點 -0.98546 → -1.10864；其餘 2；區域共 5 格",
+          "ymax": 1601.8491596193358,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "AD05",
+          "condition": "AD05",
+          "parent": "U2",
+          "title": "U2 → AD05｜參考Y08；單點 -0.403906 → -0.391891；其餘 0.5；區域共 20 格",
+          "ymax": 56.752838651626895,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "AD06",
+          "condition": "AD06",
+          "parent": "U2",
+          "title": "U2 → AD06｜參考Y08；單點 -0.403906 → -0.415924；其餘 0.5；區域共 20 格",
+          "ymax": 71.08703732586113,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        }
+      ]
+    },
+    {
+      "title": "U 組｜U1 固定格點：純三次 Remez 誤差補償",
+      "description": "",
+      "panels": [
+        {
+          "id": "RC01",
+          "condition": "RC01",
+          "parent": "U1",
+          "title": "U1 → RC01｜純三次 Remez 補償；圖示 [-2,4] 六格",
+          "ymax": 202.60440775646236,
+          "coefficient_compensation": true,
+          "plot_domain": [
+            -2,
+            4
+          ],
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true,
+          "vertical_root_labels": true
+        }
+      ]
+    },
+    {
+      "title": "V 組｜U1 固定六格：共用形狀與八次 Remez",
+      "description": "",
+      "panels": [
+        {
+          "id": "SS01",
+          "condition": "SS01",
+          "parent": "U1",
+          "title": "U1 → SS01｜1 個共用形狀；固定 [-2,4] 六格",
+          "ymax": 129.89612383009157,
+          "coefficient_compensation": true,
+          "plot_domain": [
+            -2,
+            4
+          ],
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true,
+          "vertical_root_labels": true
+        },
+        {
+          "id": "SS02",
+          "condition": "SS02",
+          "parent": "U1",
+          "title": "U1 → SS02｜2 個共用形狀；固定 [-2,4] 六格",
+          "ymax": 2.317950602067119,
+          "coefficient_compensation": true,
+          "plot_domain": [
+            -2,
+            4
+          ],
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true,
+          "vertical_root_labels": true
+        },
+        {
+          "id": "SS03",
+          "condition": "SS03",
+          "parent": "U1",
+          "title": "U1 → SS03｜3 個共用形狀；固定 [-2,4] 六格",
+          "ymax": 0.303531301744892,
+          "coefficient_compensation": true,
+          "plot_domain": [
+            -2,
+            4
+          ],
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true,
+          "vertical_root_labels": true
+        },
+        {
+          "id": "SS04",
+          "condition": "SS04",
+          "parent": "U1",
+          "title": "U1 → SS04｜4 個共用形狀；固定 [-2,4] 六格",
+          "ymax": 0.003976479693284629,
+          "coefficient_compensation": true,
+          "plot_domain": [
+            -2,
+            4
+          ],
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true,
+          "vertical_root_labels": true
+        },
+        {
+          "id": "RM08",
+          "condition": "RM08",
+          "parent": "U1",
+          "title": "U1 → RM08｜逐格八次 Remez；固定 [-2,4] 六格",
+          "ymax": 0.001946920340727084,
+          "coefficient_compensation": true,
+          "plot_domain": [
+            -2,
+            4
+          ],
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true,
+          "vertical_root_labels": true
+        }
+      ]
     }
   ],
   "aliases": [

@@ -9,6 +9,7 @@ def evaluate(out,nodes,title,method):
     assert runner.sha(out/'search_plan.json')==(out/'search_plan.sha256').read_text().split()[0]
     parent=runner.ROOT/plan['parent'] if plan.get('parent') else None;u1=np.load(parent/'coefficients.npz')['nodes'] if parent else runner.grid(plan.get('outside_width',2),[]);nodes=np.array(sorted(set(nodes)),dtype=float)
     assert set(u1)<set(nodes)
+    if plan.get('node_lattice'):assert np.all(nodes/plan['node_lattice']==np.rint(nodes/plan['node_lattice'])), 'Nodes must lie on the frozen lattice'
     assert np.array_equal(nodes[(nodes<=-4)|(nodes>=2)],u1[(u1<=-4)|(u1>=2)])
     local=int(sum(-4<=a<b<=2 for a,b in zip(nodes,nodes[1:])));assert local<48
     for item in plan['experiments']:

@@ -9,6 +9,34 @@ from matplotlib.patches import Patch,Rectangle
 from matplotlib.ticker import MaxNLocator
 import run as runner
 
+def cell_key(row):
+    return (row['left'],row['right'],row.get('approximation_kind','endpoint_hermite'),
+            tuple(row.get('positive_residual_coefficients',[])) if row.get('approximation_kind') in ['remez_cubic','shared_degree8','remez_degree8'] else ())
+
+def compensated_segments(row):
+    import remez_cubic as rc
+    with mp.workdps(100):
+        a,b=mp.mpf(row['left']),mp.mpf(row['right'])
+        origin=mp.mpf(row['coefficient_origin']);coeff=list(map(mp.mpf,row['positive_residual_coefficients']))
+        if row.get('approximation_kind') in ['shared_degree8','remez_degree8']:
+            import polynomial_gelu as pg
+            result=pg.analyze(origin,coeff,endpoint_hermite=row.get('endpoint_hermite',False),quadrature=True)
+        else:result=rc.analyze_cell(origin,coeff,quadrature=True)
+        pieces=[]
+        for p in (result['pieces'] if a>=0 else reversed(result['pieces'])):
+            item=dict(p)
+            if a<0:item.update(left=mp.nstr(-mp.mpf(p['right']),80),right=mp.nstr(-mp.mpf(p['left']),80))
+            item.update(cell_left=float(a),cell_right=float(b));pieces.append(item)
+        rebuilt=mp.fsum(abs(mp.mpf(p['signed_area'])) for p in pieces)/(b-a)
+        assert abs(rebuilt/mp.mpf(row['uniform_interval_mae'])-1)<mp.mpf('1e-35')
+        assert len(pieces)==len(row['signed_pieces'])
+        for computed,saved in zip(pieces,row['signed_pieces']):
+            for k in ['left','right','signed_mean_error']:
+                assert abs(mp.mpf(computed[k])-mp.mpf(saved[k]))<mp.mpf('1e-55')
+        return dict(pieces=pieces,interior_roots=[p['right'] for p in pieces[:-1]],
+                    maximum_independent_relative_difference=float(result['quadrature_relative_difference']),
+                    old_mae_reconstruction_passed=True,approximation_kind=row['approximation_kind'])
+
 def fine_axis_limit(value):
     """Readable independent limits even when error is much smaller than 25."""
     target=value*1.2
@@ -17,6 +45,7 @@ def fine_axis_limit(value):
     return next(m*unit for m in [1,2,2.5,5,10] if m*unit>=target)
 
 def segments_for_cell(row,module):
+    if row.get('approximation_kind') in ['remez_cubic','shared_degree8','remez_degree8']:return compensated_segments(row)
     with mp.workdps(90):
         a,b=mp.mpf(row['left']),mp.mpf(row['right']);h=b-a
         residual,primitive,roots=module.cell(a,h)
@@ -44,17 +73,32 @@ def main():
     p.add_argument('--base-pdf',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--integration-source',type=Path,default=runner.DEFAULT_REFERENCE/'run_intervals.py')
+    p.add_argument('--validated-cache',type=Path,help='Reuse hash-verified, unchanged signed integration records')
     args=p.parse_args();src=args.source.resolve();out=args.output.resolve();assert not out.exists(),'Use a new output directory'
     assert args.base_pdf.read_bytes()==(src/'overview.pdf').read_bytes(),'PDF must match source overview'
     saved=json.loads((src/'overview_figure_manifest.json').read_text());rows=json.loads((src/'interval_stats.json').read_text())
     spec=importlib.util.spec_from_file_location('integrator',args.integration_source);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-    unique={}
+    unique={};cached={};cache_rows={};cache_provenance=None;reused=0
+    if args.validated_cache:
+        cache=args.validated_cache.resolve();hashes=json.loads((cache/'artifact_hashes.json').read_text())
+        for name in ['signed_numeric_validation.json','interval_stats.json']:
+            assert runner.sha(cache/name)==hashes[name],f'Changed numeric cache: {name}'
+        numeric=json.loads((cache/'signed_numeric_validation.json').read_text());assert numeric['passed']
+        cached={(v['left'],v['right']):v for v in numeric['cells'] if v.get('approximation_kind','endpoint_hermite')=='endpoint_hermite'}
+        for r in json.loads((cache/'interval_stats.json').read_text()):
+            if r.get('approximation_kind','endpoint_hermite')=='endpoint_hermite':cache_rows.setdefault((r['left'],r['right']),[]).append(r)
+        cache_provenance=dict(directory=str(cache),files={n:hashes[n] for n in ['signed_numeric_validation.json','interval_stats.json']})
     for row in rows:
-        key=(row['left'],row['right'])
-        if key not in unique:unique[key]=segments_for_cell(row,module)
+        key=cell_key(row)
+        if key not in unique:
+            oldkey=key[:2]
+            eligible=key[2]=='endpoint_hermite' and oldkey in cached and any(row['uniform_interval_mae']==r['uniform_interval_mae'] and row['checks']==r['checks'] for r in cache_rows.get(oldkey,[]))
+            if eligible:
+                unique[key]={k:v for k,v in cached[oldkey].items() if k not in ['left','right']};reused+=1
+            else:unique[key]=segments_for_cell(row,module)
     out.mkdir(parents=True)
     active={r['metric']['condition'] for r in saved['panels']}
-    all_pieces=[dict(condition=row['condition'],**piece) for row in rows if row['condition'] in active for piece in unique[(row['left'],row['right'])]['pieces']]
+    all_pieces=[dict(condition=row['condition'],**piece) for row in rows if row['condition'] in active for piece in unique[cell_key(row)]['pieces']]
     runner.save(out/'signed_interval_stats.json',all_pieces)
     with (out/'signed_interval_stats.csv').open('w') as stream:
         w=csv.DictWriter(stream,fieldnames=list(all_pieces[0]));w.writeheader();w.writerows(all_pieces)
@@ -133,9 +177,14 @@ def main():
                 lower_space_points=(-limits[0]/span)*ax.get_position().height*fig.get_figheight()*72
                 above=entry.get('adaptive_root_labels',False) and lower_space_points<42
                 offset=(16 if i%2==0 else 30)*(1 if above else -1)
-                ax.annotate(label,xy=(x,0),xytext=(-9 if x<0 else 9,offset),textcoords='offset points',fontsize=8.5,color='#99711e',ha='right' if x<0 else 'left',va='bottom' if above else 'top',arrowprops=dict(arrowstyle='-',color='#99711e',lw=.7),zorder=6,bbox=dict(facecolor='white',edgecolor='none',alpha=.85,pad=1))
+                if entry.get('vertical_root_labels',False):
+                    above=i%2==0
+                    ax.annotate(label,xy=(x,0),xytext=(0,10 if above else -10),textcoords='offset points',fontsize=7,rotation=90,color='#99711e',ha='center',va='bottom' if above else 'top',arrowprops=dict(arrowstyle='-',color='#99711e',lw=.5),zorder=6,bbox=dict(facecolor='white',edgecolor='none',alpha=.85,pad=.5))
+                else:
+                    ax.annotate(label,xy=(x,0),xytext=(-9 if x<0 else 9,offset),textcoords='offset points',fontsize=8.5,color='#99711e',ha='right' if x<0 else 'left',va='bottom' if above else 'top',arrowprops=dict(arrowstyle='-',color='#99711e',lw=.7),zorder=6,bbox=dict(facecolor='white',edgecolor='none',alpha=.85,pad=1))
             records.append(dict(id=entry['id'],parent=entry['parent'],group=group['title'],title=entry['title'],metric=metric,bars=len(selected),original_cells=len(cells),labels=original['labels'],ylim=limits,independent_y_axis=independent,sign_changes=changes))
             records[-1].update(section_record)
+            if 'plot_domain' in original:records[-1]['plot_domain']=original['plot_domain']
             records[-1]['drawn_bars']=drawn
             if table_mode:
                 for key in ['comparison_parent_id','comparison_parent_metric','comparison_rows','highlighted_cells']:records[-1][key]=original[key]
@@ -145,10 +194,13 @@ def main():
     assert all(fig.bbox.contains(b.x0,b.y0) and fig.bbox.contains(b.x1,b.y1) for b in [t.get_window_extent(renderer) for t in fig.texts])
     for ext in ['png','svg','pdf']:fig.savefig(out/f'overview.{ext}',dpi=150)
     plt.close(fig)
-    runner.save(out/'overview_figure_manifest.json',dict(panels=records,groups=groups,aliases=saved.get('aliases',[]),comparison_tables_preserved=table_mode,shared_ylim=shared,plot_domain=[-8,8],baseline_ppl=saved['baseline_ppl'],source_directory=str(src),error_definition='erf_GELU(x) - endpoint_Hermite(x)',bar_definition='signed integral over sign-constant subinterval divided by that subinterval width',source_pdf_sha256=runner.sha(args.base_pdf)))
-    runner.save(out/'signed_numeric_validation.json',dict(passed=True,unique_cells=len(unique),independent_direct_quadrature=True,all_subinterval_sign_samples_passed=True,all_original_mae_reconstructed=True,maximum_relative_difference=max(v['maximum_independent_relative_difference'] for v in unique.values()),cells=[dict(left=k[0],right=k[1],**v) for k,v in unique.items()]))
+    runner.save(out/'overview_figure_manifest.json',dict(panels=records,groups=groups,aliases=saved.get('aliases',[]),comparison_tables_preserved=table_mode,shared_ylim=shared,plot_domain=[-8,8],baseline_ppl=saved['baseline_ppl'],source_directory=str(src),error_definition='erf_GELU(x) - cell approximation(x)',bar_definition='signed integral over sign-constant subinterval divided by that subinterval width',source_pdf_sha256=runner.sha(args.base_pdf)))
+    runner.save(out/'signed_numeric_validation.json',dict(passed=True,unique_cells=len(unique),independent_direct_quadrature=True,all_subinterval_sign_samples_passed=True,all_original_mae_reconstructed=True,maximum_relative_difference=max(v['maximum_independent_relative_difference'] for v in unique.values()),reused_validated_cells=reused,freshly_validated_cells=len(unique)-reused,cache_provenance=cache_provenance,cells=[dict(left=k[0],right=k[1],**v) for k,v in unique.items()]))
     for name in ['results.json','results.csv','baseline_erf.json','interval_stats.json','grouped_layout.json']:shutil.copy2(src/name,out/name)
     (out/'source').mkdir();shutil.copy2(Path(__file__),out/'source/plot_signed_grouped.py');shutil.copy2(args.integration_source,out/'source/run_intervals.py');shutil.copy2(Path(__file__).with_name('run.py'),out/'source/run.py')
+    if any(r.get('approximation_kind')=='remez_cubic' for r in rows):shutil.copy2(Path(__file__).with_name('remez_cubic.py'),out/'source/remez_cubic.py')
+    if any(r.get('approximation_kind') in ['shared_degree8','remez_degree8'] for r in rows):
+        for name in ['polynomial_gelu.py','remez_cubic.py']:shutil.copy2(Path(__file__).with_name(name),out/'source'/name)
     if table_mode:shutil.copy2(src/'source/plot_grouped.py',out/'source/plot_grouped.py');shutil.copy2(src/'source/plot_sequence.py',out/'source/plot_sequence.py')
     print(f'Signed plot complete: {len(records)} panels, {len(all_pieces)} signed bars, {len(unique)} independently checked cells',flush=True)
 if __name__=='__main__':main()

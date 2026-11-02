@@ -11,6 +11,7 @@ def main():
     p.add_argument('--experiment',type=Path,action='append',required=True)
     p.add_argument('--title',action='append',required=True)
     p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--new-plot-domain',nargs=2,type=float,help='Display range for newly added experiments only')
     args=p.parse_args();assert len(args.experiment)==len(args.title)
     previous=args.previous.resolve();out=args.output.resolve();assert not out.exists(),'Use a fresh directory';out.mkdir(parents=True)
     figure_manifest=previous/'overview_figure_manifest.json'
@@ -41,6 +42,10 @@ def main():
         assert name not in [r['condition'] for r in results],'Duplicate experiment'
         metric=runner.summary(result,baseline,name)
         stats=[dict(s,condition=name) for s in json.loads((directory/'integration_validation.json').read_text()) if s['condition']=='refined']
+        if args.new_plot_domain:
+            a,b=args.new_plot_domain;assert a<b
+            stats=[s for s in stats if a<=s['left']<s['right']<=b]
+            assert stats and stats[0]['left']==a and stats[-1]['right']==b
         panels.append((metric,stats,title));results.append(metric);all_stats.extend(stats)
         provenance.append(dict(directory=str(directory),sections=manifest['sections'],refinement_mode=manifest.get('refinement_mode','selected_sections'),requested_nodes_sha256=manifest.get('requested_nodes_sha256'),table_nodes=manifest['table_nodes'],inference_sha256=runner.sha(directory/'refined.json'),audit_sha256=runner.sha(directory/'audit_validation.json')))
     ymax=max(float(s['uniform_interval_mae'])*1e6 for s in all_stats)*1.2

@@ -1,0 +1,72 @@
+{
+  "retrieved_date": "2026-10-30",
+  "timezone": "Asia/Taipei",
+  "database": "OpenAlex",
+  "metric": "cited_by_count",
+  "note": "Database-specific counts, not Google Scholar counts or complete citation totals.",
+  "works": [
+    {
+      "source_url": "https://api.openalex.org/works/https://doi.org/10.1007/BF02288367",
+      "id": "https://openalex.org/W2004026774",
+      "doi": "https://doi.org/10.1007/bf02288367",
+      "title": "The Approximation of One Matrix by Another of Lower Rank",
+      "cited_by_count": 3814,
+      "updated_date": "2026-10-29T09:56:32.521200",
+      "publication_year": 1936
+    },
+    {
+      "source_url": "https://api.openalex.org/works/https://doi.org/10.1016/j.crma.2004.08.006",
+      "id": "https://openalex.org/W2047591100",
+      "doi": "https://doi.org/10.1016/j.crma.2004.08.006",
+      "title": "An ‘empirical interpolation’ method: application to efficient reduced-basis discretization of partial differential equations",
+      "cited_by_count": 1535,
+      "updated_date": "2026-10-28T10:33:24.094632",
+      "publication_year": 2004
+    },
+    {
+      "source_url": "https://api.openalex.org/works/https://doi.org/10.1137/090766498",
+      "id": "https://openalex.org/W2049753327",
+      "doi": "https://doi.org/10.1137/090766498",
+      "title": "Nonlinear Model Reduction via Discrete Empirical Interpolation",
+      "cited_by_count": 1937,
+      "updated_date": "2026-10-28T10:33:24.094632",
+      "publication_year": 2010
+    },
+    {
+      "source_url": "https://api.openalex.org/works/https://doi.org/10.1137/S0036144502417715",
+      "id": "https://openalex.org/W1981115560",
+      "doi": "https://doi.org/10.1137/s0036144502417715",
+      "title": "Barycentric Lagrange Interpolation",
+      "cited_by_count": 1252,
+      "updated_date": "2026-10-29T09:56:32.521200",
+      "publication_year": 2004
+    },
+    {
+      "source_url": "https://api.openalex.org/works/https://doi.org/10.1007/s10543-009-0240-1",
+      "id": "https://openalex.org/W2056232259",
+      "doi": "https://doi.org/10.1007/s10543-009-0240-1",
+      "title": "Barycentric-Remez algorithms for best polynomial approximation in the chebfun system",
+      "cited_by_count": 78,
+      "updated_date": "2026-10-17T09:40:24.721904",
+      "publication_year": 2009
+    },
+    {
+      "source_url": "https://api.openalex.org/works/https://doi.org/10.1145/1141885.1141890",
+      "id": "https://openalex.org/W2017736478",
+      "doi": "https://doi.org/10.1145/1141885.1141890",
+      "title": "Computing machine-efficient polynomial approximations",
+      "cited_by_count": 52,
+      "updated_date": "2026-10-25T09:29:13.331239",
+      "publication_year": 2006
+    },
+    {
+      "source_url": "https://api.openalex.org/works/https://doi.org/10.1137/16M1106122",
+      "id": "https://openalex.org/W2560261741",
+      "doi": "https://doi.org/10.1137/16m1106122",
+      "title": "The AAA Algorithm for Rational Approximation",
+      "cited_by_count": 419,
+      "updated_date": "2026-10-24T09:50:30.924529",
+      "publication_year": 2018
+    }
+  ]
+}

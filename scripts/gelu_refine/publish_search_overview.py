@@ -27,15 +27,21 @@ def main():
         if (out/'comparison_summary.json').exists():shutil.copy2(out/'comparison_summary.json',dest/'comparison_summary.json')
         if (out/'plan_history').is_dir():shutil.copytree(out/'plan_history',dest/'plan_history',dirs_exist_ok=True)
         if (out/'source_searches').is_dir():shutil.copytree(out/'source_searches',dest/'source_searches',dirs_exist_ok=True)
-        for f in ['root_search_history.json','reused_reference.json','scope.json','completion_evidence.json','rounding_references.json','power2_validation.json']:
+        for directory in ['heldout','frozen_search','data','lookup_tables']:
+            if (out/directory).is_dir():shutil.copytree(out/directory,dest/directory,dirs_exist_ok=True)
+        for f in ['root_search_history.json','reused_reference.json','scope.json','completion_evidence.json','rounding_references.json','power2_validation.json','protocol.json','protocol.sha256','candidate_freeze.json','candidate_freeze.sha256','strategy_summary.json','strategy_validation.png']:
+            if (out/f).exists():shutil.copy2(out/f,dest/f)
+        for f in ['display_scope_summary.json','display_scope_amendment.json','execution_freeze.json','per_cell_comparison.csv','comparison.pdf','comparison.png','comparison.svg','cost_validation.json','lookup_table_validation.json','storage_rounding_bounds.json','join_validation.json','original_kernel_crosscheck.json','svd_validation.json','training.npz','remez_fit.json']:
             if (out/f).exists():shutil.copy2(out/f,dest/f)
         (dest/'RESULTS.txt').write_text((out/'RESULTS.md').read_text())
         for item in plan['experiments']:shutil.copytree(out/item['id'],dest/'experiments'/item['id'],dirs_exist_ok=True)
         if (out/'nodes').is_dir():shutil.copytree(out/'nodes',dest/'nodes',dirs_exist_ok=True)
         if (runner.HERE/'report_u1_irregular.py').exists():shutil.copy2(runner.HERE/'report_u1_irregular.py',dest/'source/report_u1_irregular.py')
-        for f in ['audit.py','audit_overview_geometry.py','check_overview_alignment.py','extend_overview.py','search_u1_nonuniform.py','search_node_methods.py','append_local_candidate.py','refine_local_ppl_root.py','refine_b0_local_ppl.py','refine_parent_local_ppl.py','collect_parent_local_searches.py','report_power2_check.py','report_parent_local_search.py','report_local_search.py','stage_u1_search_overview.py','report_u1_mixed.py','report_u1_ten_methods.py','report_b0_node_methods.py','publish_search_overview.py']:
+        for f in ['audit.py','audit_overview_geometry.py','check_overview_alignment.py','extend_overview.py','search_u1_nonuniform.py','search_node_methods.py','append_local_candidate.py','refine_local_ppl_root.py','refine_b0_local_ppl.py','refine_parent_local_ppl.py','collect_parent_local_searches.py','report_power2_check.py','refine_u1_strategy.py','validate_strategy_heldout.py','report_u1_strategy_replication.py','plot_u1_strategy_replication.py','report_parent_local_search.py','report_local_search.py','stage_u1_search_overview.py','report_u1_mixed.py','report_u1_ten_methods.py','report_b0_node_methods.py','publish_search_overview.py']:
             shutil.copy2(runner.HERE/f,dest/'source'/f)
         shutil.copy2(runner.HERE/'README.txt',dest/'source/README.txt')
+        for f in ['run_u1_remez.py','remez_cubic.py','remez_native.cpp','finish_u1_remez.py','run_shared_shapes.py','polynomial_gelu.py','shared_shapes_native.cpp','finish_shared_shapes.py']:
+            if (runner.HERE/f).exists():shutil.copy2(runner.HERE/f,dest/'source'/f)
         shutil.copy2(root/'AGENTS.md',dest/'source/AGENTS.md')
         shutil.copy2(dest/'overview.pdf',root/'output/pdf'/f'{stem}.pdf')
     shutil.copy2(out/'grouped_layout.json',runner.HERE/'grouped_layout_deduplicated.json')

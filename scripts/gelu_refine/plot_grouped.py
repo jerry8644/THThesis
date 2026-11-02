@@ -131,7 +131,12 @@ def main():
         nodes=sorted({s[k] for s in rows for k in ['left','right']})
         if r['parent'] is not None:
             assert r['parent'] in seen,'Parents must precede children'
-            assert set(seen[r['parent']])<set(nodes),'Child must strictly refine parent nodes'
+            if r.get('coefficient_compensation',False):
+                domain=r.get('plot_domain',saved['plot_domain'])
+                assert [x for x in seen[r['parent']] if domain[0]<=x<=domain[1]]==nodes,'Coefficient compensation must retain every visible parent cell'
+                assert all(s.get('approximation_kind') in ['remez_cubic','shared_degree8','remez_degree8'] for s in rows)
+            else:
+                assert set(seen[r['parent']])<set(nodes),'Child must strictly refine parent nodes'
         seen[r['id']]=nodes
     out.mkdir(parents=True)
     plot.plt.rcParams.update({'font.family':'Arial Unicode MS','axes.unicode_minus':False,'svg.fonttype':'none','pdf.fonttype':42,'font.size':12})
@@ -170,6 +175,7 @@ def main():
             parent_metric=metrics_by_id[entry['parent']] if entry['parent'] else erf_metric
             comparison_rows,highlighted=comparison_table(ax,parent_metric,metric,parent_id,entry['id'])
             record.update(id=entry['id'],parent=entry['parent'],group=group['title'],ylim=[0,limit],independent_y_axis=independent)
+            if 'plot_domain' in entry:record['plot_domain']=entry['plot_domain']
             record.update(comparison_parent_id=parent_id,comparison_parent_metric=parent_metric,comparison_rows=comparison_rows)
             record.update(highlighted_cells=highlighted)
             records.append(record)

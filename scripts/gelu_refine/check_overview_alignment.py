@@ -31,6 +31,7 @@ def main():
     if 'x_tick_positions' in a['panels'][0] or 'x_tick_positions' in b['panels'][0]:
         keys+=['x_tick_positions','minor_section_tick_positions']
     for absolute,signed in zip(a['panels'],b['panels']):
+        assert absolute.get('plot_domain',a['plot_domain'])==signed.get('plot_domain',b['plot_domain'])
         for key in keys:
             assert absolute[key]==signed[key],f'Misaligned {absolute["id"]}: {key}'
         assert absolute['bars']==signed['original_cells']
