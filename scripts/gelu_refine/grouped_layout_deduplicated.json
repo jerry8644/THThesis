@@ -1237,6 +1237,107 @@
           "vertical_root_labels": true
         }
       ]
+    },
+    {
+      "title": "W 組｜U1 局部12格：均勻與可重複拆細的頻率策略",
+      "description": "",
+      "panels": [
+        {
+          "id": "UF12",
+          "condition": "UF12",
+          "parent": "U1",
+          "title": "U1 → UF12｜[-4,2] 均勻 interval=0.5；區域12格；其餘1",
+          "ymax": 141.00123742789557,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        },
+        {
+          "id": "RF12",
+          "condition": "RF12",
+          "parent": "U1",
+          "title": "U1 → RF12｜[-4,2] 按頻率重複對半拆細；區域12格；其餘1",
+          "ymax": 1341.4313433574189,
+          "adaptive_tick_labels": true,
+          "center_tick_labels": true,
+          "adaptive_root_labels": true
+        }
+      ]
+    },
+    {
+      "title": "X 組｜均勻隨機誤差：絕對圖顯示期望 |error|，正負圖顯示期望 error",
+      "description": "",
+      "panels": [
+        {
+          "id": "RN1",
+          "condition": "RN1",
+          "parent": null,
+          "title": "RN1｜每次 GELU 隨機加入 ±10⁻¹；全部輸入、12層；一次實測",
+          "ymax": 60000.0
+        },
+        {
+          "id": "RN2",
+          "condition": "RN2",
+          "parent": null,
+          "title": "RN2｜每次 GELU 隨機加入 ±10⁻²；全部輸入、12層；一次實測",
+          "ymax": 6000.0
+        },
+        {
+          "id": "RN3",
+          "condition": "RN3",
+          "parent": null,
+          "title": "RN3｜每次 GELU 隨機加入 ±10⁻³；全部輸入、12層；一次實測",
+          "ymax": 600.0
+        }
+      ]
+    },
+    {
+      "title": "Y 組｜固定正負偏移：每次輸出都加入相同數值（圖示取整前誤差）",
+      "description": "",
+      "panels": [
+        {
+          "id": "FE1P",
+          "condition": "FE1P",
+          "parent": null,
+          "title": "FE1P｜每次 GELU 固定加入 +10⁻¹；全部輸入、12層",
+          "ymax": 120000.0
+        },
+        {
+          "id": "FE1N",
+          "condition": "FE1N",
+          "parent": null,
+          "title": "FE1N｜每次 GELU 固定加入 −10⁻¹；全部輸入、12層",
+          "ymax": 120000.0
+        },
+        {
+          "id": "FE2P",
+          "condition": "FE2P",
+          "parent": null,
+          "title": "FE2P｜每次 GELU 固定加入 +10⁻²；全部輸入、12層",
+          "ymax": 12000.0
+        },
+        {
+          "id": "FE2N",
+          "condition": "FE2N",
+          "parent": null,
+          "title": "FE2N｜每次 GELU 固定加入 −10⁻²；全部輸入、12層",
+          "ymax": 12000.0
+        },
+        {
+          "id": "FE3P",
+          "condition": "FE3P",
+          "parent": null,
+          "title": "FE3P｜每次 GELU 固定加入 +10⁻³；全部輸入、12層",
+          "ymax": 1200.0
+        },
+        {
+          "id": "FE3N",
+          "condition": "FE3N",
+          "parent": null,
+          "title": "FE3N｜每次 GELU 固定加入 −10⁻³；全部輸入、12層",
+          "ymax": 1200.0
+        }
+      ]
     }
   ],
   "aliases": [

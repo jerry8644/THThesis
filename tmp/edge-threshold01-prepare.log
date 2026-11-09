@@ -1,0 +1,123 @@
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 18993.85it/s]
+[
+  {
+    "layer": 0,
+    "total_weights": 2359296,
+    "linear_weights": 1871788,
+    "hermite_weights": 487508,
+    "equal_threshold": 0,
+    "linear_channels": 3072,
+    "hermite_channels": 3072,
+    "both_channels": 3072
+  },
+  {
+    "layer": 1,
+    "total_weights": 2359296,
+    "linear_weights": 1861438,
+    "hermite_weights": 497858,
+    "equal_threshold": 0,
+    "linear_channels": 3072,
+    "hermite_channels": 3072,
+    "both_channels": 3072
+  },
+  {
+    "layer": 2,
+    "total_weights": 2359296,
+    "linear_weights": 1788148,
+    "hermite_weights": 571148,
+    "equal_threshold": 0,
+    "linear_channels": 3072,
+    "hermite_channels": 3072,
+    "both_channels": 3072
+  },
+  {
+    "layer": 3,
+    "total_weights": 2359296,
+    "linear_weights": 1797093,
+    "hermite_weights": 562203,
+    "equal_threshold": 0,
+    "linear_channels": 3072,
+    "hermite_channels": 3072,
+    "both_channels": 3072
+  },
+  {
+    "layer": 4,
+    "total_weights": 2359296,
+    "linear_weights": 1785722,
+    "hermite_weights": 573574,
+    "equal_threshold": 0,
+    "linear_channels": 3072,
+    "hermite_channels": 3072,
+    "both_channels": 3072
+  },
+  {
+    "layer": 5,
+    "total_weights": 2359296,
+    "linear_weights": 1699273,
+    "hermite_weights": 660023,
+    "equal_threshold": 0,
+    "linear_channels": 3072,
+    "hermite_channels": 3072,
+    "both_channels": 3072
+  },
+  {
+    "layer": 6,
+    "total_weights": 2359296,
+    "linear_weights": 1589568,
+    "hermite_weights": 769728,
+    "equal_threshold": 0,
+    "linear_channels": 3072,
+    "hermite_channels": 3072,
+    "both_channels": 3072
+  },
+  {
+    "layer": 7,
+    "total_weights": 2359296,
+    "linear_weights": 1467888,
+    "hermite_weights": 891408,
+    "equal_threshold": 0,
+    "linear_channels": 3072,
+    "hermite_channels": 3072,
+    "both_channels": 3072
+  },
+  {
+    "layer": 8,
+    "total_weights": 2359296,
+    "linear_weights": 1326707,
+    "hermite_weights": 1032589,
+    "equal_threshold": 0,
+    "linear_channels": 3072,
+    "hermite_channels": 3072,
+    "both_channels": 3072
+  },
+  {
+    "layer": 9,
+    "total_weights": 2359296,
+    "linear_weights": 1183112,
+    "hermite_weights": 1176184,
+    "equal_threshold": 0,
+    "linear_channels": 3072,
+    "hermite_channels": 3072,
+    "both_channels": 3072
+  },
+  {
+    "layer": 10,
+    "total_weights": 2359296,
+    "linear_weights": 1062602,
+    "hermite_weights": 1296694,
+    "equal_threshold": 0,
+    "linear_channels": 3072,
+    "hermite_channels": 3072,
+    "both_channels": 3072
+  },
+  {
+    "layer": 11,
+    "total_weights": 2359296,
+    "linear_weights": 990562,
+    "hermite_weights": 1368734,
+    "equal_threshold": 0,
+    "linear_channels": 3072,
+    "hermite_channels": 3072,
+    "both_channels": 3072
+  }
+]

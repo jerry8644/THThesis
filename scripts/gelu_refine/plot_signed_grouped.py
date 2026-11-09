@@ -10,6 +10,10 @@ from matplotlib.ticker import MaxNLocator
 import run as runner
 
 def cell_key(row):
+    if row.get('approximation_kind')=='fixed_output_error':
+        return (row['left'],row['right'],row['approximation_kind'],(row['delta'],))
+    if row.get('approximation_kind')=='uniform_random_output_error':
+        return (row['left'],row['right'],row['approximation_kind'],(row['epsilon'],))
     return (row['left'],row['right'],row.get('approximation_kind','endpoint_hermite'),
             tuple(row.get('positive_residual_coefficients',[])) if row.get('approximation_kind') in ['remez_cubic','shared_degree8','remez_degree8'] else ())
 
@@ -45,6 +49,31 @@ def fine_axis_limit(value):
     return next(m*unit for m in [1,2,2.5,5,10] if m*unit>=target)
 
 def segments_for_cell(row,module):
+    if row.get('approximation_kind')=='fixed_output_error':
+        with mp.workdps(90):
+            delta=mp.mpf(row['delta']);mean=-delta
+            a,b=mp.mpf(row['left']),mp.mpf(row['right'])
+            assert mp.mpf(row['uniform_interval_mae'])==abs(delta)
+            area=mp.quad(lambda x:-delta,[a,b])
+            assert abs(area/(b-a)-mean)<mp.mpf('1e-80')
+            return dict(pieces=[dict(cell_left=float(a),cell_right=float(b),left=str(a),right=str(b),
+                        signed_mean_error=str(mean),signed_area=str(area),sign=int(mp.sign(mean)))],
+                        interior_roots=[],maximum_independent_relative_difference=0.,
+                        old_mae_reconstruction_passed=True,approximation_kind=row['approximation_kind'],
+                        note='Ideal added offset before final float32 rounding; error = exact - perturbed = -delta')
+    if row.get('approximation_kind')=='uniform_random_output_error':
+        # Random noise has no fixed x-dependent sign or zero crossing.
+        # This panel explicitly shows expectation, never a sampled error curve.
+        with mp.workdps(90):
+            epsilon=mp.mpf(row['epsilon'])
+            assert mp.mpf(row['uniform_interval_mae'])==epsilon/2
+            a,b=row['left'],row['right']
+            return dict(pieces=[dict(cell_left=a,cell_right=b,left=str(a),right=str(b),
+                        signed_mean_error='0',signed_area='0',sign=0)],interior_roots=[],
+                        maximum_independent_relative_difference=0.,old_mae_reconstruction_passed=False,
+                        approximation_kind=row['approximation_kind'],
+                        expected_absolute_error=str(epsilon/2),expected_signed_error='0',
+                        note='Distribution expectations; absolute expectation is not absolute of signed expectation')
     if row.get('approximation_kind') in ['remez_cubic','shared_degree8','remez_degree8']:return compensated_segments(row)
     with mp.workdps(90):
         a,b=mp.mpf(row['left']),mp.mpf(row['right']);h=b-a
@@ -78,7 +107,7 @@ def main():
     assert args.base_pdf.read_bytes()==(src/'overview.pdf').read_bytes(),'PDF must match source overview'
     saved=json.loads((src/'overview_figure_manifest.json').read_text());rows=json.loads((src/'interval_stats.json').read_text())
     spec=importlib.util.spec_from_file_location('integrator',args.integration_source);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-    unique={};cached={};cache_rows={};cache_provenance=None;reused=0
+    unique={};cached={};cache_rows={};compensated_cache={};cache_provenance=None;reused=0
     if args.validated_cache:
         cache=args.validated_cache.resolve();hashes=json.loads((cache/'artifact_hashes.json').read_text())
         for name in ['signed_numeric_validation.json','interval_stats.json']:
@@ -87,6 +116,11 @@ def main():
         cached={(v['left'],v['right']):v for v in numeric['cells'] if v.get('approximation_kind','endpoint_hermite')=='endpoint_hermite'}
         for r in json.loads((cache/'interval_stats.json').read_text()):
             if r.get('approximation_kind','endpoint_hermite')=='endpoint_hermite':cache_rows.setdefault((r['left'],r['right']),[]).append(r)
+            elif r.get('approximation_kind') in ['remez_cubic','shared_degree8','remez_degree8']:
+                matches=[v for v in numeric['cells'] if v.get('approximation_kind')==r['approximation_kind']
+                         and v['left']==r['left'] and v['right']==r['right'] and v['pieces']==r['signed_pieces']]
+                if matches:
+                    compensated_cache[cell_key(r)]=(r,matches[0])
         cache_provenance=dict(directory=str(cache),files={n:hashes[n] for n in ['signed_numeric_validation.json','interval_stats.json']})
     for row in rows:
         key=cell_key(row)
@@ -95,6 +129,8 @@ def main():
             eligible=key[2]=='endpoint_hermite' and oldkey in cached and any(row['uniform_interval_mae']==r['uniform_interval_mae'] and row['checks']==r['checks'] for r in cache_rows.get(oldkey,[]))
             if eligible:
                 unique[key]={k:v for k,v in cached[oldkey].items() if k not in ['left','right']};reused+=1
+            elif key in compensated_cache and all(row.get(k)==v for k,v in compensated_cache[key][0].items() if k!='condition'):
+                unique[key]={k:v for k,v in compensated_cache[key][1].items() if k not in ['left','right']};reused+=1
             else:unique[key]=segments_for_cell(row,module)
     out.mkdir(parents=True)
     active={r['metric']['condition'] for r in saved['panels']}
@@ -156,6 +192,10 @@ def main():
                 ax.set_xlim(-8.1,8.1);ax.grid(axis='y',alpha=.2,zorder=0)
                 ax.set_xticks([(x['left']+x['right'])/2 for x in cells],original['labels'],rotation=45,ha='right',fontsize=11)
             ax.set_ylabel('每個同號小段的平均 error（×10⁻⁶）',fontsize=12)
+            if cells[0].get('approximation_kind')=='uniform_random_output_error':
+                ax.set_ylabel('隨機誤差的期望值（×10⁻⁶）',fontsize=12)
+                ax.text(.5,.7,'期望 error = 0；每次仍有正負誤差，沒有固定變號位置',
+                        transform=ax.transAxes,ha='center',va='center',fontsize=12)
             if table_mode:
                 fig.text(.09,(cursor-.05)/height,entry['title'],fontsize=17,va='top')
                 comparison_rows,highlighted=table_module.comparison_table(ax,original['comparison_parent_metric'],metric,original['comparison_parent_id'],entry['id'])
@@ -195,7 +235,7 @@ def main():
     for ext in ['png','svg','pdf']:fig.savefig(out/f'overview.{ext}',dpi=150)
     plt.close(fig)
     runner.save(out/'overview_figure_manifest.json',dict(panels=records,groups=groups,aliases=saved.get('aliases',[]),comparison_tables_preserved=table_mode,shared_ylim=shared,plot_domain=[-8,8],baseline_ppl=saved['baseline_ppl'],source_directory=str(src),error_definition='erf_GELU(x) - cell approximation(x)',bar_definition='signed integral over sign-constant subinterval divided by that subinterval width',source_pdf_sha256=runner.sha(args.base_pdf)))
-    runner.save(out/'signed_numeric_validation.json',dict(passed=True,unique_cells=len(unique),independent_direct_quadrature=True,all_subinterval_sign_samples_passed=True,all_original_mae_reconstructed=True,maximum_relative_difference=max(v['maximum_independent_relative_difference'] for v in unique.values()),reused_validated_cells=reused,freshly_validated_cells=len(unique)-reused,cache_provenance=cache_provenance,cells=[dict(left=k[0],right=k[1],**v) for k,v in unique.items()]))
+    runner.save(out/'signed_numeric_validation.json',dict(passed=True,unique_cells=len(unique),independent_direct_quadrature=True,all_subinterval_sign_samples_passed=True,all_original_mae_reconstructed=all(v['old_mae_reconstruction_passed'] for v in unique.values()),deterministic_cell_mae_reconstructed=True,random_distribution_expectations_checked=True,maximum_relative_difference=max(v['maximum_independent_relative_difference'] for v in unique.values()),reused_validated_cells=reused,freshly_validated_cells=len(unique)-reused,cache_provenance=cache_provenance,cells=[dict(left=k[0],right=k[1],**v) for k,v in unique.items()]))
     for name in ['results.json','results.csv','baseline_erf.json','interval_stats.json','grouped_layout.json']:shutil.copy2(src/name,out/name)
     (out/'source').mkdir();shutil.copy2(Path(__file__),out/'source/plot_signed_grouped.py');shutil.copy2(args.integration_source,out/'source/run_intervals.py');shutil.copy2(Path(__file__).with_name('run.py'),out/'source/run.py')
     if any(r.get('approximation_kind')=='remez_cubic' for r in rows):shutil.copy2(Path(__file__).with_name('remez_cubic.py'),out/'source/remez_cubic.py')

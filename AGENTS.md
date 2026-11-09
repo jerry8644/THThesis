@@ -179,3 +179,212 @@ RC01完整2185段、113711計分位置、12層替換通過；PPL=72.344490256367
 新程式run_shared_shapes.py、polynomial_gelu.py、shared_shapes_native.cpp、finish_shared_shapes.py。跑前計畫、training.npz、係數指紋、原始模型分數、極值/積分、成本計數及兩種最小數值表均保留。獨立比較圖output/pdf/gelu_u1_shared_shapes_2026-10-30.pdf。
 雙圖新增V組5張，各124張、23組，前119張保持；兩份幾何/標色/同步、十張新增面板及獨立比較PDF目視檢查通過。PDF、來源與ZIP同步；previous_overview封存前版。
 重現：run_shared_shapes.py依序build、infer、audit；finish_shared_shapes.py依序report、stage；每次以新輸出目錄開始。
+
+2026-11-02 Hermite + Remez 六格各三至十次誤差表完成。
+資料 output/gelu-hermite-remez-degree-table-2026-11-02；RESULTS.md、error_table.json、coefficients.json、validation.json 保存48組曲線誤差、全部H/C/P係數與驗證。固定[-2,4]六個長度1區間，無額外端點限制；110位擬合、140位直接erf及獨立導數根隔離複核，48組全部通過。這是高精度數值檢查，非區間算術嚴格證明。
+新腳本 scripts/gelu_refine/degree_error_table.py，依序build全新目錄、audit。32組正側獨立擬合利用GELU反射建成48組，但每組完整GELU多項式均獨立複核。merged係數用t=x-left，已包含正側線性項，不可再加x。
+尚未指定epsilon或選定混合次數；本次只建選次數用曲線表，無dataset、模型推論、定點或zkp成本測試，正式雙總覽仍各124張、23組。理想誤差不等於實際數值運算誤差，也不代表六格外U1誤差。
+初次複核數值格式問題及全部資料保留於 output/gelu-hermite-remez-degree-table-initial-check-2026-11-02；修正為高精度端點後通過原1e-65相對精度一致性門檻，48組擬合係數完全不變。repair_and_reference_validation.json保留修正與RC01核對；八次亦核對既有RM08。
+
+2026-11-02 使用者要求同表加入平均絕對誤差，且所有對使用者顯示的誤差使用乘10的次方，不用e記法。
+同資料目錄RESULTS.md已更新為每次數最大/平均兩列，error_table.json新增mean_absolute_errors。平均定義為整格abs(erf GELU-P)積分除以格寬，不允許正負抵消；沿用原48組係數，沒有重擬合。新腳本add_degree_mean_error.py，48組及原Hermite六格共54組以140位解析積分與90位數值積分逐段驗證通過。mean_error_plan.json、mean_checks/、validation.json保留證據，previous_maximum_only/保存更新前報告。原最大值、原係數與跑前計畫不變；三次與八次平均值亦對上既有RC01/RM08。仍未選epsilon、未跑模型或定點，正式雙總覽不變。
+
+
+2026-11-02 GPT-2 GELU 局部證明成本實測：H1/H05/H025 對 HR3/HR4/HR5。
+使用者指定只量 GPT-2 中輸入落在[-4,2]的GELU，並在正式計時前將proof size更正為proving time與memory size。主要記憶體指標為產生proof時每5毫秒抽樣的整個程序RSS最高值，包含既有參數、金鑰、輸入與配置器保留空間；不是proof檔案大小、表格大小、新增加用量或全流程最高用量。
+資料 output/gelu-hermite-remez-proof-benchmark-2026-11-02。六組共用同一原評分資料首個64-token段落之exact-erf GPT-2全12層輸入，先精確重現原模型分數，再等距抽出16,384個範圍內值；不是全部dataset或整個GPT-2推論證明。只跑一份固定輸入的局部證明，不新增模型PPL分數或正式雙總覽面板。
+H1/H05/H025為interval=1/0.5/0.25的三次Hermite，區域6/12/24格；HR3/HR4/HR5都是interval=1、6格，Hermite加Remez先合併為3/4/5次。使用相同完整係數表列lookup及公開輸入/輸出；輸入縮放2^24、係數及輸出2^40，精確整數多項式最後向下取整一次。選格、整列係數、商/餘數範圍均約束，並核對整數界小於有限體模數；[-4,2]含端點，內部界選右格，2選最後一格右端。
+PSE Halo2 v0.3.0固定commit 73408a140737d8336490452193b21f5a7a94e7de、BN254 KZG SHPLONK；Apple M4 Pro/48 GiB、4threads，k=15。每組獨立程序，1暖機+3正式。時間只計create_proof到finalize，不含setup/keygen/寫檔/驗證。三次時間中位數秒及最高抽樣RSS MiB：H1 4.210900125/623.40625；HR3 4.229757041/607.484375；H05 4.224247667/627.65625；HR4 6.123227958/843.296875；H025 4.279297417/604.03125；HR5 6.941386875/916.21875。配對HR3時間約1.004倍、記憶體0.974倍；HR4約1.450/1.344倍；HR5約1.622/1.517倍。三次配對小差異不視為穩定優勢，結論只限此編碼與實作，不宣稱所有zkp方案成本相同。
+24份proof全驗證通過，18份納入主表；逐組邊界/相鄰刻度、10種改錯拒絕、16,384筆Python/Rust整數輸出核對、損壞proof/錯誤公開輸出拒絕均通過。measurement_validation.json核對共同輸入、每次原始記憶體軌跡、時間、檔案指紋；RESULTS.md、comparison.csv、comparison_summary.json與comparison.png保存結果。plan.json維持最初內容，metric_amendment.json記錄使用者修正；input_freeze與execution_freeze保存跑前資料/程式/版本。原始模型雙總覽與數據未改。
+新程式scripts/gelu_proof_bench及scripts/gelu_refine/{prepare_proof_benchmark,run_proof_benchmark,report_proof_benchmark}.py；重現見scripts/gelu_proof_bench/README.md。所有參數僅本機開發用途，不宣稱正式密碼學安全稽核或部署。
+
+2026-11-02 U1 可重複按頻率拆細，同樣局部12格：UF12／RF12。
+使用者明確指定只改、只計[-4,2]，從U1的6格到12格；子格可以反覆對半拆，每一步重新統計目前模型全部2185段、12層、全部輸入位置的使用次數，最大者優先，同次數取最左側；不依PPL選點。資料output/gelu-u1-recursive-frequency-budget12-2026-11-02，protocol及SHA256先固定，search/step_00–step_06保留所有狀態、全量分數與次數。
+六次依序拆[-1,0]、[-2,-1]、[-1,-0.5]、[-1.5,-1]、[-0.5,0]、[-2,-1.5]。最後RF12在[-2,0]每格0.25，其餘格寬1；區域12格、完整134格。UF12主要對照為[-4,2]每格0.5、區域外仍U1，也為12／134格，重用已驗證output/gelu-u1-minus4-plus2-half-2026-10-13。完整U2區域12／完整256格且外側較細，只作額外參考。主要兩組的區域外節點、values、cell_slopes完全相同。
+全部7個狀態各2185段完成；最終RF12再用標準run.py從U1獨立重跑，係數及所有逐段分數完全相同，audit通過。RF12全量PPL=72.34856647013585，相對erf=+0.006736323222744645%，最後首選2174/2185；UF12 PPL=72.33966161422381，相對erf=-0.005572774533313396%，最後首選2181/2185。
+主要還原指標另用前次診斷同一組test／validation各32段，共3414個預測位置，直接比較整組詞彙機率的平均TV（0.5×機率絕對差總和）。RF12／UF12的TV倍數為4.538547172075171／4.675002995727622；同位置、相同精確模型輸入的GELU平均絕對誤差倍數為2.729058499570461／2.7183353960233063。兩批均由均勻UF12較好；RF12僅5/3414個位置TV較小，64段平均皆較差。此例是均勻GELU誤差也較小，不支持「均勻局部誤差較大卻靠後續抵消獲勝」。不能推論所有不均勻配置都較差；沒有實際速度結論。
+資料已用過，不能稱全新未接觸驗證；TV僅64段，不能混稱完整2185／1841段。PPL全量分數與TV小樣本分開。fidelity/保留逐位置距離、逐層及逐單位區間誤差、原始分數抽查；selection_validation、standard_rerun_validation與completion_evidence核對全部規則及重算結果。腳本finish_recursive_frequency.py、check_output_fidelity.py、report_recursive_frequency.py；獨立比較圖output/pdf/gelu_recursive_frequency_budget12_2026-11-02.pdf。
+正式雙圖新增W組UF12／RF12兩張，前124張保留；各126張、24組。中間狀態保留為搜尋歷程，不重複作最終配置展示。雙圖幾何、標色、同步及四張新圖與獨立比較PDF目視檢查通過後，同步PDF、來源及ZIP；previous_overview保存前版。首次PDF預覽工具缺fitz，改用系統Poppler完成目視檢查，不影響模型數據。
+
+
+2026-11-02 單格[-4,2]、interval=6：原三次Hermite對三至十次Remez補償。
+使用者明確要求整個[-4,2]作為唯一一格，不是先前[-2,4]的六個長度1格。資料output/gelu-single-cell-minus4-plus2-remez-2026-11-02；新腳本scripts/gelu_refine/single_cell_remez_comparison.py，支援--left/--right，座標t=(x-left)/(right-left)，完整處理Hermite斜率、導數及積分的格寬縮放。
+九組最大與平均絕對誤差均已重算，110位擬合、140位獨立極值重核、90位逐段數值積分核對通過。平均為abs(error)積分/6；原Hermite最大0.4867978、平均0.1817606；十次補償最大0.0004078751、平均0.0002591648（顯示值，完整精度讀results.json）。Remez不限制端點，H加d次補償合併仍最高d次。所有係數、跑前plan與指紋、擬合歷程、九組檢查均保存；RESULTS.md用乘10次方。
+只比較理想曲線，沒有dataset、模型推論、定點或zkp效能測試，沒有更動正式模型雙總覽。保留其他工作中的未提交修改。
+
+
+2026-11-02 interval=3、兩格[-4,-1]與[-1,2]：原Hermite對三至十次Remez。
+使用者指定範圍[-4,2]分成兩格，每格寬3；每格獨立擬合，同一比較列兩格用相同次數、不同係數。資料output/gelu-two-cell-minus4-plus2-remez-2026-11-02；新腳本uniform_cell_remez_comparison.py呼叫已驗證的任意格寬單格流程。九種配置、18個逐格最大與平均誤差檢查全通過，110位擬合、140位極值重核、90位數值積分。
+整體最大為兩格最大值中的最大值；整體平均為兩格abs(error)積分總和/6，另逐段重新加總核對。RESULTS.md用乘10次方，results.json保存整體與逐格數據，cell_00/cell_01保存原始係數、計畫與全部驗證。原Hermite整體最大約0.1214353、平均0.03860232；十次補償整體最大約0.000001567554、平均0.0000006277312，完整精度以JSON為準。無額外端點或接縫連續限制；僅理想曲線比較，沒有模型/定點/zkp實測，正式雙總覽不變。
+
+
+2026-11-02 interval=2、三格[-4,-2]、[-2,0]、[0,2]：原Hermite對三至十次Remez。
+資料output/gelu-three-cell-minus4-plus2-remez-2026-11-02；uniform_cell_remez_comparison.py --left -4 --right 2 --interval 2。九種配置、27個逐格最大/平均檢查及整體加總全通過，完整結果在RESULTS.md與results.json，各格原始係數與檢查在cell_00至cell_02。
+初次[-4,-2]理想Hermite複核把110位封存係數當成精確多項式，造成端點約10^-55寬的捨入假小段，解析原函數相減無法可靠計其極小面積。初次資料保留於同名-initial-check；single_cell_remez_comparison.py已改為在140位重建理想Hermite，先核對與保存係數一致，再使用其精確端點值/斜率條件。補償後多項式不套用端點條件、不強制歸零，所有驗證門檻不變。test_single_cell_remez_comparison.py記錄修正前失敗/修正後通過；先前interval6、interval3的理想Hermite結果重核在原精度標準內一致，既有檔案未改。endpoint_precision_repair.json保留證據，初次與正式第一格全部係數完全相同。
+整體原Hermite最大約0.01195338、平均0.003936421；十次補償最大約0.000000004471796、平均0.000000002025546。完整精度以JSON為準，對使用者顯示乘10次方。僅理想曲線比較，無dataset、模型、定點或zkp效能測試，正式模型雙總覽不變。
+
+
+2026-11-02 interval=1/2/3/6合併誤差表，全部範圍[-4,2]。
+資料output/gelu-interval-comparison-minus4-plus2-2026-11-02；RESULTS.md同一張表依interval明確分組，共36列，全部用乘10次方。新腳本collect_interval_comparison.py。
+interval=1原始曲線表範圍[-2,4]，本次以GELU(x)=GELU(-x)+x映射每格係數至[-4,2]，逐一重新通過48組補償及6格理想Hermite的直接極值/積分檢查。interval1_coefficients.json與interval1_checks保存映射係數及54組驗證，plan記錄來源指紋及公式。其餘interval=2/3/6引用各自已驗證同範圍結果，整體平均按abs(error)積分總和/6計算。validation all_passed=true，未改原實驗或正式模型雙總覽；仍為理想曲線比較。
+
+
+2026-11-02 新增單一[-4,2]整格的證明成本：H6、H6R3–H6R10。
+使用者要求interval=6，整個[-4,2]只當1格；與前輪共用完全相同16,384個GPT-2輸入、參數、輸入縮放2^24、係數/輸出縮放2^40及最後一次向下取整。三次Hermite用兩端值與斜率；三至十次Remez在整格residual重新擬合並合併，不拼接原六格。110位擬合、140位全部導數極值與交替條件重核通過。
+正式資料output/gelu-hermite-remez-single-cell-proof-2026-11-02-v2。原無-v2目錄保留初次準備：額外模2^40的檢查容量不足覆蓋十次保守整數界，assert在產生proof前拒絕。v2改用模2^48，8份Remez係數指紋完全不變，重核全部9組後才執行。
+寬6局部座標額外檢查非負補數。九次/十次整數式超過Fr模數p，原等式之外增加模2^48的有界整數Horner檢查；每步餘數48bits、商32bits，初始兩值與全部係數綁同一固定表。由p與2^48互質且整數差界<p*2^48保證唯一性；不降低精度、不放寬條件。九/十次成本包含這項檢查，不能當成所有Remez/zkp的普遍成本。
+每組1暖機+3正式、4threads、Apple M4 Pro/48GiB/k=15；新增36份proof全通過，27份正式。各組時間中位數秒/最高抽樣RSS MiB：H6 4.826662583/629.328125；H6R3 4.80421275/641.765625；H6R4 7.092569667/955.328125；H6R5 9.248350375/1055.34375；H6R6 8.707574833/1254.375；H6R7 9.171181708/1233.96875；H6R8 15.099071/2396.390625；H6R9 46.247419084/4851.078125；H6R10 51.345884708/5250.09375。
+七至八次跨Halo2延伸運算容量262144→524288（由固定版本domain.rs規則與實測電路次數推導）；九至十次增加正確性檢查，因此成本不單純由表格大小或次數線性決定。小幅差異不宣稱穩定優勢，不聲稱各組誤差或模型品質相等。
+原六組表格與圖封存於原目錄previous_six_case_report；原始24份proof與量測不改。原RESULTS.md、comparison.csv、comparison_summary.json及comparison.png已更新成15組，共60份proof、45次正式量測；combined_validation.json核對原六列完全相同、新舊輸入/參數相同、原始指紋、時間與記憶體軌跡。
+新增prepare_single_cell_proof.py、report_single_cell_proof.py；run_proof_benchmark.py讀取plan.order，report_proof_benchmark.py偵測extensions.json後維持合併表，避免重報告時漏掉新9組。Rust擴充保留原電路布局，舊布局回歸檢查通過；單格11種改錯測試，九/十次15種，包含刻意讓Fr等式仍成立的錯誤整數答案，全部拒絕。
+只量局部證明成本，沒有新模型PPL，不變更正式模型雙圖或既有實驗。重現與數學規則見scripts/gelu_proof_bench/README.md。
+
+
+2026-11-02 interval=1/2/3/6、各 Hermite only 與三至十次 Remez：36 組局部 PPL 實測。
+使用者明確指定只在[-4,2]替換，範圍外一律精確 erf GELU；不是維持U1，也不能套用舊RC01或RM08分數。資料 output/gelu-local-polynomial-ppl-2026-11-02；RESULTS.md為9列×4欄相對PPL，results.json與各組refined.json保存完整分數。全部原2185段、113711計分位置、12層，batch1/4threads/float32模型、float64合併多項式Horner、float32輸出；無定點。完整精確baseline重跑逐段完全重現，PPL=72.34369316513298。保留既有曲線表係數，不重擬合；範圍含兩端，內部邊界選右格。
+全部36組核對來源指紋、100位公式與範圍外逐位相等；完整loss重算PPL通過，另每組3段獨立PyTorch Horner與正式native輸出完全相同。初始直接冪次相加抽查H6R7的raw logits差0.0001373291015625超過無傳播誤差依據的0.0001診斷值；保留初始失敗、100位逐層診斷與audit_amendment，不改任何PPL。差異來自運算順序捨入；原直接冪次NLL差2e-6門檻維持，全部通過（最大1.6689300537109375e-6），正式重現門檻改為獨立同順序完整logits逐位一致並通過。
+使用者本輪要求只寫相對PPL、盡快交付；只新增分數表與原始驗證，未改正式雙圖、排列或標色。程式local_polynomial_ppl.py、local_polynomial_ppl_native.cpp、audit_local_polynomial_ppl.py；plan及所有係數在推論前固定，兩個工作程序改四個的執行紀錄保留，單程序仍4threads。
+
+
+2026-11-02 interval=3與interval=2局部證明成本擴充：H3/H3R3–H3R10、H2/H2R3–H2R10。
+資料output/gelu-hermite-remez-width3-width2-proof-2026-11-02。範圍只看[-4,2]；寬3兩格[-4,-1]、[-1,2]，寬2三格[-4,-2]、[-2,0]、[0,2]。每組各自Hermite only及三至十次Remez，新增18種設定。沿用先前已驗證two-cell/three-cell曲線係數；u=(x-left)/h轉t=x-left時第k項係數除以h^k，45組逐格值、導數、全部誤差極值、前最大值及整數界重核通過，來源指紋不變。
+與前15組共用相同16,384個GPT-2輸入、參數檔、2^24輸入精度、2^40係數/輸出精度、最後一次取整、4threads及k=15。Rust新增寬2/3派送，與寬6相同範圍檢查布局；原窄格布局保留且回歸檢查通過。九/十次仍包含模2^48額外整數正確性檢查，成本包含在結果。
+18組各1暖機+3正式，新增72份proof全部通過，54份正式；全部11種改錯檢查（九/十次15種）及Python/Rust全輸出核對通過。時間為3筆中位數秒，記憶體為3筆證明時段的最高抽樣RSS MiB：
+H3 4.844776459/677.609375；H3R3 5.076880459/661.640625；H3R4 6.986913084/959.578125；H3R5 7.642705667/993.578125；H3R6 9.755009792/1119.296875；H3R7 10.257980459/1192.546875；H3R8 18.658847208/2272.875000；H3R9 57.664181416/4898.984375；H3R10 66.826333917/5402.390625；H2 7.263711541/669.515625；H2R3 7.059467625/671.796875；H2R4 9.581093417/992.406250；H2R5 10.760591334/1030.796875；H2R6 11.252173917/1121.421875；H2R7 12.069177417/1260.593750；H2R8 19.153404625/2370.984375；H2R9 52.785820750/4958.843750；H2R10 51.891939583/5307.828125。
+主表仍在output/gelu-hermite-remez-proof-benchmark-2026-11-02/RESULTS.md，comparison.csv、comparison_summary.json、comparison.png同步更新為33組，共132份已驗證proof、99筆正式。原15列及全部舊原始資料不變，舊主表封存在previous_fifteen_case_report。來源、凍結設定、proof與記憶體軌跡指紋、33組完整性、圖表版面均核對通過。
+本輪未獨占電腦，某次系統觀察12核心整體CPU89.1%、1分鐘平均負載24.24、可用記憶體約20.5GiB、swap使用0；只是一個觀察，不能據此確定每筆差異原因。各筆原始時間與範圍均保留，不刪除較慢結果，不由小差異推論穩定快慢。記憶體目標5ms抽樣，實際最大間隔799.4ms，可能漏掉尖峰，非保證的瞬時最高值；完整資料在host_observations.jsonl與各trial軌跡。
+新增prepare_multicell_proof.py、report_multicell_proof.py；原兩個報表入口依extensions.json保留完整33列。重現見scripts/gelu_proof_bench/README.md。本輪只新增證明成本，不新增PPL、不更動正式模型雙圖或既有模型資料。
+
+2026-11-02 Hermite六格對線性Φ乘x四十八格：實際配對證明完成。
+資料output/gelu-phi-linear-proof-pair-2026-11-02；H1 interval=1共6格，PL48 interval=0.125共48格，範圍[-4,2]，共用既有16,384個GPT-2輸入與k15參數。輸入S=2^24、係數/輸出C=2^40，兩組最後取整一次；PL48每格存[B=round(C*Φ(left)),A=round(C*割線斜率)]，證明N=X*(A*T+B*S)=Y*S²+r，沒有中間Φ取整。新入口src/bin/phi_pair_bench.rs，原main.rs未變；準備、執行、報告為prepare_phi_pair_proof.py、run_phi_pair_proof.py、report_phi_pair_proof.py。
+事前固定六輪交替AB/BA，各方法每輪新程序、1暖機+1正式，4threads；24份proof全部驗證成功，12筆正式量測各6筆。H1時間中位4.201334083秒，最高抽樣RSS631.984375MiB；PL48時間中位3.584031792秒，最高抽樣RSS535.375MiB，分別減少14.693006526136799%與15.286671446584421%，6/6輪皆時間/RSS較少。RSS是證明時段整個程序用量，含金鑰與保留空間；目標5ms抽樣，最長實際間隔23.377ms，非保證瞬時峰值。原始係數192→768 bytes，表本身增加，不能混淆為表縮小。
+理想曲線max abs誤差H1=0.002106731478974444、PL48=0.0005729207649916579；mean abs為0.0007540194005652238／0.00018852055458040904。全部量化輸入以110位GELU重核：max abs=0.0021067310506495064／0.0005729207571948771，mean abs=0.0009614757245327707／0.00020566116696620128。另有獨立85位係數及Fraction整數核對、Python/Rust全輸出一致、邊界、改錯與損壞proof拒絕檢查。精準度不是模型PPL；本次三項較好僅限此局部設定，不宣稱全域最佳或全模型加速。
+正式量測前獨立審查發現scaled最高byte lookup允許有限體分數255/8假證人選錯格；實際Mock舊控制接受、修復版拒絕。PL48改最高位直接查0..31短表，修正成本已計入：21 advice、7 fixed、16 lookup（初評6 fixed不再適用）；H1為26、8、19，兩者degree5。原H1 SHIFT0不受影響；歷史H05/H025同類縮放約束需要另修復重測，舊數值輸出不因此被判錯，但不得以歷史改錯測試宣稱此範圍約束健全。舊程式與舊結果未覆寫，完整修正證據見implementation_amendment.json及REVIEW.md。
+結果RESULTS.md、comparison_summary.json、六輪原始proof/RSS軌跡與程式/資料指紋全部保存。此次只有獨立局部證明比較，沒有新模型推論、PPL、正式雙總覽或ZIP變動。
+
+2026-11-02 使用者指定單側18格Φ方案，與Hermite interval=1/0.5正式比較。
+資料output/gelu-phi18-hermite-proof-2026-11-02。使用者再次確認沿用[-4,2]與相同16,384筆輸入；u=abs(x)，[0,1]用0.25(4格)、[1,2]用0.125(8格)、[2,3.5]用0.25(6格)，u>=3.5取Φ(u)=1，負側Φ(-u)=1-Φ(u)，尾端正側GELU=x負側0。本次正式範圍不含正尾；67筆負尾輸入，全部18個插值格均有樣本。18格是單側共用插值列，另有1尾端控制列及1停用列，主要tuple表20列，不可宣稱整個lookup只有18列。
+獨立新binary scripts/gelu_proof_bench/src/bin/phi18_bench.rs，舊main.rs與phi_pair_bench.rs不變。H1/H05/P18實際advice/fixed/lookup分別26/8/19、26/9/19、30/8/23，全部degree5、k15與4threads。P18證明N=U*(B*S+A*T-sign*C*S)，用整數局部座標與補數限制所屬格，另證明符號與原[-4,2]範圍；尾端及變寬成本全部計入。H05最高byte改直接查0..127，舊scaled-only錯格攻擊Mock接受、修復版拒絕。H1/H05/P18邊界19/37/94點及14/15/20種攻擊全通過，全部16,384整數輸出Python/Rust一致；另85位係數/Fraction獨立核對與no-wrap審查通過。
+三方法六種排列事前固定，各方法每輪獨立程序1暖機+1正式，36proof全部驗證成功、18formal各6。時間中位與六次最高抽樣RSS：H1=4.0535933335秒/614.234375MiB，H05=4.031059208秒/611.515625MiB，P18=4.5638325625秒/627.71875MiB。P18比H1慢12.587331461773532%、RSS高2.195314288621497%；比H05慢13.216708736072725%、RSS高2.6496665559444965%。六輪P18均較兩組H慢；RSS較H1低0/6、較H05低1/6。RSS為證明期間整個程序最高抽樣值，最長實際間距18.917ms，非保證瞬時峰值；本機非獨占，全部逐輪資料保留。不從H1/H05的微小時間差推論穩定快慢。
+相同量化樣本max/mean abs：H1=0.0021067310506495064/0.0009614757245327707，H05=0.00022068923123154274/0.00006220077618896248，P18=0.0016320625338445193/0.00044765742581786525。P18精準度勝H1但差H05，不能稱等精度比較。理想曲線[-4,2]max/mean為P18=0.0016320638907057587/0.00043050219398620425，-3.5尾端切換跳躍約0.0008142018已計入。僅插值係數bytes為192/384/288，不含控制資料與proof欄位展開。
+本輪P18在此Halo2實作沒有proving time/最高RSS優勢，H05的樣本與曲線誤差也更小；不推論所有線性Φ方案皆無價值或此電路全域最優。程式prepare_phi18_proof.py、run_phi18_proof.py、report_phi18_proof.py；跑前review gate及source/binary/data指紋、原始proof與RSS軌跡、RESULTS.md、comparison_summary.json、comparison.png全部保存。本次不跑PPL、不更動正式模型雙總覽或ZIP。
+
+2026-11-03 均勻192格線性Φ乘x，對修復後Hermite interval=0.5正式實測。
+資料output/gelu-phi192-hermite-proof-2026-11-03。H05=12格h0.5，PL192=192格h1/32；同[-4,2]、同16,384個輸入、同k15參數、S2^24/C2^40/4threads/最後floor一次。PL192直接用有正負號x選均勻格，兩係數合併證明N=X*(A*T+B*S)，不取絕對值、不共用單側表、不在範圍內切尾端。最高局部byte直接限制H05為0..127、PL192為0..7；兩組均保存舊scaled-only規則接受、新短表拒絕錯格證人的控制，完整成本計入。H05/PL192 advice/fixed/lookup=26/9/19及21/7/16；degree皆5，extended domain131072。
+六輪事先固定奇H05→PL192偶反，各方法每輪新程序1暖機+1正式；24proof全部驗證成功、12formal各6。H05時間中位4.0419374789999996秒、最高抽樣RSS643.140625MiB；PL192為3.4085625625000002秒、545.546875MiB。PL192時間減15.670081979019134%、RSS減15.174558441242924%，六輪時間/RSS全部較低。RSS包含參數/金鑰/輸入與保留配置，目標5ms抽樣、最長實際間距12.654ms，非保證瞬時峰值；本機非獨占，全部資料保留。不用歷史H05秒數計比例。
+曲線max/mean abs：H05=0.00022068924690812897/0.00004563705734890421，PL192=0.000035828386190317474/0.000011782512041887206，分別減83.76523247404414%與74.18213897577225%；引用指紋核對的既有數值分析。實際16,384量化樣本以110位GELU重新核對：H05 max/mean=0.00022068923123154274/0.00006220077618896248，PL192=0.00003582820230959228/0.000012817649103783569。兩組37/577邊界點、各16種錯誤拒絕、全輸出Python/Rust一致，另85位係數/Fraction獨立審查通過。原始插值係數384→3072 bytes，不能說表格儲存縮小。
+新獨立phi192_bench.rs與prepare_phi192_proof.py/run_phi192_proof.py/report_phi192_proof.py，舊main.rs、phi_pair_bench.rs、phi18_bench.rs及結果完全保留。準備首次因同輪build logs預建目錄而安全停止，確認僅兩份build log後允許保留並繼續；保留log指紋記錄於plan.json的preserved_preexisting_build_logs，未覆寫既有實驗資料。
+本次均勻PL192在這個局部實作的精準度、時間中位、最高RSS三項均較好；不宣稱全域最佳、所有ZKP加速或模型PPL改善。完整RESULTS.md、comparison_summary.json、comparison.png、跑前plan/data/source/binary/review gate與全部proof/RSS trace保存。未跑模型/PPL，未更動正式模型雙總覽或ZIP。
+
+2026-11-03 純Hermite均勻格寬0.5/0.25/0.125控制比較完成。
+資料output/gelu-hermite-width-proof-2026-11-03；H05=12格、H025=24格、H0125=48格，皆[-4,2]與同16,384輸入、k15參數、S2^24/C2^40、4threads、最後floor一次。獨立hermite_width_bench.rs沿用已審查安全generic，CLI只允許D3/FACTORED=false/SHIFT1..3。三組同26 advice/9 fixed/19 lookup、degree5、extended domain131072；只換格寬常數、係數表內容/列數、最高局部byte短表0..127/63/31。三組均保存舊scaled-only規則接受錯格輸出、新短表拒絕的實際控制；各16種錯誤拒絕、37/73/145邊界與全16384整數輸出核對通過，另85位係數與Fraction獨立審查通過。
+六輪三方法全部六種排列事前固定，各位置各兩次；每方法每輪獨立程序1暖機+1正式，36proof全驗證、18formal各6。H05時間中位4.1747786455秒/最高抽樣RSS617.921875MiB；H025 4.060407729/650.25；H0125 4.0474999165/628.078125。相對H05，H025時間-2.739568398992387%、maxRSS+5.23174956381014%，六輪4較快/3記憶體較低；H0125時間-3.0487539533909036%、maxRSS+1.6436139277315576%，5較快/2記憶體較低。
+H025→H0125主時間中位-0.3178944914278059%、最高RSS-3.4097462514417587%，但RSS峰值中位+4.098142530203841%，只有3/6較快、2/6記憶體較低，配對時間比中位1.0002551608518988。不能只挑最高值與各自中位宣稱切細穩定雙省；也不能推論完全沒有影響。此輪沒有重現線性Φ配對中的約15%且六輪一致優勢。
+曲線max/mean abs依序：H05 0.00022068924690812897/0.00004563705734890421；H025 0.00001559566544755142/0.000002998322909386094；H0125 0.0000010044938347636423/0.0000001865605547518422。實際量化樣本max/mean：H05 0.00022068923123154274/0.00006220077618896248；H025 0.000015595664678532428/0.000004138415794161877；H0125 0.0000010044931094292146/0.0000002593448920047812。原始插值係數384/768/1536 bytes；精準度明顯提高，但不是模型PPL結果。
+原始proof、RSS traces、全部三配對與報表、plan/input/source/binary/review指紋皆保存；兩位獨立post-run審查重算全部結果通過。memory是證明時段整個程序抽樣RSS，目標5ms，最大實際間距20.390166ms，非瞬時峰值保證；本機非獨占，不把小差異當成穩定加速。prepare_hermite_width_proof.py、run_hermite_width_proof.py、report_hermite_width_proof.py新增，舊Rust/資料不改，不跑PPL、不更新正式模型雙圖或ZIP。
+
+
+2026-11-03 相近GELU平均絕對誤差、四筆輸入、格數主導電路比較。
+資料output/gelu-equal-mae-small-proof-2026-11-03。使用者選擇每proof減少輸入、兩方法相同筆數；本輪4筆，範圍[-4,2]，仍從相同16384輸入池取相同批次。Hermite h0.5/0.25/0.125（12/24/48格）配對均勻線性Phi乘x 98/381/1526格；理想曲線均勻mean abs差約-0.900636%/-0.204271%/-0.020397%，Phi稍低，不是完全相等。80位積分、獨立100位係數及512點積分核對；係數取整及最後floor界後仍在1%內且Phi不較差。樣本平均誤差與PPL不是配對依據。
+獨立equal_mae_small_bench.rs使用精確有理均勻節點，T=M*(X+4S)-6Sj，係數以t=T/S∈[0,6]為基底，節點不取整。兩方法共用整數輸入、local/gap、選格/端點/公開值/餘數檢查；base4範圍表4列，最小k H=5/5/6、Phi=7/9/11，電路列數32/32/64 vs128/512/2048。H advice/fixed/lookup=110/9/103、Phi96/7/91，degree5。此共同通用設計不代表各自專用最佳化版本；與舊256列byte電路不只改batch。
+6方法6輪平衡順序、每方法每輪新程序1暖機+16正式，612proof全驗證、576正式，每方法96份/384次輸入；不是全部16384筆分批proof。preflight及SRS縮小在別的程序，正式只載入對應k參數。時間為各輪16份平均後六輪中位（秒）/最高抽樣RSS MiB：H05 0.21822208715625/11.28125、PL98 0.28289409240625/18.140625；H025 0.22231289328125/11.375、PL381 0.52062645971875/49.265625；H0125 0.24362436065625/14.078125、PL1526 1.3886365936875/116.609375。Phi時間+29.635866%/+134.186354%/+469.990862%，最高RSS+60.803324%/+333.104396%/+728.301887%，每對六輪均較慢且RSS較高。
+RSS為整個程序最高抽樣值，含參數/keys/完整輸入池及保留配置，目標1ms；7/576間隔>10ms，2>50ms，最長146.392ms出現在PL381；全部有期間內樣本，不能稱保證瞬時峰值。本機非獨占，不排除任何較慢結果。獨立review/post_run_review核對來源、全部raw紀錄、均值/中位與配對方向、最小容量通過。RESULTS.md、comparison.png、summary、accuracy、全部proof/RSS軌跡、plan/input/source/binary/params指紋保存。新equal_mae_small_proof.py與equal_mae_accuracy.py；舊來源資料不改，不跑模型PPL，不更動正式模型雙圖或ZIP。
+
+
+2026-11-03 Φ中央單格、轉彎處加密的數值配置提案（非proof或模型實測）。
+資料output/gelu-phi-curvature-layout-2026-11-03；腳本scripts/gelu_refine/phi_curvature_layout.py。沿用[-4,2]，對前輪均勻Phi98/381/1526的理想GELU曲線平均誤差，密度依(x²φ(x))^(1/3)分配，中央強制一格[-b,b]，兩側非均勻；只搜尋此密度家族、中央半寬及附近左右格數分配，不宣稱全域最少。全部最終節點取2^-24，nodes/*.json為準；每格使用端點真實Phi連線後乘x，未使用常數截尾。
+候選82/321/1287格，省16.3265%/15.7480%/15.6619%；GELU mean abs依序4.5128069564443394e-5、2.985365766520536e-6、1.863914611981275e-7，相對前輪Phi均勻誤差-0.21661%/-0.22834%/-0.07025%。70位解析積分與獨立48點abs積分核對通過；尚未模擬係數/最終取整或建立非均勻選格電路。
+82格分區：[-4,-3.7701929211616516]1格；接至-0.20232754945755005為50格；中央到+0.20232754945755005共1格；接至1.9435691237449646為29格；最後至2為1格。右端2仍有曲率，不可說已進入平坦尾端；Phi頭中尾不是精確直線。若沿用每格一表列及6保留列，主表容量估計仍128/512/2048，沒跨容量級距，不能由省格數宣稱proving time或memory改善。RESULTS.md、layout.png與完整節點保存；未跑PPL、未更新正式模型雙圖。
+
+
+2026-11-03 同格數均勻Hermite vs 線性Phi×x實測完成。
+使用者明確選擇兩者都均勻、完全相同分割點，12/24/48格，[-4,2]、每proof4筆；資料output/gelu-equal-cells-small-proof-2026-11-03。新equal_cells_small_bench.rs沿用前輪equal_mae通用normalized座標電路，整段constraint/witness/measure程式不變，僅Phi派送12/24/48與params清單k6/k5；舊來源數據保留。H advice/fixed/lookup110/9/103，Phi96/7/91；三對各自同k5/k5/k6、32/32/64列，degree5。S2^24/C2^40、最後floor一次、4threads；相同16384輸入池與各輪相同批次，不用前輪秒數比較。
+六方法六輪位置與先後平衡，每程序1暖機+16正式，612proof全驗證、576正式，每方法96份/384次輸入。時間為六輪各16份平均後中位（秒）/最高抽樣RSS MiB：H05 0.20805973571875/11.171875，PL12 0.1852307395625/10.5；H025 0.21052618746875/11.15625，PL24 0.18312143096875/10.578125；H0125 0.2316768749375/14.15625，PL48 0.20554266540625/12.96875。Phi時間-10.972328%/-13.017267%/-11.280457%，最高RSS-6.013986%/-5.182073%/-8.388521%，每對6/6時間/RSS皆較低。
+理想曲線GELU平均絕對誤差（[-4,2]均勻積分除6）H05 4.5637057348911736e-5、PL12 .003016507258433407；H025 2.9983229093789716e-6、PL24 .0007540878826408878；H0125 1.865605547482562e-7、PL48 .0001885205545804086。Phi約為H的66.09776/251.50323/1010.50597倍；同格數更快不代表同精度較好。獨立100位係數、512點積分、Fraction98304輸出與全部邊界通過，三對節點/輸入/邊界完全相同；post_run_review重算全部raw統計、輸出、容量與凍結指紋通過。
+memory是整個程序證明時段最高抽樣RSS，非純表格bytes、非保證瞬時峰值；目標1ms，2/576間隔>10ms、無>50ms，最長15.464ms。所有proof都有期間內樣本，本機非獨占，沒有重跑/排除較慢數據。腳本equal_cells_small_proof.py、equal_cells_accuracy.py新增；RESULTS.md、comparison_summary.json、comparison.png、accuracy、全量proof與RSS、獨立審查及指紋保存。只測局部證明與曲線誤差，不跑PPL，不更新正式模型雙總覽或ZIP。
+
+
+2026-11-03 Hermite近似Phi再乘x的初步評估（非proof實測）。
+使用者問是否更簡單達同精度。資料output/gelu-phi-hermite-feasibility-2026-11-03；腳本scripts/gelu_refine/phi_hermite_feasibility.py。比較[-4,2]同均勻節點、真實端點值與解析導數的H3(GELU)與x*H3(Phi)。理想曲線12/24/48格後者mean abs=1.92184176535e-5/1.27819896106e-6/7.96958438890e-8，約為直接H3的42.11%/42.63%/42.72%，減約57–58%。達到直接H3的12/24/48格誤差上限，候選10/20/39格即可，mean abs=4.06933715845e-5/2.62285992214e-6/1.82637443309e-7；省16.67%/16.67%/18.75%。此為已試均勻2至48格中的第一個達標者，不宣稱全域最少，也不是誤差完全相同。
+選定同格數、候選與相鄰較少格數共9種Phi-Hermite配置以70位解析積分及獨立512點abs積分核對通過；驗證恆等式x*H3(Phi)=H3(GELU)+c3*(x-a)^2*(x-b)^2，c3是Phi-Hermite局部三次係數。乘x方案最終四次、仍只需4表係數，但多一次乘法，固定點縮放/餘數/約束次數可能增加；未建立電路或量測proving time/memory，不能宣稱更快。若同一表列/6保留列規則，12→10、24→20仍32列，48→39仍64列，沒有容量跨級。只分析理想曲線，未評估係數/輸出量化、PPL、模型或正式雙圖。報告RESULTS.md、results.json、計畫與來源指紋均保存。
+
+
+2026-11-03 直接Hermite12格與Phi-Hermite10格實際證明比較。
+使用者標記前次建議進行比較；資料output/gelu-phi-hermite-small-proof-2026-11-03。H05 h0.5共12格；PH10 h0.6共10格，精確有理均勻節點，[-4,2]，每proof4筆，相同16384輸入池、4threads、S2^24/C2^40。H05逐位重現前輪normalized baseline。PH10先用三次Hermite近似Phi、乘x，最後只floor一次；四個Phi係數預存，P=ΣciT^iS^(3-i)，Z=P額外約束再證明X*Z=Y*S^4+R，H05為P=Y*S^3+R。兩組degree5、k5、32列、extended128；H advice/fixed/lookup110/9/103，PH123/9/115（額外Z及12個餘數digit，96bit vs72bit）。表13→11列、係數384→320 bytes，未跨容量級距。
+六輪AB/BA、每方法每輪新程序1暖機+16正式，204proof全部驗證，192正式每方法96份/384次輸入。時間六輪session平均之中位（秒）/最高抽樣RSS MiB：H05 0.2064518529375/10.765625，PH10 0.23249149221875/11.296875；PH時間+12.6129356%、最高RSS+4.934688%，六輪皆較慢且RSS較高。記憶體整個程序1ms目標抽樣，最大實際2.452583ms、無>10ms；非保證瞬時峰值，本機非獨占。
+理想mean abs H05=4.5637057348911736e-5、PH10=4.069337158448363e-5；取整係數曲線H05=4.563705780091499e-5、PH10=4.069335007093822e-5，平均誤差小10.83266%。理想max H05=.00022068924690810357、PH10=.00015761116363950575。PH符合原誤差上限但並非完全相同誤差。相同量化樣本mean H05=6.2200783641835e-5、PH10=4.407633278605656e-5；max=.00022068923032204804/.00015760799251019557。全部32768筆與37/39邊界、100位係數/Fraction、80位曲線積分與GL512通過；7254筆與中間先floorPhi結果不同，確保單次最終取整。
+reviewer補要求X=0時竄改Z測試以孤立驗證Z=P，已通過，未改約束/量測；舊preflight保存在preflight_before_z_test。plan只改模板『六方法』標籤為『兩方法』，plan_before_label_correction與amendment保留；皆在正式量測前完成。正式未重跑/排除。獨立post_run_review核對204proof、全部rawtrace/statistics/輸出/誤差/容量/指紋通過。新phi_hermite_small_bench.rs、phi_hermite_small_proof.py、phi_hermite_accuracy.py；RESULTS/summary/accuracy/plan/source/proof/RSS/指紋與零起算comparison.png保存。此設定無時間或memory優勢，不推論所有版本；不跑PPL、不更新正式模型雙總覽或ZIP。
+
+
+2026-11-03 使用者確認維持均勻，只核對Phi-Hermite更少格數。
+資料output/gelu-phi-hermite-uniform-count-check-2026-11-03；腳本verify_uniform_phi_hermite_counts.py。固定[-4,2]、標準三次Hermite Phi真實端點值/解析導數、乘x後唯一floor；門檻直接H05十二格GELU曲線mean abs4.5637057348911737e-5。逐一核對所有正整數格數1–10，1–9全未達標，10達標，故僅此固定均勻公式/範圍下10為最少達標格數。6/7/8/9/10格mean abs依序3.1235845783561e-4、1.6323115336580e-4、1.0174570788982e-4、6.0068302696834e-5、4.0693371584484e-5；9格比門檻高31.62177%，10→9誤差增47.612%。全部80位根隔離/解析積分與獨立端點公式自適應abs積分核對；C2^40係數取整及±1/C最後floor界後判定不變。未搜尋非均勻、未改斜率或公式、未重跑proof/PPL/正式雙圖；結果不外推其他設計。
+
+
+2026-11-03 非均勻 Phi-Hermite 1–9 格搜尋與獨立數值驗證。
+使用者允許非均勻，只核對是否達到直接 Hermite12 格平均絕對誤差；固定[-4,2]，目標為完整 GELU 絕對誤差積分除6，不是Phi誤差或PPL。資料 output/gelu-phi-hermite-nonuniform-search-2026-11-03；search_phi_hermite_nonuniform.py、audit_phi_hermite_nonuniform.py、report_phi_hermite_nonuniform.py。
+固定seed20261103，每2–9格各24起點+前4名細化，共226次原始嘗試，25次optimizer非success保留。只調分割點，不調真實Phi端點值或解析斜率；不強制零點/整數內點。最終節點取2^-24，所有候選先凍結再高精度驗證，未按驗證結果回調。
+N09達標：9格 ideal mean abs=3.42104300336289475084e-5，較直接H12門檻4.5637057348911737e-5低25.03804579%；max=1.54699224813997726275e-4。N09節點[-4,-3.3156082034111023,-2.770070791244507,-2.269911289215088,-1.2301980257034302,-0.6350734829902649,0.5673823952674866,0.9849896430969238,1.3993521332740784,2]，完整精確刻度以nodes/N09.json為準。N08本輪最佳mean abs=4.82741587059725027458e-5未達；1–8本輪候選全部未達，不證明8格不可能或9為全域最少。
+採局部u=x-left三次Phi係數，乘x後最後只floor一次；C2^40係數取整mean abs=3.42104298766937599105e-5，含最終2^-40取整界仍達標。80位分根解析積分、獨立100位端點係數與分段adaptive積分通過。N04初次整格quad漏狹小變號區段，舊來源/結果保留rejected_unsplit_quadrature；增加零點與64等分積分切點後全部通過，節點與凍結指紋未變。
+相同16384定點輸入整數/Fraction全吻合，樣本mean abs=5.09040095871992551859e-5、max=1.54699206596740601555e-4；樣本分布誤差與均勻曲線門檻分開呈現。獨立review重算全部raw GL512/排名/指紋與全部輸出通過；獨立DE9探索未採用，單獨保留。RESULTS.md、comparison.csv/json、comparison.png、audit、來源、失敗結果與檔案指紋保存。未建立非均勻電路，未量proving time/memory、未跑PPL，不更新正式模型雙總覽或ZIP，不宣稱實際加速。
+
+
+2026-11-04 共享加權非均勻Hermite同容量比較（固定公開B）。
+資料 output/gelu-weighted-hermite-table-2026-11-04，最終摘要SUMMARY.md，推薦第二階段stage2_max_guard/W10C。只比較[-4,2]局部誤差，不新增proof/PPL、不更新正式模型雙圖或ZIP。
+原H05為12個均勻格，W10/U10/W10C為10個非均勻格；全部標準三次Hermite真實端點值/解析斜率，不調係數形狀。輸入/節點2^-24、係數/輸出2^-40、整數多項式最後floor一次。B採GPT-2原float32固定公開權重的實數值，未另量化B或乘積；c_proj實際[input,output]，Bji=weight[i,j]。以s_i=sum_j abs(Bji)加權單項平均絕對誤差，每x仍一次Hermite供所有j共用，不等同完整加總Y誤差。
+自描述表容器容量400bytes：H05=16共同資訊+384係數；候選=16共同資訊+320係數+36內點+28空白。有效資料400/372bytes；不能把補齊說成有效資訊，也不能等同Halo2展開表或證明RSS。
+第一階段W10/U10各12次SLSQP原始搜尋保留；候選凍結後驗證4段[0,1,2,3]。W10乘B後平均誤差減55.7043%，最大增為2.75576倍；相較未加權非均勻U10，W10平均只再改善2.54547%，主要收益來自節點重排。
+第二階段先封存已知結果，W10C只用原training及公式加最大誤差限制，凍結後改驗證下一批四段[8,9,10,11]。新65536輸入平均單項誤差H05=5.5500504030240864e-6、W10C=3.247886842865343e-6，減41.4800478%；最大H05=.0017380118297339806、W10C=.001281862953666283，減26.2454414%。原training平均減41.4055%、最大減4.99999164%。
+額外嚴格training max<=0.95*H05條件未完全通過：實際0.9500000835702354，差8.17551e-11；guard_passed=false保留，依跑前fallback選最小違反候選，不回寫門檻、不看新驗證結果回調。量化曲線數值最大+floor界1.61650785845e-4低於曲線門檻；獨立高精度導數根核對，不是嚴格區間證明。
+兩階段各自先freeze再驗證；4段資料仍出自先前研究用過的validation，不稱研究首次未知資料。兩位subagents分別獨立重建係數/全部整數輸出/高精度誤差/容量，以及模型指紋/全部12層capture逐位重現/樣本與B映射，全部通過。全部計畫、失敗候選、來源與指紋保留，兩階段review分別在independent_audit與data_review。stage2_max_guard/comparison.png顯示布局及新四段結果。
+新腳本weighted_hermite_table.py、weighted_hermite_max_guard.py、audit_weighted_hermite_table.py、audit_weighted_hermite_max_guard.py、audit_weighted_hermite_data.py、audit_weighted_hermite_stage2_data.py、plot_weighted_hermite_comparison.py；重現見scripts/gelu_refine/README.txt。尚未測proving time、證明memory、完整Y或PPL，不宣稱全域最佳或完整量化推論成功。
+
+
+2026-11-04 每次GELU輸出均勻隨機誤差快速全量實測：RN1–RN3。
+使用者選擇每個輸出獨立加入Uniform[-epsilon,+epsilon]，並要求快速測完；每epsilon只跑一次，epsilon=0.1/0.01/0.001，不是每次固定絕對值，也不是相對誤差。全部x、12層、2185段、113711計分位置，超出[-4,2]也加入；模型float32，雜訊與加法float64後轉float32。每層seed=20261104+100003*layer，三組共用相同標準化亂數序列，沒有使用PPL挑seed。每組共4272390144個scalar雜訊，抽查1678080個確認分布。
+資料output/gelu-random-output-error-2026-11-04；plan與SHA256跑前保存，精確erf全量重跑逐段重現PPL=72.34369316513298。RN1 PPL85.487524110153、top1=1670/2185=76.43020594965675%、相對PPL+18.16859268577524%；RN2 PPL72.44656518807727、2131/2185=97.52860411899313%、+0.1421990203202439%；RN3 PPL72.34477291264865、2180/2185=99.77116704805492%、+0.001492524736335099%。完整精度以原始result.json為準。top1仍為每段最後位置，所有PPL相對精確erf；已從全部loss重算並核對12層全部元素計數，三組及對照通過。
+每組只一次亂數實測，不能推論所有亂數或同誤差上限的近似公式；epsilon是最大加入幅度，期望絕對加入量epsilon/2，最終float32輸出差另含捨入。先前啟動的固定偏移已依使用者回答中止，output/gelu-fixed-output-error-2026-11-04保留計畫與interrupted.log，標為SUPERSEDED，不混入結果。
+雙圖新增X組3張，各129張、25組；隨機輸出無固定x誤差曲線，新絕對圖明示期望|error|=epsilon/2，新正負圖明示期望error=0與無固定變號位置，不能把期望0當作沒有誤差。前126張保持；幾何、標色與同步核對通過，新增6圖目視檢查後同步PDF/ZIP；previous_overview保留前版。plot_signed_grouped.py支援隨機分布期望，且可重用檔案指紋與完整pieces都相符的已驗證補償積分，不重算舊資料。
+新腳本random_output_error.py、finish_random_output_error.py，報告RESULTS.md與comparison.csv；本輪未量實際近似速度或獨立資料泛化。
+
+
+2026-11-04 依緊接 GELU 後的 B 權重，選擇通道改成直線：完整範圍實測。
+使用者確認完整輸入範圍，本輪不用先前只改[-4,2]的限制。資料 output/gelu-b-weight-linearization-2026-11-04；12層均以 c_proj.weight 每row的L2（形狀3072×768）排序，小B通道改為各自 alpha*x+beta，其餘保留完整[-64,64] interval=0.5 Hermite。超出範圍會報錯，不截斷。只以B選擇，不把輸入或替代誤差偷偷加入排序。
+每通道直線以同revision WikiText-2 train固定256段的精確erf模型輸入最小平方擬合，排除與test/validation相同token序列；全部候選共用係數。跑前plan、mask、係數、資料與source指紋固定；不按validation回調。每層替代48/192/384/768/1536通道，即1.5625/6.25/12.5/25/50%；另25%三個固定隨機seed及反向大B對照，含exact與全Hermite共11配置，test2185段/113711位置與validation1841段/100447位置全部22份完成。validation未參與本輪擬合，但已用於其他研究，不稱全研究首次接觸。
+小B五比例相對各自精確erf PPL：test依序+1.98343667%、+7.15409%、+14.66480%、+47.85272991%、+480.03997203%；validation依序+1.92405464%、+7.06566%、+14.47411%、+46.98943699%、+469.11818%（完整數字見comparison.csv）。最低比例top-1為2004/2185與1699/1841。25%小B優於三random與反向，但品質代價明顯；random第三seed嚴重退化仍完整保留，不能排除。沒有事前容許門檻，不能事後宣稱達標。
+實際合併25%/50%矩陣另跑兩份完整資料，共4份，結果與未合併PPL相對差均小於0.000007662%；50%validation有1段最後預測不同，但相對erf match仍668/1841。合併沒有補回線性替代的品質損失。folded含audit-only原完整x範圍核對；核心矩陣MAC理論減12.5%/37.5%，不當作實測推論或proof加速。diagnostics為兩份各8段、1920個同輸入投影檢查與384個double代數檢查，不混稱全量投影結果。
+獨立局部proof使用同一精確模型段落最後位置的12×3072=36864輸入，完整[-64,64]、H interval0.5、S2^24/C2^40、最後floor。全H一份proof，混合H與affine兩份專用proof，兩份時間等成本均相加，記憶體包含兩組常駐資料。六輪全部三配置排列、每輪新程序一次暖機一次正式，60份proof通過（30暖機、30正式）。全H/25%/50%時間中位7.6393482705/6.1985101455/7.0149812915秒；最高抽樣RSS1188.125/687.546875/672MiB。25%時間少18.86075%、RSS少42.13177%，6/6較快；50%時間少8.17304%、RSS少43.44029%，4/6較快。混合兩份proof總bytes增加，非所有成本都改善。最高RSS非保證瞬時峰值，最大取樣間隔約97.986ms。
+proof沒有包含矩陣乘法、完整GPT-2或上游通道來源，公開索引映射須由固定manifest核對；模型品質使用未量化運算，proof另為固定點，不宣稱等品質或完整模型加速。初次準備的半表/全表索引核對失敗保留於proof_preparation_before_symmetric_float_audit，修正後全部高精度、整數與獨立審查通過，沒有使用錯誤量測。
+RESULTS.md、comparison.csv/json、comparison.png、folded/、diagnostics/、proof/與audit/保存完整資料及失敗對照。本輪各通道函數不同，獨立呈現模型與成本比較，未把它冒充原共用interval的單一GELU曲線；既有正式雙總覽與原始實驗未改。
+
+
+2026-11-04 使用者確認固定正、負偏移，FE1P/FE1N/FE2P/FE2N/FE3P/FE3N。
+資料output/gelu-fixed-output-error-confirmed-2026-11-04；全部輸入範圍、12層每個GELU輸出固定加入同一delta，六組各自獨立測完整2185段/113711計分位置。delta依序+0.1/-0.1/+0.01/-0.01/+0.001/-0.001，不是區間內隨機取值，也不是隨機正負。舊中止目錄與隨機RN1–RN3結果保留。
+精確erf全量重跑逐段重現PPL=72.34369316513298；float32模型，精確GELU輸出以float64加入delta再轉float32。圖示為取整前理想offset，實際模型輸出差含捨入。
+FE1P：PPL=5737.150980793536，相對PPL=7830.409313909114%，top-1=259/2185。
+FE1N：PPL=2708.5348056339058，相對PPL=3643.981938344448%，top-1=412/2185。
+FE2P：PPL=76.65318512599609，相對PPL=5.956969809415447%，top-1=1909/2185。
+FE2N：PPL=72.7943078597609，相對PPL=0.6228804128085574%，top-1=1936/2185。
+FE3P：PPL=72.52299469034746，相對PPL=0.24784679544243016%，top-1=2164/2185。
+FE3N：PPL=72.20856713341561，相對PPL=-0.18678343032463296%，top-1=2159/2185。
+從所有保存loss重算PPL、重新比對top-1，核對12層全部元素計數；另以獨立直接公式對每組首段重跑，loss及最後預測逐位相同，additional_validation.json通過。負相對PPL只表示本資料分數下降，不表示近似誤差消失或全部模型輸出相同；未做獨立資料驗證，不宣稱其他模型也同樣。
+新增fixed_output_error.py、audit_fixed_output_error.py、finish_fixed_output_error.py，雙圖共用finish_random_output_error.stage固定偏移分支。plot_signed_grouped.py支援fixed_output_error，error定義仍為精確減近似，所以正delta對應負error。
+雙圖新增Y組6張，各135張、26組，前129張保持；兩份幾何、標色、同步及12張新增圖目視檢查通過。正式PDF、來源與ZIP同步，previous_overview保留前版；完整RESULTS.md、comparison.csv、plan及來源指紋保存。
+
+
+2026-11-04 逐權重門檻選線性／Hermite，interval=0.5。
+使用者明確選逐個乘法權重判斷，不採通道最大值或L2：abs(c_proj.weight[i,j])<1使用直接GELU端點線性插值，>=1使用三次Hermite。完整[-64,64]、均勻256格、全12層；不是整通道單一直線，也不是線性Phi乘x。資料output/gelu-edge-weight-interpolation-2026-11-04。
+共28,311,552個權重，28,306,826個小於門檻（99.983307%），4,726個>=1，無剛好等於1。每個輸入的相同近似共用：36,864個通道座標全需要線性，2,725個另需要Hermite。投影使用L(x)W_small+H(x_selected)W_large+bias；不把這2,725個座標誤算成只需一種插值。
+四組完整2185段/113711位置：精確erf PPL72.34369316513298逐段重現；全H PPL72.33970790651952，相對-0.00550878513260189%，top1=2181/2185；混合PPL74.58994503580969，相對+3.104972627744318%，top1=1965/2185。額外全H同拆分乘法控制相對-0.005513522798861192%，top1仍2181，僅差-0.000004737666259302387百分點，不能把主要品質下降歸因於拆分捨入。所有完整保存loss/top1重算；獨立NumPy插值三配置各三段全logits逐位重現，90位端點／逐邊投影／保守浮點界均通過。
+局部proof使用同一精確模型首個test段落最後位置、12×3072輸入。全H證明36864次H；混合證明36864次線性+2725次H，兩份proof時間相加、兩組資料金鑰同時常駐。輸入2^24、係數輸出2^40、最後floor一次；256格完整表。6輪AB/BA，各程序1暖機+1正式，36proof全驗證、18formal。時間中位全H7.5098694375秒／混合6.1553400415秒；最高抽樣RSS1206.734375／963.125MiB，減少18.0366570587%／20.1874894796%，六輪時間與RSS皆較少。完整精確時間以proof/summary.json為準。係數bytes8192→12288，增加50%，不能說表格本身變小。
+proof只涵蓋插值，不含矩陣乘法、整個GPT-2、上游來源或在電路內逐權重選擇規則；座標與門檻由凍結manifest驗證，重疊輸入受公開輸入核對。模型PPL是未定點量化模型，不能稱定點全模型品質。每種電路769邊界、13類錯誤拒絕，全部整數輸出獨立Fraction核對、無模數繞回界檢查；36,864輸入重新擷取逐位一致。最高RSS為抽樣值，最長14.268ms，非瞬時峰值保證；本機非獨占。
+新腳本edge_weight_interpolation.py/.cpp、edge_weight_proof.py、audit_edge_weight_interpolation.py、check_edge_weight_model_replay.py、report_edge_weight_interpolation.py及edge_weight_bench.rs；所有跑前plan、權重/來源指紋、完整分數、proof/記憶體軌跡保留。最終RESULTS.md、comparison.csv/json與completion_evidence.json。此方法不同輸出邊使用不同近似，沿用前次通道方法獨立報告，不冒充原共用GELU曲線；正式模型雙圖及原始資料未更動。未調門檻或以分數選設定，未新增獨立資料驗證，不宣稱完整模型加速。
+
+
+2026-11-04 逐權重門檻降為0.1，interval仍0.5。
+使用者指定每條邊abs(c_proj.weight[i,j])<0.1用直接GELU端點線性插值，>=0.1用Hermite；完整[-64,64]、256格、全12層。新資料output/gelu-edge-weight-threshold01-2026-11-04，上一輪門檻1的196份檔案逐檔指紋核對完全未改。
+本輪18423901／28311552個權重用線性（65.075560%），9887651個用Hermite，無權重剛好等於0.1。全部36864個通道座標都同時需要兩種近似；混合的完整Hermite輸入/索引/係數/輸出與全Hermite逐欄完全相同，沒有省掉任何一次Hermite，另加36864次線性。門檻是逐邊而非逐通道，不能將65%小權重誤當65%GELU可取消Hermite。
+四組完整2185段/113711位置：精確erf及全H逐段重現；全H相對PPL-0.00550878513260189%、top1=2181/2185；門檻0.1混合PPL72.49603156587806、相對0.21057592456241725%、top1=2115/2185。相較門檻1，top1從1965提高到2115，相對PPL從+3.104972627744318%改善至+0.21057592456241725%，仍不如全H接近精確模型。相同拆分乘法全H控制相對-0.00551232816147218%，top1仍2181，僅差-0.000003543028870290232百分點；主要差異不是此捨入。
+沿用上一輪兩份專用proof安排，電路約束、插值公式、共用輸入及量測主程式逐字／逐值核對相同；只更改門檻、完整H群組數及參數檔清單。全H一份、混合兩份的時間相加、兩組資料金鑰常駐；兩個混合群組均k16。6輪AB/BA，1暖機+1正式，36proof全驗證、18formal。新一輪時間中位全H7.4629336875秒、混合12.8893912505秒，增加72.71212354585188%；最高抽樣RSS 1208.453125／1476.703125MiB，增加22.197799356098315%，六輪皆較慢且RSS較高。原始係數8192→12288bytes。不能用上一輪全H時間算本輪比例。
+範圍仍為局部GELU插值證明，不含矩陣乘法、完整GPT、上游來源或電路內權重分類；模型品質用未定點量化運算，proof輸入2^24/係數輸出2^40、最後floor一次。RSS為整個程序證明時段最高抽樣值，最長間隔39.629042ms，非保證瞬時峰值；不宣稱所有可能實作都同樣。
+每種電路769邊界與13類拒絕、全部整數輸出Fraction/90位獨立端點核對、逐邊直接加總及保守float32界通過。全部loss/top1重算；證明輸入重新擷取逐位一致，三配置各三段獨立NumPy插值完整logits重現。plan、來源/原始分數/proof/記憶體軌跡/全部指紋保存，RESULTS.md與comparison.csv/json交付。
+新入口edge_weight_t01_interpolation.py/_native.cpp、edge_weight_t01_proof.py、audit_edge_weight_t01_interpolation.py、check_edge_weight_t01_model_replay.py、report_edge_weight_t01_interpolation.py、edge_weight_t01_bench.rs；舊門檻1程式與原始結果保留。沿用逐邊方法獨立報告，不將各邊不同近似冒充共用GELU曲線，正式雙總覽不改。未按本輪結果調門檻、未新增獨立資料驗證。

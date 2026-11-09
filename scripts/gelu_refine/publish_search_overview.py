@@ -29,6 +29,13 @@ def main():
         if (out/'source_searches').is_dir():shutil.copytree(out/'source_searches',dest/'source_searches',dirs_exist_ok=True)
         for directory in ['heldout','frozen_search','data','lookup_tables']:
             if (out/directory).is_dir():shutil.copytree(out/directory,dest/directory,dirs_exist_ok=True)
+        if (out/'selection_validation.json').exists() and (out/'fidelity').is_dir():
+            diagnostic=dest/'recursive_frequency'/out.name
+            diagnostic.mkdir(parents=True,exist_ok=True)
+            for directory in ['search','fidelity']:
+                shutil.copytree(out/directory,diagnostic/directory,dirs_exist_ok=True)
+            for name in ['protocol.json','protocol.sha256','selection_validation.json','standard_rerun_validation.json','uniform_control_provenance.json','fidelity_cases.json','comparison_summary.json','completion_evidence.json','RESULTS.md']:
+                shutil.copy2(out/name,diagnostic/name)
         for f in ['root_search_history.json','reused_reference.json','scope.json','completion_evidence.json','rounding_references.json','power2_validation.json','protocol.json','protocol.sha256','candidate_freeze.json','candidate_freeze.sha256','strategy_summary.json','strategy_validation.png']:
             if (out/f).exists():shutil.copy2(out/f,dest/f)
         for f in ['display_scope_summary.json','display_scope_amendment.json','execution_freeze.json','per_cell_comparison.csv','comparison.pdf','comparison.png','comparison.svg','cost_validation.json','lookup_table_validation.json','storage_rounding_bounds.json','join_validation.json','original_kernel_crosscheck.json','svd_validation.json','training.npz','remez_fit.json']:
@@ -41,6 +48,8 @@ def main():
             shutil.copy2(runner.HERE/f,dest/'source'/f)
         shutil.copy2(runner.HERE/'README.txt',dest/'source/README.txt')
         for f in ['run_u1_remez.py','remez_cubic.py','remez_native.cpp','finish_u1_remez.py','run_shared_shapes.py','polynomial_gelu.py','shared_shapes_native.cpp','finish_shared_shapes.py']:
+            if (runner.HERE/f).exists():shutil.copy2(runner.HERE/f,dest/'source'/f)
+        for f in ['adaptive_frequency.py','check_output_fidelity.py','report_output_fidelity.py','finish_recursive_frequency.py','report_recursive_frequency.py']:
             if (runner.HERE/f).exists():shutil.copy2(runner.HERE/f,dest/'source'/f)
         shutil.copy2(root/'AGENTS.md',dest/'source/AGENTS.md')
         shutil.copy2(dest/'overview.pdf',root/'output/pdf'/f'{stem}.pdf')

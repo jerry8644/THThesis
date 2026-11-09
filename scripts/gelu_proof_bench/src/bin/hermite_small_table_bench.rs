@@ -1,0 +1,744 @@
+//! Hermite h=1 and h=0.5; four inputs/proof, base-4 range digits.
+//! Byte semantics and exact 24/23, 48 and 72-bit integer bounds are preserved.
+use ff::Field;
+use halo2_proofs::{
+    circuit::{Layouter, SimpleFloorPlanner, Value},
+    dev::MockProver,
+    halo2curves::bn256::{Bn256, Fr, G1Affine},
+    plonk::{
+        create_proof, keygen_pk, keygen_vk, verify_proof, Advice, Circuit, Column,
+        ConstraintSystem, Error, Expression, Instance, Selector, TableColumn,
+    },
+    poly::{
+        commitment::Params,
+        kzg::{
+            commitment::{KZGCommitmentScheme, ParamsKZG},
+            multiopen::{ProverSHPLONK, VerifierSHPLONK},
+            strategy::SingleStrategy,
+        },
+        Rotation,
+    },
+    transcript::{
+        Blake2bRead, Blake2bWrite, Challenge255, TranscriptReadBuffer, TranscriptWriterBuffer,
+    },
+    SerdeFormat,
+};
+use num_bigint::BigInt;
+use num_integer::Integer;
+use num_traits::ToPrimitive;
+use rand::rngs::OsRng;
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use std::{
+    fs,
+    path::Path,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc, Barrier,
+    },
+    thread,
+    time::{Duration, Instant},
+};
+
+const S: i64 = 1 << 24;
+const C: i64 = 1 << 40;
+const BIAS: i64 = 1 << 47;
+const DEN: u128 = 1 << 72;
+const BATCH: usize = 4;
+type AnyResult<T> = Result<T, Box<dyn std::error::Error>>;
+fn f(v: i64) -> Fr {
+    if v < 0 {
+        -Fr::from(v.unsigned_abs())
+    } else {
+        Fr::from(v as u64)
+    }
+}
+fn p2(n: u64) -> Fr {
+    Fr::from(2).pow_vartime([n])
+}
+fn c(v: i64) -> Expression<Fr> {
+    Expression::Constant(f(v))
+}
+fn save(p: impl AsRef<Path>, v: &serde_json::Value) -> AnyResult<()> {
+    fs::write(p, serde_json::to_vec_pretty(v)?)?;
+    Ok(())
+}
+#[derive(Clone, Deserialize)]
+struct Case {
+    id: String,
+    input_scale: i64,
+    coefficient_scale: i64,
+    width_units: i64,
+    coefficients: Vec<Vec<i64>>,
+    inputs: Vec<i64>,
+    expected_outputs: Vec<i64>,
+    boundary_inputs: Vec<i64>,
+    boundary_outputs: Vec<i64>,
+}
+// Scalars X,index,c0,c1,c2,c3,Y,endpoint. Digit groups local,Y+bias,remainder.
+#[derive(Clone, Debug)]
+struct Row {
+    scalars: Vec<Fr>,
+    digits: Vec<Vec<Fr>>,
+    y: i64,
+}
+fn digits(v: u128, n: usize) -> Vec<Fr> {
+    assert!(v < (1u128 << (2 * n)));
+    (0..n)
+        .map(|i| Fr::from(((v >> (2 * i)) & 3) as u64))
+        .collect()
+}
+fn table<const SHIFT: usize>(a: &Case) -> Vec<Vec<i64>> {
+    let mut t = vec![vec![0; 6]];
+    for (j, co) in a.coefficients.iter().enumerate() {
+        let mut r = vec![1, j as i64 + 1];
+        r.extend(co);
+        t.push(r);
+    }
+    t
+}
+fn evaluate(a: &Case, j: usize, t: i64) -> (i64, u128) {
+    let n = a.coefficients[j]
+        .iter()
+        .enumerate()
+        .fold(BigInt::from(0), |n, (i, co)| {
+            n + BigInt::from(*co)
+                * BigInt::from(t).pow(i as u32)
+                * BigInt::from(S).pow(3 - i as u32)
+        });
+    let (y, r) = n.div_mod_floor(&BigInt::from(DEN));
+    (y.to_i64().unwrap(), r.to_u128().unwrap())
+}
+fn make_row<const SHIFT: usize>(a: &Case, x: i64) -> Row {
+    assert!((-4 * S..=2 * S).contains(&x));
+    let w = S >> SHIFT;
+    let j = (((x + 4 * S) / w) as usize).min((6 << SHIFT) - 1);
+    let t = x + 4 * S - j as i64 * w;
+    let ep = i64::from(t == w);
+    let low = t - ep * w;
+    let (y, r) = evaluate(a, j, t);
+    assert!((-BIAS..BIAS).contains(&y));
+    let mut ss = vec![f(x), f(j as i64 + 1)];
+    ss.extend(a.coefficients[j].iter().map(|v| f(*v)));
+    ss.extend([f(y), f(ep)]);
+    Row {
+        scalars: ss,
+        digits: vec![
+            digits(low as u128, 12),
+            digits((y + BIAS) as u128, 24),
+            digits(r, 36),
+        ],
+        y,
+    }
+}
+#[derive(Clone, Debug)]
+struct Config {
+    q: Selector,
+    scalars: Vec<Column<Advice>>,
+    digits: Vec<Vec<Column<Advice>>>,
+    tuple: Vec<TableColumn>,
+    digit: TableColumn,
+    short: TableColumn,
+    px: Column<Instance>,
+    py: Column<Instance>,
+}
+#[derive(Clone, Debug)]
+struct Hermite<const SHIFT: usize> {
+    table: Vec<Vec<i64>>,
+    rows: Vec<Option<Row>>,
+}
+impl<const SHIFT: usize> Circuit<Fr> for Hermite<SHIFT> {
+    type Config = Config;
+    type FloorPlanner = SimpleFloorPlanner;
+    fn without_witnesses(&self) -> Self {
+        Self {
+            table: self.table.clone(),
+            rows: vec![None; BATCH],
+        }
+    }
+    fn configure(m: &mut ConstraintSystem<Fr>) -> Config {
+        assert!(SHIFT <= 1);
+        let q = m.complex_selector();
+        let scalars: Vec<_> = (0..8).map(|_| m.advice_column()).collect();
+        let digits: Vec<Vec<_>> = [12, 24, 36]
+            .iter()
+            .map(|n| (0..*n).map(|_| m.advice_column()).collect())
+            .collect();
+        let tuple: Vec<_> = (0..6).map(|_| m.lookup_table_column()).collect();
+        let digit = m.lookup_table_column();
+        let short = m.lookup_table_column();
+        let px = m.instance_column();
+        let py = m.instance_column();
+        for col in [scalars[0], scalars[6]] {
+            m.enable_equality(col);
+        }
+        for col in [px, py] {
+            m.enable_equality(col);
+        }
+        m.lookup("complete Hermite coefficient row", |m| {
+            let q = m.query_selector(q);
+            let mut v = vec![(q.clone(), tuple[0])];
+            for i in 1..6 {
+                v.push((
+                    q.clone() * m.query_advice(scalars[i], Rotation::cur()),
+                    tuple[i],
+                ));
+            }
+            v
+        });
+        for (g, cols) in digits.iter().enumerate() {
+            for (i, col) in cols.iter().enumerate() {
+                let tab = if g == 0 && i == 11 { short } else { digit };
+                m.lookup("bounded base-4 digit", |m| {
+                    vec![(
+                        m.query_selector(q) * m.query_advice(*col, Rotation::cur()),
+                        tab,
+                    )]
+                });
+            }
+        }
+        m.create_gate("exact Hermite integer formula and bounds", |m| {
+            let q = m.query_selector(q);
+            let s: Vec<_> = scalars
+                .iter()
+                .map(|col| m.query_advice(*col, Rotation::cur()))
+                .collect();
+            let ds: Vec<_> = digits
+                .iter()
+                .map(|cols| {
+                    cols.iter().enumerate().fold(c(0), |v, (i, col)| {
+                        v + m.query_advice(*col, Rotation::cur())
+                            * Expression::Constant(p2((2 * i) as u64))
+                    })
+                })
+                .collect();
+            let w = S >> SHIFT;
+            let e = s[7].clone();
+            let t = ds[0].clone() + e.clone() * c(w);
+            let mut n = s[5].clone();
+            for i in (0..3).rev() {
+                n = n * t.clone()
+                    + s[i + 2].clone() * Expression::Constant(p2(24 * (3 - i) as u64));
+            }
+            vec![
+                s[0].clone() + c(4 * S) - (s[1].clone() - c(1)) * c(w) - t,
+                e.clone() * (e.clone() - c(1)),
+                e.clone() * ds[0].clone(),
+                e * (s[1].clone() - c((6 << SHIFT) as i64)),
+                ds[1].clone() - s[6].clone() - c(BIAS),
+                n - s[6].clone() * Expression::Constant(p2(72)) - ds[2].clone(),
+            ]
+            .into_iter()
+            .map(|g| q.clone() * g)
+            .collect::<Vec<_>>()
+        });
+        Config {
+            q,
+            scalars,
+            digits,
+            tuple,
+            digit,
+            short,
+            px,
+            py,
+        }
+    }
+    fn synthesize(&self, c: Config, mut l: impl Layouter<Fr>) -> Result<(), Error> {
+        assert_eq!(self.rows.len(), BATCH);
+        l.assign_table(
+            || "Hermite coefficients",
+            |mut t| {
+                for (j, r) in self.table.iter().enumerate() {
+                    for (col, v) in c.tuple.iter().zip(r) {
+                        t.assign_cell(|| "tuple", *col, j, || Value::known(f(*v)))?;
+                    }
+                }
+                Ok(())
+            },
+        )?;
+        for (col, n) in [(c.digit, 4), (c.short, 4 >> SHIFT)] {
+            l.assign_table(
+                || "small integer range",
+                |mut t| {
+                    for i in 0..n {
+                        t.assign_cell(|| "digit", col, i, || Value::known(f(i as i64)))?;
+                    }
+                    Ok(())
+                },
+            )?;
+        }
+        let cells = l.assign_region(
+            || "four Hermite operations",
+            |mut region| {
+                let mut pairs = vec![];
+                for (i, row) in self.rows.iter().enumerate() {
+                    c.q.enable(&mut region, i)?;
+                    let mut cells = vec![];
+                    for (j, col) in c.scalars.iter().enumerate() {
+                        cells.push(
+                            region
+                                .assign_advice(
+                                    || "scalar",
+                                    *col,
+                                    i,
+                                    || {
+                                        row.as_ref()
+                                            .map(|r| Value::known(r.scalars[j]))
+                                            .unwrap_or(Value::unknown())
+                                    },
+                                )?
+                                .cell(),
+                        );
+                    }
+                    for (g, cols) in c.digits.iter().enumerate() {
+                        for (j, col) in cols.iter().enumerate() {
+                            region.assign_advice(
+                                || "range digit",
+                                *col,
+                                i,
+                                || {
+                                    row.as_ref()
+                                        .map(|r| Value::known(r.digits[g][j]))
+                                        .unwrap_or(Value::unknown())
+                                },
+                            )?;
+                        }
+                    }
+                    pairs.push((cells[0], cells[6]));
+                }
+                Ok(pairs)
+            },
+        )?;
+        for (i, (x, y)) in cells.iter().enumerate() {
+            l.constrain_instance(*x, c.px, i)?;
+            l.constrain_instance(*y, c.py, i)?;
+        }
+        Ok(())
+    }
+}
+fn circuit<const SHIFT: usize>(a: &Case, xs: &[i64]) -> Hermite<SHIFT> {
+    assert_eq!(xs.len(), BATCH);
+    Hermite {
+        table: table::<SHIFT>(a),
+        rows: xs.iter().map(|x| Some(make_row::<SHIFT>(a, *x))).collect(),
+    }
+}
+fn public<const SHIFT: usize>(s: &Hermite<SHIFT>) -> Vec<Vec<Fr>> {
+    vec![
+        s.rows
+            .iter()
+            .map(|r| r.as_ref().unwrap().scalars[0])
+            .collect(),
+        s.rows
+            .iter()
+            .map(|r| r.as_ref().unwrap().scalars[6])
+            .collect(),
+    ]
+}
+fn reject<const SHIFT: usize>(k: u32, s: &Hermite<SHIFT>, label: &str) {
+    assert!(
+        MockProver::run(k, s, public(s)).unwrap().verify().is_err(),
+        "attack accepted: {label}"
+    );
+}
+fn checks<const SHIFT: usize>(a: &Case, out: &Path) -> AnyResult<()> {
+    let w = S >> SHIFT;
+    let k = 4 + SHIFT as u32;
+    assert_eq!(a.width_units, w);
+    assert_eq!(a.input_scale, S);
+    assert_eq!(a.coefficient_scale, C);
+    assert_eq!(a.coefficients.len(), 6 << SHIFT);
+    assert!(a.coefficients.iter().all(|r| r.len() == 4));
+    assert_eq!(a.inputs.len(), 16384);
+    assert_eq!(a.expected_outputs.len(), 16384);
+    let mut cs = ConstraintSystem::<Fr>::default();
+    Hermite::<SHIFT>::configure(&mut cs);
+    assert_eq!(cs.num_advice_columns(), 80);
+    assert_eq!(cs.lookups().len(), 73);
+    assert_eq!(cs.degree(), 5);
+    assert_eq!(cs.num_fixed_columns(), 8);
+    for (x, y) in a.inputs.iter().zip(&a.expected_outputs) {
+        assert_eq!(make_row::<SHIFT>(a, *x).y, *y);
+    }
+    for (x, y) in a.boundary_inputs.iter().zip(&a.boundary_outputs) {
+        assert_eq!(make_row::<SHIFT>(a, *x).y, *y);
+    }
+    for xs in a.boundary_inputs.chunks(BATCH) {
+        let mut block = xs.to_vec();
+        block.resize(BATCH, xs[0]);
+        let s = circuit::<SHIFT>(a, &block);
+        MockProver::run(k, &s, public(&s))?.assert_satisfied();
+        if SHIFT == 0 {
+            MockProver::run(5, &s, public(&s))?.assert_satisfied();
+        }
+    }
+    let base = circuit::<SHIFT>(a, &a.inputs[..BATCH]);
+    let table_rows = table::<SHIFT>(a).len();
+    let reserved = cs.blinding_factors() + 1;
+    assert!(table_rows > BATCH && table_rows > 4);
+    assert!(table_rows <= (1 << k) - reserved && table_rows > (1 << (k - 1)) - reserved);
+    let hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(|_| {}));
+    let lower = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        MockProver::run(k - 1, &base, vec![vec![], vec![]])
+    }));
+    std::panic::set_hook(hook);
+    assert!(match lower {
+        Err(_) => true,
+        Ok(r) => r.is_err(),
+    });
+    for idx in 0..8 {
+        let mut bad = base.clone();
+        bad.rows[0].as_mut().unwrap().scalars[idx] += f(1);
+        reject(k, &bad, "changed scalar / coefficient / endpoint");
+    }
+    for g in 0..3 {
+        let mut bad = base.clone();
+        bad.rows[0].as_mut().unwrap().digits[g][0] += f(1);
+        reject(k, &bad, "inconsistent range decomposition");
+    }
+    for forged in [f(4), f(2).invert().unwrap()] {
+        let mut bad = base.clone();
+        let ds = &mut bad.rows[0].as_mut().unwrap().digits[1];
+        let delta = forged - ds[0];
+        ds[0] = forged;
+        ds[1] -= delta * f(4).invert().unwrap();
+        reject(k, &bad, "invalid digit with unchanged represented integer");
+    }
+    let mut bad = circuit::<SHIFT>(a, &vec![0; BATCH]);
+    let r = bad.rows[0].as_mut().unwrap();
+    r.scalars[6] -= p2(72).invert().unwrap();
+    r.digits[2][0] = f(1);
+    reject(k, &bad, "fractional output preserving field equation");
+    let mut bad = circuit::<SHIFT>(a, &vec![0; BATCH]);
+    let r = bad.rows[0].as_mut().unwrap();
+    r.scalars[6] = f(-1);
+    r.digits[1] = digits((BIAS - 1) as u128, 24);
+    r.digits[2][35] = f(4);
+    reject(k, &bad, "remainder equal to 2^72");
+    // Recompute every arithmetic value with a wrong first-cell coefficient row.
+    // Only the bounded local integer decomposition should rule it out.
+    for t in [-1, w, w + 123] {
+        let mut bad = circuit::<SHIFT>(a, &vec![-4 * S; BATCH]);
+        let r = bad.rows[0].as_mut().unwrap();
+        let x = -4 * S + t;
+        let (y, rem) = evaluate(a, 0, t);
+        r.scalars[0] = f(x);
+        r.scalars[6] = f(y);
+        r.digits[0] = if t < 0 {
+            let mut ds = vec![Fr::ZERO; 12];
+            ds[0] = f(t);
+            ds
+        } else {
+            let mut ds = digits(t as u128 % (1 << 24), 12);
+            ds[11] += f((t >> 24) * 4);
+            ds
+        };
+        r.digits[1] = digits((y + BIAS) as u128, 24);
+        r.digits[2] = digits(rem, 36);
+        reject(
+            k,
+            &bad,
+            "wrong interval / out of domain with recomputed output",
+        );
+    }
+    for i in 0..2 {
+        let mut ps = public(&base);
+        ps[i][0] += Fr::ONE;
+        assert!(MockProver::run(k, &base, ps)?.verify().is_err());
+    }
+    let modulus = BigInt::parse_bytes(
+        b"21888242871839275222246405745257275088548364400416034343698204186575808495617",
+        10,
+    )
+    .unwrap();
+    let bound = a
+        .coefficients
+        .iter()
+        .map(|co| {
+            co.iter()
+                .enumerate()
+                .fold(BigInt::from(BIAS + 1) * BigInt::from(DEN), |b, (i, v)| {
+                    b + BigInt::from(v.unsigned_abs())
+                        * BigInt::from(w).pow(i as u32)
+                        * BigInt::from(S).pow(3 - i as u32)
+                })
+        })
+        .max()
+        .unwrap();
+    assert!(bound < modulus);
+    save(
+        out,
+        &json!({"passed":true,"id":a.id,"minimum_k":k,"lower_k_rejected":true,"batch_size":BATCH,
+        "advice_columns":80,"lookup_arguments":73,"table_columns":cs.num_fixed_columns(),"degree":5,
+        "blinding_factors":cs.blinding_factors(),"table_rows":table_rows,"range_table_rows":4,
+        "boundary_count":a.boundary_inputs.len(),"full_integer_outputs_checked":16384,"negative_checks_passed":true,
+        "no_wrap_bound":bound.to_string(),"field_modulus":modulus.to_string()}),
+    )
+}
+
+#[cfg(target_os = "macos")]
+#[allow(deprecated)]
+fn rss() -> u64 {
+    unsafe {
+        let mut info: libc::mach_task_basic_info_data_t = std::mem::zeroed();
+        let mut count = libc::MACH_TASK_BASIC_INFO_COUNT;
+        assert_eq!(
+            libc::task_info(
+                libc::mach_task_self(),
+                libc::MACH_TASK_BASIC_INFO,
+                &mut info as *mut _ as *mut libc::integer_t,
+                &mut count
+            ),
+            0
+        );
+        info.resident_size
+    }
+}
+#[cfg(not(target_os = "macos"))]
+fn rss() -> u64 {
+    fs::read_to_string("/proc/self/status")
+        .unwrap()
+        .lines()
+        .find(|s| s.starts_with("VmRSS:"))
+        .unwrap()
+        .split_whitespace()
+        .nth(1)
+        .unwrap()
+        .parse::<u64>()
+        .unwrap()
+        * 1024
+}
+#[derive(Serialize)]
+struct Sample {
+    seconds: f64,
+    resident_bytes: u64,
+}
+
+fn measure<const SHIFT: usize>(
+    a: Case,
+    out: &Path,
+    params_path: &Path,
+    k: u32,
+    mode: &str,
+    round: usize,
+) -> AnyResult<()> {
+    assert_eq!(std::env::var("RAYON_NUM_THREADS").as_deref(), Ok("4"));
+    assert!(k == 5 || (SHIFT == 0 && k == 4));
+    assert!(!out.exists());
+    fs::create_dir(out)?;
+    let setup_start = Instant::now();
+    let params =
+        ParamsKZG::<Bn256>::read_custom(&mut fs::File::open(params_path)?, SerdeFormat::Processed)?;
+    assert_eq!(params.k(), k);
+    let empty = Hermite::<SHIFT> {
+        table: table::<SHIFT>(&a),
+        rows: vec![None; BATCH],
+    };
+    let vk = keygen_vk(&params, &empty)?;
+    let pk = keygen_pk(&params, vk, &empty)?;
+    let keygen_and_params_seconds = setup_start.elapsed().as_secs_f64();
+    let batch_ids: Vec<usize> = match mode {
+        "full" => (0..4096).collect(),
+        "paired" => (0..16)
+            .map(|i| (i * 256 + (round - 1) * 7) % 4096)
+            .collect(),
+        "pilot" => vec![0],
+        _ => panic!("unknown mode"),
+    };
+    let mut all_ids = vec![batch_ids[0]];
+    all_ids.extend(&batch_ids);
+    let mut trials = vec![];
+    let mut total = 0.;
+    let mut peak = 0;
+    let mut maxgap = 0f64;
+    for (trial, id) in all_ids.into_iter().enumerate() {
+        let xs = &a.inputs[id * BATCH..(id + 1) * BATCH];
+        let s = circuit::<SHIFT>(&a, xs);
+        let ps = public(&s);
+        assert_eq!(
+            s.rows
+                .iter()
+                .map(|r| r.as_ref().unwrap().y)
+                .collect::<Vec<_>>(),
+            a.expected_outputs[id * BATCH..(id + 1) * BATCH]
+        );
+        let inst: &[&[Fr]] = &[&ps[0], &ps[1]];
+        let stop = Arc::new(AtomicBool::new(false));
+        let flag = stop.clone();
+        let barrier = Arc::new(Barrier::new(2));
+        let ready = barrier.clone();
+        let sampler = thread::spawn(move || {
+            ready.wait();
+            let mut samples = vec![];
+            while !flag.load(Ordering::Acquire) {
+                samples.push((Instant::now(), rss()));
+                thread::sleep(Duration::from_millis(1));
+            }
+            samples
+        });
+        barrier.wait();
+        let proving = [s];
+        let mut transcript = Blake2bWrite::<_, G1Affine, Challenge255<G1Affine>>::init(vec![]);
+        let before = rss();
+        let start = Instant::now();
+        let result = create_proof::<
+            KZGCommitmentScheme<Bn256>,
+            ProverSHPLONK<'_, Bn256>,
+            Challenge255<G1Affine>,
+            _,
+            Blake2bWrite<Vec<u8>, G1Affine, Challenge255<G1Affine>>,
+            _,
+        >(&params, &pk, &proving, &[inst], OsRng, &mut transcript);
+        let proof = transcript.finalize();
+        let end = Instant::now();
+        let after = rss();
+        stop.store(true, Ordering::Release);
+        let samples = sampler.join().unwrap();
+        result?;
+        let seconds = (end - start).as_secs_f64();
+        let mut trace = vec![Sample {
+            seconds: 0.,
+            resident_bytes: before,
+        }];
+        trace.extend(
+            samples
+                .into_iter()
+                .filter(|(t, _)| *t >= start && *t <= end)
+                .map(|(t, r)| Sample {
+                    seconds: (t - start).as_secs_f64(),
+                    resident_bytes: r,
+                }),
+        );
+        trace.push(Sample {
+            seconds,
+            resident_bytes: after,
+        });
+        let pp = trace.iter().map(|s| s.resident_bytes).max().unwrap();
+        let gap = trace
+            .windows(2)
+            .map(|p| p[1].seconds - p[0].seconds)
+            .fold(0f64, f64::max);
+        let verify = |bytes: &[u8], ins: &[&[Fr]]| {
+            let mut reader = Blake2bRead::<_, G1Affine, Challenge255<G1Affine>>::init(bytes);
+            verify_proof::<
+                KZGCommitmentScheme<Bn256>,
+                VerifierSHPLONK<'_, Bn256>,
+                Challenge255<G1Affine>,
+                Blake2bRead<&[u8], G1Affine, Challenge255<G1Affine>>,
+                SingleStrategy<'_, Bn256>,
+            >(
+                &params,
+                pk.get_vk(),
+                SingleStrategy::new(&params),
+                &[ins],
+                &mut reader,
+            )
+        };
+        let vs = Instant::now();
+        verify(&proof, inst)?;
+        let verify_seconds = vs.elapsed().as_secs_f64();
+        if trial == 0 {
+            let mut bad = proof.clone();
+            let last = bad.len() - 1;
+            bad[last] ^= 1;
+            assert!(verify(&bad, inst).is_err());
+            let mut wrong = ps[1].clone();
+            wrong[0] += Fr::ONE;
+            assert!(verify(&proof, &[&ps[0], &wrong]).is_err());
+        }
+        fs::write(out.join(format!("trial_{trial:04}.proof")), &proof)?;
+        fs::write(
+            out.join(format!("trial_{trial:04}_memory.json")),
+            serde_json::to_vec(&trace)?,
+        )?;
+        let record = json!({"trial":trial,"batch_id":id,"warmup":trial==0,"operations":BATCH,
+            "proving_seconds":seconds,"peak_proving_resident_bytes":pp,"resident_before_bytes":before,
+            "resident_after_bytes":after,"memory_samples":trace.len(),"max_sampling_gap_seconds":gap,
+            "verify_seconds":verify_seconds,"verified":true,"proof_bytes":proof.len()});
+        save(out.join(format!("trial_{trial:04}.json")), &record)?;
+        trials.push(record);
+        if trial > 0 {
+            total += seconds;
+            peak = peak.max(pp);
+            maxgap = maxgap.max(gap);
+        }
+        if trial % 64 == 0 {
+            println!(
+                "{} k{} {} trial {}/{} verified; cumulative proving {:.3}s",
+                a.id,
+                k,
+                mode,
+                trial,
+                batch_ids.len(),
+                total
+            );
+        }
+    }
+    let cs = pk.get_vk().cs();
+    save(
+        out.join("results.json"),
+        &json!({"id":a.id,"k":k,"domain_rows":1u64<<k,"mode":mode,"round":round,
+        "batch_size":BATCH,"measured_proofs":batch_ids.len(),"operations":batch_ids.len()*BATCH,
+        "total_proving_seconds":total,"mean_proof_seconds":total/batch_ids.len() as f64,
+        "peak_proving_resident_bytes":peak,"max_sampling_gap_seconds":maxgap,"keygen_and_params_seconds":keygen_and_params_seconds,
+        "advice_columns":cs.num_advice_columns(),"fixed_columns":cs.num_fixed_columns(),"lookup_arguments":cs.lookups().len(),
+        "constraint_degree":cs.degree(),"extended_domain_rows":1u64<<pk.get_vk().get_domain().extended_k(),
+        "table_rows":table::<SHIFT>(&a).len(),"range_table_rows":4,"threads":4,"batch_ids":batch_ids,
+        "all_verified":true,"warmup_tamper_checks_passed":true,"trials":trials}),
+    )
+}
+
+fn main() -> AnyResult<()> {
+    let args: Vec<_> = std::env::args().collect();
+    if args[1] == "params" {
+        let mut params = ParamsKZG::<Bn256>::read_custom(
+            &mut fs::File::open(&args[2])?,
+            SerdeFormat::Processed,
+        )?;
+        let target = Path::new(&args[3]);
+        assert!(!target.exists());
+        fs::create_dir(target)?;
+        for k in [5, 4] {
+            params.downsize(k);
+            params.write_custom(
+                &mut fs::File::create(target.join(format!("k{k}.bin")))?,
+                SerdeFormat::Processed,
+            )?;
+        }
+        return Ok(());
+    }
+    let a: Case = serde_json::from_slice(&fs::read(&args[2])?)?;
+    assert!(a.id == "H1" || a.id == "H05");
+    if args[1] == "check" {
+        if a.id == "H1" {
+            checks::<0>(&a, Path::new(&args[3]))?;
+        } else {
+            checks::<1>(&a, Path::new(&args[3]))?;
+        }
+    } else {
+        assert_eq!(args[1], "measure");
+        let k = args[5].parse()?;
+        let round = args[7].parse()?;
+        if a.id == "H1" {
+            measure::<0>(
+                a,
+                Path::new(&args[3]),
+                Path::new(&args[4]),
+                k,
+                &args[6],
+                round,
+            )?;
+        } else {
+            measure::<1>(
+                a,
+                Path::new(&args[3]),
+                Path::new(&args[4]),
+                k,
+                &args[6],
+                round,
+            )?;
+        }
+    }
+    Ok(())
+}

@@ -1,5 +1,35 @@
 GELU 指定區段拆細實驗（本session修正後）
 
+2026-11-02 U1 局部12格，可重複按頻率拆細：
+資料 output/gelu-u1-recursive-frequency-budget12-2026-11-02。使用者指定只改、只計[-4,2]；U1的6格逐次選當前最大使用次數格對半拆，子格可再次選中；每步重新跑2185段、12層的全量計數，六步到12格。
+RF12最後[-2,0]格寬0.25，其餘1；UF12對照[-4,2]格寬0.5，其餘1，兩者局部12格、完整134格、範圍外節點/值/斜率完全相同。完整U2只有局部格數相同，外側更細，僅作額外參考。
+最後RF12標準程式獨立重跑與動態最後一步所有係數及2185段分數相同，audit通過；PPL=72.34856647013585，相對erf+0.006736323222744645%。UF12沿用既有驗證結果：72.33966161422381、-0.005572774533313396%。
+主要還原比較使用兩批各32段、3414個計分位置的整組機率TV。RF12／UF12倍數為4.538547／4.675003，GELU實際輸入平均絕對誤差倍數為2.729058／2.718335，均勻較好；不是「均勻GELU誤差更大仍獲勝」的例子。不宣稱所有不均勻較差、獨立全新驗證或實際加速。64段距離不可混稱全量2185段結果。
+重現：先複製原protocol.json與protocol.sha256到新目錄，再執行：
+  .venv/bin/python scripts/gelu_refine/adaptive_frequency.py --initial output/gelu-b0-all-interval1-2026-10-06 --domain -4 2 --steps 6 --output output/NEW_RECURSIVE/search
+  .venv/bin/python scripts/gelu_refine/finish_recursive_frequency.py prepare output/NEW_RECURSIVE
+  .venv/bin/python scripts/gelu_refine/check_output_fidelity.py output/NEW_RECURSIVE/fidelity --cases-json output/NEW_RECURSIVE/fidelity_cases.json --sample-plan output/gelu-output-fidelity-check-2026-11-02/plan.json
+  .venv/bin/python scripts/gelu_refine/report_recursive_frequency.py output/NEW_RECURSIVE
+  .venv/bin/python scripts/gelu_refine/finish_recursive_frequency.py stage output/NEW_RECURSIVE
+stage包含雙圖生成、幾何與同步核對；仍須目視檢查新增面板並保存visual_validation.json後才publish。正式總覽新增W組UF12/RF12，各126張、24組；保留前124張，搜尋中間狀態保留於search，不作重複最終面板。獨立比較圖gelu_recursive_frequency_budget12_2026-11-02.pdf。來源及ZIP包含recursive_frequency子目錄中的完整計數與診斷證據。
+
+2026-11-02 Hermite + Remez 選次數前的離線曲線表：
+資料 output/gelu-hermite-remez-degree-table-2026-11-02；RESULTS.md 與 error_table.json 為六格 [-2,4]、三至十次的48組連續最大絕對誤差。
+重現：.venv/bin/python scripts/gelu_refine/degree_error_table.py build output/NEW_DEGREE_TABLE
+接著：.venv/bin/python scripts/gelu_refine/degree_error_table.py audit output/NEW_DEGREE_TABLE
+32組正側擬合加鏡像建出六格，48組全部以直接erf公式獨立複核；110位擬合、140位複核，非區間算術機器證明。
+coefficients.json 的 merged 是 t=x-left 的完整 GELU 係數，正側線性項已合併，不可再加x。保存理想Hermite與原U1儲存係數兩種H+C分解。
+無端點限制，尚未選epsilon或混合次數配置；沒有dataset、模型推論、定點或zkp成本測試。本表不新增模型總覽面板，正式雙圖維持124張、23組。
+初次複核因整數端點使部分二分中點降成一般浮點數，封存於 output/gelu-hermite-remez-degree-table-initial-check-2026-11-02；已改用高精度端點，48組多項式係數完全不變，未放寬驗證門檻。
+同日新增平均絕對誤差：.venv/bin/python scripts/gelu_refine/add_degree_mean_error.py output/NEW_COMPLETED_DEGREE_TABLE
+輸入須已完成build與audit且尚未加平均值；沿用固定係數，計算整格abs(error)積分/格寬。48組加原Hermite六格共54組，140位解析積分與90位數值積分逐段核對通過。
+RESULTS.md同表以最大/平均兩列呈現，使用乘10次方，不使用e記法；error_table.json新增mean_absolute_errors，原最大誤差完全不變。舊報告封存於previous_maximum_only，原係數/跑前計畫保留。仍是離線曲線表，正式雙總覽不變。
+同日原Hermite獨立表：uncompensated_error_table.py output/NEW_UNCOMPENSATED_TABLE；既有資料output/gelu-u1-uncompensated-error-2026-11-02。
+誤差曲線：plot_uncompensated_error.py INPUT_TABLE_DIR NEW_CURVE_DIR；既有圖output/gelu-u1-uncompensated-curves-2026-11-02/hermite_error_curves.png及.svg。
+圖上方為[-2,4]整體，下方六格細節；error=精確erf GELU-Hermite，藍正橘負，金色標出[2,3]內x約2.898433的變號並局部放大。白底、次方標示，圖像與極值核對通過，仍不新增模型總覽面板。
+補償前後曲線：plot_compensated_error.py DEGREE_TABLE_DIR ORIGINAL_CURVES_DIR NEW_OUTPUT_DIR --degree 8（支援3至10）。本次示意output/gelu-hermite-remez-degree8-curves-2026-11-02/hermite_remez_error_curves.png及.svg；八次只為展示選擇，並非使用者已決定最終次數。
+上方左右為原Hermite與補償後整體，下方六格為補償後細節；各軸次方明示，沿用已固定係數，不重擬合。沒有把補償後端點強制歸零，格間分開畫，不暗示接縫連續；高精度極值與版面核對通過。
+
 固定規則：
 1. PPL相對變化一律為 100*(版本PPL / erf GELU baseline PPL - 1)。
 2. Last-token top-1 match一律比較每段最後位置與 erf GELU 的首選預測。
@@ -308,3 +338,93 @@ RC01完整2185段、113711計分位置、12層替換通過；PPL=72.344490256367
 新程式run_shared_shapes.py、polynomial_gelu.py、shared_shapes_native.cpp、finish_shared_shapes.py。跑前計畫、training.npz、係數指紋、原始模型分數、極值/積分、成本計數及兩種最小數值表均保留。獨立比較圖output/pdf/gelu_u1_shared_shapes_2026-10-30.pdf。
 雙圖新增V組5張，各124張、23組，前119張保持；兩份幾何/標色/同步、十張新增面板及獨立比較PDF目視檢查通過。PDF、來源與ZIP同步；previous_overview封存前版。
 重現：run_shared_shapes.py依序build、infer、audit；finish_shared_shapes.py依序report、stage；每次以新輸出目錄開始。
+
+
+2026-11-02 GPT-2 GELU proving time / memory size：
+資料 output/gelu-hermite-remez-proof-benchmark-2026-11-02；只量[-4,2]內16,384個共同真實輸入，不是整個GPT-2。
+六組H1/HR3、H05/HR4、H025/HR5均完成1暖機+3正式proof，全部驗證通過；主表為三次時間中位數及證明期間最高抽樣RSS。
+使用者已將proof size更正成memory size；原始計畫與metric_amendment均保留。
+重現使用全新目錄：先cargo build --release --locked --manifest-path scripts/gelu_proof_bench/Cargo.toml，再依序prepare_proof_benchmark.py、run_proof_benchmark.py、report_proof_benchmark.py。詳見scripts/gelu_proof_bench/README.md。
+只有局部證明成本，沒有新模型PPL，不新增或替換正式雙總覽；所有原始數據與既有變更保留。
+
+
+2026-11-02 單格[-4,2]、interval=6曲線比較：
+.venv/bin/python scripts/gelu_refine/single_cell_remez_comparison.py output/NEW_SINGLE_CELL --left -4 --right 2 --workers 4
+原Hermite與三至十次Remez共九組；最大誤差及整格平均絕對誤差均驗證。既有資料output/gelu-single-cell-minus4-plus2-remez-2026-11-02，RESULTS.md、results.json、coefficients.json、checks/保存全部結果。格寬縮放已處理，沒有模型推論或正式總覽變更。
+
+
+2026-11-02 等寬多格Hermite/Remez最大與平均誤差比較：
+.venv/bin/python scripts/gelu_refine/uniform_cell_remez_comparison.py output/NEW_UNIFORM_COMPARISON --left -4 --right 2 --interval 3
+既有資料output/gelu-two-cell-minus4-plus2-remez-2026-11-02；兩格獨立擬合，同次數列彙整整個[-4,2]最大與平均誤差；原始逐格資料保存在cell_00、cell_01。
+
+
+2026-11-02 interval=2三格比較：
+.venv/bin/python scripts/gelu_refine/uniform_cell_remez_comparison.py output/NEW_THREE_CELL --left -4 --right 2 --interval 2
+既有資料output/gelu-three-cell-minus4-plus2-remez-2026-11-02，九種配置27個逐格檢查全部通過。理想Hermite複核以高精度重建並使用精確端點條件，避免保存係數微小捨入造成假的端點小段；補償多項式仍保留實際端點值。回歸檢查：.venv/bin/python scripts/gelu_refine/test_single_cell_remez_comparison.py。修正與初次資料詳見endpoint_precision_repair.json及同名-initial-check目錄。
+
+
+2026-11-02 合併interval=1/2/3/6誤差表：
+.venv/bin/python scripts/gelu_refine/collect_interval_comparison.py output/NEW_INTERVAL_COMPARISON
+既有資料output/gelu-interval-comparison-minus4-plus2-2026-11-02，全部範圍[-4,2]；interval1以GELU鏡像公式映射並重新驗證54個逐格結果，其他三組核對來源指紋。RESULTS.md同一張表依interval分組共36列。
+
+
+2026-11-02 單一interval=6擴充：H6與H6R3–H6R10，共9組。
+資料output/gelu-hermite-remez-single-cell-proof-2026-11-02-v2，原失敗準備目錄保留；整格重新擬合，不拼接六格。新36份proof全部通過，原表合併成15組，舊6組數字/原始proof不改。
+重現：prepare_single_cell_proof.py NEW_OUTPUT，再run_proof_benchmark.py NEW_OUTPUT、report_single_cell_proof.py NEW_OUTPUT。Rust先依scripts/gelu_proof_bench/README.md編譯。
+九、十次包含額外模2^48整數檢查以維持相同精度與取整；主表需保留此成本說明。原六組報告封存previous_six_case_report，合併主表仍是原proof-benchmark目錄的RESULTS.md。
+不新增模型PPL或改動正式雙圖。
+
+
+2026-11-02 interval=3/2證明成本：各9種，共新增18種。
+重現：prepare_multicell_proof.py NEW_OUTPUT，再run_proof_benchmark.py NEW_OUTPUT、report_multicell_proof.py NEW_OUTPUT；Rust先依scripts/gelu_proof_bench/README.md編譯。
+正式資料output/gelu-hermite-remez-width3-width2-proof-2026-11-02；72份新proof全通過，合併主表33列，前15列原值封存且不變。使用同一批16,384個輸入及既有逐格曲線係數，45組轉換檢查通過。九/十次包含模2^48額外檢查成本。
+本輪系統負載曾偏高，保留全部時間範圍；memory為抽樣值，最大實際抽樣間隔799.4ms，可能漏峰。限制與原始紀錄見RESULTS.md，不由小差異斷言穩定優勢。不新增模型PPL或改動正式雙圖。
+
+
+2026-11-03 非均勻 Phi-Hermite 1–9 格精度搜尋：
+新目錄依序執行 search_phi_hermite_nonuniform.py OUTPUT、audit_phi_hermite_nonuniform.py OUTPUT、report_phi_hermite_nonuniform.py OUTPUT（使用 .venv/bin/python）。
+資料 output/gelu-phi-hermite-nonuniform-search-2026-11-03。9格mean abs=3.4210430033628948e-5，比直接H12低25.04%；本輪8格候選未達，非全域最少證明。完整nodes/N09.json，端點/斜率保持標準Hermite，節點2^-24，係數2^40；先凍結節點再高精度及全16384定點輸入核對，全部通過。失敗搜尋與積分修正前資料保留。只有精度，沒有新proof、memory或PPL；不更新正式模型雙圖。
+
+
+2026-11-04 共享加權非均勻Hermite同容量比較：
+資料 output/gelu-weighted-hermite-table-2026-11-04；SUMMARY.md整合兩階段，最終候選W10C在stage2_max_guard/tables。固定公開B、標準三次Hermite、同400-byte儲存上限（原版有效400、新表有效372+28padding），兩者每個x都只求值一次。只比較原模型B實數乘積誤差，未新增B/乘積量化，未量ZKP成本。
+新目錄依序執行（以下腳本均位於scripts/gelu_refine，使用.venv/bin/python）：
+1. weighted_hermite_table.py NEW_OUTPUT
+2. audit_weighted_hermite_table.py NEW_OUTPUT
+3. audit_weighted_hermite_data.py NEW_OUTPUT
+4. weighted_hermite_max_guard.py NEW_OUTPUT/stage2_max_guard --stage1 NEW_OUTPUT
+5. audit_weighted_hermite_max_guard.py NEW_OUTPUT/stage2_max_guard
+6. audit_weighted_hermite_stage2_data.py NEW_OUTPUT/stage2_max_guard
+7. plot_weighted_hermite_comparison.py NEW_OUTPUT/stage2_max_guard
+輸出與review目錄都必須未存在，不覆寫歷史。第一階段W10平均好但max差；第二階段W10C在另四段驗證平均減41.4800%、最大減26.2454%。嚴格training 95%安全餘量以極小差距未過，guard_passed=false保留；依事前fallback選候選，新資料後不調參。報告保留全部搜尋、freeze、獨立審查及限制。不跑proof/PPL，不更新正式模型雙圖。
+
+2026-11-04 每次GELU輸出均勻隨機誤差：
+  .venv/bin/python scripts/gelu_refine/random_output_error.py output/NEW_RANDOM_OUTPUT_ERROR --workers 4
+完整2185段，epsilon=0.1/0.01/0.001各一次，全部x、12層逐scalar獨立Uniform[-epsilon,+epsilon]。三組共用標準化亂數序列；epsilon是最大幅度，平均絕對值期望epsilon/2。精確erf全量重跑、逐段相同，所有分數與雜訊抽查保存。
+  .venv/bin/python scripts/gelu_refine/finish_random_output_error.py output/NEW_RANDOM_OUTPUT_ERROR
+建立同步雙圖，舊126圖保持；新圖顯示隨機分布期望，正負期望0不是無誤差或固定零點。核對幾何/同步，目視檢查新增圖後寫visual_validation.json，再用publish_search_overview.py同步。每組一次，不宣稱所有亂數的保證。
+
+2026-11-04 固定正負GELU輸出偏移：
+  .venv/bin/python scripts/gelu_refine/fixed_output_error.py output/NEW_FIXED_OUTPUT_ERROR --workers 4
+  .venv/bin/python scripts/gelu_refine/audit_fixed_output_error.py output/NEW_FIXED_OUTPUT_ERROR
+  .venv/bin/python scripts/gelu_refine/finish_fixed_output_error.py output/NEW_FIXED_OUTPUT_ERROR
+六組delta=+0.1/-0.1/+0.01/-0.01/+0.001/-0.001，全部x、全部12層、完整2185段。每組始終加入同方向同數值；不是隨機±epsilon。新目錄避免覆寫先前中止與隨機實驗。雙圖顯示取整前理想偏移，signed error=-delta；完成幾何/同步/目視檢查後再publish_search_overview.py。
+
+
+2026-11-04 逐邊權重 abs(B)<1 線性、>=1 Hermite：
+結果 output/gelu-edge-weight-interpolation-2026-11-04/RESULTS.md。完整[-64,64]，兩者interval=0.5；同一GELU可能兩種近似都需要，proof成本包含此重複工作。模型品質和局部proof成本分開，不含矩陣證明。
+重現（NEW_OUTPUT須不存在，以下Python使用.venv/bin/python）：
+1. edge_weight_interpolation.py prepare NEW_OUTPUT。
+2. 依序evaluate NEW_OUTPUT --case exact_erf/all_hermite/all_hermite_split_control/edge_mixed（每次一個case）。
+3. cargo build --release --locked --manifest-path scripts/gelu_proof_bench/Cargo.toml --bin edge_weight_bench。
+4. edge_weight_proof.py prepare NEW_OUTPUT，接著check NEW_OUTPUT。
+5. audit_edge_weight_interpolation.py NEW_OUTPUT，check_edge_weight_model_replay.py NEW_OUTPUT，report_edge_weight_interpolation.py model_audit NEW_OUTPUT。
+6. 確認模型工作停止，再edge_weight_proof.py run NEW_OUTPUT；六輪AB/BA循序，勿與其他實驗主動並行。
+7. report_edge_weight_interpolation.py report NEW_OUTPUT。
+上述Python腳本皆在scripts/gelu_refine。run核對凍結來源、binary、case、preflight及獨立公式audit的指紋；保留完整原始資料，不可只複製passed旗標。proof中同一座標兩種近似的輸入必須一致，外部manifest核對逐權重分組；不能宣稱整個模型或門檻規則已在電路內證明。
+
+
+2026-11-04 門檻0.1重測：
+output/gelu-edge-weight-threshold01-2026-11-04/RESULTS.md。逐邊abs(B)<0.1線性，其餘Hermite，interval0.5；每個座標均需兩種近似。本輪兩份專用proof實作沒有省掉Hermite，成本時間/記憶體皆增加。
+重現沿用前節步驟，但腳本使用edge_weight_t01_interpolation.py、edge_weight_t01_proof.py、audit_edge_weight_t01_interpolation.py、check_edge_weight_t01_model_replay.py、report_edge_weight_t01_interpolation.py，Rust編譯--bin edge_weight_t01_bench。prepare至全新目錄，四組完整模型評分與audit/replay完成後才啟動六輪proof run。
+最終report另需previous_threshold1_reference.json，從門檻1保存結果建立來源路徑/指紋/PPL/top1的歷史品質對照（格式見本輪檔案）；不使用舊輪時間作本輪成本比較。舊門檻1程式及資料保持不變。

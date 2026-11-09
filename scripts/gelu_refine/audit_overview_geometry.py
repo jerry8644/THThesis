@@ -29,7 +29,7 @@ def main():
                 assert old[panel['id']][key]==panel[key],(panel['id'],key)
         bds=panel['section_boundaries'];grids.append(tuple(bds))
         base_rows=[r for r in base_numeric if r['condition']==c] if signed else rows
-        approximations.append((tuple(bds),tuple((r.get('approximation_kind','endpoint_hermite'),tuple(r.get('positive_residual_coefficients',[])) if r.get('approximation_kind') in ['remez_cubic','shared_degree8','remez_degree8'] else ()) for r in base_rows)))
+        approximations.append((tuple(bds),tuple((r.get('approximation_kind','endpoint_hermite'),(r['delta'],) if r.get('approximation_kind')=='fixed_output_error' else (r['epsilon'],) if r.get('approximation_kind')=='uniform_random_output_error' else tuple(r.get('positive_residual_coefficients',[])) if r.get('approximation_kind') in ['remez_cubic','shared_degree8','remez_degree8'] else ()) for r in base_rows)))
         assert sorted(panel['x_tick_positions']+panel['minor_section_tick_positions'])==bds
         assert len(panel['x_tick_labels'])==len(panel['x_tick_positions'])
         assert panel['x_tick_labels']==[f'{x:g}' for x in panel['x_tick_positions']]
