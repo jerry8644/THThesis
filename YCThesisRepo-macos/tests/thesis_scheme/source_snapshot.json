@@ -1,0 +1,17 @@
+{
+  "scheme_path": "/Users/jerry/Library/Mobile Documents/iCloud~md~obsidian/Documents/Obsidian_notes/Efforts/Thesis/Thesis Scheme.md",
+  "scheme_sha256": "1c76442921e5b07e54d6606d2fe7fcf39d85f55208ee9196f103416be330d6d4",
+  "date": "2026-11-10",
+  "features": 48,
+  "production_modified": false,
+  "user_addenda": [
+    {
+      "date": "2026-11-10",
+      "requirement": "所有手動設定的數字集中一檔；算出的係數仍保存成 GELU、exp 兩張表。",
+      "feature": "F01"
+    }
+  ],
+  "test_cases": 71,
+  "organization_revision": "2026-11-10-reordered-and-deduplicated",
+  "review_revision": "2026-11-10-subagent-findings-addressed"
+}

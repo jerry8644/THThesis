@@ -1,0 +1,139 @@
+<mxfile host="Electron" scale="1" border="0">
+  <diagram id="ycrepo-simple-comparison" name="ycrepo 對照流程">
+    <mxGraphModel dx="1826" dy="1579" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="1480" background="#ffffff" math="0" shadow="0" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=32;fontColor=#242B33;strokeWidth=1.4;shadow=0;strokeColor=none;fillColor=none;fontStyle=1;align=left;" value="近似查找表建立與 GELU 證明流程" vertex="1">
+          <mxGeometry height="48" width="1780" x="40" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#56616D;strokeWidth=1.4;shadow=0;strokeColor=none;fillColor=none;align=left;" value="由左至右閱讀：① 固定全域範圍 → ② 指定全域格寬 → ③ 推論、產生與驗證 proof" vertex="1">
+          <mxGeometry height="34" width="1780" x="40" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="settings" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#242B33;strokeWidth=1.5;shadow=0;rounded=0;arcSize=12;fillColor=#EDF2F6;strokeColor=#8195A5;" value="輸入模型＆評估資料" vertex="1">
+          <mxGeometry height="70" width="240" x="135" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="p1" parent="1" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=23;fontColor=#273B4D;strokeWidth=1.4;shadow=0;startSize=52;horizontal=1;rounded=0;arcSize=8;fillColor=#F1F3F5;swimlaneFillColor=none;strokeColor=#929CA6;fontStyle=1;collapsible=0;container=1;pointerEvents=0;" value="① 頭尾區｜不另找邊界" vertex="1">
+          <mxGeometry height="1080" width="430" x="40" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="measure" parent="p1" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#242B33;strokeWidth=1.9;shadow=0;rounded=0;arcSize=12;fillColor=#C3D6E7;strokeColor=#416B8B;" value="量測輸入最小值、最大值" vertex="1">
+          <mxGeometry height="66" width="260" x="85" y="85" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" parent="1" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=23;fontColor=#273B4D;strokeWidth=1.4;shadow=0;startSize=52;horizontal=1;rounded=0;arcSize=8;fillColor=#F1F3F5;swimlaneFillColor=none;strokeColor=#929CA6;fontStyle=1;collapsible=0;container=1;pointerEvents=0;" value="② 全域｜使用固定格寬" vertex="1">
+          <mxGeometry height="1080" width="790" x="510" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" parent="1" style="swimlane;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=23;fontColor=#273B4D;strokeWidth=1.4;shadow=0;startSize=52;horizontal=1;rounded=0;arcSize=8;fillColor=#F1F3F5;swimlaneFillColor=none;strokeColor=#929CA6;fontStyle=1;collapsible=0;container=1;pointerEvents=0;" value="③ 產表、推論與證明" vertex="1">
+          <mxGeometry height="1080" width="490" x="1340" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="finalpoly" parent="p3" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#242B33;strokeWidth=1.9;shadow=0;rounded=0;arcSize=12;fillColor=#C3D6E7;strokeColor=#416B8B;" value="依全域格寬建立&lt;br&gt;Hermite&lt;br&gt;近似三次方程式" vertex="1">
+          <mxGeometry height="100" width="260" x="115" y="85" as="geometry" />
+        </mxCell>
+        <mxCell id="table" parent="p3" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#242B33;strokeWidth=1.9;shadow=0;rounded=0;arcSize=12;fillColor=#C3D6E7;strokeColor=#416B8B;" value="生成表格" vertex="1">
+          <mxGeometry height="60" width="250" x="120" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="lut" parent="p3" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#242B33;strokeWidth=1.5;shadow=0;shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#EDF2F6;strokeColor=#8195A5;" value="lut.json" vertex="1">
+          <mxGeometry height="90" width="220" x="135" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="infer" parent="p3" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#242B33;strokeWidth=1.5;shadow=0;rounded=0;arcSize=12;fillColor=#EDF2F6;strokeColor=#8195A5;" value="執行 model 推論&lt;br&gt;擷取 GELU 輸入並近似計算" vertex="1">
+          <mxGeometry height="64" width="250" x="120" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="witness" parent="p3" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#242B33;strokeWidth=1.5;shadow=0;shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#EDF2F6;strokeColor=#8195A5;" value="witness.json" vertex="1">
+          <mxGeometry height="80" width="180" x="35" y="585" as="geometry" />
+        </mxCell>
+        <mxCell id="public" parent="p3" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#242B33;strokeWidth=1.5;shadow=0;rounded=0;arcSize=12;fillColor=#EDF2F6;strokeColor=#8195A5;" value="Public inputs&lt;br&gt;Public outputs&lt;br&gt;（GELU）" vertex="1">
+          <mxGeometry height="80" width="180" x="275" y="585" as="geometry" />
+        </mxCell>
+        <mxCell id="prove" parent="p3" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#242B33;strokeWidth=1.8;shadow=0;rounded=0;arcSize=12;fillColor=#B8DDD3;strokeColor=#007A59;" value="產生 proof&lt;br&gt;（僅 GELU）" vertex="1">
+          <mxGeometry height="64" width="250" x="120" y="740" as="geometry" />
+        </mxCell>
+        <mxCell id="proofdata" parent="p3" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#242B33;strokeWidth=1.5;shadow=0;shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#EDF2F6;strokeColor=#8195A5;" value="proof.bin&lt;br&gt;Parameters&lt;br&gt;Verification key" vertex="1">
+          <mxGeometry height="110" width="250" x="120" y="850" as="geometry" />
+        </mxCell>
+        <mxCell id="verify" parent="p3" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#242B33;strokeWidth=1.8;shadow=0;rounded=0;arcSize=12;fillColor=#B8DDD3;strokeColor=#007A59;" value="驗證 proof" vertex="1">
+          <mxGeometry height="60" width="250" x="120" y="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#56616D;strokeWidth=1.4;shadow=0;strokeColor=none;fillColor=none;align=left;" value="灰藍：建表處理　｜　淺灰藍：模型與資料　｜　青綠：證明" vertex="1">
+          <mxGeometry height="35" width="1790" x="40" y="1370" as="geometry" />
+        </mxCell>
+        <mxCell id="e02" edge="1" parent="1" source="settings" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=1;entryY=0.5;fontColor=#242B33;" target="measure" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="255" y="235" />
+              <mxPoint x="455" y="235" />
+              <mxPoint x="455" y="378" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e26" edge="1" parent="1" source="finalpoly" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontColor=#242B33;" target="table" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e27" edge="1" parent="1" source="table" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontColor=#242B33;" target="lut" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e29" edge="1" parent="1" source="lut" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0;entryY=0.5;fontColor=#242B33;" target="prove" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1358" y="635" />
+              <mxPoint x="1358" y="1032" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e30" edge="1" parent="1" source="infer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontColor=#242B33;" target="witness" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e32" edge="1" parent="1" source="witness" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontColor=#242B33;" target="prove" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e33" edge="1" parent="1" source="public" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontColor=#242B33;" target="prove" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e34" edge="1" parent="1" source="prove" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontColor=#242B33;" target="proofdata" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e35" edge="1" parent="1" source="proofdata" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontColor=#242B33;" target="verify" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e36" edge="1" parent="1" source="public" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=1;entryY=0.5;fontColor=#242B33;" target="verify" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r_TVLuwpJ3UMDVR0xBSJ-1" edge="1" parent="1" source="settings" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;fontColor=#242B33;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="infer" value="">
+          <mxGeometry relative="1" x="-0.7566" as="geometry">
+            <Array as="points">
+              <mxPoint x="1800" y="185" />
+              <mxPoint x="1800" y="757" />
+            </Array>
+            <mxPoint x="380" y="220" as="sourcePoint" />
+            <mxPoint x="1800" y="790" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fixed_range" value="指定固定範圍&lt;br&gt;[-64, 64)" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#242B33;strokeWidth=1.9;shadow=0;rounded=0;arcSize=12;fillColor=#C3D6E7;strokeColor=#416B8B;" vertex="1" parent="p1">
+          <mxGeometry as="geometry" x="85" y="355" width="260" height="80" />
+        </mxCell>
+        <mxCell id="fixed_width" value="指定全域格寬&lt;br&gt;所有區段格寬相同" style="html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#242B33;strokeWidth=1.9;shadow=0;rounded=0;arcSize=12;fillColor=#C3D6E7;strokeColor=#416B8B;" vertex="1" parent="p2">
+          <mxGeometry as="geometry" x="265" y="85" width="260" height="100" />
+        </mxCell>
+        <mxCell id="no_boundary" value="不搜尋頭尾邊界" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#56616D;strokeWidth=1.4;shadow=0;strokeColor=none;fillColor=none;align=left;align=center;" vertex="1" parent="p1">
+          <mxGeometry as="geometry" x="65" y="535" width="300" height="40" />
+        </mxCell>
+        <mxCell id="no_adjust" value="不依誤差加倍／減半格寬" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontColor=#56616D;strokeWidth=1.4;shadow=0;strokeColor=none;fillColor=none;align=left;align=center;" vertex="1" parent="p2">
+          <mxGeometry as="geometry" x="195" y="535" width="400" height="40" />
+        </mxCell>
+        <mxCell id="range_fixed" source="measure" target="fixed_range" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;fontColor=#242B33;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="range_width" source="fixed_range" target="fixed_width" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;fontColor=#242B33;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="width_poly" source="fixed_width" target="finalpoly" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;fontColor=#242B33;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="lut_infer" source="lut" target="infer" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;fontColor=#242B33;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="witness_public" source="witness" target="public" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;jettySize=24;html=1;strokeColor=#505963;strokeWidth=1.5;endArrow=block;endFill=1;fontFamily=Arial;fontSize=18;labelBackgroundColor=#ffffff;fontColor=#242B33;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

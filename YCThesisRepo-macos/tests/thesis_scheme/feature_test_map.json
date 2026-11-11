@@ -1,0 +1,1273 @@
+[
+  {
+    "id": "F01",
+    "group": "01 共用設定",
+    "title": "集中所有手動設定",
+    "outcome": "所有手動數字集中一份設定檔，各流程共用讀取，不在各程式另放預設值或偷偷覆蓋；算出的係數仍保存為 GELU、exp 兩張表。先完成讀取工具與按階段檢查必要值，即可往下實作；未定的 ε、格寬、樣本與容量不阻擋不需要它們的前期階段。各流程建立時逐步接上，全部接好並驗收後才勾選本項。",
+    "symbol": "resolve_stage_settings",
+    "check": "七個流程讀取同一設定檔；只改一個參數後，新執行全部讀到新值，舊版本拒絕繼續；缺項或缺檔必須報錯。",
+    "file": "test_08_single_config.py",
+    "test": "test_F01_01_single_manual_config_source",
+    "status": "pending_binding",
+    "required_bindings": [
+      "resolve_stage_settings"
+    ],
+    "case_id": "F01_01",
+    "previous_id": "F61",
+    "previous_test": "test_F61_single_manual_config_source",
+    "validation_level": "integration"
+  },
+  {
+    "id": "F01",
+    "group": "01 共用設定",
+    "title": "集中所有手動設定",
+    "outcome": "所有手動數字集中一份設定檔，各流程共用讀取，不在各程式另放預設值或偷偷覆蓋；算出的係數仍保存為 GELU、exp 兩張表。先完成讀取工具與按階段檢查必要值，即可往下實作；未定的 ε、格寬、樣本與容量不阻擋不需要它們的前期階段。各流程建立時逐步接上，全部接好並驗收後才勾選本項。",
+    "symbol": "validate_research_settings",
+    "check": "完整設定接受；缺少 ε、搜尋界限、樣本或容量規則時拒絕開始。",
+    "file": "test_07_acceptance.py",
+    "test": "test_F01_02_validate_research_settings",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_research_settings"
+    ],
+    "case_id": "F01_02",
+    "previous_id": "F57",
+    "previous_test": "test_F57_validate_research_settings",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F01",
+    "case_id": "F01_03",
+    "group": "01 共用設定",
+    "title": "集中所有手動設定",
+    "outcome": "所有手動數字集中一份設定檔，各流程共用讀取，不在各程式另放預設值或偷偷覆蓋；算出的係數仍保存為 GELU、exp 兩張表。先完成讀取工具與按階段檢查必要值，即可往下實作；未定的 ε、格寬、樣本與容量不阻擋不需要它們的前期階段。各流程建立時逐步接上，全部接好並驗收後才勾選本項。",
+    "symbol": "validate_stage_requirements",
+    "check": "前期範圍收集不因未決定的 ε、容量而卡住；進入需要它們的階段才拒絕缺項。",
+    "file": "test_09_review_acceptance.py",
+    "test": "test_F01_03_stage_required_settings",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_stage_requirements"
+    ],
+    "validation_level": "unit",
+    "added_for": "subagent_review"
+  },
+  {
+    "id": "F02",
+    "group": "01 共用設定",
+    "title": "固定整數倍率與取整規則",
+    "outcome": "input、端點與 softmax 分數使用 2^16；係數、端點函數值與 output 使用 2^32；初次半值取偶數、最後向下取整。",
+    "symbol": "validate_numeric_rules",
+    "check": "正確設定接受，改任一倍率或最後取整方式都拒絕。",
+    "file": "test_03_integer.py",
+    "test": "test_F02_01_validate_numeric_rules",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_numeric_rules"
+    ],
+    "case_id": "F02_01",
+    "previous_id": "F23",
+    "previous_test": "test_F23_validate_numeric_rules",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F03",
+    "group": "01 共用設定",
+    "title": "固定並核對資料版本",
+    "outcome": "先建立設定指紋與來源版本核對工具；model、資料、兩張表與各階段產物都能追溯。推論與證明流程建立後再接上檢查，全部相關流程接好才勾選本項。每次執行固定版本，設定變更後另開新執行，舊表格、witness、proof 與金鑰先核對相容性，不得混用。",
+    "symbol": "settings_fingerprint",
+    "check": "設定順序不影響指紋；表格內容改一個係數必須改變指紋。",
+    "file": "test_01_scope.py",
+    "test": "test_F03_01_settings_fingerprint",
+    "status": "pending_binding",
+    "required_bindings": [
+      "settings_fingerprint"
+    ],
+    "case_id": "F03_01",
+    "previous_id": "F06",
+    "previous_test": "test_F06_settings_fingerprint",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F03",
+    "group": "01 共用設定",
+    "title": "固定並核對資料版本",
+    "outcome": "先建立設定指紋與來源版本核對工具；model、資料、兩張表與各階段產物都能追溯。推論與證明流程建立後再接上檢查，全部相關流程接好才勾選本項。每次執行固定版本，設定變更後另開新執行，舊表格、witness、proof 與金鑰先核對相容性，不得混用。",
+    "symbol": "validate_runtime_sources",
+    "check": "正確五項來源接受，逐項換版本都拒絕。",
+    "file": "test_04_inference.py",
+    "test": "test_F03_02_validate_runtime_sources",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_runtime_sources"
+    ],
+    "case_id": "F03_02",
+    "previous_id": "F37",
+    "previous_test": "test_F37_validate_runtime_sources",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F03",
+    "group": "01 共用設定",
+    "title": "固定並核對資料版本",
+    "outcome": "先建立設定指紋與來源版本核對工具；model、資料、兩張表與各階段產物都能追溯。推論與證明流程建立後再接上檢查，全部相關流程接好才勾選本項。每次執行固定版本，設定變更後另開新執行，舊表格、witness、proof 與金鑰先核對相容性，不得混用。",
+    "symbol": "validate_proving_bundle",
+    "check": "所有來源一致接受；任一份資料來源版本不符就拒絕。",
+    "file": "test_05_proving.py",
+    "test": "test_F03_03_validate_proving_bundle",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_proving_bundle"
+    ],
+    "case_id": "F03_03",
+    "previous_id": "F45",
+    "previous_test": "test_F45_validate_proving_bundle",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F04",
+    "group": "02 模型基準與範圍",
+    "title": "列出非線性運算",
+    "outcome": "列出 model 各層的 GELU 與 softmax 位置及原本執行順序。",
+    "symbol": "discover_nonlinear",
+    "check": "小模型含兩層與一般線性運算，應只列出四個目標且順序正確。",
+    "file": "test_01_scope.py",
+    "test": "test_F04_01_discover_nonlinear",
+    "status": "pending_binding",
+    "required_bindings": [
+      "discover_nonlinear"
+    ],
+    "case_id": "F04_01",
+    "previous_id": "F01",
+    "previous_test": "test_F01_discover_nonlinear",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F05",
+    "group": "02 模型基準與範圍",
+    "title": "固定原始比較基準",
+    "outcome": "沿用 YC 的 model、資料處理及評估方式，保存原始 model 的 PPL（困惑度,衡量模型預測表現的分數）與設定。",
+    "symbol": "baseline_record",
+    "check": "相同資料得到可核對的基準；漏掉資料版本時拒絕建立。",
+    "file": "test_01_scope.py",
+    "test": "test_F05_01_baseline_record",
+    "status": "pending_binding",
+    "required_bindings": [
+      "baseline_record"
+    ],
+    "case_id": "F05_01",
+    "previous_id": "F02",
+    "previous_test": "test_F02_baseline_record",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F06",
+    "group": "02 模型基準與範圍",
+    "title": "一次收集全部層範圍",
+    "outcome": "用原始 model 跑同一次資料流程，收集各層及全域 GELU input 的最小與最大值。",
+    "symbol": "collect_ranges",
+    "check": "來源只允許讀一次；兩層極值都必須納入。",
+    "file": "test_01_scope.py",
+    "test": "test_F06_01_collect_ranges",
+    "status": "pending_binding",
+    "required_bindings": [
+      "collect_ranges"
+    ],
+    "case_id": "F06_01",
+    "previous_id": "F03",
+    "previous_test": "test_F03_collect_ranges",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F07",
+    "group": "02 模型基準與範圍",
+    "title": "量測 exp 的有效範圍",
+    "outcome": "與 F06 使用同一次原始 model 資料流程；每列先減去未遮罩位置的最大值，再收集 exp(x) input 範圍，排除遮罩位置。",
+    "symbol": "exp_input_range",
+    "check": "含很大遮罩值的兩列，減最大值後範圍應為 [-3,0]。",
+    "file": "test_01_scope.py",
+    "test": "test_F07_01_exp_input_range",
+    "status": "pending_binding",
+    "required_bindings": [
+      "exp_input_range"
+    ],
+    "case_id": "F07_01",
+    "previous_id": "F04",
+    "previous_test": "test_F04_exp_input_range",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F08",
+    "group": "02 模型基準與範圍",
+    "title": "分開量測範圍與證明範圍",
+    "outcome": "明確保存近似範圍與整數 proof 範圍；不得自動截斷超界 input，proof 從整數 input 開始。",
+    "symbol": "validate_domain",
+    "check": "量測值在範圍內接受；超出一個整數刻度就拒絕。",
+    "file": "test_01_scope.py",
+    "test": "test_F08_01_validate_domain",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_domain"
+    ],
+    "case_id": "F08_01",
+    "previous_id": "F05",
+    "previous_test": "test_F05_validate_domain",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F09",
+    "group": "03 共用整數計算",
+    "title": "正確執行初次取整",
+    "outcome": "正負數都採最近整數、半值取偶數，不能把負半值一律朝零或向下取整。",
+    "symbol": "quantize_half_even",
+    "check": "測試正負 0.5、1.5、2.5 個刻度以及實際 2^16、2^32 倍率。",
+    "file": "test_03_integer.py",
+    "test": "test_F09_01_quantize_half_even",
+    "status": "pending_binding",
+    "required_bindings": [
+      "quantize_half_even"
+    ],
+    "case_id": "F09_01",
+    "previous_id": "F24",
+    "previous_test": "test_F24_quantize_half_even",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F10",
+    "group": "03 共用整數計算",
+    "title": "只在三次式最後除法取整",
+    "outcome": "令 d=X−A、w=B−A>0，以整數四係數算 N=C0w³+C1dw²+C2d²w+C3d³，回傳 floor(N/w³)。不得先取整 t=d/w 或中間值；結果已是 2^32 倍率。",
+    "symbol": "evaluate_integer_cubic",
+    "check": "正負及大整數係數以獨立 Fraction 精確計算核對，包含負分子餘數。",
+    "file": "test_03_integer.py",
+    "test": "test_F10_01_evaluate_integer_cubic",
+    "status": "pending_binding",
+    "required_bindings": [
+      "evaluate_integer_cubic"
+    ],
+    "case_id": "F10_01",
+    "previous_id": "F25",
+    "previous_test": "test_F25_evaluate_integer_cubic",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F11",
+    "group": "03 共用整數計算",
+    "title": "查表端點與超界處理",
+    "outcome": "input 等於任一端點時直接回傳保存值，包含共享端點與全表左右端點；區間內使用 F10 的整數三次式。全表範圍外直接拒絕，不夾回端點。",
+    "symbol": "lookup_output",
+    "check": "故意讓多項式與端點值不同；左右及共享端點仍必須回傳 10、20、30。",
+    "file": "test_03_integer.py",
+    "test": "test_F11_01_lookup_output",
+    "status": "pending_binding",
+    "required_bindings": [
+      "lookup_output"
+    ],
+    "case_id": "F11_01",
+    "previous_id": "F26",
+    "previous_test": "test_F26_lookup_output",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F11",
+    "group": "03 共用整數計算",
+    "title": "查表端點與超界處理",
+    "outcome": "input 等於任一端點時直接回傳保存值，包含共享端點與全表左右端點；區間內使用 F10 的整數三次式。全表範圍外直接拒絕，不夾回端點。",
+    "symbol": "lookup_output",
+    "check": "超出左、右端點一個整數刻度都必須拒絕。",
+    "file": "test_03_integer.py",
+    "test": "test_F11_02_lookup_output",
+    "status": "pending_binding",
+    "required_bindings": [
+      "lookup_output"
+    ],
+    "case_id": "F11_02",
+    "previous_id": "F27",
+    "previous_test": "test_F27_lookup_output",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F12",
+    "group": "03 共用整數計算",
+    "title": "先取整分數再減最大值",
+    "outcome": "softmax 原始分數先以 2^16 取整，在整數尺度找未遮罩最大值並相減。",
+    "symbol": "center_integer_scores",
+    "check": "0.49 與 1.51 個刻度必須先變為 0 與 2，再得到 [-2,0]。",
+    "file": "test_03_integer.py",
+    "test": "test_F12_01_center_integer_scores",
+    "status": "pending_binding",
+    "required_bindings": [
+      "center_integer_scores"
+    ],
+    "case_id": "F12_01",
+    "previous_id": "F30",
+    "previous_test": "test_F30_center_integer_scores",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F13",
+    "group": "03 共用整數計算",
+    "title": "正確處理 softmax 遮罩",
+    "outcome": "遮罩位置不參與最大值與分母，貢獻與輸出為零；整列皆被遮住則拒絕。",
+    "symbol": "softmax_integer_row",
+    "check": "遮住最大分數後，該位置必須為零；全遮罩時拒絕。",
+    "file": "test_03_integer.py",
+    "test": "test_F13_01_softmax_integer_row",
+    "status": "pending_binding",
+    "required_bindings": [
+      "softmax_integer_row"
+    ],
+    "case_id": "F13_01",
+    "previous_id": "F31",
+    "previous_test": "test_F31_softmax_integer_row",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F14",
+    "group": "03 共用整數計算",
+    "title": "驗證 exp 與 softmax 分母",
+    "outcome": "exp output 必須非負；分母必須等於未遮罩貢獻之和且大於零。",
+    "symbol": "validate_softmax_denominator",
+    "check": "合法加總接受；負 exp、零分母與錯誤加總都拒絕。",
+    "file": "test_03_integer.py",
+    "test": "test_F14_01_validate_softmax_denominator",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_softmax_denominator"
+    ],
+    "case_id": "F14_01",
+    "previous_id": "F32",
+    "previous_test": "test_F32_validate_softmax_denominator",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F15",
+    "group": "03 共用整數計算",
+    "title": "softmax 除法向下取整",
+    "outcome": "輸出用 floor(exp整數×2^32/分母)，不補差額讓總和變成 1。",
+    "symbol": "normalize_exp_values",
+    "check": "三個相同 exp 值輸出皆為 1431655765，總和為 2^32−1。",
+    "file": "test_03_integer.py",
+    "test": "test_F15_01_normalize_exp_values",
+    "status": "pending_binding",
+    "required_bindings": [
+      "normalize_exp_values"
+    ],
+    "case_id": "F15_01",
+    "previous_id": "F33",
+    "previous_test": "test_F33_normalize_exp_values",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F16",
+    "group": "04 建表基本功能",
+    "title": "建立 Hermite 三次式",
+    "outcome": "用原函數端點值與導數建立 H，座標為 t=(x-a)/(b-a)，涵蓋完整 GELU 與 exp(x)。",
+    "symbol": "hermite_coefficients",
+    "check": "用 f(x)=x³、區間 [2,4]，t 座標的四係數應為 [8,24,24,8]。",
+    "file": "test_02_tables.py",
+    "test": "test_F16_01_hermite_coefficients",
+    "status": "pending_binding",
+    "required_bindings": [
+      "hermite_coefficients"
+    ],
+    "case_id": "F16_01",
+    "previous_id": "F09",
+    "previous_test": "test_F09_hermite_coefficients",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F17",
+    "group": "04 建表基本功能",
+    "title": "以 Remez 修正殘差",
+    "outcome": "以三次 Remez 近似 f-H 的殘差，保存收斂結果；不直接把 f 當作修正目標。",
+    "symbol": "remez_residual",
+    "check": "已知殘差 t⁴ 的最佳三次近似為 [-1/128,1/4,-5/4,2]；檢查係數與交錯誤差。",
+    "file": "test_02_tables.py",
+    "test": "test_F17_01_remez_residual",
+    "status": "pending_binding",
+    "required_bindings": [
+      "remez_residual"
+    ],
+    "case_id": "F17_01",
+    "previous_id": "F10",
+    "previous_test": "test_F10_remez_residual",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F18",
+    "group": "04 建表基本功能",
+    "title": "合併四個最終係數",
+    "outcome": "把 H 與 R 逐項相加成四個係數；不增加次數，也不強制接縫連續。",
+    "symbol": "merge_cubics",
+    "check": "兩組三次係數相加後只留下四項。",
+    "file": "test_02_tables.py",
+    "test": "test_F18_01_merge_cubics",
+    "status": "pending_binding",
+    "required_bindings": [
+      "merge_cubics"
+    ],
+    "case_id": "F18_01",
+    "previous_id": "F11",
+    "previous_test": "test_F11_merge_cubics",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F19",
+    "group": "04 建表基本功能",
+    "title": "檢查並修正 exp 負值",
+    "outcome": "檢查整格最小值，不能只看端點。出現負值時嘗試只調常數項；修正及取整後重新驗收非負、ε 與 PPL。不合格時依事前指定方式處理，未指定就停止，不得自行放寬門檻。",
+    "symbol": "cubic_minimum",
+    "check": "端點皆為正、中央為負的多項式，必須找出 -0.15 的最小值。",
+    "file": "test_02_tables.py",
+    "test": "test_F19_01_cubic_minimum",
+    "status": "pending_binding",
+    "required_bindings": [
+      "cubic_minimum"
+    ],
+    "case_id": "F19_01",
+    "previous_id": "F12",
+    "previous_test": "test_F12_cubic_minimum",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F19",
+    "group": "04 建表基本功能",
+    "title": "檢查並修正 exp 負值",
+    "outcome": "檢查整格最小值，不能只看端點。出現負值時嘗試只調常數項；修正及取整後重新驗收非負、ε 與 PPL。不合格時依事前指定方式處理，未指定就停止，不得自行放寬門檻。",
+    "symbol": "repair_exp_candidate",
+    "check": "修正後仍需呼叫誤差與 PPL 驗收；PPL 不合格時標示拒用。",
+    "file": "test_02_tables.py",
+    "test": "test_F19_02_repair_exp_candidate",
+    "status": "pending_binding",
+    "required_bindings": [
+      "repair_exp_candidate"
+    ],
+    "case_id": "F19_02",
+    "previous_id": "F13",
+    "previous_test": "test_F13_repair_exp_candidate",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F19",
+    "group": "04 建表基本功能",
+    "title": "檢查並修正 exp 負值",
+    "outcome": "檢查整格最小值，不能只看端點。出現負值時嘗試只調常數項；修正及取整後重新驗收非負、ε 與 PPL。不合格時依事前指定方式處理，未指定就停止，不得自行放寬門檻。",
+    "symbol": "handle_repair_failure",
+    "check": "未指定處理方式時報錯；明確指定拒用時回傳拒用並保留原門檻。",
+    "file": "test_07_acceptance.py",
+    "test": "test_F19_03_handle_repair_failure",
+    "status": "pending_binding",
+    "required_bindings": [
+      "handle_repair_failure"
+    ],
+    "case_id": "F19_03",
+    "previous_id": "F58",
+    "previous_test": "test_F58_handle_repair_failure",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F20",
+    "group": "04 建表基本功能",
+    "title": "保存兩張一致的六欄表",
+    "outcome": "GELU、exp 分開保存；每格一列四係數與原函數 f(a)、f(b) 的取整值，依 F02、F09 計算。即使 H+R 在端點的結果不同，也必須保存原函數值；共享端點保存相同值。邊界與格寬放共用固定設定，不增加資料列。",
+    "symbol": "serialize_tables",
+    "check": "兩張表各一列六個值，邊界只出現在共同設定；存回讀取後整數完全相同。",
+    "file": "test_02_tables.py",
+    "test": "test_F20_01_serialize_tables",
+    "status": "pending_binding",
+    "required_bindings": [
+      "serialize_tables"
+    ],
+    "case_id": "F20_01",
+    "previous_id": "F20",
+    "previous_test": "test_F20_serialize_tables",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F20",
+    "group": "04 建表基本功能",
+    "title": "保存兩張一致的六欄表",
+    "outcome": "GELU、exp 分開保存；每格一列四係數與原函數 f(a)、f(b) 的取整值，依 F02、F09 計算。即使 H+R 在端點的結果不同，也必須保存原函數值；共享端點保存相同值。邊界與格寬放共用固定設定，不增加資料列。",
+    "symbol": "validate_shared_endpoints",
+    "check": "共享端點一致時接受；只改一側的端點值一個刻度就拒絕。",
+    "file": "test_02_tables.py",
+    "test": "test_F20_02_validate_shared_endpoints",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_shared_endpoints"
+    ],
+    "case_id": "F20_02",
+    "previous_id": "F21",
+    "previous_test": "test_F21_validate_shared_endpoints",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F20",
+    "case_id": "F20_03",
+    "group": "04 建表基本功能",
+    "title": "保存兩張一致的六欄表",
+    "outcome": "GELU、exp 分開保存；每格一列四係數與原函數 f(a)、f(b) 的取整值，依 F02、F09 計算。即使 H+R 在端點的結果不同，也必須保存原函數值；共享端點保存相同值。邊界與格寬放共用固定設定，不增加資料列。",
+    "symbol": "build_table_row",
+    "check": "H+R 端點故意不同，表格仍保存原函數端點並共用相同取整值。",
+    "file": "test_09_review_acceptance.py",
+    "test": "test_F20_03_original_function_endpoints",
+    "status": "pending_binding",
+    "required_bindings": [
+      "build_table_row"
+    ],
+    "validation_level": "unit",
+    "added_for": "subagent_review"
+  },
+  {
+    "id": "F21",
+    "group": "04 建表基本功能",
+    "title": "搜尋尾區與熱區",
+    "outcome": "從尾端向中央逐一測整數邊界，以單一三次式的最大絕對誤差 ε 選尾區。GELU 搜尋左右尾，中央剩餘區域為熱區；exp 只搜尋左尾，熱區延伸到 0。",
+    "symbol": "search_gelu_tails",
+    "check": "給固定誤差資料，確認左右兩側由外向內搜尋且只採用符合 ε 的範圍。",
+    "file": "test_02_tables.py",
+    "test": "test_F21_01_search_gelu_tails",
+    "status": "pending_binding",
+    "required_bindings": [
+      "search_gelu_tails"
+    ],
+    "case_id": "F21_01",
+    "previous_id": "F07",
+    "previous_test": "test_F07_search_gelu_tails",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F21",
+    "group": "04 建表基本功能",
+    "title": "搜尋尾區與熱區",
+    "outcome": "從尾端向中央逐一測整數邊界，以單一三次式的最大絕對誤差 ε 選尾區。GELU 搜尋左右尾，中央剩餘區域為熱區；exp 只搜尋左尾，熱區延伸到 0。",
+    "symbol": "search_exp_tail",
+    "check": "左尾最大合格寬度為 2 時，熱區應為 [-2,0]，不得建立右尾。",
+    "file": "test_02_tables.py",
+    "test": "test_F21_02_search_exp_tail",
+    "status": "pending_binding",
+    "required_bindings": [
+      "search_exp_tail"
+    ],
+    "case_id": "F21_02",
+    "previous_id": "F08",
+    "previous_test": "test_F08_search_exp_tail",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F22",
+    "group": "04 建表基本功能",
+    "title": "以 2 的次方分格",
+    "outcome": "熱區邊界不變，從左往右用主要 interval（格寬,每個區間的寬度）分格；剩餘寬度拆成較小的 2^k。",
+    "symbol": "partition_hot_region",
+    "check": "[0,7] 使用主要格寬 4，必須分成 4、2、1，不能移動邊界。",
+    "file": "test_02_tables.py",
+    "test": "test_F22_01_partition_hot_region",
+    "status": "pending_binding",
+    "required_bindings": [
+      "partition_hot_region"
+    ],
+    "case_id": "F22_01",
+    "previous_id": "F14",
+    "previous_test": "test_F14_partition_hot_region",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F23",
+    "group": "04 建表基本功能",
+    "title": "驗收含取整影響的 ε",
+    "outcome": "從實際取整後表格計算誤差，涵蓋區間內整數多項式與端點直接回傳值。正式報告須列來源版本、ε、涵蓋範圍、方法、最大誤差或可驗證上界及最大誤差位置，並涵蓋初次 input 取整影響。小量抽樣或只驗收已給定的誤差數字，不能標示本項完成。",
+    "symbol": "accept_quantized_error",
+    "check": "內部誤差合格、端點誤差超標時必須拒絕。",
+    "file": "test_02_tables.py",
+    "test": "test_F23_01_accept_quantized_error",
+    "status": "pending_binding",
+    "required_bindings": [
+      "accept_quantized_error"
+    ],
+    "case_id": "F23_01",
+    "previous_id": "F19",
+    "previous_test": "test_F19_accept_quantized_error",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F23",
+    "case_id": "F23_02",
+    "group": "04 建表基本功能",
+    "title": "驗收含取整影響的 ε",
+    "outcome": "從實際取整後表格計算誤差，涵蓋區間內整數多項式與端點直接回傳值。正式報告須列來源版本、ε、涵蓋範圍、方法、最大誤差或可驗證上界及最大誤差位置，並涵蓋初次 input 取整影響。小量抽樣或只驗收已給定的誤差數字，不能標示本項完成。",
+    "symbol": "measure_quantized_error",
+    "check": "逐一核對整數輸入誤差與端點支線；另用 f(x)=x 及兩種 input_scale 驗證先還原輸入倍率，拒絕 f(X) 或寫死倍率；報告不得冒稱涵蓋原始小數。",
+    "file": "test_09_review_acceptance.py",
+    "test": "test_F23_02_measure_quantized_integer_grid",
+    "status": "pending_binding",
+    "required_bindings": [
+      "measure_quantized_error"
+    ],
+    "validation_level": "unit",
+    "added_for": "subagent_review"
+  },
+  {
+    "id": "F24",
+    "group": "05 整數推論與選表",
+    "title": "依原順序執行整數推論",
+    "outcome": "只替換 GELU 與 softmax，逐層交錯順序不變；結果轉回原 model 數字格式後繼續，其餘運算照常。",
+    "symbol": "run_operation_sequence",
+    "check": "小型兩層流程應保留 softmax→GELU 交錯及一般運算，替換輸出先轉回原格式。",
+    "file": "test_04_inference.py",
+    "test": "test_F24_01_run_operation_sequence",
+    "status": "pending_binding",
+    "required_bindings": [
+      "run_operation_sequence"
+    ],
+    "case_id": "F24_01",
+    "previous_id": "F38",
+    "previous_test": "test_F38_run_operation_sequence",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F25",
+    "group": "05 整數推論與選表",
+    "title": "共用 PPL 判定與調整順序",
+    "outcome": "統一使用 abs(PPL新/PPL比較−1)×100% < 0.1%，等於門檻不通過。GPT-2 先調所有層 exp，固定後再調所有層 GELU，每種函數各共用一張表；每步比較上一個合格 model，第一步及最終結果另與原始 model 比較。推論仍依原本逐層交錯順序。",
+    "symbol": "ppl_passes",
+    "check": "100 對 100.09 與 99.91 通過；100.1、99.9、100.2、99.8 都不通過。",
+    "file": "test_02_tables.py",
+    "test": "test_F25_01_ppl_passes",
+    "status": "pending_binding",
+    "required_bindings": [
+      "ppl_passes"
+    ],
+    "case_id": "F25_01",
+    "previous_id": "F17",
+    "previous_test": "test_F17_ppl_passes",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F25",
+    "group": "05 整數推論與選表",
+    "title": "共用 PPL 判定與調整順序",
+    "outcome": "統一使用 abs(PPL新/PPL比較−1)×100% < 0.1%，等於門檻不通過。GPT-2 先調所有層 exp，固定後再調所有層 GELU，每種函數各共用一張表；每步比較上一個合格 model，第一步及最終結果另與原始 model 比較。推論仍依原本逐層交錯順序。",
+    "symbol": "staged_acceptance",
+    "check": "兩步各改變 0.09% 雖各自合格，累積超過 0.1% 仍必須拒絕。",
+    "file": "test_02_tables.py",
+    "test": "test_F25_02_staged_acceptance",
+    "status": "pending_binding",
+    "required_bindings": [
+      "staged_acceptance"
+    ],
+    "case_id": "F25_02",
+    "previous_id": "F18",
+    "previous_test": "test_F18_staged_acceptance",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F26",
+    "group": "05 整數推論與選表",
+    "title": "搜尋格寬並逐個評估候選",
+    "outcome": "從 1 開始；不合格依序減半，合格依序加倍，首次不合格退回上一個合格設定。每次重新建表，套用共用整數規則後用 F24 推論及 F25 判定。到設定的最小最大格寬或次數上限就停止；無合格候選則回報失敗，保存全部結果。",
+    "symbol": "search_interval",
+    "check": "分別檢查 1→0.5→0.25 與 1→2→4 的搜尋順序及最後選擇。",
+    "file": "test_02_tables.py",
+    "test": "test_F26_01_search_interval",
+    "status": "pending_binding",
+    "required_bindings": [
+      "search_interval"
+    ],
+    "case_id": "F26_01",
+    "previous_id": "F15",
+    "previous_test": "test_F15_search_interval",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F26",
+    "group": "05 整數推論與選表",
+    "title": "搜尋格寬並逐個評估候選",
+    "outcome": "從 1 開始；不合格依序減半，合格依序加倍，首次不合格退回上一個合格設定。每次重新建表，套用共用整數規則後用 F24 推論及 F25 判定。到設定的最小最大格寬或次數上限就停止；無合格候選則回報失敗，保存全部結果。",
+    "symbol": "evaluate_candidate",
+    "check": "兩個格寬必須各建表一次；評估收到的必須是該次取整後表格。",
+    "file": "test_02_tables.py",
+    "test": "test_F26_02_evaluate_candidate",
+    "status": "pending_binding",
+    "required_bindings": [
+      "evaluate_candidate"
+    ],
+    "case_id": "F26_02",
+    "previous_id": "F16",
+    "previous_test": "test_F16_evaluate_candidate",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F26",
+    "group": "05 整數推論與選表",
+    "title": "搜尋格寬並逐個評估候選",
+    "outcome": "從 1 開始；不合格依序減半，合格依序加倍，首次不合格退回上一個合格設定。每次重新建表，套用共用整數規則後用 F24 推論及 F25 判定。到設定的最小最大格寬或次數上限就停止；無合格候選則回報失敗，保存全部結果。",
+    "symbol": "bounded_interval_search",
+    "check": "所有候選不合格時最多評估到最小格寬；全部合格時停在最大格寬。",
+    "file": "test_07_acceptance.py",
+    "test": "test_F26_03_bounded_interval_search",
+    "status": "pending_binding",
+    "required_bindings": [
+      "bounded_interval_search"
+    ],
+    "case_id": "F26_03",
+    "previous_id": "F59",
+    "previous_test": "test_F59_bounded_interval_search",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F27",
+    "group": "05 整數推論與選表",
+    "title": "在合格候選中減少列數",
+    "outcome": "在已測且通過 F23 誤差驗收與 F25 PPL 驗收的候選中選總列數較少者，固定最終兩張表；不宣稱全域最佳。",
+    "symbol": "select_table_candidate",
+    "check": "列數最少但未通過的表不能入選。",
+    "file": "test_02_tables.py",
+    "test": "test_F27_01_select_table_candidate",
+    "status": "pending_binding",
+    "required_bindings": [
+      "select_table_candidate"
+    ],
+    "case_id": "F27_01",
+    "previous_id": "F22",
+    "previous_test": "test_F22_select_table_candidate",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F28",
+    "group": "06 電路與約束",
+    "title": "驗證區間與查表係數",
+    "outcome": "檢查 input 屬於選定區間，且使用的四係數與固定表完全相同。",
+    "symbol": "validate_lookup_claim",
+    "check": "正確列接受；選錯列或改一個係數都拒絕。",
+    "file": "test_03_integer.py",
+    "test": "test_F28_01_validate_lookup_claim",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_lookup_claim"
+    ],
+    "case_id": "F28_01",
+    "previous_id": "F28",
+    "previous_test": "test_F28_validate_lookup_claim",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F29",
+    "group": "06 電路與約束",
+    "title": "驗證商與餘數",
+    "outcome": "每次除法都滿足 N=Y×D+r 與 0≤r<D，包含負分子；除數須為正。",
+    "symbol": "validate_division",
+    "check": "-9 除 8 應為商 -2、餘 7；只滿足等式但餘數為負或等於除數仍拒絕。",
+    "file": "test_03_integer.py",
+    "test": "test_F29_01_validate_division",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_division"
+    ],
+    "case_id": "F29_01",
+    "previous_id": "F29",
+    "previous_test": "test_F29_validate_division",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F30",
+    "group": "06 電路與約束",
+    "title": "推導整數範圍與容量",
+    "outcome": "依係數、格寬和 softmax 列長推導中間值界限；容量不足拒絕，不能截斷或讓有限體繞回。",
+    "symbol": "validate_capacity",
+    "check": "所需位元超容量或有限體安全範圍時拒絕；足夠容量才接受。",
+    "file": "test_03_integer.py",
+    "test": "test_F30_01_validate_capacity",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_capacity",
+      "derive_numeric_bounds"
+    ],
+    "case_id": "F30_01",
+    "previous_id": "F34",
+    "previous_test": "test_F34_validate_capacity",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F31",
+    "group": "06 電路與約束",
+    "title": "把固定設定綁定驗證",
+    "outcome": "將電路、兩張表的實際內容、區間、倍率與取整規則綁定到驗證設定；公開整數 input/output，中間值放 witness。完成時須以真實小型證明確認：相同檔名但表格內容變動會被拒絕；新設定使用舊驗證金鑰也會被拒絕。只比較檔名或版本字串不足以完成本項。",
+    "symbol": "validate_binding",
+    "check": "只改表、區間、倍率、規則或電路識別值都必須拒絕。",
+    "file": "test_03_integer.py",
+    "test": "test_F31_01_validate_binding",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_binding"
+    ],
+    "case_id": "F31_01",
+    "previous_id": "F35",
+    "previous_test": "test_F35_validate_binding",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F31",
+    "case_id": "F31_02",
+    "group": "06 電路與約束",
+    "title": "把固定設定綁定驗證",
+    "outcome": "將電路、兩張表的實際內容、區間、倍率與取整規則綁定到驗證設定；公開整數 input/output，中間值放 witness。完成時須以真實小型證明確認：相同檔名但表格內容變動會被拒絕；新設定使用舊驗證金鑰也會被拒絕。只比較檔名或版本字串不足以完成本項。",
+    "symbol": "prepare_bound_proof",
+    "check": "真實小型證明：檔名相同但表格內容變動時，驗證必須拒絕。",
+    "file": "test_09_review_acceptance.py",
+    "test": "test_F31_02_same_path_changed_table_rejected",
+    "status": "pending_binding",
+    "required_bindings": [
+      "prepare_bound_proof",
+      "verify_bound_proof"
+    ],
+    "validation_level": "proof_integration",
+    "added_for": "subagent_review"
+  },
+  {
+    "id": "F31",
+    "case_id": "F31_03",
+    "group": "06 電路與約束",
+    "title": "把固定設定綁定驗證",
+    "outcome": "將電路、兩張表的實際內容、區間、倍率與取整規則綁定到驗證設定；公開整數 input/output，中間值放 witness。完成時須以真實小型證明確認：相同檔名但表格內容變動會被拒絕；新設定使用舊驗證金鑰也會被拒絕。只比較檔名或版本字串不足以完成本項。",
+    "symbol": "prepare_bound_proof",
+    "check": "真實小型證明：兩份合法設定各自可驗證，新設定配舊驗證金鑰必須拒絕。",
+    "file": "test_09_review_acceptance.py",
+    "test": "test_F31_03_old_verifying_key_rejected",
+    "status": "pending_binding",
+    "required_bindings": [
+      "prepare_bound_proof",
+      "verify_bound_proof"
+    ],
+    "validation_level": "proof_integration",
+    "added_for": "subagent_review"
+  },
+  {
+    "id": "F32",
+    "group": "06 電路與約束",
+    "title": "建立並測試實際電路約束",
+    "outcome": "分成兩個必要成果：GELU 電路，以及 softmax 完整列電路。兩者都須把共用整數規則與 F28–F31 落成真正約束，保存合法與逐項竄改的檢查紀錄；兩組都通過才勾選。GELU 包含端點與內部，softmax 包含遮罩、最大值、exp 貢獻、分母、商餘數與範圍。初次小數取整仍在電路外。",
+    "symbol": "check_circuit_constraints",
+    "check": "測試必須接真正電路檢查器；合法案例通過，九種違規逐一失敗。",
+    "file": "test_03_integer.py",
+    "test": "test_F32_01_check_circuit_constraints",
+    "status": "pending_binding",
+    "required_bindings": [
+      "check_circuit_constraints"
+    ],
+    "case_id": "F32_01",
+    "previous_id": "F36",
+    "previous_test": "test_F36_check_circuit_constraints",
+    "validation_level": "circuit"
+  },
+  {
+    "id": "F32",
+    "case_id": "F32_02",
+    "group": "06 電路與約束",
+    "title": "建立並測試實際電路約束",
+    "outcome": "分成兩個必要成果：GELU 電路，以及 softmax 完整列電路。兩者都須把共用整數規則與 F28–F31 落成真正約束，保存合法與逐項竄改的檢查紀錄；兩組都通過才勾選。GELU 包含端點與內部，softmax 包含遮罩、最大值、exp 貢獻、分母、商餘數與範圍。初次小數取整仍在電路外。",
+    "symbol": "check_circuit_constraints",
+    "check": "GELU 真正電路：端點與內部合法，錯格、係數、負餘數及超界等逐項拒絕。",
+    "file": "test_09_review_acceptance.py",
+    "test": "test_F32_02_gelu_circuit_cases",
+    "status": "pending_binding",
+    "required_bindings": [
+      "check_circuit_constraints"
+    ],
+    "validation_level": "circuit",
+    "added_for": "subagent_review"
+  },
+  {
+    "id": "F32",
+    "case_id": "F32_03",
+    "group": "06 電路與約束",
+    "title": "建立並測試實際電路約束",
+    "outcome": "分成兩個必要成果：GELU 電路，以及 softmax 完整列電路。兩者都須把共用整數規則與 F28–F31 落成真正約束，保存合法與逐項竄改的檢查紀錄；兩組都通過才勾選。GELU 包含端點與內部，softmax 包含遮罩、最大值、exp 貢獻、分母、商餘數與範圍。初次小數取整仍在電路外。",
+    "symbol": "check_circuit_constraints",
+    "check": "softmax 真正電路：完整列合法，遮罩、最大值、exp、分母與除法違規逐項拒絕。",
+    "file": "test_09_review_acceptance.py",
+    "test": "test_F32_03_softmax_circuit_cases",
+    "status": "pending_binding",
+    "required_bindings": [
+      "check_circuit_constraints"
+    ],
+    "validation_level": "circuit",
+    "added_for": "subagent_review"
+  },
+  {
+    "id": "F33",
+    "group": "07 完整推論與 witness",
+    "title": "預先固定 witness 樣本",
+    "outcome": "推論前固定保存的樣本；記錄這些樣本所有層的 GELU 與 softmax。witness（中間計算資料,供電路檢查每一步）不能事後挑有利樣本。",
+    "symbol": "select_witness_records",
+    "check": "固定樣本 1 應留下兩層兩種函數，排除樣本 2。",
+    "file": "test_04_inference.py",
+    "test": "test_F33_01_select_witness_records",
+    "status": "pending_binding",
+    "required_bindings": [
+      "select_witness_records"
+    ],
+    "case_id": "F33_01",
+    "previous_id": "F39",
+    "previous_test": "test_F39_select_witness_records",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F34",
+    "group": "07 完整推論與 witness",
+    "title": "保存並核對 witness 中間值",
+    "outcome": "分別核對 GELU 與 softmax 的中間計算資料及實際推論輸出。softmax 須保存完整列的整數分數、遮罩、最大值、相減結果、查表資料、exp 貢獻、分母、分子、各輸出與餘數；缺項或任一不一致都拒絕。保存逐筆核對紀錄，不能只檢查單一 GELU 案例。",
+    "symbol": "validate_witness_record",
+    "check": "合法記錄接受；輸出與推論不同或缺少餘數都拒絕。",
+    "file": "test_04_inference.py",
+    "test": "test_F34_01_validate_witness_record",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_witness_record"
+    ],
+    "case_id": "F34_01",
+    "previous_id": "F40",
+    "previous_test": "test_F40_validate_witness_record",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F34",
+    "case_id": "F34_02",
+    "group": "07 完整推論與 witness",
+    "title": "保存並核對 witness 中間值",
+    "outcome": "分別核對 GELU 與 softmax 的中間計算資料及實際推論輸出。softmax 須保存完整列的整數分數、遮罩、最大值、相減結果、查表資料、exp 貢獻、分母、分子、各輸出與餘數；缺項或任一不一致都拒絕。保存逐筆核對紀錄，不能只檢查單一 GELU 案例。",
+    "symbol": "validate_softmax_witness_record",
+    "check": "softmax 完整列與推論一致；漏中間值、改遮罩或商餘數都必須拒絕。",
+    "file": "test_09_review_acceptance.py",
+    "test": "test_F34_02_softmax_witness_complete_row",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_softmax_witness_record"
+    ],
+    "validation_level": "unit",
+    "added_for": "subagent_review"
+  },
+  {
+    "id": "F35",
+    "group": "07 完整推論與 witness",
+    "title": "遇到非法值立即停止",
+    "outcome": "推論或 witness 產生途中遇到超界、非有限值或其他違規就停止，不繼續保存成功結果。",
+    "symbol": "process_records",
+    "check": "第二筆拒絕時不得處理第三筆，錯誤必須向外傳出。",
+    "file": "test_04_inference.py",
+    "test": "test_F35_01_process_records",
+    "status": "pending_binding",
+    "required_bindings": [
+      "process_records"
+    ],
+    "case_id": "F35_01",
+    "previous_id": "F41",
+    "previous_test": "test_F41_process_records",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F36",
+    "group": "07 完整推論與 witness",
+    "title": "分檔保存並追蹤來源",
+    "outcome": "公開 input/output 與 witness 按樣本、層及 GELU／softmax 分檔，softmax 同一列保持完整。保存每個檔案的設定版本、來源位置與內容指紋；一個檔案不必對應一份 proof。",
+    "symbol": "shard_witness_records",
+    "check": "依樣本、層、函數分檔；每組非空且來源一致，逐筆內容完整保留、無遺漏重複。",
+    "file": "test_04_inference.py",
+    "test": "test_F36_01_shard_witness_records",
+    "status": "pending_binding",
+    "required_bindings": [
+      "shard_witness_records"
+    ],
+    "case_id": "F36_01",
+    "previous_id": "F42",
+    "previous_test": "test_F42_shard_witness_records",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F36",
+    "group": "07 完整推論與 witness",
+    "title": "分檔保存並追蹤來源",
+    "outcome": "公開 input/output 與 witness 按樣本、層及 GELU／softmax 分檔，softmax 同一列保持完整。保存每個檔案的設定版本、來源位置與內容指紋；一個檔案不必對應一份 proof。",
+    "symbol": "write_source_manifest",
+    "check": "來源清單讀回後逐檔核對路徑、樣本、層、函數、位置與內容指紋，無遺漏重複。設定版本須一致，檔案內容變動須能辨識。",
+    "file": "test_04_inference.py",
+    "test": "test_F36_02_write_source_manifest",
+    "status": "pending_binding",
+    "required_bindings": [
+      "write_source_manifest"
+    ],
+    "case_id": "F36_02",
+    "previous_id": "F44",
+    "previous_test": "test_F44_write_source_manifest",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F37",
+    "group": "07 完整推論與 witness",
+    "title": "以完整資料驗收整數推論",
+    "outcome": "用完整評估資料執行 F24，重用 F25 的逐步與最終 PPL 規則。保存資料與設定版本、預期樣本清單、逐樣本 loss 與計分數、總計分數及重算的 PPL；檢查無遺漏或重複。樣本筆數相同或只有通過旗標不足以驗收；數值規則須與選表一致。",
+    "symbol": "accept_full_evaluation",
+    "check": "PPL 合格但只評估部分樣本仍拒絕；完整資料才接受。",
+    "file": "test_04_inference.py",
+    "test": "test_F37_01_accept_full_evaluation",
+    "status": "pending_binding",
+    "required_bindings": [
+      "accept_full_evaluation"
+    ],
+    "case_id": "F37_01",
+    "previous_id": "F43",
+    "previous_test": "test_F43_accept_full_evaluation",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F37",
+    "case_id": "F37_02",
+    "group": "07 完整推論與 witness",
+    "title": "以完整資料驗收整數推論",
+    "outcome": "用完整評估資料執行 F24，重用 F25 的逐步與最終 PPL 規則。保存資料與設定版本、預期樣本清單、逐樣本 loss 與計分數、總計分數及重算的 PPL；檢查無遺漏或重複。樣本筆數相同或只有通過旗標不足以驗收；數值規則須與選表一致。",
+    "symbol": "evaluate_dataset_records",
+    "check": "實際遍歷小資料集，逐筆核對 sample_id、loss_sum、scored_tokens，再核對加總及 PPL；拒絕逐筆缺欄位、數值錯置、漏樣本、重複或非法 loss。",
+    "file": "test_09_review_acceptance.py",
+    "test": "test_F37_02_evaluate_records_and_coverage",
+    "status": "pending_binding",
+    "required_bindings": [
+      "evaluate_dataset_records"
+    ],
+    "validation_level": "unit",
+    "added_for": "subagent_review"
+  },
+  {
+    "id": "F38",
+    "group": "08 批次與證明產生",
+    "title": "按容量安排證明批次",
+    "outcome": "依後續實驗決定的容量規則分批；softmax 同一列不能切開，單列超容量就拒絕。",
+    "symbol": "batch_rows",
+    "check": "列成本 3、2、3，容量 5 可分成 [3,2] 與 [3]；成本 6 的單列拒絕。",
+    "file": "test_05_proving.py",
+    "test": "test_F38_01_batch_rows",
+    "status": "pending_binding",
+    "required_bindings": [
+      "batch_rows"
+    ],
+    "case_id": "F38_01",
+    "previous_id": "F46",
+    "previous_test": "test_F46_batch_rows",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F39",
+    "group": "08 批次與證明產生",
+    "title": "建立並核對批次來源清單",
+    "outcome": "每批記錄來源檔案與列位置，可跨檔合批。產生批次時與獨立驗證前共用同一套檢查：設定一致、全部資料恰好一次、無遺漏重複、softmax 列完整。",
+    "symbol": "validate_batch_coverage",
+    "check": "跨兩檔的正確位置對照接受；漏列或重複列拒絕。",
+    "file": "test_05_proving.py",
+    "test": "test_F39_01_validate_batch_coverage",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_batch_coverage"
+    ],
+    "case_id": "F39_01",
+    "previous_id": "F47",
+    "previous_test": "test_F47_validate_batch_coverage",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F39",
+    "group": "08 批次與證明產生",
+    "title": "建立並核對批次來源清單",
+    "outcome": "每批記錄來源檔案與列位置，可跨檔合批。產生批次時與獨立驗證前共用同一套檢查：設定一致、全部資料恰好一次、無遺漏重複、softmax 列完整。",
+    "symbol": "validate_verification_manifest",
+    "check": "完整對照接受，錯設定、重複、遺漏或拆開一列都拒絕。",
+    "file": "test_06_verification.py",
+    "test": "test_F39_02_validate_verification_manifest",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_verification_manifest"
+    ],
+    "case_id": "F39_02",
+    "previous_id": "F53",
+    "previous_test": "test_F53_validate_verification_manifest",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F40",
+    "group": "08 批次與證明產生",
+    "title": "載入或產生相符參數",
+    "outcome": "優先載入相符容量的既有證明參數；不存在才產生並保存，不把不同容量混用。",
+    "symbol": "get_proof_parameters",
+    "check": "有相符參數時不產生；缺少時只產生並保存一次。",
+    "file": "test_05_proving.py",
+    "test": "test_F40_01_get_proof_parameters",
+    "status": "pending_binding",
+    "required_bindings": [
+      "get_proof_parameters"
+    ],
+    "case_id": "F40_01",
+    "previous_id": "F48",
+    "previous_test": "test_F48_get_proof_parameters",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F41",
+    "group": "08 批次與證明產生",
+    "title": "建立相符證明與驗證金鑰",
+    "outcome": "金鑰必須符合本次電路、參數與固定設定，不沿用不相容金鑰。",
+    "symbol": "validate_proof_keys",
+    "check": "正確金鑰組接受；電路、參數或設定任一不符拒絕。",
+    "file": "test_05_proving.py",
+    "test": "test_F41_01_validate_proof_keys",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_proof_keys"
+    ],
+    "case_id": "F41_01",
+    "previous_id": "F49",
+    "previous_test": "test_F49_validate_proof_keys",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F42",
+    "group": "08 批次與證明產生",
+    "title": "逐批產生 proof 並立即自查",
+    "outcome": "每批產生後立即驗證；失敗就停止，只有通過者可交給獨立驗證。",
+    "symbol": "prove_and_self_check",
+    "check": "第二批自查失敗時，不得產生第三批，產生與驗證順序必須交錯。",
+    "file": "test_05_proving.py",
+    "test": "test_F42_01_prove_and_self_check",
+    "status": "pending_binding",
+    "required_bindings": [
+      "prove_and_self_check"
+    ],
+    "case_id": "F42_01",
+    "previous_id": "F50",
+    "previous_test": "test_F50_prove_and_self_check",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F43",
+    "group": "08 批次與證明產生",
+    "title": "保存證明產物與成本",
+    "outcome": "保存 proof、參數、驗證金鑰、公開 input/output、固定設定與批次來源，記錄耗時及檔案大小。",
+    "symbol": "save_proof_artifacts",
+    "check": "二進位產物寫入後逐位相同，報告含來源、耗時與正確位元組數。",
+    "file": "test_05_proving.py",
+    "test": "test_F43_01_save_proof_artifacts",
+    "status": "pending_binding",
+    "required_bindings": [
+      "save_proof_artifacts"
+    ],
+    "case_id": "F43_01",
+    "previous_id": "F51",
+    "previous_test": "test_F51_save_proof_artifacts",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F44",
+    "group": "09 獨立驗證",
+    "title": "獨立載入驗證資料",
+    "outcome": "獨立讀取 proof、參數、驗證金鑰、公開 input/output 及設定清單，重用 F39 檢查完整性；不依賴 witness 或證明程序記憶體。",
+    "symbol": "load_verification_bundle",
+    "check": "只有驗證端需要的檔案也能載入，讀取紀錄不得包含 witness。",
+    "file": "test_06_verification.py",
+    "test": "test_F44_01_load_verification_bundle",
+    "status": "pending_binding",
+    "required_bindings": [
+      "load_verification_bundle"
+    ],
+    "case_id": "F44_01",
+    "previous_id": "F52",
+    "previous_test": "test_F52_load_verification_bundle",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F45",
+    "group": "09 獨立驗證",
+    "title": "逐批獨立驗證 proof",
+    "outcome": "使用對應參數、金鑰與公開資料驗證每一批；任一批失敗立即停止，全部通過才成功。",
+    "symbol": "verify_all_batches",
+    "check": "一批被改動時只驗證到該批並失敗；全部合法時才回傳成功。",
+    "file": "test_06_verification.py",
+    "test": "test_F45_01_verify_all_batches",
+    "status": "pending_binding",
+    "required_bindings": [
+      "verify_all_batches"
+    ],
+    "case_id": "F45_01",
+    "previous_id": "F54",
+    "previous_test": "test_F54_verify_all_batches",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F46",
+    "group": "09 獨立驗證",
+    "title": "保存驗證結果",
+    "outcome": "保存每批是否通過、驗證耗時與 proof 大小；失敗也留紀錄，不標成整體成功。",
+    "symbol": "write_verification_report",
+    "check": "一成一敗的報告保留兩筆，整體結果必須為失敗。",
+    "file": "test_06_verification.py",
+    "test": "test_F46_01_write_verification_report",
+    "status": "pending_binding",
+    "required_bindings": [
+      "write_verification_report"
+    ],
+    "case_id": "F46_01",
+    "previous_id": "F55",
+    "previous_test": "test_F55_write_verification_report",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F47",
+    "group": "10 實驗結果與完成判定",
+    "title": "比較實測表格與證明成本",
+    "outcome": "比較已達標候選的總列數、產生與驗證耗時及檔案大小；結論限已測設定，不把列數減少直接當加速。",
+    "symbol": "compare_measured_costs",
+    "check": "較少列但證明更慢的候選，必須分別標示列數改善與速度未改善。",
+    "file": "test_07_acceptance.py",
+    "test": "test_F47_01_compare_measured_costs",
+    "status": "pending_binding",
+    "required_bindings": [
+      "compare_measured_costs"
+    ],
+    "case_id": "F47_01",
+    "previous_id": "F56",
+    "previous_test": "test_F56_compare_measured_costs",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F48",
+    "group": "10 實驗結果與完成判定",
+    "title": "彙整完整驗收結果",
+    "outcome": "彙整同次執行、同一設定版本的 F03、F23、F25、F30、F31、F32、F34、F37、F39、F45 驗收證據。最終判定須確認來源一致、完整誤差驗收、逐步及最終 PPL、容量、設定綁定、GELU 與 softmax 電路、推論與 witness 一致、批次完整及全部 proof 通過；缺檔、資料變造、失敗、待執行或混用版本均拒絕。即使 proof 都有效，漏批或 witness 不符仍不能完成。",
+    "symbol": "final_acceptance",
+    "check": "所有必要條件皆通過才成功；額外包含來源一致、電路約束、witness 一致與批次完整，任一缺漏、失敗或待執行均拒絕。",
+    "file": "test_07_acceptance.py",
+    "test": "test_F48_01_final_acceptance",
+    "status": "pending_binding",
+    "required_bindings": [
+      "final_acceptance"
+    ],
+    "case_id": "F48_01",
+    "previous_id": "F60",
+    "previous_test": "test_F60_final_acceptance",
+    "validation_level": "unit"
+  },
+  {
+    "id": "F48",
+    "case_id": "F48_02",
+    "group": "10 實驗結果與完成判定",
+    "title": "彙整完整驗收結果",
+    "outcome": "彙整同次執行、同一設定版本的 F03、F23、F25、F30、F31、F32、F34、F37、F39、F45 驗收證據。最終判定須確認來源一致、完整誤差驗收、逐步及最終 PPL、容量、設定綁定、GELU 與 softmax 電路、推論與 witness 一致、批次完整及全部 proof 通過；缺檔、資料變造、失敗、待執行或混用版本均拒絕。即使 proof 都有效，漏批或 witness 不符仍不能完成。",
+    "symbol": "validate_completion_evidence",
+    "check": "完成判定必須讀取同次執行的證據；缺檔、變造或使用另一版設定都拒絕。",
+    "file": "test_09_review_acceptance.py",
+    "test": "test_F48_02_evidence_files_and_run_binding",
+    "status": "pending_binding",
+    "required_bindings": [
+      "validate_completion_evidence"
+    ],
+    "validation_level": "unit",
+    "added_for": "subagent_review"
+  }
+]
