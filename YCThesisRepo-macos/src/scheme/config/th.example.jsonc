@@ -1,0 +1,15 @@
+{
+  // Framework names: th, yc, zktorch.
+  "framework": {
+    "name": "th",
+    "gelu_per_row": 2,
+    "conversion_per_row": 4
+  },
+  // Model options: gpt2, pythia-70m (pending validation), Llama-3.2-1B (SiLU).
+  "model": "gpt2",
+  // token_count is a positive integer. 
+  "input_source": {
+    "dataset": "wikitext2_test",
+    "token_count": 1
+  }
+}

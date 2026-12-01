@@ -388,3 +388,36 @@ proof只涵蓋插值，不含矩陣乘法、整個GPT-2、上游來源或在電�
 範圍仍為局部GELU插值證明，不含矩陣乘法、完整GPT、上游來源或電路內權重分類；模型品質用未定點量化運算，proof輸入2^24/係數輸出2^40、最後floor一次。RSS為整個程序證明時段最高抽樣值，最長間隔39.629042ms，非保證瞬時峰值；不宣稱所有可能實作都同樣。
 每種電路769邊界與13類拒絕、全部整數輸出Fraction/90位獨立端點核對、逐邊直接加總及保守float32界通過。全部loss/top1重算；證明輸入重新擷取逐位一致，三配置各三段獨立NumPy插值完整logits重現。plan、來源/原始分數/proof/記憶體軌跡/全部指紋保存，RESULTS.md與comparison.csv/json交付。
 新入口edge_weight_t01_interpolation.py/_native.cpp、edge_weight_t01_proof.py、audit_edge_weight_t01_interpolation.py、check_edge_weight_t01_model_replay.py、report_edge_weight_t01_interpolation.py、edge_weight_t01_bench.rs；舊門檻1程式與原始結果保留。沿用逐邊方法獨立報告，不將各邊不同近似冒充共用GELU曲線，正式雙總覽不改。未按本輪結果調門檻、未新增獨立資料驗證。
+
+
+## 2026-11-18 使用者核准 GELU 頭尾整數邊界（後續頭尾實驗固定設定）
+
+唯一設定來源：`scripts/hermite_precision_bench/tail_boundaries.json`。
+input/output、端點值、原始斜率共用倍率 A；A=2^11、2^14、2^18、2^22、2^26 時，頭尾邊界 B 分別為 4、5、5、6、6。
+先以最近偶數取整得到 q=round_even(A*x)。q<=-B*A 時輸出整數0；q>=B*A 時直接輸出整數q；等號歸尾部。中間 -B*A<q<B*A 維持既有熱區三次式與 interval 規則，頭尾不再套三次式或斜率表。
+使用者明確要求整數邊界，不恢復先前的小數邊界，不把所有精度固定成±4。若新實驗倍率不在核准五組內，不能自行沿用最近一組的誤差保證。
+已驗證尾部相對原始真實 input 的精確 erf GELU 總絕對誤差<=1/A，包含 input 取整與邊界選區；每組邊界向內縮一個整數都不通過。資料：`output/gelu-tail-rounded-input-boundaries-2026-11-18/integer_boundaries.json`，報告 `INTEGER_BOUNDARIES.md`。
+目前完成設定保存與尾部數值驗證；歷史 driver 尚未自動讀取此設定。後續新增或更新頭尾實驗須讀取上述設定檔，另核對熱區、電路與模型品質。不得宣稱已實作電路、已驗證熱區的一刻度界，或已量測 proving time/memory/PPL。保留歷史來源與結果，不回寫成新設定結果。
+
+
+## 2026-11-18 GELU＋exp 尾部專用電路快速比較完成
+
+資料 `output/gelu-exp-tail-specialized-2026-11-18`；入口 `scripts/thesis_comparison/benchmark_tail_specialized.py`、`scripts/gelu_proof_bench/src/bin/tail_specialized_bench.rs`。重用舊雙表實驗同一批原始抽樣位置，GELU 5000＋exp 5000；從原浮點資料按新倍率重新量化，並核對舊2048輸入可完全重現。
+interval 0.5：共同 input/output/端點/原始斜率 A=2^18，GELU 邊界±5；interval 0.25：A=2^22，邊界±6。直接讀取 tail_boundaries.json。左尾0、右尾q，等號歸尾部；熱區原始端點/斜率 Hermite。exp保留x<-8輸出0，-8屬熱區，無向上平移常數。不宣稱exp高精度左尾、熱區或全模型也有一刻度誤差保證。
+比較基準是原通用三次式/radix結構移植到最新共同精度與0/x公式，並非舊2048/262144補償三次式程式原封重跑，也不是YC。每個interval兩方法的兩張表、全部input/output完全相同。專用版尾部免三次式商餘數驗證，並縮短共享範圍欄位；屬合併優化效益，不能全歸因於少數尾部乘法。
+兩輪交錯先後、每新程序1暖機＋1正式、4threads，8正式＋8暖機proof全部另一程序驗證。每設定全部10000輸入及156/332個邊界相鄰刻度獨立Fraction核對；72項竄改拒絕，含GELU右尾（本批正式GELU輸入右尾0筆），整數方程界<2^170。
+時間中位：h0.5通用10.567664958秒、專用7.7385463955秒，減少26.7715%；h0.25通用11.0033994165秒、專用9.075831229秒，減少17.5179%。RSS抽樣峰值的中位：1287.6484375→980.4296875 MiB（-23.8589%）、1350→1131.078125 MiB（-16.2164%）。兩輪各配對皆較快且RSS較低。
+兩方法皆k14、16384列；advice欄103→77、111→87，lookup數90→64、98→74；degree皆6。正式GELU尾部5/4筆，exp零尾1026筆；不能以這些比例直接推出總加速。僅兩輪本機非獨占快速比較，不宣稱穩定通用加速、YC勝負或完整softmax/model速度。時間排除keygen/準備/驗證，RSS包含整個程序且非瞬時峰值保證。原始資料、所有proof/記憶體軌跡、凍結計畫與來源保存；RESULTS.md、DESIGN.md、summary.json、completion_evidence.json已完成。正式模型雙圖與歷史實驗未更動。
+
+
+## 2026-11-18 尾部專用電路 vs YC 同精度移植版
+
+資料 `output/gelu-exp-specialized-vs-yc-2026-11-18`；入口 `scripts/thesis_comparison/benchmark_yc_vs_specialized.py`、`scripts/gelu_proof_bench/src/bin/yc_uniform_shared_dual_bench.rs`。同一批GELU 5000＋exp 5000，逐筆input整數相同；h0.5共同input/output/端點/原始斜率A=2^18，h0.25為2^22。TH保持前輪case與電路二進位不變；本輪兩邊重新量測，不混舊時間。
+YC定義是原YC均勻端點/斜率Hermite與商餘數方法，為本次精度將原C=S²改成C=A，擴為兩函數獨立lookup table、共同16列4-bit範圍表、公開kind/x/y與有號輸出/exp非負範圍。不稱原YC可執行檔原封重跑，亦不是先前共同四係數寬範圍YC-style控制。原參考hermite.rs與full_circuit_public.rs及指紋保存。
+YC完整GELU[-64,64]、exp[-111,0]均勻interval；表格數h0.5為256/222，h0.25為512/444。TH為22/17、50/33。兩邊皆k14、16384列，degree6；YC advice45/52、lookup37/44；TH advice77/87、lookup64/74。YC固定寬度可精確約去共同因子w，D=2^(3P-2H)，餘數52/62位且無補數欄；TH前版仍保留寬度/區域/分支/餘數補數等欄位。62位的末4-bit欄精確限制0..3，不放寬為64位；整數方程界<2^130。
+兩輪交錯先後、每新程序1暖機1正式、4threads；8正式+8暖機proof全部另一程序驗證。YC每設定34項錯誤拒絕、1436/2870邊界相鄰input核對；TH每設定72項、156/332邊界。所有數值以獨立Fraction與TH四係數公式核對。熱區端點/斜率與output完全相同；本批GELU全部5000輸出相同，exp不同732/860筆，最大差87/1395刻度，均在TH左零區。相同精度不等於相同近似誤差，不宣稱TH exp左尾有新倍率下一刻度保證。
+時間中位YC→TH：h0.5 4.848371229→7.75333375秒（TH +59.9163%）；h0.25 5.523861062→8.815535521秒（+59.5901%）。RSS峰值中位：721.8203125→1011.3671875MiB（+40.1134%）；713.6796875→1128.3203125MiB（+58.0990%）。每輪TH皆較慢且RSS較高。是當前兩份實作成本，不代表頭尾法的理論極限或完整模型速度。
+兩輪本機非獨占快速比較；計時排除keygen/準備/驗證，memory是證明期間整個程序RSS抽樣峰值。RESULTS.md、DESIGN.md、summary.json、completion_evidence.json保留原始來源、全部proof和記憶體軌跡。報告初版文字誤填exp下界-147，交付前改為讀取plan的-111；實際案例/量測一直使用-111，數字與summary指紋不變，report_correction.json保存純文字修正前後來源。舊實驗和正式模型雙圖未改。
+
+
+2026-11-19 更正。11-18 的 YC 同精度移植版在 interval 0.25 只檢查餘數最高位乘 4 後的值，漏了對該位本身的整數範圍檢查。修正版同時執行兩項查表。0.5 原有的完整 4-bit 檢查適用。0.25 使用同一批案例、參數和 TH 程式重新跑兩輪，交換順序，8 份 proof 全部另外驗證。YC／TH 的 proving time 中位數為 5.5896／8.6595 秒，每輪記憶體峰值中位數為 729.04／1151.23 MiB。結果位於 output/gelu-exp-specialized-vs-yc-h025-corrected-2026-11-19/summary.json。

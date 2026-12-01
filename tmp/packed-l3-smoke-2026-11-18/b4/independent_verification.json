@@ -1,0 +1,26 @@
+{
+  "checks": [
+    {
+      "batch": 0,
+      "last_checked_lane": 1,
+      "last_packed_input_output_rejected": true,
+      "negative_check_seconds": 0.054692083,
+      "proof_bytes": 55712,
+      "verified": true,
+      "verify_seconds": 0.019160625,
+      "wrong_output_rejected": true
+    }
+  ],
+  "entire_verifier_seconds": 0.098991917,
+  "formal_proofs_checked": 1,
+  "loaded_witness": false,
+  "max_sampling_gap_seconds": 0.0013145830000000011,
+  "memory_scope": "Independent verifier process including params/vk/public load, warmup verification, valid verification and negative checks; target 1ms sampled RSS, not instantaneous peak",
+  "negative_check_seconds": 0.054692083,
+  "passed": true,
+  "peak_rss_bytes": 5996544,
+  "process_lifetime_peak_rss_bytes": 6029312,
+  "total_proof_bytes": 55712,
+  "valid_verify_seconds": 0.019160625,
+  "warmup_verified": true
+}

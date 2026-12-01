@@ -1,0 +1,25 @@
+{
+  "smoke_only_not_formal_benchmark": true,
+  "lanes": 3,
+  "inputs": 17,
+  "checks": [
+    {
+      "bits": 4,
+      "k": 7,
+      "rows": 6,
+      "passed": true,
+      "last_input_lane": 1
+    },
+    {
+      "bits": 8,
+      "k": 9,
+      "rows": 6,
+      "passed": true,
+      "last_input_lane": 1
+    }
+  ],
+  "hashes": {
+    "scripts/gelu_proof_bench/src/bin/packed_bounded_table_bench.rs": "12c9ed8af24a2d136f788588fcc429ed9cc2c9bd5574f20ab70e3fef6611c0f8",
+    "scripts/gelu_proof_bench/target/release/packed_bounded_table_bench": "f6ed97fb3dcbfa404c07283b1a20bb45a859f08f79ad71db350d74f9651ad3d7"
+  }
+}

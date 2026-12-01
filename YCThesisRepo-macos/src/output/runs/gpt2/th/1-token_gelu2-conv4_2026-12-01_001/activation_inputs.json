@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "model": "gpt2",
+  "activation": "gelu",
+  "input_source": {
+    "dataset": "wikitext2_test",
+    "paragraph_index": 6
+  },
+  "tokens": [
+    {
+      "position": 2,
+      "layers": [
+        { "layer": 0, "values": [0.12, -0.40] },
+        { "layer": 1, "values": [0.25, 0.03] }
+      ]
+    }
+  ]
+}

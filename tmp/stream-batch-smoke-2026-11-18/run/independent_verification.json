@@ -1,0 +1,39 @@
+{
+  "checks": [
+    {
+      "batch": 0,
+      "negative_check_seconds": 0.011011291,
+      "proof_bytes": 30560,
+      "verified": true,
+      "verify_seconds": 0.011279417,
+      "wrong_output_rejected": true
+    },
+    {
+      "batch": 1,
+      "negative_check_seconds": 0.01050725,
+      "proof_bytes": 30560,
+      "verified": true,
+      "verify_seconds": 0.010672833,
+      "wrong_output_rejected": true
+    },
+    {
+      "batch": 2,
+      "negative_check_seconds": 0.010555583,
+      "proof_bytes": 30560,
+      "verified": true,
+      "verify_seconds": 0.010797041,
+      "wrong_output_rejected": true
+    }
+  ],
+  "entire_verifier_seconds": 0.07975025,
+  "formal_proofs_checked": 3,
+  "loaded_witness": false,
+  "max_sampling_gap_seconds": 0.0012730839999999938,
+  "memory_scope": "Independent verifier process including params/vk/public load, warmup verification, valid verification and negative checks; target 1ms sampled RSS, not instantaneous peak",
+  "negative_check_seconds": 0.032074123999999996,
+  "passed": true,
+  "peak_rss_bytes": 5046272,
+  "total_proof_bytes": 91680,
+  "valid_verify_seconds": 0.032749291,
+  "warmup_verified": true
+}

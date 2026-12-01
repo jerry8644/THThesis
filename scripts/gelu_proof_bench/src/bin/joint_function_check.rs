@@ -1,0 +1,183 @@
+//! One circuit and one proof for GELU AND softmax's exp evaluations.
+//! Fixed tagged row lookup; normalized cubic; independent byte range checks.
+//! Public function/input/output. This does not prove attention or normalization.
+use ff::Field;
+use halo2_proofs::{
+    circuit::{Layouter, SimpleFloorPlanner, Value}, dev::MockProver,
+    halo2curves::bn256::{Bn256, Fr, G1Affine},
+    plonk::{create_proof,keygen_pk,keygen_vk,verify_proof,Advice,Circuit,Column,ConstraintSystem,Error,Expression,Instance,Selector,TableColumn,VerifyingKey},
+    poly::{commitment::Params,kzg::{commitment::{KZGCommitmentScheme,ParamsKZG},multiopen::{ProverSHPLONK,VerifierSHPLONK},strategy::SingleStrategy},Rotation},
+    transcript::{Blake2bRead,Blake2bWrite,Challenge255,TranscriptReadBuffer,TranscriptWriterBuffer},SerdeFormat,
+};
+use num_bigint::BigInt;
+use num_integer::Integer;
+use num_traits::{ToPrimitive,Zero};
+use rand::rngs::OsRng;
+use serde::{Deserialize,Serialize};
+use serde_json::json;
+use std::{fs,path::Path,time::Instant};
+
+const N:usize=60;
+const BIAS:i64=1<<47;
+// columns: kind,index,left,width,c0..c3,va,vb,x,y,t,L,R,I;
+// limbs: low[4],gap[4],signed_y[6],remainder[12],remainder_gap[12],positive_y[6].
+const GROUPS:[(usize,usize);6]=[(16,4),(20,4),(24,6),(30,12),(42,12),(54,6)];
+fn field(x:i64)->Fr {if x<0{-Fr::from(x.unsigned_abs())}else{Fr::from(x as u64)}}
+fn constant(x:i64)->Expression<Fr>{Expression::Constant(field(x))}
+
+#[derive(Clone,Deserialize,Serialize)]
+struct Cell {kind:i64,left:i64,width:i64,coefficients:Vec<i64>,left_value:i64,right_value:i64}
+#[derive(Clone,Deserialize,Serialize)]
+struct Input {kind:i64,x:i64,y:i64}
+#[derive(Clone,Deserialize,Serialize)]
+struct Case {id:String,cells:Vec<Cell>,inputs:Vec<Input>,boundary_inputs:Vec<Input>}
+#[derive(Clone)]
+struct Joint {table:Vec<Cell>,rows:Vec<Option<Vec<Fr>>>}
+#[derive(Clone,Debug)]
+struct Config {q:Selector,a:Vec<Column<Advice>>,tab:Vec<TableColumn>,byte:TableColumn,public:[Column<Instance>;3]}
+
+fn limbs(values:&mut [Fr],start:usize,count:usize,value:BigInt){
+    assert!(value>=BigInt::zero());
+    assert!(value<(BigInt::from(1u64)<<(8*count)));
+    for i in 0..count{values[start+i]=Fr::from(((&value>>(8*i))&BigInt::from(255)).to_u64().unwrap());}
+}
+fn row(table:&[Cell],input:&Input)->Vec<Fr>{
+    let (j,c)=table.iter().enumerate().find(|(_,c)|c.kind==input.kind && c.left<=input.x && input.x<=c.left+c.width).unwrap();
+    let t=input.x-c.left;let w=c.width;
+    let l=if t==0{1}else{0};let r=if t==w{1}else{0};let interior=1-l-r;
+    let wb=BigInt::from(w);let tb=BigInt::from(t);
+    let num:BigInt=(0..4).map(|i|BigInt::from(c.coefficients[i])*tb.pow(i as u32)*wb.pow(3-i as u32)).sum();
+    let den=BigInt::from(128)*wb.pow(3);
+    let (yp,rem)=num.div_mod_floor(&den);
+    let y=if l==1{c.left_value}else if r==1{c.right_value}else{yp.to_i64().unwrap()};
+    assert_eq!(y,input.y);
+    if c.kind==2{assert!(y>=0);}
+    let remainder=if interior==1{rem}else{BigInt::zero()};
+    let mut v=vec![Fr::ZERO;N];
+    for (i,x) in [c.kind,(j+1)as i64,c.left,w,c.coefficients[0],c.coefficients[1],c.coefficients[2],c.coefficients[3],c.left_value,c.right_value,input.x,y,t,l,r,interior].iter().enumerate(){v[i]=field(*x);}
+    limbs(&mut v,16,4,BigInt::from(t-interior));
+    limbs(&mut v,20,4,BigInt::from(w-t-interior));
+    limbs(&mut v,24,6,BigInt::from(y+BIAS));
+    limbs(&mut v,30,12,remainder.clone());
+    limbs(&mut v,42,12,den-1-remainder);
+    limbs(&mut v,54,6,BigInt::from(if c.kind==2{y}else{0}));
+    v
+}
+
+impl Circuit<Fr> for Joint {
+    type Config=Config;type FloorPlanner=SimpleFloorPlanner;
+    fn without_witnesses(&self)->Self{Self{table:self.table.clone(),rows:vec![None;self.rows.len()]}}
+    fn configure(m:&mut ConstraintSystem<Fr>)->Config{
+        let q=m.complex_selector();let a:Vec<_>=(0..N).map(|_|m.advice_column()).collect();
+        let tab:Vec<_>=(0..11).map(|_|m.lookup_table_column()).collect();let byte=m.lookup_table_column();
+        let public=std::array::from_fn(|_|m.instance_column());
+        for i in [0,10,11]{m.enable_equality(a[i]);}for p in public{m.enable_equality(p);}
+        m.lookup("function-tagged complete fixed row",|m|{
+            let s=m.query_selector(q);let mut v=vec![(s.clone(),tab[0])];
+            for i in 0..10{v.push((s.clone()*m.query_advice(a[i],Rotation::cur()),tab[i+1]));}v
+        });
+        for col in &a[16..]{m.lookup("integer byte membership",|m|vec![(m.query_selector(q)*m.query_advice(*col,Rotation::cur()),byte)]);}
+        m.create_gate("exact integer polynomial, endpoints and width-dependent ranges",|m|{
+            let s=m.query_selector(q);let v:Vec<_>=a.iter().map(|c|m.query_advice(*c,Rotation::cur())).collect();
+            let groups:Vec<_>=GROUPS.iter().map(|(start,n)|{(0..*n).fold(constant(0),|acc,i|acc+v[start+i].clone()*Expression::Constant((0..8*i).fold(Fr::ONE,|z,_|z+z)))}).collect();
+            let w=v[3].clone();let t=v[12].clone();let y=v[11].clone();let l=v[13].clone();let r=v[14].clone();let inside=v[15].clone();
+            let den=constant(128)*w.clone()*w.clone()*w.clone();
+            let polynomial=v[4].clone()*w.clone()*w.clone()*w.clone()+v[5].clone()*t.clone()*w.clone()*w.clone()+v[6].clone()*t.clone()*t.clone()*w.clone()+v[7].clone()*t.clone()*t.clone()*t.clone();
+            vec![
+                v[10].clone()-v[2].clone()-t.clone(),
+                l.clone()*(l.clone()-constant(1)),r.clone()*(r.clone()-constant(1)),inside.clone()*(inside.clone()-constant(1)),
+                l.clone()+r.clone()+inside.clone()-constant(1),
+                l.clone()*t.clone(),r.clone()*(t.clone()-w.clone()),
+                groups[0].clone()-t.clone()+inside.clone(),groups[1].clone()-w+t+inside.clone(),
+                groups[2].clone()-y.clone()-constant(BIAS),
+                groups[3].clone()+groups[4].clone()-den.clone()+constant(1),
+                inside*(polynomial-y.clone()*den-groups[3].clone()),
+                l*(y.clone()-v[8].clone()),r*(y.clone()-v[9].clone()),
+                (v[0].clone()-constant(1))*(groups[5].clone()-y),
+            ].into_iter().map(|x|s.clone()*x).collect::<Vec<_>>()
+        });
+        Config{q,a,tab,byte,public}
+    }
+    fn synthesize(&self,c:Config,mut layouter:impl Layouter<Fr>)->Result<(),Error>{
+        layouter.assign_table(||"fixed functions",|mut t|{
+            for col in &c.tab{t.assign_cell(||"disabled",*col,0,||Value::known(Fr::ZERO))?;}
+            for (i,r) in self.table.iter().enumerate(){
+                let values=[1,r.kind,(i+1)as i64,r.left,r.width,r.coefficients[0],r.coefficients[1],r.coefficients[2],r.coefficients[3],r.left_value,r.right_value];
+                for (col,v) in c.tab.iter().zip(values){t.assign_cell(||"tuple",*col,i+1,||Value::known(field(v)))?;}
+            }Ok(())
+        })?;
+        layouter.assign_table(||"independent byte range table",|mut t|{for i in 0..256{t.assign_cell(||"byte",c.byte,i,||Value::known(Fr::from(i as u64)))?;}Ok(())})?;
+        let public_cells=layouter.assign_region(||"both functions",|mut reg|{
+            let mut public_cells=Vec::new();
+            for (i,row) in self.rows.iter().enumerate(){
+                c.q.enable(&mut reg,i)?;let mut chosen=Vec::new();
+                for j in 0..N{
+                    let v=row.as_ref().map(|r|Value::known(r[j])).unwrap_or(Value::unknown());
+                    let cell=reg.assign_advice(||"witness",c.a[j],i,||v)?;
+                    if [0,10,11].contains(&j){chosen.push(cell.cell());}
+                }public_cells.push(chosen);
+            }Ok(public_cells)
+        })?;
+        for (i,row) in public_cells.iter().enumerate(){for j in 0..3{layouter.constrain_instance(row[j],c.public[j],i)?;}}
+        Ok(())
+    }
+}
+
+fn instance(inputs:&[Input])->Vec<Vec<Fr>>{vec![inputs.iter().map(|r|field(r.kind)).collect(),inputs.iter().map(|r|field(r.x)).collect(),inputs.iter().map(|r|field(r.y)).collect()]}
+fn k_for(c:&Joint)->u32{(c.table.len().max(c.rows.len()).max(256)+64).next_power_of_two().trailing_zeros()}
+fn verify(params:&ParamsKZG<Bn256>,vk:&VerifyingKey<G1Affine>,bytes:&[u8],public:&[Vec<Fr>])->Result<(),Error>{
+    let instances:Vec<&[Fr]>=public.iter().map(|r|r.as_slice()).collect();
+    let mut reader=Blake2bRead::<_,G1Affine,Challenge255<G1Affine>>::init(bytes);
+    verify_proof::<KZGCommitmentScheme<Bn256>,VerifierSHPLONK<'_,Bn256>,Challenge255<G1Affine>,Blake2bRead<&[u8],G1Affine,Challenge255<G1Affine>>,SingleStrategy<'_,Bn256>>(params,vk,SingleStrategy::new(params),&[instances.as_slice()],&mut reader)
+}
+
+fn main()->Result<(),Box<dyn std::error::Error>>{
+    let args:Vec<_>=std::env::args().collect();let action=&args[1];let source=Path::new(&args[2]);let out=Path::new(&args[3]);
+    if action=="verify"{
+        let public:Vec<Input>=serde_json::from_slice(&fs::read(source)?)?;
+        let params=ParamsKZG::<Bn256>::read_custom(&mut fs::File::open(out.join("params.bin"))?,SerdeFormat::Processed)?;
+        let vk=VerifyingKey::<G1Affine>::read::<_,Joint>(&mut fs::File::open(out.join("vk.bin"))?,SerdeFormat::Processed)?;
+        verify(&params,&vk,&fs::read(out.join("joint.proof"))?,&instance(&public))?;
+        fs::write(out.join("independent_verification.json"),serde_json::to_vec_pretty(&json!({"passed":true,"loaded_witness":false,"public_operations":public.len()}))?)?;
+        println!("independent verification passed");return Ok(());
+    }
+    let case:Case=serde_json::from_slice(&fs::read(source)?)?;
+    assert!(case.cells.iter().any(|c|c.kind==1)&&case.cells.iter().any(|c|c.kind==2));
+    assert!(case.inputs.iter().any(|c|c.kind==1)&&case.inputs.iter().any(|c|c.kind==2));
+    for cell in &case.cells{
+        assert!([1,2].contains(&cell.kind)&&cell.width>0&&cell.width<(1<<24));
+        assert!(cell.coefficients.len()==4&&cell.coefficients.iter().all(|v|v.unsigned_abs()<(1<<40)));
+        assert!(cell.left_value.unsigned_abs()<(1<<47)&&cell.right_value.unsigned_abs()<(1<<47));
+    }
+    let rows:Vec<_>=case.inputs.iter().map(|r|Some(row(&case.cells,r))).collect();
+    let circuit=Joint{table:case.cells.clone(),rows};let public=instance(&case.inputs);let k=k_for(&circuit);
+    MockProver::run(k,&circuit,public.clone())?.assert_satisfied();
+    let boundaries=Joint{table:case.cells.clone(),rows:case.boundary_inputs.iter().map(|r|Some(row(&case.cells,r))).collect()};
+    MockProver::run(k_for(&boundaries),&boundaries,instance(&case.boundary_inputs))?.assert_satisfied();
+    // Mutate actual witness columns, not merely the host-side validator.
+    let mut rejected=Vec::new();
+    for (name,col) in [("function",0),("table_index",1),("left",2),("width",3),("coefficient",4),("input",10),("output",11),("offset",12),("endpoint_flag",13),("interior_flag",15),("low_limb",16),("width_complement",20),("remainder",30),("remainder_complement",42)]{
+        let mut bad=circuit.clone();bad.rows[0].as_mut().unwrap()[col]+=Fr::ONE;
+        assert!(MockProver::run(k,&bad,public.clone())?.verify().is_err(),"accepted {name}");rejected.push(name);
+    }
+    let mut fractional=circuit.clone();fractional.rows[0].as_mut().unwrap()[16]=Fr::from(2).invert().unwrap();
+    assert!(MockProver::run(k,&fractional,public.clone())?.verify().is_err());rejected.push("fractional_range_limb");
+    fs::create_dir(out)?;
+    let params=ParamsKZG::<Bn256>::setup(k,OsRng);
+    params.write_custom(&mut fs::File::create(out.join("params.bin"))?,SerdeFormat::Processed)?;
+    let vk=keygen_vk(&params,&circuit.without_witnesses())?;
+    let pk=keygen_pk(&params,vk,&circuit.without_witnesses())?;
+    pk.get_vk().write(&mut fs::File::create(out.join("vk.bin"))?,SerdeFormat::Processed)?;
+    let inst:Vec<&[Fr]>=public.iter().map(|r|r.as_slice()).collect();
+    let mut transcript=Blake2bWrite::<_,G1Affine,Challenge255<G1Affine>>::init(vec![]);let start=Instant::now();
+    create_proof::<KZGCommitmentScheme<Bn256>,ProverSHPLONK<'_,Bn256>,Challenge255<G1Affine>,_,Blake2bWrite<Vec<u8>,G1Affine,Challenge255<G1Affine>>,_>(&params,&pk,&[circuit.clone()],&[inst.as_slice()],OsRng,&mut transcript)?;
+    let proof=transcript.finalize();let seconds=start.elapsed().as_secs_f64();verify(&params,pk.get_vk(),&proof,&public)?;
+    let mut corrupted=proof.clone();let last=corrupted.len()-1;corrupted[last]^=1;assert!(verify(&params,pk.get_vk(),&corrupted,&public).is_err());
+    let mut wrong=public.clone();wrong[2][0]+=Fr::ONE;assert!(verify(&params,pk.get_vk(),&proof,&wrong).is_err());
+    let mut changed=circuit.without_witnesses();changed.table[0].coefficients[0]+=1;
+    let wrong_vk=keygen_vk(&params,&changed)?;assert!(verify(&params,&wrong_vk,&proof,&public).is_err());
+    fs::write(out.join("joint.proof"),&proof)?;
+    fs::write(out.join("public.json"),serde_json::to_vec_pretty(&case.inputs)?)?;
+    fs::write(out.join("verification.json"),serde_json::to_vec_pretty(&json!({"id":case.id,"passed":true,"k":k,"coefficient_rows":case.cells.len(),"physical_byte_range_rows":256,"operations":case.inputs.len(),"boundary_operations_checked":case.boundary_inputs.len(),"witness_tampering_rejected":rejected,"wrong_public_rejected":true,"corrupt_proof_rejected":true,"changed_table_key_rejected":true,"proof_bytes":proof.len(),"single_proof_seconds_not_benchmark":seconds,"no_wrap_bound":"<2^140 < BN254 scalar modulus; coefficients<2^40, widths<2^24, offsets constrained, outputs biased 48-bit, remainder 96-bit","scope":"public integer GELU and exp evaluations only; excludes attention max/mask/subtraction, softmax division and model"}))?)?;
+    println!("{} joint proof passed, {} operations",case.id,case.inputs.len());Ok(())
+}

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "status": "user_approved",
+  "approved_on": "2026-11-18",
+  "function": "exact_erf_gelu",
+  "domain": [
+    -64,
+    64
+  ],
+  "input_rounding": "nearest_ties_to_even",
+  "routing": "q=round_even(A*x); left if q<=left_integer_threshold; right if q>=right_integer_threshold; otherwise hot",
+  "tail_output_integer": {
+    "left": 0,
+    "right": "q"
+  },
+  "tail_output_rounding": "none; copy integer q on right, exact0 on left",
+  "hot_region_policy": "Preserve existing cubic formula/interval and rounding policy; this configuration changes only tail routing and tail outputs. Hot-region approximation error requires separate validation.",
+  "accuracy_requirement": "Absolute tail output error versus exact GELU(original real x) <=1/A, including input rounding and routing at the boundaries.",
+  "precision_policy": "Input/output/endpoint values/raw slopes use the same A; constant/identity tails do not use slope coefficients.",
+  "validation_scope": "Analytically bounded tail branches only; no implemented-circuit, hot-region, full-model or performance claim.",
+  "evidence": {
+    "path": "output/gelu-tail-rounded-input-boundaries-2026-11-18/integer_boundaries.json",
+    "sha256": "bc0d57786746df3434928446bb9477c6340edbf71dce13b95740f1219831987f",
+    "report": "output/gelu-tail-rounded-input-boundaries-2026-11-18/INTEGER_BOUNDARIES.md"
+  },
+  "configs": [
+    {
+      "power": 11,
+      "A": 2048,
+      "input_scale": 2048,
+      "output_scale": 2048,
+      "value_scale": 2048,
+      "slope_scale": 2048,
+      "left_boundary": -4,
+      "right_boundary": 4,
+      "left_integer_threshold": -8192,
+      "right_integer_threshold": 8192,
+      "hot_integer_min": -8191,
+      "hot_integer_max": 8191,
+      "verified_tail_max_abs_error_left": "0.0001268079845294568314954690499104669761215",
+      "verified_tail_max_abs_error_right": "0.0003709486095294568314954690499104669761215",
+      "verified_worst_error_in_output_ticks": "0.7597027523163275909027206"
+    },
+    {
+      "power": 14,
+      "A": 16384,
+      "input_scale": 16384,
+      "output_scale": 16384,
+      "value_scale": 16384,
+      "slope_scale": 16384,
+      "left_boundary": -5,
+      "right_boundary": 5,
+      "left_integer_threshold": -81920,
+      "right_integer_threshold": 81920,
+      "hot_integer_min": -81919,
+      "hot_integer_max": 81919,
+      "verified_tail_max_abs_error_left": "0.000001433475982802751531154438994860797597299",
+      "verified_tail_max_abs_error_right": "0.0000319510541078027515311544389948607975973",
+      "verified_worst_error_in_output_ticks": "0.5234860705022402810864343"
+    },
+    {
+      "power": 18,
+      "A": 262144,
+      "input_scale": 262144,
+      "output_scale": 262144,
+      "value_scale": 262144,
+      "slope_scale": 262144,
+      "left_boundary": -5,
+      "right_boundary": 5,
+      "left_integer_threshold": -1310720,
+      "right_integer_threshold": 1310720,
+      "hot_integer_min": -1310719,
+      "hot_integer_max": 1310719,
+      "verified_tail_max_abs_error_left": "0.000001433271491175854564195744131798522676805",
+      "verified_tail_max_abs_error_right": "0.000003340620123988354564195744131798522676805",
+      "verified_worst_error_in_output_ticks": "0.8757235217828032188765291"
+    },
+    {
+      "power": 22,
+      "A": 4194304,
+      "input_scale": 4194304,
+      "output_scale": 4194304,
+      "value_scale": 4194304,
+      "slope_scale": 4194304,
+      "left_boundary": -6,
+      "right_boundary": 6,
+      "left_integer_threshold": -25165824,
+      "right_integer_threshold": 25165824,
+      "hot_integer_min": -25165823,
+      "hot_integer_max": 25165823,
+      "verified_tail_max_abs_error_left": "0.000000005919530098427311966575718013548680497665",
+      "verified_tail_max_abs_error_right": "0.0000001251288196492085619665757180135486804977",
+      "verified_worst_error_in_output_ticks": "0.5248283087699540682906564"
+    },
+    {
+      "power": 26,
+      "A": 67108864,
+      "input_scale": 67108864,
+      "output_scale": 67108864,
+      "value_scale": 67108864,
+      "slope_scale": 67108864,
+      "left_boundary": -6,
+      "right_boundary": 6,
+      "left_integer_threshold": -402653184,
+      "right_integer_threshold": 402653184,
+      "hot_integer_min": -402653183,
+      "hot_integer_max": 402653183,
+      "verified_tail_max_abs_error_left": "0.000000005919526134488673033123643952769784903423",
+      "verified_tail_max_abs_error_right": "0.00000001337010673141250115812364395276978490342",
+      "verified_worst_error_in_output_ticks": "0.8972526743038460681203621"
+    }
+  ]
+}
