@@ -16,23 +16,19 @@ def select_token_positions(tokens, token_count, rng):
     return context_tokens, selected_positions
 
 
-def read_dataset_paragraphs(dataset_path):
-    """Read one paragraph per line, skipping blanks and headings marked with =."""
+def select_dataset_segment(dataset_path, tokenizer, token_count, rng):
+    """Read a line-based dataset and return the paragraph index, context tokens, and positions.
+
+    paragraph_index starts at zero after skipping blanks and headings marked
+    with =. Return None if no paragraph has enough tokens.
+    """
     paragraphs = []
     with Path(dataset_path).open(encoding="utf-8") as dataset:
         for line in dataset:
             paragraph = line.strip()
             if paragraph and not (paragraph.startswith("=") and paragraph.endswith("=")):
                 paragraphs.append(paragraph)
-    return paragraphs
 
-
-def select_dataset_segment(paragraphs, tokenizer, token_count, rng):
-    """Return the paragraph index, context tokens, and selected positions.
-
-    paragraph_index is the zero-based index in the supplied paragraphs.
-    Return None if no paragraph has enough tokens.
-    """
     paragraph_indices = list(range(len(paragraphs)))
     rng.shuffle(paragraph_indices)
     for paragraph_index in paragraph_indices:
