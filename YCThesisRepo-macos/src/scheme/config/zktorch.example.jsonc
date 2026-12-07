@@ -3,7 +3,9 @@
   "framework": {
     "name": "zktorch",
     "input_scale": 8,
-    "output_scale": 8
+    "output_scale": 8,
+    "input_range": [-64, 64],
+    "direct_map_table_path": "output/zktorch_direct_map.json"
   },
   // Input capture models: gpt2, pythia-70m, Llama-3.2-1B (SiLU).
   "model": "gpt2",

@@ -2,6 +2,7 @@ import json
 from fractions import Fraction
 from pathlib import Path
 
+from activation_inputs.capture import MODEL_SETTINGS
 from config.reader import read_config
 
 from .build_hermite_cell import build_hermite_cell
@@ -28,9 +29,13 @@ def build_hermite_table(
 
 
 def export_coefficient_table(config_path):
-    framework = read_config(config_path)["framework"]
+    write_coefficient_table(read_config(config_path))
+
+
+def write_coefficient_table(config):
+    framework = config["framework"]
     settings = {
-        "activation": framework["activation"],
+        "activation": MODEL_SETTINGS[config["model"]]["activation"],
         "input_range": framework["input_range"],
         "interval": framework["interval"],
         "input_scale": framework["input_scale"],
@@ -57,3 +62,4 @@ def export_coefficient_table(config_path):
     with table_path.open("w", encoding="utf-8") as table_file:
         json.dump({"settings": settings, "cells": cells}, table_file, indent=2)
         table_file.write("\n")
+    return table_path

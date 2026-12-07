@@ -4,7 +4,10 @@
     "name": "yc",
     "input_scale": 2048,
     "output_scale": 2048,
-    "coefficient_scale": 262144
+    "coefficient_scale": 262144,
+    "input_range": [-64, 64],
+    "interval": 0.25,
+    "coefficient_table_path": "output/yc_coefficient_table.json"
   },
   // Input capture models: gpt2, pythia-70m, Llama-3.2-1B (SiLU).
   "model": "gpt2",

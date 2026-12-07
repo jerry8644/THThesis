@@ -1,8 +1,5 @@
 from pathlib import Path
 
-import torch
-from transformers import AutoModelForCausalLM
-
 
 MODELS_DIR = Path(__file__).resolve().parents[2] / "models"
 
@@ -28,6 +25,9 @@ MODEL_SETTINGS = {
 
 def capture_activation_inputs(model_name, context_tokens, selected_positions):
     """Run a local model and return selected activation inputs in token, layer, channel order."""
+    import torch
+    from transformers import AutoModelForCausalLM
+
     settings = MODEL_SETTINGS[model_name]
     model = AutoModelForCausalLM.from_pretrained(
         MODELS_DIR / model_name,
