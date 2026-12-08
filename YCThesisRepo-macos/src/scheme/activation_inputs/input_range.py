@@ -22,3 +22,14 @@ def check_input_range(activation_inputs, lower, upper, *, value_field="values"):
         "max": maximum,
         "within_range": lower <= minimum and maximum <= upper,
     }
+
+
+def check_quantized_input_range(quantized_inputs, table):
+    if "cells" in table:
+        lower = table["cells"][0]["left"]
+        upper = table["cells"][-1]["right"] - 1
+    else:
+        lower = table["rows"][0]["input_int"]
+        upper = table["rows"][-1]["input_int"]
+
+    return check_input_range(quantized_inputs, lower, upper, value_field="input_integers")

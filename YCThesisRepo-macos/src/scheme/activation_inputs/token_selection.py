@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-def select_token_positions(tokens, token_count, rng):
+def _select_token_positions(tokens, token_count, rng):
     """Sample from a segment with at least token_count tokens.
 
     context_tokens: Tokens the model reads, from the start of the segment
@@ -34,7 +34,7 @@ def select_dataset_segment(dataset_path, tokenizer, token_count, rng):
     for paragraph_index in paragraph_indices:
         tokens = tokenizer.encode(paragraphs[paragraph_index], add_special_tokens=False)
         if len(tokens) >= token_count:
-            context_tokens, selected_positions = select_token_positions(tokens, token_count, rng)
+            context_tokens, selected_positions = _select_token_positions(tokens, token_count, rng)
             return paragraph_index, context_tokens, selected_positions
 
     return None

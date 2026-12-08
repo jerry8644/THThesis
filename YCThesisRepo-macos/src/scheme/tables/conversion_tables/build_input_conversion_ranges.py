@@ -1,5 +1,4 @@
-from coefficient_lookup_tables.hermite.evaluate_hermite_table import evaluate_hermite_table
-
+from ..coefficient_lookup_tables.hermite.evaluate_hermite_table import evaluate_hermite_table
 from .deduplicate_inputs import deduplicate_inputs
 
 
