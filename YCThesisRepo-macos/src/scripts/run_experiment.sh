@@ -6,6 +6,7 @@ project_root="$(cd "$src/../.." && pwd)"
 python="$project_root/.venv/bin/python"
 scheme="$src/scheme"
 config_dir="$scheme/config"
+experiment_dir="$src/experiments"
 
 if [[ ! -x "$python" ]]; then
   printf '找不到專案的 Python 環境 %s\n' "$python" >&2
@@ -31,4 +32,4 @@ else
 fi
 
 export PYTHONPATH="$scheme${PYTHONPATH:+:$PYTHONPATH}"
-exec "$python" -B -m experiments.runner "$@" --config-root "$config_dir" --text-summary
+exec "$python" -B "$experiment_dir/experiment_entry.py" "$@" --config-root "$config_dir" --text-summary

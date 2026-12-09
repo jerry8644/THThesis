@@ -1,0 +1,18 @@
+{
+  "framework": {
+    "name": "yc",
+    "input_scale": 1024,
+    "output_scale": 1024,
+    "coefficient_scale": 65536,
+    "input_range": [-64, 64],
+    "interval": 0.25,
+    "coefficient_table_path": "output/yc_coefficient_table.json",
+    "activation_per_row": 2,
+    "coefficient_lookup_table_per_row": 1,
+    "public_io_per_row": 20,
+    "range_table_entry_count": 256,
+    "range_table_per_row": 1
+  },
+  "model": "gpt2",
+  "input_source": {"dataset": "wikitext2_test", "token_count": 1}
+}

@@ -32,12 +32,21 @@ _DEFAULT_ZKTORCH_CHALLENGE_SHA256 = "32105782a070d5d998b6dedef81c12b68f6a7b86f6b
 _RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
 
 
-def run_experiments(plan_path, *, output_root=_DEFAULT_OUTPUT, report_output=None, compare_measurements=True):
+def prepare_halo2_input(config, inputs, table):
+    """Return the circuit request and placement for a Halo2 experiment group."""
+    prepared, _, _ = prepare_circuit_inputs(config, inputs, table, *table["settings"]["input_range"])
+    prepare_request = (prepare_public_io_request if config["framework"]["name"] == "th"
+                       else prepare_hermite_batch_request)
+    return prepare_request(prepared), prepared["circuit_layout"]
+
+
+def run_experiments(plan_path, *, output_root=_DEFAULT_OUTPUT, report_output=None, compare_measurements=True,
+                    prepare_input=prepare_halo2_input):
     """Run a frozen single-group or interleaved experiment plan."""
     plan_path = Path(plan_path).resolve()
     return _run_plan(
         json.loads(plan_path.read_bytes()), plan_path.parent, output_root=output_root,
-        report_output=report_output, compare_measurements=compare_measurements,
+        report_output=report_output, compare_measurements=compare_measurements, prepare_input=prepare_input,
     )
 
 
@@ -72,7 +81,7 @@ def _plan_from_configs(configs, *, warmups, rounds, threads, seed, challenge, co
     return {"groups": groups, "order": order, "threads": threads, "seed": seed}
 
 
-def _run_plan(plan, base, *, output_root, report_output, compare_measurements):
+def _run_plan(plan, base, *, output_root, report_output, compare_measurements, prepare_input=prepare_halo2_input):
     groups, order = _schedule(plan)
     root = Path(output_root).resolve()
     execution_id = uuid4().hex
@@ -88,7 +97,7 @@ def _run_plan(plan, base, *, output_root, report_output, compare_measurements):
         scratch = Path(temporary)
         for name, group in groups.items():
             try:
-                resolved[name] = _prepare_group(group, base, scratch, activations, plan.get("seed", 7))
+                resolved[name] = _prepare_group(group, base, scratch, activations, plan.get("seed", 7), prepare_input)
             except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
                 _failure(reports[name], "prepare", error)
 
@@ -163,7 +172,7 @@ def _schedule(plan):
     return groups, order
 
 
-def _prepare_group(group, base, scratch, activations, seed):
+def _prepare_group(group, base, scratch, activations, seed, prepare_input):
     removed = {"k", "expected_domain_rows", "key_directory"}.intersection(group)
     if removed:
         raise ValueError(f"remove obsolete experiment settings: {', '.join(sorted(removed))}")
@@ -203,10 +212,8 @@ def _prepare_group(group, base, scratch, activations, seed):
         table_path = scratch / f"table-{group['id']}.json"
         table_config = {**config, "framework": {**framework, "coefficient_table_path": str(table_path)}}
         table = json.loads(write_experiment_table(table_config).read_bytes())
-        prepared, _, _ = prepare_circuit_inputs(config, inputs, table, *table["settings"]["input_range"])
-        prepare_request = prepare_public_io_request if name == "th" else prepare_hermite_batch_request
-        request = prepare_request(prepared)
-        layout = _record_layout(name, prepared["circuit_layout"], request)
+        request, placement = prepare_input(config, inputs, table)
+        layout = _record_layout(name, placement, request)
     (directory / "config.jsonc").write_bytes(config_bytes)
     _write_json(directory / "activation_inputs.json", inputs)
     _write_json(directory / "circuit_input.json", request)
@@ -423,7 +430,7 @@ def _print_text_summary(result):
         print(f"report/ {result['report_directory']}")
 
 
-def main():
+def main(*, prepare_input=prepare_halo2_input):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", nargs="?", type=Path)
     parser.add_argument("--config", action="extend", nargs="+", type=Path, help="Run one or more configs in the same batch.")
@@ -444,6 +451,7 @@ def main():
     output = {
         "output_root": args.output_root, "report_output": args.report_output,
         "compare_measurements": not args.no_comparisons,
+        "prepare_input": prepare_input,
     }
     if args.config:
         try:
