@@ -1,0 +1,39 @@
+[
+  {
+    "background": "#E3EEF9",
+    "columns": ["run_name", "model", "framework", "token_count", "input_count", "run_directory"]
+  },
+  {
+    "background": "#E1F1E7",
+    "columns": ["input_scale", "output_scale", "coefficient_scale", "interval", "input_range"]
+  },
+  {
+    "background": "#D8EEF2",
+    "columns": [
+      "activation_per_row", "conversion_per_row", "coefficient_lookup_table_per_row",
+      "public_io_per_row", "range_table_per_row", "direct_map_per_row"
+    ]
+  },
+  {
+    "background": "#EDE7F7",
+    "columns": [
+      "domain_rows", "conversion_tables_rows", "coefficient_lookup_tables_rows", "direct_map_rows",
+      "public_io_rows", "advice_columns", "fixed_columns", "instance_columns", "lookup_arguments"
+    ]
+  },
+  {
+    "background": "#FCEADB",
+    "columns": [
+      "threads", "warmup_rounds", "measured_rounds", "prove_median_s", "verify_median_s",
+      "independent_verify_median_s", "keygen_s", "key_preparation_s", "parameter_load_s"
+    ]
+  },
+  {
+    "background": "#FBF1CE",
+    "columns": ["proof_size_bytes"]
+  },
+  {
+    "background": "#F6E4EA",
+    "columns": ["verification_status", "failure_reason"]
+  }
+]

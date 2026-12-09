@@ -12,6 +12,10 @@ _DATASET_PATHS = {
 }
 
 
+def activation_input_paths(config):
+    return MODELS_DIR / config["model"], _DATASET_PATHS[config["input_source"]["dataset"]]
+
+
 def prepare_activation_inputs(config, rng):
     """Return the activation input record, or None if the dataset is too short."""
     model_name = config["model"]
@@ -20,8 +24,8 @@ def prepare_activation_inputs(config, rng):
     dataset_name = input_source["dataset"]
     token_count = input_source["token_count"]
 
-    dataset_path = _DATASET_PATHS[dataset_name]
-    tokenizer = AutoTokenizer.from_pretrained(MODELS_DIR / model_name, local_files_only=True)
+    model_path, dataset_path = activation_input_paths(config)
+    tokenizer = AutoTokenizer.from_pretrained(model_path, local_files_only=True)
     selection = select_dataset_segment(dataset_path, tokenizer, token_count, rng)
     if selection is None:
         return None

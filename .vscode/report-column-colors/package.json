@@ -1,0 +1,31 @@
+{
+  "name": "ththesis-report-colors",
+  "displayName": "THThesis Report Colors",
+  "description": "Match the Excel column groups in THThesis CSV reports.",
+  "version": "1.2.0",
+  "publisher": "ththesis-local",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "files": ["extension.js", "groups.json"],
+  "contributes": {
+    "configuration": {
+      "title": "THThesis Report Colors",
+      "properties": {
+        "ththesisReportColors.enabled": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "Show the Excel column colors on comparison.csv files in this workspace."
+        },
+        "ththesisReportColors.autoWhitespaceAlign": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "Automatically run and save Rainbow CSV's whitespace alignment when a clean THThesis report is opened."
+        }
+      }
+    }
+  }
+}

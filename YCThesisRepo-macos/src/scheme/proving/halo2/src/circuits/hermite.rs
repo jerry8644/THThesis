@@ -1,5 +1,5 @@
 use halo2_proofs::{
-    circuit::{Layouter, SimpleFloorPlanner, Value},
+    circuit::{AssignedCell, Layouter, Region, SimpleFloorPlanner, Value},
     dev::MockProver,
     halo2curves::{bn256::Fr, ff::PrimeField},
     plonk::{
@@ -43,8 +43,8 @@ impl Cell {
 }
 
 #[derive(Clone, Copy, Debug)]
-struct Representative {
-    input: i64,
+pub(super) struct Representative {
+    pub(super) input: i64,
     index: u64,
     offset: u64,
     coefficients: [i64; 4],
@@ -52,11 +52,34 @@ struct Representative {
     remainder: i128,
 }
 
+impl Representative {
+    pub(super) fn position(self) -> (u64, u64) {
+        (self.index, self.offset)
+    }
+
+    pub(super) fn public_pair(self) -> [Fr; 2] {
+        [
+            signed_field(self.input.into()),
+            signed_field(self.output.into()),
+        ]
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Parameters {
     start: i64,
     width: u64,
     first_coefficients: [i64; 4],
+}
+
+impl Parameters {
+    pub(super) fn for_table(settings: Settings, first: Cell) -> Self {
+        Self {
+            start: settings.start,
+            width: settings.width,
+            first_coefficients: first.coefficients(),
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -70,7 +93,7 @@ pub struct HermiteCircuit {
 #[derive(Clone, Debug)]
 pub struct HermiteConfig {
     enabled: Selector,
-    public: Column<Instance>,
+    pub(super) public: Option<Column<Instance>>,
     input: Column<Advice>,
     index: Column<Advice>,
     offset: Column<Advice>,
@@ -78,12 +101,29 @@ pub struct HermiteConfig {
     output: Column<Advice>,
     remainder: Column<Advice>,
     digits: [Column<Advice>; 4],
-    coefficient_table: [TableColumn; 5],
-    digit_table: TableColumn,
+    tables: HermiteTables,
 }
+
+#[derive(Clone, Copy, Debug)]
+pub(super) struct HermiteTables {
+    coefficients: [TableColumn; 5],
+    pub(super) digits: TableColumn,
+}
+
+impl HermiteTables {
+    pub(super) fn configure(meta: &mut ConstraintSystem<Fr>) -> Self {
+        Self {
+            coefficients: std::array::from_fn(|_| meta.lookup_table_column()),
+            digits: meta.lookup_table_column(),
+        }
+    }
+}
+
+pub(super) type ActivationCells = [AssignedCell<Fr, Fr>; 2];
 
 #[derive(Debug, Serialize)]
 pub struct Check {
+    pub k: u32,
     pub input_int: i64,
     pub cell_index: u64,
     pub offset: u64,
@@ -145,57 +185,71 @@ impl HermiteCircuit {
             .and_then(|(value_bound, slope_bound)| value_bound.checked_add(slope_bound))
             .ok_or("the Hermite numerator is too large")?;
 
-        let distance = i128::from(input) - i128::from(settings.start);
+        let parameters = Parameters::for_table(settings, *first);
+        let mut circuit = Self {
+            parameters,
+            denominator,
+            cells,
+            representative: None,
+        };
+        circuit.representative = Some(circuit.prepare_representative(input, output, remainder)?);
+        Ok(circuit)
+    }
+
+    pub(super) fn prepare_representative(
+        &self,
+        input: i64,
+        output: i64,
+        remainder: i128,
+    ) -> Result<Representative, &'static str> {
+        let width = i128::from(self.parameters.width);
+        let distance = i128::from(input) - i128::from(self.parameters.start);
         let index = usize::try_from(distance.div_euclid(width))
             .map_err(|_| "representative input is outside the Hermite table")?;
-        let cell = cells
+        let cell = self
+            .cells
             .get(index)
             .ok_or("representative input is outside the Hermite table")?;
-        let parameters = Parameters {
-            start: settings.start,
-            width: settings.width,
-            first_coefficients: first.coefficients(),
-        };
-        let representative = Representative {
+        Ok(Representative {
             input,
             index: index as u64,
             offset: distance.rem_euclid(width) as u64,
             coefficients: cell.coefficients(),
             output,
             remainder,
-        };
-        Ok(Self {
-            parameters,
-            denominator,
-            cells,
-            representative: Some(representative),
         })
     }
 
-    pub fn check(&self, k: u32, layout_used_rows: usize) -> Result<Check, String> {
+    pub(super) fn table_rows(&self) -> Result<usize, &'static str> {
+        let width =
+            usize::try_from(self.parameters.width).map_err(|_| "the range table is too large")?;
+        Ok(width.max(self.cells.len()))
+    }
+
+    pub(super) fn reference_output(&self, input: i64) -> Result<(u64, i128), &'static str> {
+        let row = self.prepare_representative(input, 0, 0)?;
+        let width = i128::from(self.parameters.width);
+        let offset = i128::from(row.offset);
+        let remaining = width - offset;
+        let [lv, ls, rv, rs] = row.coefficients.map(i128::from);
+        let left_weight = remaining.pow(2) * (width + 2 * offset);
+        let right_weight = offset.pow(2) * (width + 2 * remaining);
+        let values = width * (lv * left_weight + rv * right_weight);
+        let slopes = ls * offset * remaining.pow(2) - rs * offset.pow(2) * remaining;
+        Ok((row.index, (values + slopes).div_euclid(self.denominator)))
+    }
+
+    pub fn check(&self, layout_used_rows: usize) -> Result<Check, String> {
         let row = self
             .representative
             .ok_or("a representative witness is required")?;
         let mut meta = ConstraintSystem::default();
         Self::configure_with_params(&mut meta, self.params());
-        let domain_rows = 1_usize
-            .checked_shl(k)
-            .filter(|rows| k <= Fr::S && *rows >= meta.minimum_rows())
-            .ok_or_else(|| format!("k={k} cannot support this Halo2 configuration"))?;
-        let usable_rows = domain_rows - (meta.blinding_factors() + 1);
-        let width =
-            usize::try_from(self.parameters.width).map_err(|_| "the range table is too large")?;
-        let single_representative_rows = width.max(self.cells.len()).max(2);
+        let lookup_rows = self.table_rows()?;
+        let single_representative_rows = lookup_rows.max(2);
         let required = single_representative_rows.max(layout_used_rows);
-        if required > usable_rows {
-            return Err(format!(
-                "k={k} provides {usable_rows} usable rows, but {required} are required"
-            ));
-        }
-        let public = vec![vec![
-            signed_field(row.input.into()),
-            signed_field(row.output.into()),
-        ]];
+        let (k, usable_rows) = minimum_capacity(&meta, required, lookup_rows)?;
+        let public = vec![row.public_pair().to_vec()];
         let prover = MockProver::run(k, self, public).map_err(|error| error.to_string())?;
         debug_assert_eq!(prover.usable_rows().end, usable_rows);
         prover.verify().map_err(|failures| {
@@ -205,6 +259,7 @@ impl HermiteCircuit {
             )
         })?;
         Ok(Check {
+            k,
             input_int: row.input,
             cell_index: row.index,
             offset: row.offset,
@@ -243,9 +298,36 @@ impl Circuit<Fr> for HermiteCircuit {
         meta: &mut ConstraintSystem<Fr>,
         params: Self::Params,
     ) -> Self::Config {
+        let tables = HermiteTables::configure(meta);
+        HermiteConfig::configure(meta, params, tables, true)
+    }
+
+    fn synthesize(&self, cfg: Self::Config, mut layouter: impl Layouter<Fr>) -> Result<(), Error> {
+        self.load_tables(cfg.tables, &mut layouter)?;
+        let witness = self
+            .representative
+            .map(Value::known)
+            .unwrap_or_else(Value::unknown);
+        let [input, output] = layouter.assign_region(
+            || "single representative",
+            |mut region| self.assign_representative(&cfg, &mut region, 0, witness),
+        )?;
+        let public = cfg.public.ok_or(Error::Synthesis)?;
+        layouter.constrain_instance(input.cell(), public, 0)?;
+        layouter.constrain_instance(output.cell(), public, 1)
+    }
+}
+
+impl HermiteConfig {
+    pub(super) fn configure(
+        meta: &mut ConstraintSystem<Fr>,
+        params: Parameters,
+        tables: HermiteTables,
+        public: bool,
+    ) -> Self {
         let cfg = HermiteConfig {
             enabled: meta.complex_selector(),
-            public: meta.instance_column(),
+            public: public.then(|| meta.instance_column()),
             input: meta.advice_column(),
             index: meta.advice_column(),
             offset: meta.advice_column(),
@@ -253,10 +335,11 @@ impl Circuit<Fr> for HermiteCircuit {
             output: meta.advice_column(),
             remainder: meta.advice_column(),
             digits: std::array::from_fn(|_| meta.advice_column()),
-            coefficient_table: std::array::from_fn(|_| meta.lookup_table_column()),
-            digit_table: meta.lookup_table_column(),
+            tables,
         };
-        meta.enable_equality(cfg.public);
+        if let Some(public) = cfg.public {
+            meta.enable_equality(public);
+        }
         meta.enable_equality(cfg.input);
         meta.enable_equality(cfg.output);
         let step = Expression::Constant(Fr::from(params.width));
@@ -274,7 +357,7 @@ impl Circuit<Fr> for HermiteCircuit {
             meta.lookup("offset or remainder digit", |meta| {
                 vec![(
                     meta.query_selector(cfg.enabled) * meta.query_advice(column, Rotation::cur()),
-                    cfg.digit_table,
+                    cfg.tables.digits,
                 )]
             });
         }
@@ -286,12 +369,12 @@ impl Circuit<Fr> for HermiteCircuit {
             let inactive = Expression::Constant(Fr::from(1)) - q.clone();
             let mut pairs = vec![(
                 q.clone() * meta.query_advice(cfg.index, Rotation::cur()),
-                cfg.coefficient_table[0],
+                cfg.tables.coefficients[0],
             )];
             for ((column, table), fallback) in cfg
                 .coefficients
                 .into_iter()
-                .zip(&cfg.coefficient_table[1..])
+                .zip(&cfg.tables.coefficients[1..])
                 .zip(params.first_coefficients)
             {
                 let coefficient = meta.query_advice(column, Rotation::cur());
@@ -338,15 +421,22 @@ impl Circuit<Fr> for HermiteCircuit {
         });
         cfg
     }
+}
 
-    fn synthesize(&self, cfg: Self::Config, mut layouter: impl Layouter<Fr>) -> Result<(), Error> {
+impl HermiteCircuit {
+    pub(super) fn load_tables(
+        &self,
+        tables: HermiteTables,
+        layouter: &mut impl Layouter<Fr>,
+    ) -> Result<(), Error> {
         layouter.assign_table(
             || "YC Hermite coefficients",
             |mut table| {
                 for (index, cell) in self.cells.iter().enumerate() {
                     let [lv, ls, rv, rs] = cell.coefficients().map(i128::from);
                     for (column, value) in
-                        cfg.coefficient_table
+                        tables
+                            .coefficients
                             .into_iter()
                             .zip([index as i128, lv, ls, rv, rs])
                     {
@@ -367,76 +457,73 @@ impl Circuit<Fr> for HermiteCircuit {
                 for digit in 0..self.parameters.width {
                     table.assign_cell(
                         || "digit",
-                        cfg.digit_table,
+                        tables.digits,
                         digit as usize,
                         || Value::known(Fr::from(digit)),
                     )?;
                 }
                 Ok(())
             },
-        )?;
+        )
+    }
 
-        let witness = self
-            .representative
-            .map(Value::known)
-            .unwrap_or_else(Value::unknown);
-        let (input, output) = layouter.assign_region(
-            || "single TH representative",
-            |mut region| {
-                cfg.enabled.enable(&mut region, 0)?;
-                let input = region.assign_advice(
-                    || "input",
-                    cfg.input,
-                    0,
-                    || witness.map(|row| signed_field(row.input.into())),
-                )?;
-                let output = region.assign_advice(
-                    || "output",
-                    cfg.output,
-                    0,
-                    || witness.map(|row| signed_field(row.output.into())),
-                )?;
-                region.assign_advice(
-                    || "index",
-                    cfg.index,
-                    0,
-                    || witness.map(|row| Fr::from(row.index)),
-                )?;
-                region.assign_advice(
-                    || "offset",
-                    cfg.offset,
-                    0,
-                    || witness.map(|row| Fr::from(row.offset)),
-                )?;
-                region.assign_advice(
-                    || "remainder",
-                    cfg.remainder,
-                    0,
-                    || witness.map(|row| signed_field(row.remainder)),
-                )?;
-                for (index, column) in cfg.coefficients.into_iter().enumerate() {
-                    region.assign_advice(
-                        || "coefficient",
-                        column,
-                        0,
-                        || witness.map(|row| signed_field(row.coefficients[index].into())),
-                    )?;
-                }
-                let width = i128::from(self.parameters.width);
-                let digits = witness.map(|row| remainder_digits(row.remainder, width));
-                for (index, column) in cfg.digits.into_iter().enumerate() {
-                    region.assign_advice(
-                        || "remainder digit",
-                        column,
-                        0,
-                        || digits.map(|digits| signed_field(digits[index])),
-                    )?;
-                }
-                Ok((input, output))
-            },
+    pub(super) fn assign_representative(
+        &self,
+        cfg: &HermiteConfig,
+        region: &mut Region<'_, Fr>,
+        row: usize,
+        witness: Value<Representative>,
+    ) -> Result<ActivationCells, Error> {
+        cfg.enabled.enable(region, row)?;
+        let input = region.assign_advice(
+            || "input",
+            cfg.input,
+            row,
+            || witness.map(|row| signed_field(row.input.into())),
         )?;
-        layouter.constrain_instance(input.cell(), cfg.public, 0)?;
-        layouter.constrain_instance(output.cell(), cfg.public, 1)
+        let output = region.assign_advice(
+            || "output",
+            cfg.output,
+            row,
+            || witness.map(|row| signed_field(row.output.into())),
+        )?;
+        region.assign_advice(
+            || "index",
+            cfg.index,
+            row,
+            || witness.map(|row| Fr::from(row.index)),
+        )?;
+        region.assign_advice(
+            || "offset",
+            cfg.offset,
+            row,
+            || witness.map(|row| Fr::from(row.offset)),
+        )?;
+        region.assign_advice(
+            || "remainder",
+            cfg.remainder,
+            row,
+            || witness.map(|row| signed_field(row.remainder)),
+        )?;
+        for (index, column) in cfg.coefficients.into_iter().enumerate() {
+            region.assign_advice(
+                || "coefficient",
+                column,
+                row,
+                || witness.map(|row| signed_field(row.coefficients[index].into())),
+            )?;
+        }
+        let width = i128::from(self.parameters.width);
+        let digits = witness.map(|row| remainder_digits(row.remainder, width));
+        for (index, column) in cfg.digits.into_iter().enumerate() {
+            region.assign_advice(
+                || "remainder digit",
+                column,
+                row,
+                || digits.map(|digits| signed_field(digits[index])),
+            )?;
+        }
+        Ok([input, output])
     }
 }
 
@@ -450,7 +537,25 @@ fn remainder_digits(mut remainder: i128, width: i128) -> [i128; 4] {
     digits
 }
 
-fn signed_field(value: i128) -> Fr {
+pub(super) fn minimum_capacity(
+    meta: &ConstraintSystem<Fr>,
+    required: usize,
+    lookup_rows: usize,
+) -> Result<(u32, usize), String> {
+    let reserved = meta.blinding_factors() + 1;
+    // Halo2 starts filling each lookup table at its first unused row.
+    let domain_rows = lookup_rows
+        .checked_add(1)
+        .and_then(|rows| required.max(rows).checked_add(reserved))
+        .and_then(|rows| rows.max(meta.minimum_rows()).checked_next_power_of_two())
+        .filter(|rows| rows.trailing_zeros() <= Fr::S)
+        .ok_or_else(|| {
+            format!("the required {required} data rows and {lookup_rows} lookup rows exceed Halo2 capacity")
+        })?;
+    Ok((domain_rows.trailing_zeros(), domain_rows - reserved))
+}
+
+pub(super) fn signed_field(value: i128) -> Fr {
     let magnitude = Fr::from_u128(value.unsigned_abs());
     if value < 0 {
         -magnitude

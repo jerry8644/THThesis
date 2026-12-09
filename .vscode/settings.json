@@ -1,4 +1,8 @@
 {
+  "ththesisReportColors.enabled": true,
+  "ththesisReportColors.autoWhitespaceAlign": true,
+  "rainbow_csv.virtual_alignment_mode": "always",
+  "rainbow_csv.virtual_alignment_char": "space",
   "latex-workshop.latex.autoBuild.run": "onSave",
   "latex-workshop.latex.outDir": "%DIR%/.latex-build",
   "latex-workshop.view.pdf.viewer": "tab",
